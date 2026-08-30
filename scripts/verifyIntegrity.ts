@@ -3,6 +3,7 @@ import { runScenarioRunTest } from '../src/simulation/__tests__/scenarioRunInteg
 import { runParameterRegistryTest } from '../src/simulation/__tests__/parameterRegistryIntegrity.test';
 import { runWorkerTest } from '../src/simulation/__tests__/workerIntegrity.test';
 import { runMonteCarloTest } from '../src/simulation/__tests__/monteCarloIntegrity.test';
+import { runSnapshotTest } from '../src/simulation/__tests__/snapshotIntegrity.test';
 
 async function main() {
   console.log('=================================================================');
@@ -32,11 +33,16 @@ async function main() {
   const test5 = await runMonteCarloTest();
   console.log(test5.log.join('\n'));
 
-  if (!test1.success || !test2.success || !test3.success || !test4.success || !test5.success) {
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test6 = await runSnapshotTest();
+  console.log(test6.log.join('\n'));
+
+  if (!test1.success || !test2.success || !test3.success || !test4.success || !test5.success || !test6.success) {
     console.error('\n❌ INTEGRITY VERIFICATION FAILED!');
     process.exit(1);
   } else {
-    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001, 002, 003, 004, 005) PASSED SUCCESSFULLY!');
+    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001, 002, 003, 004, 005, 006) PASSED SUCCESSFULLY!');
   }
 }
 
