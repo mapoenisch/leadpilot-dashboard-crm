@@ -1,4 +1,5 @@
 import { RunManifest } from './scenario';
+import { TimeSeriesPoint } from './aggregation';
 import {
   SimulationActivity,
   SimulationDeal,
@@ -58,6 +59,7 @@ export interface WorkerEventPayload {
   deals?: SimulationDeal[];
   activities?: SimulationActivity[];
   events?: SimulationEvent[];
+  timeSeries?: TimeSeriesPoint[];
   error?: WorkerErrorPayload;
 }
 

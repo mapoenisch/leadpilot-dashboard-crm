@@ -357,6 +357,8 @@ export async function runWorkerTest(): Promise<{ success: boolean; log: string[]
   let directActivities: any[] = [];
   let directEvents: any[] = [];
 
+  let directQueueEntries: any[] = [];
+
   for (let i = 0; i < ticksI; i++) {
     const out = SimulationEngine.executeTick({
       state: directState,
@@ -365,6 +367,8 @@ export async function runWorkerTest(): Promise<{ success: boolean; log: string[]
       opportunities: directOpps,
       deals: directDeals,
       activities: directActivities,
+      salesRepCount: 2,
+      queueEntries: directQueueEntries,
     });
 
     directState = out.state;
@@ -372,6 +376,7 @@ export async function runWorkerTest(): Promise<{ success: boolean; log: string[]
     directOpps = out.opportunities;
     directDeals = out.deals;
     directActivities = out.activities;
+    if (out.queueEntries) directQueueEntries = out.queueEntries;
     for (const e of out.newEvents) directEvents.unshift(e);
   }
   directState.isRunning = false;

@@ -1,5 +1,7 @@
 import { DeterministicRNG } from './prng';
 import { SimulationEventRules, SimulationClock, SimulationClockContext } from './eventRules';
+import { SalesQueueManager } from './salesQueueManager';
+import { SalesQueueEntry } from '../types/salesQueue';
 import {
   SimulationActivity,
   SimulationDeal,
@@ -16,6 +18,8 @@ export interface TickInput {
   opportunities: SimulationOpportunity[];
   deals: SimulationDeal[];
   activities: SimulationActivity[];
+  salesRepCount?: number;
+  queueEntries?: SalesQueueEntry[];
 }
 
 export interface TickOutput {
@@ -25,6 +29,7 @@ export interface TickOutput {
   deals: SimulationDeal[];
   activities: SimulationActivity[];
   newEvents: SimulationEvent[];
+  queueEntries?: SalesQueueEntry[];
 }
 
 /**
@@ -36,6 +41,7 @@ export class SimulationEngine {
     const nextTick = input.state.tickCount + 1;
     const dayIndex = SimulationClock.getDayIndex(nextTick);
     const simulatedDate = SimulationClock.formatSimulatedDate(dayIndex);
+    const salesRepCount = input.salesRepCount ?? 2;
     
     const clock: SimulationClockContext = {
       tick: nextTick,
@@ -60,7 +66,16 @@ export class SimulationEngine {
       totalLeadsGenerated += 1;
     }
 
-    // 2. Evaluate Qualification & Progression Rule
+    // 2. Process Sales Queue & Capacity (Decisions 1349-1373)
+    const existingQueueEntries = input.queueEntries ?? input.state.salesQueueProjection?.entries ?? [];
+    const queueResult = SalesQueueManager.processTick(
+      existingQueueEntries,
+      salesRepCount,
+      nextTick,
+      updatedLeads
+    );
+
+    // 3. Evaluate Qualification & Progression Rule
     const progressionResult = SimulationEventRules.evaluateLeadProgressionRule(
       clock,
       input.rng,
@@ -89,8 +104,13 @@ export class SimulationEngine {
       }
     }
 
-    // 3. Recalculate Ebene B live metrics
-    const metrics = SimulationEventRules.recalculateMetrics(updatedLeads, updatedOpps, updatedDeals);
+    // 4. Recalculate Ebene B live metrics
+    const metrics = SimulationEventRules.recalculateMetrics(
+      updatedLeads,
+      updatedOpps,
+      updatedDeals,
+      queueResult.projection
+    );
 
     const updatedState: SimulationState = {
       ...input.state,
@@ -100,6 +120,7 @@ export class SimulationEngine {
       lastTickTimestamp: `${simulatedDate} (Tick #${nextTick})`,
       simulatedAt: simulatedDate,
       metrics,
+      salesQueueProjection: queueResult.projection,
       totalLeadsGenerated,
       totalDealsWon,
       currentARR: metrics.liveARR,
@@ -112,6 +133,7 @@ export class SimulationEngine {
       deals: updatedDeals,
       activities: updatedActivities,
       newEvents,
+      queueEntries: queueResult.updatedEntries,
     };
   }
 }

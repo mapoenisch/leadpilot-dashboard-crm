@@ -1,4 +1,6 @@
 import { DeterministicRNG } from './prng';
+import { SalesQueueProjection } from '../types/salesQueue';
+import { SalesQueueManager } from './salesQueueManager';
 import {
   LeadStatus,
   SimulationActivity,
@@ -316,6 +318,7 @@ export class SimulationEventRules {
     leads: SimulationLead[],
     opportunities: SimulationOpportunity[],
     deals: SimulationDeal[],
+    salesQueueProjection?: SalesQueueProjection,
     baseCustomers = 66,
     baseMRR = 34320,
     baseARR = 411840
@@ -342,6 +345,10 @@ export class SimulationEventRules {
     const totalClosed = liveWonDeals + liveLostDeals;
     const conversionRate = totalClosed > 0 ? Math.round((liveWonDeals / totalClosed) * 100) : 0;
 
+    const salesQueueMetrics = salesQueueProjection
+      ? SalesQueueManager.calculateMetrics(salesQueueProjection)
+      : undefined;
+
     return {
       liveLeads,
       liveMQLs,
@@ -355,6 +362,7 @@ export class SimulationEventRules {
       liveMRR,
       liveARR,
       conversionRate,
+      salesQueueMetrics,
     };
   }
 }

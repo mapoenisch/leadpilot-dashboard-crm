@@ -1,5 +1,6 @@
 import { ChannelMix } from './parameter';
 import { SimulationMetrics, SimulationState } from './simulation';
+import { TimeSeriesPoint } from './aggregation';
 
 export interface ScenarioParameters {
   marketingBudgetYearly: number;        // e.g. 65.000 €/Jahr (30.000 - 150.000 €)
@@ -70,6 +71,7 @@ export interface SimulationRun {
   manifest: Readonly<RunManifest>;
   finalState?: Readonly<SimulationState>;
   finalMetrics?: Readonly<SimulationMetrics>;
+  timeSeries?: TimeSeriesPoint[];
   errorInfo?: string;
 }
 

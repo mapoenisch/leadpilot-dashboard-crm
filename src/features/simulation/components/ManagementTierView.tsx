@@ -169,6 +169,15 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
       </div>
 
       {/* Executive Management Summary & Corridor Status */}
+      {state.metrics?.salesQueueMetrics?.isSalesBottleneck && (
+        <Alert variant="warning" title="Vertriebs-Engpass erkannt (Sales Capacity Bottleneck)">
+          Der Sales-Cycle wird aktuell durch vertriebliche Kapazitätswartezeiten (Queue Time) verzögert.
+          Vertriebs-Auslastung: <strong>{state.metrics.salesQueueMetrics.capacityUtilization}%</strong> |
+          Durchschnittliche Wartezeit: <strong>{state.metrics.salesQueueMetrics.avgQueueTicks} Ticks</strong> |
+          Wartende Vorgänge: <strong>{state.metrics.salesQueueMetrics.waitingCount} Leads</strong>.
+        </Alert>
+      )}
+
       <Alert variant="info" title="Management-Zusammenfassung & Unsicherheitsband">
         Die aktuellen Monte-Carlo-Ergebnisse zeigen einen geschätzten Median-ARR von <strong>{arrStats.median.toLocaleString('de-DE')} €</strong>. 
         Im ungünstigsten 10%-Szenario (P10) wird ein ARR von <strong>{arrStats.p10.toLocaleString('de-DE')} €</strong> erreicht, 

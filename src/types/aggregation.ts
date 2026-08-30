@@ -65,6 +65,7 @@ export type AggregationErrorCode =
   | 'NO_VALID_RUNS'
   | 'INCOMPATIBLE_SCENARIO_VERSION'
   | 'INCOMPATIBLE_MANIFEST_VERSION'
+  | 'INCOMPATIBLE_TIMESERIES'
   | 'MAX_RUNS_EXCEEDED';
 
 export class AggregationError extends Error {

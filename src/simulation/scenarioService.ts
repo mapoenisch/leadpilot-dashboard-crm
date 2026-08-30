@@ -11,7 +11,7 @@ import {
   scenarioRepository,
 } from './scenarioRepository';
 import { MonteCarloAggregator } from './monteCarloAggregator';
-import { ScenarioAggregationResult } from '../types/aggregation';
+import { ScenarioAggregationResult, TimeSeriesPoint } from '../types/aggregation';
 import {
   RunManifest,
   Scenario,
@@ -227,7 +227,23 @@ export class ScenarioService {
     let activities: SimulationActivity[] = [];
     let events: SimulationEvent[] = [];
 
+    const timeSeries: TimeSeriesPoint[] = [
+      {
+        tick: 0,
+        dayIndex: 0,
+        simulatedDate,
+        metrics: {
+          arr: initialMetrics.liveARR,
+          mrr: initialMetrics.liveMRR,
+          customers: initialMetrics.liveCustomers,
+          wonDeals: initialMetrics.liveWonDeals,
+        },
+      },
+    ];
+
     // 3. Execute ticks using strictly SimulationEngine.executeTick()
+    let queueEntries: any[] = [];
+
     for (let i = 0; i < targetTicks; i++) {
       const output: TickOutput = SimulationEngine.executeTick({
         state: currentState,
@@ -236,6 +252,8 @@ export class ScenarioService {
         opportunities,
         deals,
         activities,
+        salesRepCount: manifest.parameters.salesRepCount,
+        queueEntries,
       });
 
       currentState = output.state;
@@ -243,10 +261,25 @@ export class ScenarioService {
       opportunities = output.opportunities;
       deals = output.deals;
       activities = output.activities;
+      if (output.queueEntries) {
+        queueEntries = output.queueEntries;
+      }
 
       for (const evt of output.newEvents) {
         events.unshift(evt);
       }
+
+      timeSeries.push({
+        tick: currentState.tickCount,
+        dayIndex: currentState.dayIndex,
+        simulatedDate: currentState.simulatedDate,
+        metrics: {
+          arr: currentState.metrics?.liveARR ?? 0,
+          mrr: currentState.metrics?.liveMRR ?? 0,
+          customers: currentState.metrics?.liveCustomers ?? 0,
+          wonDeals: currentState.metrics?.liveWonDeals ?? 0,
+        },
+      });
     }
 
     currentState.isRunning = false;
@@ -268,6 +301,7 @@ export class ScenarioService {
       manifest,
       finalState: Object.freeze(JSON.parse(JSON.stringify(currentState))),
       finalMetrics: currentState.metrics ? Object.freeze(JSON.parse(JSON.stringify(currentState.metrics))) : undefined,
+      timeSeries,
     };
 
     // Save run to repository

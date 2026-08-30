@@ -138,11 +138,65 @@ export class MonteCarloAggregator {
     const customerValues = orderedRuns.map((r) => r.finalMetrics!.liveCustomers);
     const dealValues = orderedRuns.map((r) => r.finalMetrics!.liveWonDeals);
 
+    // Tick-by-tick time series aggregation
+    const firstTimeSeries = orderedRuns[0].timeSeries;
+    let aggregatedTimeSeries: AggregatedMetrics['timeSeries'] = undefined;
+
+    if (firstTimeSeries && firstTimeSeries.length > 0) {
+      const seriesLength = firstTimeSeries.length;
+
+      // 1. Verify tick length and structure across all runs
+      for (const run of orderedRuns) {
+        if (!run.timeSeries || run.timeSeries.length !== seriesLength) {
+          throw new AggregationError(
+            'INCOMPATIBLE_TIMESERIES',
+            `Inkompatible Zeitreihen-Strukturen oder unterschiedliche Tick-Längen unter den Läufen.`
+          );
+        }
+      }
+
+      // 2. Verify tick-synchronous alignment
+      for (let i = 0; i < seriesLength; i++) {
+        const expectedTick = firstTimeSeries[i].tick;
+        for (const run of orderedRuns) {
+          if (run.timeSeries![i].tick !== expectedTick) {
+            throw new AggregationError(
+              'INCOMPATIBLE_TIMESERIES',
+              `Tick-Ausrichtung fehlgeschlagen: Inkompatibler Tick bei Index ${i} (${run.timeSeries![i].tick} vs ${expectedTick}).`
+            );
+          }
+        }
+      }
+
+      // 3. Compute per-tick MetricStats for arr, mrr, customers, wonDeals
+      aggregatedTimeSeries = [];
+      for (let i = 0; i < seriesLength; i++) {
+        const refPoint = firstTimeSeries[i];
+        const tickArr = orderedRuns.map((r) => r.timeSeries![i].metrics.arr);
+        const tickMrr = orderedRuns.map((r) => r.timeSeries![i].metrics.mrr);
+        const tickCustomers = orderedRuns.map((r) => r.timeSeries![i].metrics.customers);
+        const tickWonDeals = orderedRuns.map((r) => r.timeSeries![i].metrics.wonDeals);
+
+        aggregatedTimeSeries.push({
+          tick: refPoint.tick,
+          dayIndex: refPoint.dayIndex,
+          simulatedDate: refPoint.simulatedDate,
+          metrics: {
+            arr: MonteCarloAggregator.calculateStats(tickArr),
+            mrr: MonteCarloAggregator.calculateStats(tickMrr),
+            customers: MonteCarloAggregator.calculateStats(tickCustomers),
+            wonDeals: MonteCarloAggregator.calculateStats(tickWonDeals),
+          },
+        });
+      }
+    }
+
     const metrics: AggregatedMetrics = {
       arr: MonteCarloAggregator.calculateStats(arrValues),
       mrr: MonteCarloAggregator.calculateStats(mrrValues),
       customers: MonteCarloAggregator.calculateStats(customerValues),
       wonDeals: MonteCarloAggregator.calculateStats(dealValues),
+      timeSeries: aggregatedTimeSeries,
     };
 
     return {

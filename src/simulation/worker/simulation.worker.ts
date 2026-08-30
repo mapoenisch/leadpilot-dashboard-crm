@@ -9,6 +9,7 @@ import {
   WorkerState,
 } from '../../types/workerMessages';
 import { RunManifest } from '../../types/scenario';
+import { TimeSeriesPoint } from '../../types/aggregation';
 import {
   SimulationActivity,
   SimulationDeal,
@@ -38,6 +39,7 @@ class SimulationWorkerRunner {
   private deals: SimulationDeal[] = [];
   private activities: SimulationActivity[] = [];
   private events: SimulationEvent[] = [];
+  private timeSeries: TimeSeriesPoint[] = [];
 
   constructor() {
     this.setupMessageListener();
@@ -116,6 +118,8 @@ class SimulationWorkerRunner {
     this.deals = [];
     this.activities = [];
     this.events = [];
+    this.timeSeries = [];
+    (this as any).queueEntries = [];
 
     const initialMetrics = SimulationEventRules.recalculateMetrics([], [], []);
     const simulatedDate = SimulationClock.formatSimulatedDate(0);
@@ -137,6 +141,18 @@ class SimulationWorkerRunner {
           totalDealsWon: 0,
           currentARR: initialMetrics.liveARR,
         };
+
+    this.timeSeries.push({
+      tick: 0,
+      dayIndex: 0,
+      simulatedDate,
+      metrics: {
+        arr: initialMetrics.liveARR,
+        mrr: initialMetrics.liveMRR,
+        customers: initialMetrics.liveCustomers,
+        wonDeals: initialMetrics.liveWonDeals,
+      },
+    });
 
     this.state = 'RUNNING';
 
@@ -241,6 +257,7 @@ class SimulationWorkerRunner {
       this.currentTick < this.targetTicks &&
       ticksInBatch < this.batchSize
     ) {
+      const salesRepCount = this.manifest?.parameters?.salesRepCount ?? 2;
       const output = SimulationEngine.executeTick({
         state: this.currentState,
         rng: this.rng,
@@ -248,6 +265,8 @@ class SimulationWorkerRunner {
         opportunities: this.opportunities,
         deals: this.deals,
         activities: this.activities,
+        salesRepCount,
+        queueEntries: (this as any).queueEntries || [],
       });
 
       this.currentState = output.state;
@@ -255,10 +274,25 @@ class SimulationWorkerRunner {
       this.opportunities = output.opportunities;
       this.deals = output.deals;
       this.activities = output.activities;
+      if (output.queueEntries) {
+        (this as any).queueEntries = output.queueEntries;
+      }
 
       for (const evt of output.newEvents) {
         this.events.unshift(evt);
       }
+
+      this.timeSeries.push({
+        tick: this.currentState.tickCount,
+        dayIndex: this.currentState.dayIndex,
+        simulatedDate: this.currentState.simulatedDate,
+        metrics: {
+          arr: this.currentState.metrics?.liveARR ?? 0,
+          mrr: this.currentState.metrics?.liveMRR ?? 0,
+          customers: this.currentState.metrics?.liveCustomers ?? 0,
+          wonDeals: this.currentState.metrics?.liveWonDeals ?? 0,
+        },
+      });
 
       this.currentTick += 1;
       ticksInBatch += 1;
@@ -302,6 +336,7 @@ class SimulationWorkerRunner {
           deals: this.deals,
           activities: this.activities,
           events: this.events,
+          timeSeries: this.timeSeries,
         },
       });
     } else {

@@ -1,3 +1,5 @@
+import { SalesQueueMetrics, SalesQueueProjection } from './salesQueue';
+
 export type SimulationSpeed = 1 | 2 | 5 | 10;
 
 export type LeadStatus = 'New' | 'MQL' | 'SQL' | 'Hot' | 'Won' | 'Lost' | 'Disqualified';
@@ -17,6 +19,7 @@ export interface SimulationMetrics {
   liveMRR: number;
   liveARR: number;
   conversionRate: number; // percentage (0-100)
+  salesQueueMetrics?: SalesQueueMetrics;
 }
 
 export interface SimulationState {
@@ -30,6 +33,7 @@ export interface SimulationState {
   lastTickTimestamp: string;
   simulatedAt?: string;
   metrics?: SimulationMetrics;
+  salesQueueProjection?: SalesQueueProjection;
   // Legacy stub fields for engine.ts compatibility
   totalLeadsGenerated: number;
   totalDealsWon: number;
