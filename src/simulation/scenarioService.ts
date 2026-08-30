@@ -319,6 +319,55 @@ export class ScenarioService {
     const runs = this.repo.getRunsByVersion(scenarioVersionId);
     return MonteCarloAggregator.aggregateRuns(runs);
   }
+
+  /**
+   * Queries all scenarios from repository.
+   */
+  public getScenarios(): Scenario[] {
+    return this.repo.getAllScenarios();
+  }
+
+  /**
+   * Queries a specific scenario by ID.
+   */
+  public getScenario(scenarioId: string): Scenario | undefined {
+    return this.repo.getScenario(scenarioId) || undefined;
+  }
+
+  /**
+   * Queries all versions for a scenario.
+   */
+  public getVersionsForScenario(scenarioId: string): ScenarioVersion[] {
+    return this.repo.getVersionsByScenario(scenarioId);
+  }
+
+  /**
+   * Queries a specific ScenarioVersion by ID.
+   */
+  public getVersion(versionId: string): ScenarioVersion | undefined {
+    return this.repo.getVersion(versionId) || undefined;
+  }
+
+  /**
+   * Queries all runs for a scenario version.
+   */
+  public getRunsForVersion(versionId: string): SimulationRun[] {
+    return this.repo.getRunsByVersion(versionId);
+  }
+
+  /**
+   * Queries all simulation runs.
+   */
+  public getAllRuns(): SimulationRun[] {
+    return this.repo.getAllRuns();
+  }
+
+  /**
+   * Queries a single simulation run by ID.
+   */
+  public getRun(runId: string): SimulationRun | undefined {
+    return this.repo.getRun(runId) || undefined;
+  }
 }
 
 export const scenarioService: ScenarioService = ScenarioService.getInstance();

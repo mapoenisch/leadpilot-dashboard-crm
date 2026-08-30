@@ -1,0 +1,121 @@
+import React, { useState } from 'react';
+import { useSimulation } from '../../../context/SimulationContext';
+import { Modal } from '../../../components/ui/Modal';
+import { Button } from '../../../components/ui/Button';
+import { Alert } from '../../../components/ui/Alert';
+
+interface RunActionModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const RunActionModal: React.FC<RunActionModalProps> = ({ isOpen, onClose }) => {
+  const { activeVersion, runVersion, reRun, runs, reproduce } = useSimulation();
+  const [selectedRunId, setSelectedRunId] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleStartRun = () => {
+    if (!activeVersion) return;
+    try {
+      runVersion(activeVersion.id);
+      onClose();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Fehler beim Starten des Runs.');
+    }
+  };
+
+  const handleReRun = () => {
+    if (!activeVersion) return;
+    try {
+      reRun(activeVersion.id);
+      onClose();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Fehler beim Ausführen von Re-Run.');
+    }
+  };
+
+  const handleReproduce = () => {
+    if (!selectedRunId) {
+      setErrorMsg('Bitte wählen Sie einen Run zum Reproduzieren aus.');
+      return;
+    }
+    try {
+      reproduce(selectedRunId);
+      onClose();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Fehler beim Reproduzieren des Runs.');
+    }
+  };
+
+  return (
+    <Modal open={isOpen} onClose={onClose} title="SimulationRun Steuerung">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', minWidth: '480px' }}>
+        {errorMsg && (
+          <Alert variant="error" title="Fehler bei Run-Ausführung">
+            {errorMsg}
+          </Alert>
+        )}
+
+        <div style={{ fontSize: '13px', color: 'var(--color-text)' }}>
+          Aktive Version: <strong>{activeVersion ? `v${activeVersion.versionNumber} (${activeVersion.id})` : 'Keine'}</strong>
+        </div>
+
+        {/* Action 1: Standard Run */}
+        <div style={{ padding: '12px', background: 'var(--color-bg-deep)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border-soft)' }}>
+          <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--color-text)' }}>Run Ausführen (Preflight-Prüfung)</div>
+          <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', margin: '4px 0 10px 0' }}>
+            Führt einen neuen Simulationslauf für die aktive Version aus. Vorab wird die Preflight-Validierung durchgeführt.
+          </p>
+          <Button variant="primary" onClick={handleStartRun}>
+            Neuen Run Starten
+          </Button>
+        </div>
+
+        {/* Action 2: Re-Run (New Seed) */}
+        <div style={{ padding: '12px', background: 'var(--color-bg-deep)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border-soft)' }}>
+          <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--color-primary)' }}>Re-Run (Erneut ausführen - Neuer Seed)</div>
+          <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', margin: '4px 0 10px 0' }}>
+            Generiert einen neuen Zufalls-Seed für dieselbe Szenarioversion. Unveränderliches neues RunManifest wird erzeugt.
+          </p>
+          <Button variant="secondary" onClick={handleReRun}>
+            Re-Run Ausführen
+          </Button>
+        </div>
+
+        {/* Action 3: Reproduce (Same Seed & Manifest) */}
+        <div style={{ padding: '12px', background: 'var(--color-bg-deep)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border-soft)' }}>
+          <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--color-accent)' }}>Reproduce (Exakt Reproduzieren - Identischer Seed)</div>
+          <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', margin: '4px 0 10px 0' }}>
+            Nutzt exakt den ursprünglichen Seed und das ursprüngliche Manifest eines bisherigen Runs zur 100% deterministischen Wiederholung.
+          </p>
+
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <select
+              value={selectedRunId}
+              onChange={(e) => setSelectedRunId(e.target.value)}
+              style={{
+                flex: 1,
+                padding: '6px 10px',
+                borderRadius: '4px',
+                background: 'var(--color-surface)',
+                color: '#fff',
+                border: '1px solid var(--color-border)',
+                fontSize: '12.5px',
+              }}
+            >
+              <option value="">-- Run Auswählen --</option>
+              {runs.map((r) => (
+                <option key={r.runId} value={r.runId}>
+                  {r.runId} (Seed: {r.seed})
+                </option>
+              ))}
+            </select>
+            <Button variant="secondary" onClick={handleReproduce}>
+              Reproduzieren
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+};

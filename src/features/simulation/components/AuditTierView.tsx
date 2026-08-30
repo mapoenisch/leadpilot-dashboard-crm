@@ -1,0 +1,218 @@
+import React, { useState } from 'react';
+import { useSimulation } from '../../../context/SimulationContext';
+import { Card } from '../../../components/ui/Card';
+import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
+import { Icon } from '../../../components/ui/Icon';
+import { Modal } from '../../../components/ui/Modal';
+import { SimulationRun } from '../../../types/scenario';
+import { SnapshotIntegrityService } from '../../../simulation/snapshotIntegrityService';
+
+export const AuditTierView: React.FC = () => {
+  const { runs, reRun, reproduce } = useSimulation();
+  const [selectedRun, setSelectedRun] = useState<SimulationRun | null>(null);
+  const [activeModalTab, setActiveModalTab] = useState<'manifest' | 'snapshot'>('manifest');
+
+  const getStatusBadgeVariant = (status: string): 'cyan' | 'mint' | 'orange' | 'neutral' => {
+    switch (status) {
+      case 'COMPLETED':
+        return 'cyan';
+      case 'RUNNING':
+        return 'mint';
+      case 'CANCELLED':
+        return 'orange';
+      case 'FAILED':
+      default:
+        return 'neutral';
+    }
+  };
+
+  const handleInspectRun = (run: SimulationRun) => {
+    setSelectedRun(run);
+    setActiveModalTab('manifest');
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+      {/* Header Banner */}
+      <Card padding="var(--space-4)">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <h3 style={{ margin: 0, fontSize: '18px', color: 'var(--color-text)' }}>
+              Technik & Audit-Ebene: Technische Run-Historie
+            </h3>
+            <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--color-text-muted)' }}>
+              Vollständige technische Liste aller durchgeführten Simulationsläufe (`SimulationRun`), Seeds, Manifeste, Snapshots und Status.
+            </p>
+          </div>
+          <Badge variant="neutral">Gesamtläufe: {runs.length}</Badge>
+        </div>
+      </Card>
+
+      {/* Technical Run Table */}
+      <Card padding="var(--space-5)">
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: '2px solid var(--color-border)', color: 'var(--color-text)' }}>
+                <th style={{ padding: '12px' }}>Run-ID</th>
+                <th style={{ padding: '12px' }}>Szenario / Version</th>
+                <th style={{ padding: '12px' }}>Seed</th>
+                <th style={{ padding: '12px' }}>Status</th>
+                <th style={{ padding: '12px' }}>Ergebnis ARR</th>
+                <th style={{ padding: '12px' }}>Erstellt am</th>
+                <th style={{ padding: '12px', textAlign: 'right' }}>Aktionen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {runs.map((run) => {
+                const finalArr = run.finalMetrics?.liveARR || run.finalState?.metrics?.liveARR || 0;
+                return (
+                  <tr key={run.runId} style={{ borderBottom: '1px solid var(--color-border-soft)' }}>
+                    <td style={{ padding: '12px', fontFamily: 'monospace', fontWeight: 600, color: 'var(--color-primary)' }}>
+                      {run.runId}
+                    </td>
+                    <td style={{ padding: '12px', color: 'var(--color-text)' }}>
+                      <div>{run.scenarioId}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>{run.scenarioVersionId}</div>
+                    </td>
+                    <td style={{ padding: '12px', fontFamily: 'monospace', color: 'var(--color-text-muted)' }}>
+                      {run.seed}
+                    </td>
+                    <td style={{ padding: '12px' }}>
+                      <Badge variant={getStatusBadgeVariant(run.status)}>{run.status}</Badge>
+                    </td>
+                    <td style={{ padding: '12px', fontWeight: 700, color: 'var(--color-accent)' }}>
+                      {finalArr > 0 ? `${finalArr.toLocaleString('de-DE')} €` : '—'}
+                    </td>
+                    <td style={{ padding: '12px', color: 'var(--color-text-muted)', fontSize: '11.5px' }}>
+                      {run.startedAt ? new Date(run.startedAt).toLocaleTimeString('de-DE') : '—'}
+                    </td>
+                    <td style={{ padding: '12px', textAlign: 'right' }}>
+                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                        <Button size="sm" variant="secondary" onClick={() => handleInspectRun(run)}>
+                          Audit
+                        </Button>
+                        <Button size="sm" variant="secondary" onClick={() => reRun(run.scenarioVersionId)}>
+                          Re-Run
+                        </Button>
+                        <Button size="sm" variant="secondary" onClick={() => reproduce(run.runId)}>
+                          Reproduce
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Technical Audit & Manifest Modal */}
+      {selectedRun && (
+        <Modal
+          open={Boolean(selectedRun)}
+          onClose={() => setSelectedRun(null)}
+          title={`Audit-Details: ${selectedRun.runId}`}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', minWidth: '450px' }}>
+            {/* Modal Tabs */}
+            <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--color-border)' }}>
+              <button
+                onClick={() => setActiveModalTab('manifest')}
+                style={{
+                  background: activeModalTab === 'manifest' ? 'var(--color-primary-soft)' : 'transparent',
+                  color: activeModalTab === 'manifest' ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                  border: 'none',
+                  padding: '8px 14px',
+                  fontWeight: 600,
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
+                }}
+              >
+                RunManifest & Parameter
+              </button>
+              <button
+                onClick={() => setActiveModalTab('snapshot')}
+                style={{
+                  background: activeModalTab === 'snapshot' ? 'var(--color-primary-soft)' : 'transparent',
+                  color: activeModalTab === 'snapshot' ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                  border: 'none',
+                  padding: '8px 14px',
+                  fontWeight: 600,
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
+                }}
+              >
+                Snapshot Integrität & State
+              </button>
+            </div>
+
+            {/* TAB 1: RunManifest Details */}
+            {activeModalTab === 'manifest' && (
+              <div style={{ fontSize: '12.5px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--color-text-muted)' }}>Seed:</span>
+                  <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{selectedRun.manifest.seed}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--color-text-muted)' }}>Model Version:</span>
+                  <span>{selectedRun.manifest.modelVersion}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--color-text-muted)' }}>Schema Version:</span>
+                  <span>{selectedRun.manifest.schemaVersion}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--color-text-muted)' }}>Baseline Version:</span>
+                  <span>{selectedRun.manifest.baselineVersion}</span>
+                </div>
+                <div style={{ marginTop: '8px' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--color-text)', marginBottom: '4px' }}>Eingefrorene Run-Parameter:</div>
+                  <pre
+                    style={{
+                      background: 'var(--color-bg-deep)',
+                      padding: '10px',
+                      borderRadius: 'var(--radius-sm)',
+                      overflowX: 'auto',
+                      fontSize: '11px',
+                      color: 'var(--color-primary)',
+                    }}
+                  >
+                    {JSON.stringify(selectedRun.manifest.parameters, null, 2)}
+                  </pre>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: Snapshot Integrity Details */}
+            {activeModalTab === 'snapshot' && (
+              <div style={{ fontSize: '12.5px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ background: 'var(--color-bg-deep)', padding: '10px', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--color-text)' }}>Finaler State Status:</div>
+                  <div style={{ color: 'var(--color-text-muted)', marginTop: '4px' }}>
+                    Tick-Anzahl: {selectedRun.finalState?.tickCount ?? 0} | Simulationstag: {selectedRun.finalState?.dayIndex ?? 0}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px' }}>
+                  <span style={{ color: 'var(--color-text-muted)' }}>RNG Endzustand:</span>
+                  <span style={{ fontFamily: 'monospace' }}>{selectedRun.rngState}</span>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                  <Button size="sm" variant="primary" onClick={() => reproduce(selectedRun.runId)}>
+                    Diesen Run exakt Reproduzieren
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+};

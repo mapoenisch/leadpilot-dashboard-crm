@@ -26,6 +26,7 @@ export interface IScenarioRepository {
   saveVersion(version: ScenarioVersion): void;
 
   getRun(runId: string): SimulationRun | null;
+  getAllRuns(): SimulationRun[];
   getRunsByScenario(scenarioId: string): SimulationRun[];
   getRunsByVersion(versionId: string): SimulationRun[];
   saveRun(run: SimulationRun): void;
@@ -123,6 +124,10 @@ export class ScenarioRepository implements IScenarioRepository {
   public getRun(runId: string): SimulationRun | null {
     const item = this.runs.get(runId);
     return item ? JSON.parse(JSON.stringify(item)) : null;
+  }
+
+  public getAllRuns(): SimulationRun[] {
+    return Array.from(this.runs.values()).map((r) => JSON.parse(JSON.stringify(r)));
   }
 
   public getRunsByScenario(scenarioId: string): SimulationRun[] {
