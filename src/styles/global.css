@@ -1,0 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Colors Base */
+  --black: #061613;
+  --charcoal: #0B211F;
+  --surface: #123330;
+  --border-gray: #2A4A43;
+  --white: #FFFFFF;
+  --gray-muted: #A7B0BA;
+  --cyan: #00D9C6;
+  --cyan-light: #7CEFE6;
+  --cyan-a12: rgba(0, 217, 198, 0.12);
+  --orange: #FF7A3D;
+  --orange-light: #FF9A66;
+  --orange-a14: rgba(255, 122, 61, 0.14);
+  --orange-soft: #FFD1B8;
+  --coral-red: #FF5A5F;
+  --coral-red-a14: rgba(255, 90, 95, 0.14);
+  --mint-green: #3DDC97;
+  --mint-green-a14: rgba(61, 220, 151, 0.14);
+
+  /* Semantic Colors */
+  --color-bg: var(--charcoal);
+  --color-bg-deep: var(--black);
+  --color-surface: var(--surface);
+  --color-surface-raised: #1A3F38;
+  --color-border: var(--border-gray);
+  --color-border-soft: rgba(42, 74, 67, 0.5);
+
+  --color-text: var(--white);
+  --color-text-muted: var(--gray-muted);
+  --color-text-inverse: var(--charcoal);
+
+  --color-primary: var(--cyan);
+  --color-primary-hover: var(--cyan-light);
+  --color-primary-soft: var(--cyan-a12);
+  --color-accent: var(--orange);
+  --color-accent-hover: var(--orange-light);
+  --color-accent-soft: var(--orange-a14);
+  --color-accent-soft-fill: var(--orange-soft);
+
+  --color-success: var(--mint-green);
+  --color-success-soft: var(--mint-green-a14);
+  --color-error: var(--coral-red);
+  --color-error-soft: var(--coral-red-a14);
+  --color-warning: var(--orange);
+  --color-warning-soft: var(--orange-a14);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
+  --space-12: 96px;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, .35);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, .5);
+  --shadow-glow-cyan: 0 0 24px rgba(0, 217, 198, .35);
+  --shadow-glow-cyan-strong: 0 0 40px rgba(0, 217, 198, .45);
+  --shadow-glow-orange: 0 0 20px rgba(255, 122, 61, .3);
+  --focus-ring: 0 0 0 3px var(--cyan-a12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-sm);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* Animations */
+@keyframes pulse-cyan {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 217, 198, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(0, 217, 198, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 217, 198, 0);
+  }
+}
+
+.pulse-live {
+  animation: pulse-cyan 2s infinite;
+}

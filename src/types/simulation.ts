@@ -1,0 +1,113 @@
+export type SimulationSpeed = 1 | 2 | 5 | 10;
+
+export type LeadStatus = 'New' | 'MQL' | 'SQL' | 'Hot' | 'Won' | 'Lost' | 'Disqualified';
+
+export type OpportunityStage = 'Discovery' | 'Proposal' | 'Negotiation' | 'Closed Won' | 'Closed Lost';
+
+export interface SimulationMetrics {
+  liveLeads: number;
+  liveMQLs: number;
+  liveSQLs: number;
+  liveHotLeads: number;
+  liveOpportunities: number;
+  livePipelineValue: number;
+  liveWonDeals: number;
+  liveLostDeals: number;
+  liveCustomers: number;
+  liveMRR: number;
+  liveARR: number;
+  conversionRate: number; // percentage (0-100)
+}
+
+export interface SimulationState {
+  isRunning: boolean;
+  tickCount: number;
+  dayIndex: number;
+  simulatedDate: string;
+  seed: number;
+  speed: SimulationSpeed;
+  intervalMs: number; // base 12000ms (12s)
+  lastTickTimestamp: string;
+  simulatedAt?: string;
+  metrics?: SimulationMetrics;
+  // Legacy stub fields for engine.ts compatibility
+  totalLeadsGenerated: number;
+  totalDealsWon: number;
+  currentARR: number;
+}
+
+export interface SimulationLead {
+  id: string;
+  contactName: string;
+  companyName: string;
+  email: string;
+  industry: string;
+  city: string;
+  status: LeadStatus;
+  score: number;
+  source: string;
+  estimatedValue: number;
+  owner: string;
+  createdAtTick: number;
+  lastUpdatedTick: number;
+}
+
+export interface SimulationOpportunity {
+  id: string;
+  leadId: string;
+  title: string;
+  companyName: string;
+  stage: OpportunityStage;
+  value: number;
+  probability: number;
+  createdTick: number;
+}
+
+export interface SimulationDeal {
+  id: string;
+  companyName: string;
+  contactName: string;
+  dealName: string;
+  amount: number;
+  mrr: number;
+  arr: number;
+  packageName: string;
+  wonAtTick: number;
+  closeDate: string;
+}
+
+export interface SimulationActivity {
+  id: string;
+  tick: number;
+  type: 'Inbound Ingestion' | 'Scoring Update' | 'Qualification' | 'Meeting Booked' | 'Proposal Sent' | 'Deal Closed Won' | 'Deal Closed Lost';
+  description: string;
+  entityName: string;
+  timestamp: string;
+}
+
+export type SimulationEventType = 
+  | 'NEW_LEAD' 
+  | 'QUALIFIED_MQL' 
+  | 'QUALIFIED_SQL' 
+  | 'QUALIFIED_HOT' 
+  | 'OPPORTUNITY_CREATED' 
+  | 'DEAL_WON' 
+  | 'DEAL_LOST' 
+  | 'STATUS_CHANGE'
+  | 'AI_INSIGHT'
+  | 'ACTIVITY_LOGGED' 
+  | 'SYSTEM_INFO';
+
+export interface SimulationEvent {
+  id: string;
+  tick: number;
+  dayIndex: number;
+  simulatedDate: string;
+  type: SimulationEventType;
+  title: string;
+  details: string;
+  affectedLead?: SimulationLead;
+  affectedOpportunity?: SimulationOpportunity;
+  affectedDeal?: SimulationDeal;
+  timestamp: string;
+}

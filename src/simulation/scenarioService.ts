@@ -1,0 +1,324 @@
+import { DeterministicRNG } from './prng';
+import { SimulationEngine, TickInput, TickOutput } from './engine';
+import { SimulationClock, SimulationEventRules } from './eventRules';
+import { parameterRegistry } from './parameterRegistry';
+import { PreflightValidator } from './preflightValidator';
+import {
+  DEFAULT_BASE_2026_PARAMETERS,
+  DEFAULT_BASE_2026_SCENARIO_ID,
+  DEFAULT_BASE_2026_VERSION_ID,
+  ScenarioRepository,
+  scenarioRepository,
+} from './scenarioRepository';
+import { MonteCarloAggregator } from './monteCarloAggregator';
+import { ScenarioAggregationResult } from '../types/aggregation';
+import {
+  RunManifest,
+  Scenario,
+  ScenarioError,
+  ScenarioParameters,
+  ScenarioVersion,
+  SimulationRun,
+} from '../types/scenario';
+import {
+  SimulationActivity,
+  SimulationDeal,
+  SimulationEvent,
+  SimulationLead,
+  SimulationOpportunity,
+  SimulationState,
+} from '../types/simulation';
+
+export interface RunExecutionResult {
+  run: SimulationRun;
+  state: SimulationState;
+  leads: SimulationLead[];
+  opportunities: SimulationOpportunity[];
+  deals: SimulationDeal[];
+  activities: SimulationActivity[];
+  events: SimulationEvent[];
+}
+
+export class ScenarioService {
+  private static instance: ScenarioService;
+  private repo: ScenarioRepository;
+
+  private constructor(repo = ScenarioRepository.getInstance()) {
+    this.repo = repo;
+  }
+
+  public static getInstance(): ScenarioService {
+    if (!ScenarioService.instance) {
+      ScenarioService.instance = new ScenarioService();
+    }
+    return ScenarioService.instance;
+  }
+
+  /**
+   * Creates a new Scenario along with its initial ScenarioVersion (v1).
+   * Validates parameters against ParameterRegistry before creation.
+   */
+  public createScenario(
+    name: string,
+    description?: string,
+    parameters?: Partial<ScenarioParameters>,
+    parentScenarioId?: string
+  ): { scenario: Scenario; version: ScenarioVersion } {
+    const randomSeed = Math.floor(Math.random() * 899999) + 100000;
+    const scenarioId = `scen-${randomSeed}`;
+    const versionId = `ver-${scenarioId}-v1`;
+    const nowIso = new Date().toISOString();
+
+    const mergedParams: ScenarioParameters = {
+      ...DEFAULT_BASE_2026_PARAMETERS,
+      ...parameters,
+    };
+
+    const validation = parameterRegistry.validateAllParameters(mergedParams);
+    if (!validation.valid) {
+      throw new ScenarioError('VALIDATION_ERROR', `Parameter-Validierung fehlgeschlagen: ${validation.errors.join('; ')}`);
+    }
+
+    const version: ScenarioVersion = {
+      id: versionId,
+      scenarioId,
+      versionNumber: 1,
+      parameters: Object.freeze(JSON.parse(JSON.stringify(validation.normalizedParams))),
+      createdAt: nowIso,
+      description: description || 'Initialversion v1',
+    };
+
+    const scenario: Scenario = {
+      id: scenarioId,
+      name,
+      description,
+      status: 'ACTIVE',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      currentVersionId: versionId,
+      isProtected: false,
+      parentScenarioId,
+    };
+
+    this.repo.saveVersion(version);
+    this.repo.saveScenario(scenario);
+
+    return { scenario, version };
+  }
+
+  /**
+   * Creates a new immutable ScenarioVersion (e.g. v2) for an existing scenario.
+   * Past versions remain 100% immutable.
+   */
+  public createScenarioVersion(
+    scenarioId: string,
+    parameters: Partial<ScenarioParameters>,
+    description?: string
+  ): ScenarioVersion {
+    const scenario = this.repo.getScenario(scenarioId);
+    if (!scenario) {
+      throw new ScenarioError('NOT_FOUND', `Szenario "${scenarioId}" wurde nicht gefunden.`);
+    }
+
+    const existingVersions = this.repo.getVersionsByScenario(scenarioId);
+    const nextVersionNum = existingVersions.length + 1;
+    const versionId = `ver-${scenarioId}-v${nextVersionNum}`;
+    const nowIso = new Date().toISOString();
+
+    const latestVersion = existingVersions[existingVersions.length - 1];
+    const baseParams = latestVersion ? latestVersion.parameters : DEFAULT_BASE_2026_PARAMETERS;
+    const mergedParams: ScenarioParameters = {
+      ...baseParams,
+      ...parameters,
+    };
+
+    const validation = parameterRegistry.validateAllParameters(mergedParams);
+    if (!validation.valid) {
+      throw new ScenarioError('VALIDATION_ERROR', `Parameter-Validierung fehlgeschlagen: ${validation.errors.join('; ')}`);
+    }
+
+    const newVersion: ScenarioVersion = {
+      id: versionId,
+      scenarioId,
+      versionNumber: nextVersionNum,
+      parameters: Object.freeze(JSON.parse(JSON.stringify(validation.normalizedParams))),
+      createdAt: nowIso,
+      description: description || `Version v${nextVersionNum}`,
+    };
+
+    this.repo.saveVersion(newVersion);
+
+    scenario.currentVersionId = versionId;
+    scenario.updatedAt = nowIso;
+    this.repo.saveScenario(scenario);
+
+    return newVersion;
+  }
+
+  /**
+   * Executes a SimulationRun for a given ScenarioVersion using strictly SimulationEngine.executeTick().
+   * Runs Preflight Validation before execution and blocks if preflight fails.
+   */
+  public runScenarioVersion(
+    versionId: string,
+    seedOverride?: number,
+    targetTicks = 50
+  ): RunExecutionResult {
+    const version = this.repo.getVersion(versionId);
+    if (!version) {
+      throw new ScenarioError('NOT_FOUND', `Szenarioversion "${versionId}" wurde nicht gefunden.`);
+    }
+
+    const seed = seedOverride ?? Math.floor(Math.random() * 899999) + 100000;
+
+    // Run side-effect-free Preflight Validation
+    const preflight = PreflightValidator.validateRun(versionId, seed, this.repo, parameterRegistry);
+    if (!preflight.valid) {
+      const errorMsg = preflight.errors.map((e) => e.message).join('; ');
+      // Check if max runs limit was exceeded to preserve ScenarioError code
+      const isMaxRuns = preflight.errors.some((e) => e.code === 'MAX_RUNS_EXCEEDED');
+      throw new ScenarioError(isMaxRuns ? 'MAX_RUNS_EXCEEDED' : 'VALIDATION_ERROR', `Preflight-Validierung fehlgeschlagen: ${errorMsg}`);
+    }
+
+    const rng = new DeterministicRNG(seed);
+    const initialRngState = rng.getState();
+    const runId = `run-s${seed}-v${version.versionNumber}-${Math.floor(Math.random() * 1000)}`;
+    const nowIso = new Date().toISOString();
+
+    // 1. Create immutable RunManifest
+    const manifest: RunManifest = Object.freeze({
+      runId,
+      scenarioId: version.scenarioId,
+      scenarioVersionId: version.id,
+      seed,
+      initialRngState,
+      modelVersion: '1.0.0-v1',
+      schemaVersion: '1.0.0',
+      baselineVersion: 'Faktenblatt_v1.1',
+      createdAt: nowIso,
+      simulationStartDate: '01.01.2026',
+      targetTicks,
+      parameters: Object.freeze(JSON.parse(JSON.stringify(version.parameters))),
+    });
+
+    // 2. Prepare initial state & domain collections
+    const initialMetrics = SimulationEventRules.recalculateMetrics([], [], []);
+    const simulatedDate = SimulationClock.formatSimulatedDate(0);
+    
+    let currentState: SimulationState = {
+      isRunning: true,
+      tickCount: 0,
+      dayIndex: 0,
+      simulatedDate,
+      seed,
+      speed: 1,
+      intervalMs: 12000,
+      lastTickTimestamp: `${simulatedDate} (Tick #0)`,
+      simulatedAt: simulatedDate,
+      metrics: initialMetrics,
+      totalLeadsGenerated: 0,
+      totalDealsWon: 0,
+      currentARR: initialMetrics.liveARR,
+    };
+
+    let leads: SimulationLead[] = [];
+    let opportunities: SimulationOpportunity[] = [];
+    let deals: SimulationDeal[] = [];
+    let activities: SimulationActivity[] = [];
+    let events: SimulationEvent[] = [];
+
+    // 3. Execute ticks using strictly SimulationEngine.executeTick()
+    for (let i = 0; i < targetTicks; i++) {
+      const output: TickOutput = SimulationEngine.executeTick({
+        state: currentState,
+        rng,
+        leads,
+        opportunities,
+        deals,
+        activities,
+      });
+
+      currentState = output.state;
+      leads = output.leads;
+      opportunities = output.opportunities;
+      deals = output.deals;
+      activities = output.activities;
+
+      for (const evt of output.newEvents) {
+        events.unshift(evt);
+      }
+    }
+
+    currentState.isRunning = false;
+    const completedAtIso = new Date().toISOString();
+
+    // 4. Construct SimulationRun object
+    const run: SimulationRun = {
+      runId,
+      scenarioId: version.scenarioId,
+      scenarioVersionId: version.id,
+      seed,
+      rngState: rng.getState(),
+      modelVersion: manifest.modelVersion,
+      schemaVersion: manifest.schemaVersion,
+      baselineVersion: manifest.baselineVersion,
+      status: 'COMPLETED',
+      startedAt: nowIso,
+      completedAt: completedAtIso,
+      manifest,
+      finalState: Object.freeze(JSON.parse(JSON.stringify(currentState))),
+      finalMetrics: currentState.metrics ? Object.freeze(JSON.parse(JSON.stringify(currentState.metrics))) : undefined,
+    };
+
+    // Save run to repository
+    this.repo.saveRun(run);
+
+    return {
+      run,
+      state: currentState,
+      leads,
+      opportunities,
+      deals,
+      activities,
+      events,
+    };
+  }
+
+  /**
+   * Re-Run protocol ("Erneut ausführen")
+   */
+  public reRun(versionId: string, targetTicks = 50): RunExecutionResult {
+    const newSeed = Math.floor(Math.random() * 899999) + 100000;
+    return this.runScenarioVersion(versionId, newSeed, targetTicks);
+  }
+
+  /**
+   * Reproduce protocol ("Reproduzieren")
+   */
+  public reproduce(existingRunId: string, targetTicks = 50): RunExecutionResult {
+    const existingRun = this.repo.getRun(existingRunId);
+    if (!existingRun) {
+      throw new ScenarioError('NOT_FOUND', `Ergebnislauf "${existingRunId}" wurde nicht gefunden.`);
+    }
+
+    const { seed, scenarioVersionId } = existingRun.manifest;
+    return this.runScenarioVersion(scenarioVersionId, seed, targetTicks);
+  }
+
+  /**
+   * Deletes a scenario if it is not protected.
+   */
+  public deleteScenario(scenarioId: string): void {
+    this.repo.deleteScenario(scenarioId);
+  }
+
+  /**
+   * Aggregates completed runs for a specific scenario version using MonteCarloAggregator.
+   */
+  public getScenarioAggregation(scenarioVersionId: string): ScenarioAggregationResult {
+    const runs = this.repo.getRunsByVersion(scenarioVersionId);
+    return MonteCarloAggregator.aggregateRuns(runs);
+  }
+}
+
+export const scenarioService: ScenarioService = ScenarioService.getInstance();
