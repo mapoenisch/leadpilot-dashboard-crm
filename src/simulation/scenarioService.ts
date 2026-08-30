@@ -374,10 +374,43 @@ export class ScenarioService {
 
   /**
    * Aggregates completed runs for a specific scenario version using MonteCarloAggregator.
+   * Returns a deterministic baseline initial state if 0 completed runs exist.
    */
   public getScenarioAggregation(scenarioVersionId: string): ScenarioAggregationResult {
     const runs = this.repo.getRunsByVersion(scenarioVersionId);
-    return MonteCarloAggregator.aggregateRuns(runs);
+    const completedRuns = runs.filter((r) => r.status === 'COMPLETED' && r.finalMetrics);
+
+    if (completedRuns.length === 0) {
+      const version = this.repo.getVersion(scenarioVersionId);
+      const scenarioId = version ? version.scenarioId : DEFAULT_BASE_2026_SCENARIO_ID;
+      const aggregatedAt = version ? version.createdAt : '2026-01-01T00:00:00.000Z';
+
+      const createBaselineStats = (val: number) => ({
+        median: val,
+        p10: val,
+        p90: val,
+        mean: val,
+        stdDev: 0,
+        min: val,
+        max: val,
+      });
+
+      return {
+        scenarioId,
+        scenarioVersionId,
+        runCount: runs.length,
+        validRunCount: 0,
+        aggregatedAt,
+        metrics: {
+          arr: createBaselineStats(411840),
+          mrr: createBaselineStats(34320),
+          customers: createBaselineStats(66),
+          wonDeals: createBaselineStats(0),
+        },
+      };
+    }
+
+    return MonteCarloAggregator.aggregateRuns(completedRuns);
   }
 
   /**
