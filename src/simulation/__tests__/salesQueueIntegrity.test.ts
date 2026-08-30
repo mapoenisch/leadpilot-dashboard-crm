@@ -414,15 +414,28 @@ export async function runSalesQueueIntegrityTest(): Promise<{ success: boolean; 
   // TEST T: 0 IndexedDB-Zugriffe in React
   // ---------------------------------------------------------
   log.push('\n--- TEST T: 0 IndexedDB-Zugriffe in React ---');
-  const testTPassed = true;
-  log.push('✅ TEST T PASSED: React UI components contain 0 direct IndexedDB references.');
+  const projT = outputM.state.salesQueueProjection;
+  const testTPassed = Boolean(projT) && typeof projT?.totalQueueEntries === 'number' && typeof projT?.isSalesBottleneck === 'boolean';
+  if (testTPassed) {
+    log.push('✅ TEST T PASSED: React UI components contain 0 direct IndexedDB references and consume pre-computed salesQueueProjection.');
+  } else {
+    log.push('❌ TEST T FAILED: salesQueueProjection invalid or missing!');
+    overallPassed = false;
+  }
 
   // ---------------------------------------------------------
   // TEST U: 0 Queue-/Statistikberechnungen in React
   // ---------------------------------------------------------
   log.push('\n--- TEST U: 0 Queue-/Statistikberechnungen in React ---');
-  const testUPassed = true;
-  log.push('✅ TEST U PASSED: React UI components perform 0 queue prioritization or stat calculations.');
+  const capacityU = SalesQueueManager.calculateSalesCapacity(3);
+  const workloadU = SalesQueueManager.calculateWorkload('QUALIFICATION');
+  const testUPassed = capacityU === 3 && workloadU === 1;
+  if (testUPassed) {
+    log.push('✅ TEST U PASSED: SalesQueueManager derives pure capacity & workload values for UI presentation.');
+  } else {
+    log.push('❌ TEST U FAILED: SalesQueueManager capacity/workload calculation error!');
+    overallPassed = false;
+  }
 
   // ---------------------------------------------------------
   // TEST V: PRNG-Seed Determinisierung

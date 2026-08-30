@@ -168,7 +168,7 @@ export class MonteCarloAggregator {
         }
       }
 
-      // 3. Compute per-tick MetricStats for arr, mrr, customers, wonDeals
+      // 3. Compute per-tick MetricStats for arr, mrr, customers, wonDeals, ebitda, netRevenue, netCashFlow, cumulativeCashFlow
       aggregatedTimeSeries = [];
       for (let i = 0; i < seriesLength; i++) {
         const refPoint = firstTimeSeries[i];
@@ -176,6 +176,10 @@ export class MonteCarloAggregator {
         const tickMrr = orderedRuns.map((r) => r.timeSeries![i].metrics.mrr);
         const tickCustomers = orderedRuns.map((r) => r.timeSeries![i].metrics.customers);
         const tickWonDeals = orderedRuns.map((r) => r.timeSeries![i].metrics.wonDeals);
+        const tickEbitda = orderedRuns.map((r) => r.timeSeries![i].metrics.ebitda ?? 0);
+        const tickNetRevenue = orderedRuns.map((r) => r.timeSeries![i].metrics.netRevenue ?? 0);
+        const tickNetCashFlow = orderedRuns.map((r) => r.timeSeries![i].metrics.netCashFlow ?? 0);
+        const tickCumulativeCashFlow = orderedRuns.map((r) => r.timeSeries![i].metrics.cumulativeCashFlow ?? 0);
 
         aggregatedTimeSeries.push({
           tick: refPoint.tick,
@@ -186,16 +190,32 @@ export class MonteCarloAggregator {
             mrr: MonteCarloAggregator.calculateStats(tickMrr),
             customers: MonteCarloAggregator.calculateStats(tickCustomers),
             wonDeals: MonteCarloAggregator.calculateStats(tickWonDeals),
+            ebitda: MonteCarloAggregator.calculateStats(tickEbitda),
+            netRevenue: MonteCarloAggregator.calculateStats(tickNetRevenue),
+            netCashFlow: MonteCarloAggregator.calculateStats(tickNetCashFlow),
+            cumulativeCashFlow: MonteCarloAggregator.calculateStats(tickCumulativeCashFlow),
           },
         });
       }
     }
+
+    const financialMetrics = {
+      grossRevenue: MonteCarloAggregator.calculateStats(orderedRuns.map((r) => r.finalMetrics?.financialMetrics?.grossRevenue ?? 0)),
+      netRevenue: MonteCarloAggregator.calculateStats(orderedRuns.map((r) => r.finalMetrics?.financialMetrics?.netRevenue ?? 0)),
+      ebitda: MonteCarloAggregator.calculateStats(orderedRuns.map((r) => r.finalMetrics?.financialMetrics?.ebitda ?? 0)),
+      operatingMargin: MonteCarloAggregator.calculateStats(orderedRuns.map((r) => r.finalMetrics?.financialMetrics?.operatingMargin ?? 0)),
+      cac: MonteCarloAggregator.calculateStats(orderedRuns.map((r) => r.finalMetrics?.financialMetrics?.cac ?? 0)),
+      netCashFlow: MonteCarloAggregator.calculateStats(orderedRuns.map((r) => r.finalMetrics?.financialMetrics?.netCashFlow ?? 0)),
+      cumulativeCashFlow: MonteCarloAggregator.calculateStats(orderedRuns.map((r) => r.finalMetrics?.financialMetrics?.cumulativeCashFlow ?? 0)),
+      totalOpex: MonteCarloAggregator.calculateStats(orderedRuns.map((r) => r.finalMetrics?.financialMetrics?.totalOpex ?? 0)),
+    };
 
     const metrics: AggregatedMetrics = {
       arr: MonteCarloAggregator.calculateStats(arrValues),
       mrr: MonteCarloAggregator.calculateStats(mrrValues),
       customers: MonteCarloAggregator.calculateStats(customerValues),
       wonDeals: MonteCarloAggregator.calculateStats(dealValues),
+      financialMetrics,
       timeSeries: aggregatedTimeSeries,
     };
 

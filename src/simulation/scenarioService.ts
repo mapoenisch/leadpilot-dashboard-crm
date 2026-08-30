@@ -11,6 +11,8 @@ import {
   scenarioRepository,
 } from './scenarioRepository';
 import { MonteCarloAggregator } from './monteCarloAggregator';
+import { SnapshotPruningManager } from './snapshotPruningManager';
+import { ISnapshotRepository } from '../services/db/ISnapshotRepository';
 import { ScenarioAggregationResult, TimeSeriesPoint } from '../types/aggregation';
 import {
   RunManifest,
@@ -42,9 +44,11 @@ export interface RunExecutionResult {
 export class ScenarioService {
   private static instance: ScenarioService;
   private repo: ScenarioRepository;
+  private snapshotRepo?: ISnapshotRepository;
 
-  private constructor(repo = ScenarioRepository.getInstance()) {
+  private constructor(repo = ScenarioRepository.getInstance(), snapshotRepo?: ISnapshotRepository) {
     this.repo = repo;
+    this.snapshotRepo = snapshotRepo;
   }
 
   public static getInstance(): ScenarioService {
@@ -52,6 +56,16 @@ export class ScenarioService {
       ScenarioService.instance = new ScenarioService();
     }
     return ScenarioService.instance;
+  }
+
+  public setSnapshotRepository(snapshotRepo: ISnapshotRepository): void {
+    this.snapshotRepo = snapshotRepo;
+  }
+
+  public async pruneCompletedRun(runId: string, snapshotRepo?: ISnapshotRepository, targetTicks = 365) {
+    const repo = snapshotRepo || this.snapshotRepo;
+    if (!repo) return null;
+    return SnapshotPruningManager.pruneRunSnapshots(runId, repo, targetTicks);
   }
 
   /**
@@ -243,6 +257,7 @@ export class ScenarioService {
 
     // 3. Execute ticks using strictly SimulationEngine.executeTick()
     let queueEntries: any[] = [];
+    let csQueueEntries: any[] = [];
 
     for (let i = 0; i < targetTicks; i++) {
       const output: TickOutput = SimulationEngine.executeTick({
@@ -253,7 +268,10 @@ export class ScenarioService {
         deals,
         activities,
         salesRepCount: manifest.parameters.salesRepCount,
+        csRepCount: manifest.parameters.csRepCount,
+        churnRateMonthly: manifest.parameters.churnRateMonthly,
         queueEntries,
+        csQueueEntries,
       });
 
       currentState = output.state;
@@ -261,10 +279,9 @@ export class ScenarioService {
       opportunities = output.opportunities;
       deals = output.deals;
       activities = output.activities;
-      if (output.queueEntries) {
-        queueEntries = output.queueEntries;
-      }
-
+      if (output.queueEntries) queueEntries = output.queueEntries;
+      if (output.csQueueEntries) csQueueEntries = output.csQueueEntries;
+      
       for (const evt of output.newEvents) {
         events.unshift(evt);
       }
@@ -278,6 +295,10 @@ export class ScenarioService {
           mrr: currentState.metrics?.liveMRR ?? 0,
           customers: currentState.metrics?.liveCustomers ?? 0,
           wonDeals: currentState.metrics?.liveWonDeals ?? 0,
+          ebitda: currentState.metrics?.financialMetrics?.ebitda ?? 0,
+          netRevenue: currentState.metrics?.financialMetrics?.netRevenue ?? 0,
+          netCashFlow: currentState.metrics?.financialMetrics?.netCashFlow ?? 0,
+          cumulativeCashFlow: currentState.metrics?.financialMetrics?.cumulativeCashFlow ?? 0,
         },
       });
     }
@@ -306,6 +327,11 @@ export class ScenarioService {
 
     // Save run to repository
     this.repo.saveRun(run);
+
+    // If snapshot repository is registered, trigger deterministic post-run pruning
+    if (this.snapshotRepo) {
+      SnapshotPruningManager.pruneRunSnapshots(runId, this.snapshotRepo, targetTicks).catch(() => {});
+    }
 
     return {
       run,

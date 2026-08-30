@@ -17,6 +17,10 @@ export interface TimeSeriesPoint {
     mrr: number;
     customers: number;
     wonDeals: number;
+    ebitda?: number;
+    netRevenue?: number;
+    netCashFlow?: number;
+    cumulativeCashFlow?: number;
   };
 }
 
@@ -30,6 +34,10 @@ export interface SimulationRunResult {
     mrr: number;
     customers: number;
     wonDeals: number;
+    ebitda?: number;
+    netRevenue?: number;
+    netCashFlow?: number;
+    cumulativeCashFlow?: number;
   };
   timeSeries?: TimeSeriesPoint[];
 }
@@ -39,6 +47,16 @@ export interface AggregatedMetrics {
   mrr: MetricStats;
   customers: MetricStats;
   wonDeals: MetricStats;
+  financialMetrics?: {
+    grossRevenue: MetricStats;
+    netRevenue: MetricStats;
+    ebitda: MetricStats;
+    operatingMargin: MetricStats;
+    cac: MetricStats;
+    netCashFlow: MetricStats;
+    cumulativeCashFlow: MetricStats;
+    totalOpex: MetricStats;
+  };
   timeSeries?: {
     tick: number;
     dayIndex: number;
@@ -48,6 +66,10 @@ export interface AggregatedMetrics {
       mrr: MetricStats;
       customers: MetricStats;
       wonDeals: MetricStats;
+      ebitda?: MetricStats;
+      netRevenue?: MetricStats;
+      netCashFlow?: MetricStats;
+      cumulativeCashFlow?: MetricStats;
     };
   }[];
 }

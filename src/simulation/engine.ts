@@ -1,7 +1,11 @@
 import { DeterministicRNG } from './prng';
 import { SimulationEventRules, SimulationClock, SimulationClockContext } from './eventRules';
 import { SalesQueueManager } from './salesQueueManager';
+import { CSQueueManager } from './csQueueManager';
 import { SalesQueueEntry } from '../types/salesQueue';
+import { CSQueueEntry } from '../types/csQueue';
+import { TickInvariantValidator } from './tickInvariantValidator';
+import { RejectedTransitionEntry } from '../types/stateMachine';
 import {
   SimulationActivity,
   SimulationDeal,
@@ -19,7 +23,10 @@ export interface TickInput {
   deals: SimulationDeal[];
   activities: SimulationActivity[];
   salesRepCount?: number;
+  csRepCount?: number;
+  churnRateMonthly?: number;
   queueEntries?: SalesQueueEntry[];
+  csQueueEntries?: CSQueueEntry[];
 }
 
 export interface TickOutput {
@@ -30,6 +37,7 @@ export interface TickOutput {
   activities: SimulationActivity[];
   newEvents: SimulationEvent[];
   queueEntries?: SalesQueueEntry[];
+  csQueueEntries?: CSQueueEntry[];
 }
 
 /**
@@ -42,7 +50,9 @@ export class SimulationEngine {
     const dayIndex = SimulationClock.getDayIndex(nextTick);
     const simulatedDate = SimulationClock.formatSimulatedDate(dayIndex);
     const salesRepCount = input.salesRepCount ?? 2;
-    
+    const csRepCount = input.csRepCount ?? 2;
+    const churnRateMonthly = input.churnRateMonthly ?? 2.8;
+
     const clock: SimulationClockContext = {
       tick: nextTick,
       dayIndex,
@@ -75,7 +85,16 @@ export class SimulationEngine {
       updatedLeads
     );
 
-    // 3. Evaluate Qualification & Progression Rule
+    // 3. Process CS Queue & Capacity (Decisions 1374-1385)
+    const existingCSQueueEntries = input.csQueueEntries ?? input.state.csQueueProjection?.entries ?? [];
+    const csQueueResult = CSQueueManager.processTick(
+      existingCSQueueEntries,
+      csRepCount,
+      nextTick,
+      updatedDeals
+    );
+
+    // 4. Evaluate Qualification & Progression Rule
     const progressionResult = SimulationEventRules.evaluateLeadProgressionRule(
       clock,
       input.rng,
@@ -83,8 +102,13 @@ export class SimulationEngine {
       updatedOpps
     );
 
+    const rejectedTransitions: RejectedTransitionEntry[] = [...(input.state.rejectedTransitions || [])];
+
     let totalDealsWon = input.state.totalDealsWon;
     if (progressionResult) {
+      if (progressionResult.rejectedTransition) {
+        rejectedTransitions.push(progressionResult.rejectedTransition);
+      }
       if (progressionResult.updatedLead) {
         const idx = updatedLeads.findIndex((l) => l.id === progressionResult.updatedLead!.id);
         if (idx !== -1) {
@@ -104,15 +128,56 @@ export class SimulationEngine {
       }
     }
 
-    // 4. Recalculate Ebene B live metrics
+    // 5. Evaluate Customer Health & Churn Rules (Decisions 1386-1398)
+    const churnResult = SimulationEventRules.evaluateCustomerChurnRule(
+      clock,
+      input.rng,
+      updatedDeals,
+      csQueueResult.updatedEntries,
+      churnRateMonthly
+    );
+
+    if (churnResult) {
+      if (churnResult.rejectedTransitions?.length > 0) {
+        rejectedTransitions.push(...churnResult.rejectedTransitions);
+      }
+      updatedDeals = churnResult.updatedDeals;
+      for (const act of churnResult.activities) {
+        updatedActivities = [act, ...updatedActivities];
+      }
+      for (const evt of churnResult.events) {
+        newEvents.push(evt);
+      }
+      if (churnResult.reEngagementOpps.length > 0) {
+        for (const opp of churnResult.reEngagementOpps) {
+          updatedOpps = [opp, ...updatedOpps];
+        }
+      }
+    }
+
+    // 6. Recalculate Ebene B live & financial metrics
+    const newWonDealsThisTick = progressionResult?.newDeal ? 1 : 0;
+    const prevCumulativeCashFlow = input.state.cumulativeCashFlow ?? input.state.metrics?.financialMetrics?.cumulativeCashFlow ?? 0;
+
     const metrics = SimulationEventRules.recalculateMetrics(
       updatedLeads,
       updatedOpps,
       updatedDeals,
-      queueResult.projection
+      queueResult.projection,
+      csQueueResult.projection,
+      csQueueResult.updatedEntries,
+      66,
+      34320,
+      411840,
+      {
+        salesRepCount,
+        csRepCount,
+        newWonDealsThisTick,
+        previousCumulativeCashFlow: prevCumulativeCashFlow,
+      }
     );
 
-    const updatedState: SimulationState = {
+    let updatedState: SimulationState = {
       ...input.state,
       tickCount: nextTick,
       dayIndex,
@@ -121,9 +186,20 @@ export class SimulationEngine {
       simulatedAt: simulatedDate,
       metrics,
       salesQueueProjection: queueResult.projection,
+      csQueueProjection: csQueueResult.projection,
+      cumulativeCashFlow: metrics.financialMetrics?.cumulativeCashFlow ?? prevCumulativeCashFlow,
+      rejectedTransitions,
       totalLeadsGenerated,
       totalDealsWon,
       currentARR: metrics.liveARR,
+    };
+
+    // 7. Verify Tick Invariants (Decisions 1471-1473)
+    const invariantReport = TickInvariantValidator.verifyTickInvariants(updatedState, updatedDeals, updatedLeads, 66);
+    updatedState = {
+      ...updatedState,
+      hasInvariantViolation: invariantReport.hasViolation,
+      invariantReport,
     };
 
     return {
@@ -134,6 +210,7 @@ export class SimulationEngine {
       activities: updatedActivities,
       newEvents,
       queueEntries: queueResult.updatedEntries,
+      csQueueEntries: csQueueResult.updatedEntries,
     };
   }
 }

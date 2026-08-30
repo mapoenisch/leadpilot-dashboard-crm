@@ -1,4 +1,7 @@
 import { SalesQueueMetrics, SalesQueueProjection } from './salesQueue';
+import { CSQueueMetrics, CSQueueProjection, CustomerHealthMetrics, ChurnCause } from './csQueue';
+import { FinancialMetrics } from './financial';
+import { RejectedTransitionEntry, InvariantViolationReport } from './stateMachine';
 
 export type SimulationSpeed = 1 | 2 | 5 | 10;
 
@@ -20,6 +23,9 @@ export interface SimulationMetrics {
   liveARR: number;
   conversionRate: number; // percentage (0-100)
   salesQueueMetrics?: SalesQueueMetrics;
+  csQueueMetrics?: CSQueueMetrics;
+  customerHealthMetrics?: CustomerHealthMetrics;
+  financialMetrics?: FinancialMetrics;
 }
 
 export interface SimulationState {
@@ -34,6 +40,11 @@ export interface SimulationState {
   simulatedAt?: string;
   metrics?: SimulationMetrics;
   salesQueueProjection?: SalesQueueProjection;
+  csQueueProjection?: CSQueueProjection;
+  cumulativeCashFlow?: number;
+  rejectedTransitions?: RejectedTransitionEntry[];
+  hasInvariantViolation?: boolean;
+  invariantReport?: InvariantViolationReport;
   // Legacy stub fields for engine.ts compatibility
   totalLeadsGenerated: number;
   totalDealsWon: number;
@@ -65,6 +76,7 @@ export interface SimulationOpportunity {
   value: number;
   probability: number;
   createdTick: number;
+  parentDealId?: string;
 }
 
 export interface SimulationDeal {
@@ -78,12 +90,17 @@ export interface SimulationDeal {
   packageName: string;
   wonAtTick: number;
   closeDate: string;
+  parentDealId?: string;
+  isChurned?: boolean;
+  churnedAtTick?: number;
+  churnCause?: ChurnCause;
+  healthScore?: number;
 }
 
 export interface SimulationActivity {
   id: string;
   tick: number;
-  type: 'Inbound Ingestion' | 'Scoring Update' | 'Qualification' | 'Meeting Booked' | 'Proposal Sent' | 'Deal Closed Won' | 'Deal Closed Lost';
+  type: 'Inbound Ingestion' | 'Scoring Update' | 'Qualification' | 'Meeting Booked' | 'Proposal Sent' | 'Deal Closed Won' | 'Deal Closed Lost' | 'Customer Churned' | 'Re-Engagement Triggered';
   description: string;
   entityName: string;
   timestamp: string;
@@ -100,7 +117,9 @@ export type SimulationEventType =
   | 'STATUS_CHANGE'
   | 'AI_INSIGHT'
   | 'ACTIVITY_LOGGED' 
-  | 'SYSTEM_INFO';
+  | 'SYSTEM_INFO'
+  | 'CUSTOMER_CHURNED'
+  | 'RE_ENGAGEMENT_STARTED';
 
 export interface SimulationEvent {
   id: string;
@@ -113,5 +132,6 @@ export interface SimulationEvent {
   affectedLead?: SimulationLead;
   affectedOpportunity?: SimulationOpportunity;
   affectedDeal?: SimulationDeal;
+  churnCause?: ChurnCause;
   timestamp: string;
 }

@@ -30,4 +30,25 @@ export interface ISnapshotRepository {
    * Efficiently lists compact analytics projections for a runId without loading full simulation states.
    */
   listProjectionsByRun(runId: string): Promise<AnalyticsProjection[]>;
+
+  /**
+   * Deletes a single full snapshot by snapshotId.
+   */
+  deleteSnapshot(snapshotId: string): Promise<void>;
+
+  /**
+   * Deletes all snapshots and projections for a specific runId (For explicit full run removal).
+   */
+  deleteByRun(runId: string): Promise<void>;
+
+  /**
+   * Selectively prunes heavy SimulationSnapshots for a run, keeping only specified keepTickIds.
+   * Preserves 100% of AnalyticsProjections in STORE_PROJECTIONS.
+   */
+  pruneSnapshotsForRun(runId: string, keepTickIds: number[]): Promise<{ prunedCount: number; remainingCount: number }>;
+
+  /**
+   * Computes storage usage metrics across stored snapshots and projections.
+   */
+  getStorageMetrics(): Promise<{ totalSnapshots: number; totalProjections: number; estimatedBytes: number }>;
 }

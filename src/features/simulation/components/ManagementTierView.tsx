@@ -5,6 +5,8 @@ import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Icon } from '../../../components/ui/Icon';
 import { Alert } from '../../../components/ui/Alert';
+import { ManagementPresenter } from '../../../simulation/managementPresenter';
+import { BaselineComparisonMode } from '../../../types/kpi';
 
 interface ManagementTierViewProps {
   onOpenScenarioModal: () => void;
@@ -32,12 +34,11 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
   const custStats = aggregation.metrics.customers;
   const wonStats = aggregation.metrics.wonDeals;
 
-  // Dynamic Ebene A reference values from baseline metrics (no literal hardcoding in JSX strings)
-  const baselineARR = 411840;
-  const baselineMRR = 34320;
-  const baselineCustomers = 66;
+  const [comparisonMode, setComparisonMode] = React.useState<BaselineComparisonMode>('ABSOLUTE');
 
-  const arrDelta = arrStats.median - baselineARR;
+  // Consume pre-computed view model from ManagementPresenter (strict separation of concerns)
+  const { baselineARR, baselineMRR, baselineCustomers, arrComp, mrrComp, custComp, arrGoal } =
+    ManagementPresenter.getManagementViewData(aggregation, state);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
@@ -95,6 +96,43 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
             </Button>
           </div>
         </div>
+
+        {/* Baseline Comparison Mode Toggle Bar */}
+        <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--color-border-soft)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'var(--color-text-muted)' }}>
+            <span>Vergleichsansicht zur Baseline:</span>
+            <div style={{ display: 'flex', gap: '4px', background: 'var(--color-bg-deep)', padding: '3px', borderRadius: 'var(--radius-sm)' }}>
+              <Button
+                size="sm"
+                variant={comparisonMode === 'ABSOLUTE' ? 'primary' : 'secondary'}
+                onClick={() => setComparisonMode('ABSOLUTE')}
+              >
+                Absolutwerte
+              </Button>
+              <Button
+                size="sm"
+                variant={comparisonMode === 'DELTA' ? 'primary' : 'secondary'}
+                onClick={() => setComparisonMode('DELTA')}
+              >
+                Delta Baseline (Δ)
+              </Button>
+              <Button
+                size="sm"
+                variant={comparisonMode === 'PERCENT' ? 'primary' : 'secondary'}
+                onClick={() => setComparisonMode('PERCENT')}
+              >
+                Prozentual (%)
+              </Button>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Badge variant={arrGoal.status === 'ACHIEVED' ? 'mint' : arrGoal.status === 'AT_RISK' ? 'orange' : 'neutral'}>
+              ZIELSTATUS ARR: {arrGoal.status}
+            </Badge>
+            <span style={{ fontSize: '11.5px', color: 'var(--color-text-muted)' }}>{arrGoal.explanation}</span>
+          </div>
+        </div>
       </Card>
 
       {/* Top Level Management KPI Grid (P50 + P10/P90 Corridor) */}
@@ -105,14 +143,18 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
             <span style={{ fontSize: '12px', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Jahresumsatz (ARR P50 Median)
             </span>
-            <Badge variant="cyan">Prognose-Basis</Badge>
+            <Badge variant={arrComp.isPositiveChange ? 'mint' : 'orange'}>
+              {arrGoal.status}
+            </Badge>
           </div>
           <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--color-accent)', margin: '6px 0' }}>
-            {arrStats.median.toLocaleString('de-DE')} €
+            {comparisonMode === 'ABSOLUTE' && `${arrStats.median.toLocaleString('de-DE')} €`}
+            {comparisonMode === 'DELTA' && `${arrComp.absoluteDelta >= 0 ? '+' : ''}${arrComp.absoluteDelta.toLocaleString('de-DE')} €`}
+            {comparisonMode === 'PERCENT' && `${arrComp.percentChange >= 0 ? '+' : ''}${arrComp.percentChange} %`}
           </div>
-          <div style={{ fontSize: '12px', color: arrDelta >= 0 ? 'var(--color-primary)' : 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Icon name={arrDelta >= 0 ? 'trendingUp' : 'trendingDown'} size={14} />
-            <span>Abweichung vs. Baseline: {arrDelta >= 0 ? '+' : ''}{arrDelta.toLocaleString('de-DE')} €</span>
+          <div style={{ fontSize: '12px', color: arrComp.isPositiveChange ? 'var(--color-primary)' : 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <Icon name={arrComp.isPositiveChange ? 'trendingUp' : 'trendingDown'} size={14} />
+            <span>Baseline: {baselineARR.toLocaleString('de-DE')} € (Δ {arrComp.absoluteDelta >= 0 ? '+' : ''}{arrComp.absoluteDelta.toLocaleString('de-DE')} €)</span>
           </div>
           <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--color-border-soft)', fontSize: '11px', color: 'var(--color-text-muted)' }}>
             Unsicherheitskorridor: <strong>{arrStats.p10.toLocaleString('de-DE')} € (P10)</strong> – <strong>{arrStats.p90.toLocaleString('de-DE')} € (P90)</strong>
@@ -125,7 +167,9 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
             Monatsumsatz (MRR P50 Median)
           </div>
           <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--color-text)', margin: '6px 0' }}>
-            {mrrStats.median.toLocaleString('de-DE')} €
+            {comparisonMode === 'ABSOLUTE' && `${mrrStats.median.toLocaleString('de-DE')} €`}
+            {comparisonMode === 'DELTA' && `${mrrComp.absoluteDelta >= 0 ? '+' : ''}${mrrComp.absoluteDelta.toLocaleString('de-DE')} €`}
+            {comparisonMode === 'PERCENT' && `${mrrComp.percentChange >= 0 ? '+' : ''}${mrrComp.percentChange} %`}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
             Ebene-A-Basis-MRR: {baselineMRR.toLocaleString('de-DE')} €
@@ -141,7 +185,9 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
             Gesamtkunden (P50 Median)
           </div>
           <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--color-text)', margin: '6px 0' }}>
-            {custStats.median} Kunden
+            {comparisonMode === 'ABSOLUTE' && `${custStats.median} Kunden`}
+            {comparisonMode === 'DELTA' && `${custComp.absoluteDelta >= 0 ? '+' : ''}${custComp.absoluteDelta} Kunden`}
+            {comparisonMode === 'PERCENT' && `${custComp.percentChange >= 0 ? '+' : ''}${custComp.percentChange} %`}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
             Ebene-A-Basis 2025: {baselineCustomers} Kunden
@@ -175,6 +221,63 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
           Vertriebs-Auslastung: <strong>{state.metrics.salesQueueMetrics.capacityUtilization}%</strong> |
           Durchschnittliche Wartezeit: <strong>{state.metrics.salesQueueMetrics.avgQueueTicks} Ticks</strong> |
           Wartende Vorgänge: <strong>{state.metrics.salesQueueMetrics.waitingCount} Leads</strong>.
+        </Alert>
+      )}
+
+      {state.metrics?.csQueueMetrics?.isCSBottleneck && (
+        <Alert variant="warning" title="Customer Success Engpass erkannt (CS Capacity Bottleneck)">
+          Die Kundenbetreuung wird aktuell durch CS-Kapazitätswartezeiten verzögert. 
+          CS-Auslastung: <strong>{state.metrics.csQueueMetrics.capacityUtilization}%</strong> | 
+          Durchschnittliche CS-Wartezeit: <strong>{state.metrics.csQueueMetrics.avgQueueTicks} Ticks</strong> | 
+          Gefährdete Kunden (Health &lt; 50): <strong>{state.metrics.customerHealthMetrics?.atRiskCustomerCount || 0}</strong>.
+        </Alert>
+      )}
+
+      {/* Financial P&L & Profitability Summary Card */}
+      <Card padding="var(--space-4)">
+        <h4 style={{ margin: '0 0 var(--space-3) 0', fontSize: '14px', color: 'var(--color-text)' }}>
+          Finanzprognose & Profitabilität (Net Revenue, EBITDA, Operating Margin, Cash Flow)
+        </h4>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-3)' }}>
+          <div style={{ padding: '10px', background: 'var(--color-bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Net Revenue (P50)</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-text)' }}>
+              {(aggregation.metrics.financialMetrics?.netRevenue.median ?? state.metrics?.financialMetrics?.netRevenue ?? 0).toLocaleString('de-DE')} €
+            </div>
+          </div>
+
+          <div style={{ padding: '10px', background: 'var(--color-bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>EBITDA (P50)</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: (aggregation.metrics.financialMetrics?.ebitda.median ?? state.metrics?.financialMetrics?.ebitda ?? 0) < 0 ? 'var(--color-warning)' : 'var(--color-primary)' }}>
+              {(aggregation.metrics.financialMetrics?.ebitda.median ?? state.metrics?.financialMetrics?.ebitda ?? 0).toLocaleString('de-DE')} €
+            </div>
+          </div>
+
+          <div style={{ padding: '10px', background: 'var(--color-bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Operating Margin</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-text)' }}>
+              {aggregation.metrics.financialMetrics?.operatingMargin.median ?? state.metrics?.financialMetrics?.operatingMargin ?? 0}%
+            </div>
+          </div>
+
+          <div style={{ padding: '10px', background: 'var(--color-bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Net Cash Flow</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: (aggregation.metrics.financialMetrics?.netCashFlow.median ?? state.metrics?.financialMetrics?.netCashFlow ?? 0) < 0 ? 'var(--color-warning)' : 'var(--color-accent)' }}>
+              {(aggregation.metrics.financialMetrics?.netCashFlow.median ?? state.metrics?.financialMetrics?.netCashFlow ?? 0).toLocaleString('de-DE')} €
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {(state.metrics?.financialMetrics?.ebitda ?? 0) < 0 && (
+        <Alert variant="warning" title="Finanzwarung: Negatives EBITDA">
+          Das operative EBITDA ist im aktuellen Ausführungsstand negativ (<strong>{(state.metrics?.financialMetrics?.ebitda ?? 0).toLocaleString('de-DE')} €</strong>). Die operativen Personalkosten und OPEX übersteigen den generierten Net Revenue.
+        </Alert>
+      )}
+
+      {(state.metrics?.financialMetrics?.netCashFlow ?? 0) < 0 && (
+        <Alert variant="warning" title="Finanzwarnung: Negativer Net Cash Flow">
+          Der laufende Net Cash Flow ist negativ (<strong>{(state.metrics?.financialMetrics?.netCashFlow ?? 0).toLocaleString('de-DE')} €</strong>). Der operative Cash-Abfluss übersteigt die Mittelzuflüsse.
         </Alert>
       )}
 

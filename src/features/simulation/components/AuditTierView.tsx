@@ -203,6 +203,35 @@ export const AuditTierView: React.FC = () => {
                   <span style={{ fontFamily: 'monospace' }}>{selectedRun.rngState}</span>
                 </div>
 
+                <div style={{ background: 'var(--color-bg-deep)', padding: '10px', borderRadius: 'var(--radius-sm)', marginTop: '8px' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--color-text)' }}>Finanzdaten-Snapshot:</div>
+                  <div style={{ color: 'var(--color-text-muted)', marginTop: '4px', fontSize: '11.5px' }}>
+                    Net Revenue: {(selectedRun.finalMetrics?.financialMetrics?.netRevenue ?? 0).toLocaleString('de-DE')} € | EBITDA: {(selectedRun.finalMetrics?.financialMetrics?.ebitda ?? 0).toLocaleString('de-DE')} € | OPEX: {(selectedRun.finalMetrics?.financialMetrics?.totalOpex ?? 0).toLocaleString('de-DE')} € | CAC: {(selectedRun.finalMetrics?.financialMetrics?.cac ?? 0).toLocaleString('de-DE')} € | Cash Flow: {(selectedRun.finalMetrics?.financialMetrics?.netCashFlow ?? 0).toLocaleString('de-DE')} €
+                  </div>
+                </div>
+
+                <div style={{ background: 'var(--color-bg-deep)', padding: '10px', borderRadius: 'var(--radius-sm)', marginTop: '8px' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--color-text)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span>State Machine & Tick-Invarianten:</span>
+                    <Badge variant={selectedRun.finalState?.hasInvariantViolation ? 'orange' : 'cyan'}>
+                      {selectedRun.finalState?.hasInvariantViolation ? 'INVARIANTEN-VERLETZUNG' : 'INVARIANTEN 100% VALIDE'}
+                    </Badge>
+                  </div>
+                  <div style={{ color: 'var(--color-text-muted)', marginTop: '4px', fontSize: '11.5px' }}>
+                    Abgewiesene Transitions: {selectedRun.finalState?.rejectedTransitions?.length ?? 0} Einträge | Regelprüfungen: ARR=MRR×12, Churn Cleanliness, Customer Count.
+                  </div>
+                </div>
+
+                <div style={{ background: 'var(--color-bg-deep)', padding: '10px', borderRadius: 'var(--radius-sm)', marginTop: '8px' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--color-text)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span>Storage Optimization & Pruning:</span>
+                    <Badge variant="mint">RETENTION POLICY AKTIV</Badge>
+                  </div>
+                  <div style={{ color: 'var(--color-text-muted)', marginTop: '4px', fontSize: '11.5px' }}>
+                    Selective Pruning: Erhält Tick 0, Meilensteine (alle 30 Ticks), Final-Tick & 100% Projections.
+                  </div>
+                </div>
+
                 <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
                   <Button size="sm" variant="primary" onClick={() => reproduce(selectedRun.runId)}>
                     Diesen Run exakt Reproduzieren

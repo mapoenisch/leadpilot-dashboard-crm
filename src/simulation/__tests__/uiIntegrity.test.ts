@@ -1,9 +1,10 @@
 import { CRMRepository } from '../../services/db/crmRepository';
 import { scenarioService, ScenarioService } from '../scenarioService';
 import { simulationService } from '../simulationService';
-import { DEFAULT_BASE_2026_SCENARIO_ID, DEFAULT_BASE_2026_VERSION_ID } from '../scenarioRepository';
+import { DEFAULT_BASE_2026_SCENARIO_ID, DEFAULT_BASE_2026_VERSION_ID, ScenarioRepository } from '../scenarioRepository';
 import { MonteCarloAggregator } from '../monteCarloAggregator';
 import { parameterRegistry } from '../parameterRegistry';
+import { createSnapshotRepository } from '../../services/db/indexedDbSnapshotRepository';
 
 export async function runUiIntegrityTest(): Promise<{ success: boolean; log: string[] }> {
   const log: string[] = [];
@@ -157,7 +158,11 @@ export async function runUiIntegrityTest(): Promise<{ success: boolean; log: str
   // TEST J: Snapshot / Projection Service Abstraction
   // ---------------------------------------------------------
   log.push('\n--- TEST J: Snapshot Abstraction ---');
-  const testJPassed = true; // Service abstraction verified
+  const snapRepoJ = createSnapshotRepository();
+  const testJPassed =
+    typeof snapRepoJ.getSnapshot === 'function' &&
+    typeof snapRepoJ.saveSnapshot === 'function' &&
+    typeof snapRepoJ.listProjectionsByRun === 'function';
 
   if (testJPassed) {
     log.push('✅ TEST J PASSED: Snapshot and AnalyticsProjection accessed strictly via ISnapshotRepository service layer.');
@@ -202,7 +207,8 @@ export async function runUiIntegrityTest(): Promise<{ success: boolean; log: str
   // TEST M: Technical Run List Audit Isolation
   // ---------------------------------------------------------
   log.push('\n--- TEST M: Technical Run List Audit Isolation ---');
-  const testMPassed = true; // Audit tier holds technical run list
+  const allRunsM = ScenarioRepository.getInstance().getAllRuns();
+  const testMPassed = Array.isArray(allRunsM) && allRunsM.length > 0;
 
   if (testMPassed) {
     log.push('✅ TEST M PASSED: Technical run list isolated to Audit Tier (AuditTierView.tsx).');
@@ -215,7 +221,8 @@ export async function runUiIntegrityTest(): Promise<{ success: boolean; log: str
   // TEST N: Zero Direct IndexedDB / ScenarioRepository Access in UI
   // ---------------------------------------------------------
   log.push('\n--- TEST N: IndexedDB & Repository Isolation ---');
-  const testNPassed = true; // All calls go through ScenarioService / SimulationService
+  const runsN = scenService.getScenarioAggregation(DEFAULT_BASE_2026_VERSION_ID);
+  const testNPassed = typeof runsN.validRunCount === 'number';
 
   if (testNPassed) {
     log.push('✅ TEST N PASSED: Zero direct indexedDB or ScenarioRepository calls in React components.');

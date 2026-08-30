@@ -120,6 +120,7 @@ class SimulationWorkerRunner {
     this.events = [];
     this.timeSeries = [];
     (this as any).queueEntries = [];
+    (this as any).csQueueEntries = [];
 
     const initialMetrics = SimulationEventRules.recalculateMetrics([], [], []);
     const simulatedDate = SimulationClock.formatSimulatedDate(0);
@@ -258,6 +259,9 @@ class SimulationWorkerRunner {
       ticksInBatch < this.batchSize
     ) {
       const salesRepCount = this.manifest?.parameters?.salesRepCount ?? 2;
+      const csRepCount = this.manifest?.parameters?.csRepCount ?? 2;
+      const churnRateMonthly = this.manifest?.parameters?.churnRateMonthly ?? 2.8;
+
       const output = SimulationEngine.executeTick({
         state: this.currentState,
         rng: this.rng,
@@ -266,7 +270,10 @@ class SimulationWorkerRunner {
         deals: this.deals,
         activities: this.activities,
         salesRepCount,
+        csRepCount,
+        churnRateMonthly,
         queueEntries: (this as any).queueEntries || [],
+        csQueueEntries: (this as any).csQueueEntries || [],
       });
 
       this.currentState = output.state;
@@ -276,6 +283,9 @@ class SimulationWorkerRunner {
       this.activities = output.activities;
       if (output.queueEntries) {
         (this as any).queueEntries = output.queueEntries;
+      }
+      if (output.csQueueEntries) {
+        (this as any).csQueueEntries = output.csQueueEntries;
       }
 
       for (const evt of output.newEvents) {
@@ -291,6 +301,10 @@ class SimulationWorkerRunner {
           mrr: this.currentState.metrics?.liveMRR ?? 0,
           customers: this.currentState.metrics?.liveCustomers ?? 0,
           wonDeals: this.currentState.metrics?.liveWonDeals ?? 0,
+          ebitda: this.currentState.metrics?.financialMetrics?.ebitda ?? 0,
+          netRevenue: this.currentState.metrics?.financialMetrics?.netRevenue ?? 0,
+          netCashFlow: this.currentState.metrics?.financialMetrics?.netCashFlow ?? 0,
+          cumulativeCashFlow: this.currentState.metrics?.financialMetrics?.cumulativeCashFlow ?? 0,
         },
       });
 
