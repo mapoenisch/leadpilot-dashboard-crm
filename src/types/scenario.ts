@@ -2,6 +2,9 @@ import { ChannelMix } from './parameter';
 import { SimulationMetrics, SimulationState } from './simulation';
 import { TimeSeriesPoint } from './aggregation';
 
+// V1 PARAMETER SURFACE — bewusster Ausschnitt (10 Felder). NICHT in V1:
+// Kanalbudgets einzeln, Ramp-ups, Lead-Expiration, Setup-Fees, Paketpreise (Entsch. 149–478).
+// Erweiterung = eigener Auftrag: ParameterRegistry-Eintrag + Validierung + UI + Test.
 export interface ScenarioParameters {
   marketingBudgetYearly: number;        // e.g. 65.000 €/Jahr (30.000 - 150.000 €)
   channelMix: ChannelMix;                // 5 channels, auto-normalized to 100%
@@ -54,6 +57,7 @@ export interface RunManifest {
   readonly simulationStartDate: string;
   readonly targetTicks: number;
   readonly parameters: Readonly<ScenarioParameters>;
+  readonly correlationId: string;
 }
 
 export interface SimulationRun {
@@ -73,6 +77,13 @@ export interface SimulationRun {
   finalMetrics?: Readonly<SimulationMetrics>;
   timeSeries?: TimeSeriesPoint[];
   errorInfo?: string;
+  correlationId: string;
+}
+
+export interface RunOptions {
+  simulationStartDate?: string;
+  correlationId?: string;
+  baselineVersion?: string;
 }
 
 import { BaselineComparisonResult, GoalTargetEvaluationResult } from './kpi';

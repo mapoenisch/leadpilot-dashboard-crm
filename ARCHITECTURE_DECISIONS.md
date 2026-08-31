@@ -1809,11 +1809,11 @@ abgeschlossen.
 | # | Befund | Beschluss & Umsetzung | Prio |
 |---|---|---|---:|
 | C4-1 | **CRM-Schreibpfad noch Stub.** `crmRepository.ts`: `getLeads()/getDeals()/getActivities()` → `[]`, `updateLeadStatus()` → `null`. Lesepfad ist echt. | **Kein operatives CRM.** Die App ist ein Echtzeit-Dashboard eines fiktiven Unternehmens mit **austauschbaren Datenquellen** (heute simuliertes CRM + n8n-Baseline, später theoretisch echte Quellen). Umsetzung: `DataSource`-Abstraktion + `BaselineSnapshotService` + n8n-Offline-Fabrik → **AUFTRAG 016**. Schreib-Stubs werden entfernt bzw. `throw`. Siehe **B22**. | P2 |
-| C4-2 | **Kein dedizierter Command Layer / Correlation IDs** (1574–1584). | **Minimal umsetzen:** `correlationId` (String) in `RunManifest` + jedem `SimulationEvent`, ausgehend von der UI-Aktion. Kein `CommandBus`. → **AUFTRAG 015 Schritt 3**. Voller Command Layer = Ausbaustufe (B21). | P2 |
-| C4-3 | **Run-*Erzeugung* nicht deterministisch/injizierbar.** `Math.random()` (Z. 87/192/205/357) und `new Date()` (Z. 90/146/206/313) in `scenarioService.ts`; `simulationStartDate` aus `new Date()` widerspricht 1346. | **Jetzt umsetzen:** neues Modul `systemContext.ts` (test-überschreibbar) + `RunOptions`-Parameter; `simulationStartDate` aus `BASELINE_PERIOD_START`. Golden-Run-Test als Abnahme. → **AUFTRAG 015 Schritte 1–3, 6**. | P2 |
-| C4-4 | **`simulationService` Live-Loop nutzt `window.setTimeout`**. | **Dokumentiert** als bewusste Architektur (Live ≠ reproduzierbar) → **B20**. Zusätzlich Test: Live-Service schreibt nie in Snapshot-/Run-Store. → **AUFTRAG 015 Schritt 9**. | P3 |
-| C4-5 | **`Date.now()` für `errorId`** im Worker (4×). | **Umsetzen:** `errorId = err-${runId}-t${tick}-${seq}`. → **AUFTRAG 015 Schritt 4**. | P3 |
-| C4-6 | **Queue-Projektionen `entries.slice(-20)`** (`salesQueueManager.ts:261`, `csQueueManager.ts:269`). | **Geprüft: kein Bug.** Die volle Liste wird separat als `updatedEntries` zurückgegeben (`salesQueueManager.ts:206`, `csQueueManager.ts:214`); `slice(-20)` betrifft nur das Projektions-View-Objekt (konform zu B14). Absicherung via `runQueueHistoryTest`. → **AUFTRAG 015 Schritt 5**. | — |
+| C4-2 | **Kein dedizierter Command Layer / Correlation IDs** (1574–1584). | **Teilweise erledigt (AUFTRAG 015):** `correlationId` (String) in `RunManifest`, `SimulationRun` + jedem `SimulationEvent`, ausgehend von der UI-Aktion. Kein `CommandBus`. Voller Command Layer = Ausbaustufe (B21). | P2 |
+| C4-3 | **Run-*Erzeugung* nicht deterministisch/injizierbar.** `Math.random()` (Z. 87/192/205/357) und `new Date()` (Z. 90/146/206/313) in `scenarioService.ts`; `simulationStartDate` aus `new Date()` widerspricht 1346. | **Erledigt (AUFTRAG 015):** neues Modul `systemContext.ts` (test-überschreibbar) + `RunOptions`-Parameter; `simulationStartDate` aus `BASELINE_PERIOD_START`. Golden-Run-Test als Abnahme bestanden. | P2 |
+| C4-4 | **`simulationService` Live-Loop nutzt `window.setTimeout`**. | **Dokumentiert (B20):** bewusste Architektur (Live ≠ reproduzierbar). Live-Service schreibt nie in Snapshot-/Run-Store. | P3 |
+| C4-5 | **`Date.now()` für `errorId`** im Worker (4×). | **Erledigt (AUFTRAG 015):** `errorId = err-${runId}-t${tick}-${seq}` deterministisch injiziert. | P3 |
+| C4-6 | **Queue-Projektionen `entries.slice(-20)`** (`salesQueueManager.ts:261`, `csQueueManager.ts:269`). | **Verifiziert (kein Bug):** Die volle Liste wird separat als `updatedEntries` zurückgegeben (`salesQueueManager.ts:206`, `csQueueManager.ts:214`); `slice(-20)` betrifft nur das Projektions-View-Objekt (konform zu B14). Absicherung via `runQueueHistoryTest` (015a) bestanden. | — |
 | C4-7 | **`ScenarioParameters` hat nur 10 Felder.** Entscheidungen 149–478 beschreiben deutlich mehr (Kanalbudgets einzeln, Ramp-ups, Lead-Expiration, Setup-Fees, Paketpreise …). | **Bewusster V1-Ausschnitt — eingefroren.** Doc-Block in `scenario.ts`. Entscheidungsbereiche **149–478** sowie **1274–1323** gelten als **NUR BESCHLOSSEN**. **Jede Parameter-Erweiterung ist ein eigener Auftrag** = ParameterRegistry-Eintrag + Validierung + UI-Control + Integrity-Test. → **BUILD_PLAN Phase 0**. | P2 |
 
 **Fazit:** Der Live-Code setzt Teil B zu grob **80–85 %** um, mit echten Tests. Kein
@@ -1863,7 +1863,7 @@ Ergebnis dokumentieren. Bestehende, konforme Teile bleiben erhalten.
 Im Projekt liegen Auftragsdokumente `ANTIGRAVITY_AUFTRAG_001` … `006`
 (Simulation, Szenario-Run, Parameter-Registry, Web-Worker, Monte-Carlo-
 Aggregation, Snapshot/IndexedDB). Der Git-Verlauf nennt zusätzlich „Auftrag 007“,
-„Auftrag 009“ sowie „Auftrag 023A“. Verschiedene Dokumente sprechen abwechselnd
+„Auftrag 009“ sowie „Auftrag 014“. Verschiedene Dokumente sprechen abwechselnd
 von „Aufträgen 001–007“ und „001–008“.
 
 **Status:** Aufträge sind als Ziel-/Historiennachweis dokumentiert. Ihr
@@ -1914,7 +1914,7 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 1. **Widerspruch C2 ↔ C3 auflösen** (Artefakt-/Versionsabgleich), dann Teil C aktualisieren.
 2. **1674–1873**: prüfen, ob irgendwo ein belastbares Originalprotokoll existiert; sonst dauerhaft als Quellenlücke führen.
 3. **1–108 / 309–328 / 339–358 / 524–773 / 1399–1448**: dito.
-4. **Auftrags-Nummerierung** vereinheitlichen: `ANTIGRAVITY_AUFTRAG_001…006`, Git-Log „007/009", `V1.0_RELEASE.md` „001–014", Doku-Text „023A" — auf eine Zählung bringen.
+4. **Auftrags-Nummerierung** vereinheitlichen: `ANTIGRAVITY_AUFTRAG_001…006`, Git-Log „007/009", `V1.0_RELEASE.md` „001–014", Doku-Text „023A" — Git-Commit-Labels 007/009 waren Zwischenbezeichnungen; verbindlich ist die Zählung aus `V1.0_RELEASE.md`
 5. **C4-3** umsetzen (Clock/ID-Factory in `ScenarioService` injizieren) und **C4-4** in Teil B als bewusste Live-/Reproduzierbar-Grenze festhalten.
 6. **C4-1** entscheiden: operativen CRM-Schreibpfad umsetzen oder als Nicht-V1-Scope dokumentieren.
 
@@ -1930,6 +1930,7 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | 2026-08-31 | Linien A, C und D in eine Struktur zusammengeführt (Teil A Historie / Teil B Ziel-Architektur / Teil C Audit / Teil D Meta); Nummern- und Audit-Widersprüche explizit markiert. Altdateien unverändert. |
 | 2026-08-31 | Aufräumen: Entwurf zu `ARCHITECTURE_DECISIONS.md` promotet; `…1.md`/`…2.md`, Downloads-Kopie und `.codex/.chatgpt-projects Kopie/` in den Papierkorb. |
 | 2026-08-31 | Eigenprüfung des Live-Codes (`~/Projekte/LeadPilot Dashboard-CRM/`, V1.0/`v1.0.0`): C3-Audit als überholt markiert, C4 aufgelöst, 7 verbleibende Befunde (C4-1…7) aufgenommen. |
+| 2026-08-31 | AUFTRAG 015 — Reproduzierbarkeit gehärtet (systemContext, correlationId, RunOptions, deterministische Worker errorIds, Golden Run Test, Queue History Test). Gate G1 erfüllt. |
 
 ## D5. MASTERSTATUS
 
@@ -1945,4 +1946,4 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | CRM-Routing | ABGENOMMEN (Linie A/C); dedizierte CompaniesView/DealsView/ActivitiesView im Live-Code bestätigt |
 | Build / Regression | als GRÜN berichtet; ~18 Integrity-Suiten im Live-Code vorhanden (nicht neu ausgeführt) |
 | Audit-Status | **C4 aufgelöst**: C3 (externer Audit) betraf alten `Archiv.zip`; Live-Code setzt Teil B zu ~80–85 % um. C4-1…7 sind entschieden (31.08.), siehe `BUILD_PLAN.md`. |
-| Nächster Schritt | Phase 0 (Doku/Freeze) → `ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md` (C4-2/3/4/5/6, Gate G1) → `ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md` (C4-1, Gate G2) |
+| Nächster Schritt | AUFTRAG 016 (Datenquellen-Abstraktion DataSource / DataSourceRegistry / BaselineSnapshotService, Gate G2) |

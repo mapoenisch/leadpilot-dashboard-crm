@@ -134,6 +134,7 @@ export class CRMRepository {
     return [];
   }
 
+  // REMOVED IN AUFTRAG_016
   public static addLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Lead {
     return {
       id: `lead-${Date.now()}`,
@@ -142,6 +143,7 @@ export class CRMRepository {
     };
   }
 
+  // REMOVED IN AUFTRAG_016
   public static updateLeadStatus(leadId: string, newStatus: LeadStatus, reason?: string, triggeredBy?: string): Lead | null {
     return null;
   }

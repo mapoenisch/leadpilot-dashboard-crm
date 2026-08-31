@@ -21,6 +21,7 @@ export async function runTimeSeriesAggregationTest(): Promise<{ success: boolean
     schemaVersion: '1.0.0',
     baselineVersion: 'Faktenblatt_v1.1',
     createdAt: '2026-01-01T00:00:00Z',
+    correlationId: 'mock-corr',
     simulationStartDate: '01.01.2026',
     targetTicks: 2,
     parameters: Object.freeze({
@@ -69,6 +70,7 @@ export async function runTimeSeriesAggregationTest(): Promise<{ success: boolean
           }
         : undefined,
       timeSeries,
+      correlationId: 'mock-corr',
     };
   }
 

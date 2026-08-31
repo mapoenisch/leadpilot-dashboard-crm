@@ -25,6 +25,8 @@ class SimulationWorkerRunner {
   private requestId = '';
   private manifest: RunManifest | null = null;
   private rng: DeterministicRNG | null = null;
+  private errorSeq = 0;
+  private currentRunId = 'nomanifest';
 
   private currentState: SimulationState | null = null;
   private currentTick = 0;
@@ -57,7 +59,7 @@ class SimulationWorkerRunner {
     // Protocol version check
     if (!cmd || cmd.protocolVersion !== WORKER_PROTOCOL_VERSION) {
       this.emitError(cmd?.runId || 'unknown', cmd?.requestId || 'unknown', {
-        errorId: `err-${Date.now()}`,
+        errorId: `err-${this.currentRunId}-t${this.currentTick}-${this.errorSeq++}`,
         code: 'INVALID_PROTOCOL_VERSION',
         message: `Inkompatible Nachricht. Protokollversion "1.0" erforderlich.`,
         recoverable: false,
@@ -80,7 +82,7 @@ class SimulationWorkerRunner {
         break;
       default:
         this.emitError(cmd.runId, cmd.requestId, {
-          errorId: `err-${Date.now()}`,
+          errorId: `err-${this.currentRunId}-t${this.currentTick}-${this.errorSeq++}`,
           code: 'UNKNOWN_COMMAND',
           message: `Unbekannter Befehl "${(cmd as any).command}".`,
           recoverable: false,
@@ -91,7 +93,7 @@ class SimulationWorkerRunner {
   private handleStart(cmd: WorkerMessageCommand): void {
     if (!cmd.payload || !cmd.runId) {
       this.emitError(cmd.runId || 'unknown', cmd.requestId, {
-        errorId: `err-${Date.now()}`,
+        errorId: `err-${this.currentRunId}-t${this.currentTick}-${this.errorSeq++}`,
         code: 'MISSING_PAYLOAD',
         message: 'START-Befehl erfordert eine runId und ein valides Payload.',
         recoverable: false,
@@ -101,6 +103,7 @@ class SimulationWorkerRunner {
 
     const { manifest, initialState, targetTicks, batchSize, totalRuns } = cmd.payload;
 
+    this.currentRunId = manifest?.runId ?? cmd.runId ?? 'nomanifest';
     const seed = manifest ? manifest.seed : (initialState ? initialState.seed : 42);
     this.runId = cmd.runId;
     this.requestId = cmd.requestId;
@@ -197,7 +200,7 @@ class SimulationWorkerRunner {
   private handleResume(cmd: WorkerMessageCommand): void {
     if (this.state !== 'PAUSED') {
       this.emitError(cmd.runId, cmd.requestId, {
-        errorId: `err-${Date.now()}`,
+        errorId: `err-${this.currentRunId}-t${this.currentTick}-${this.errorSeq++}`,
         code: 'INVALID_STATE_TRANSITION',
         message: `RESUME nur aus Zustand PAUSED möglich (Aktueller Zustand: ${this.state}).`,
         recoverable: true,

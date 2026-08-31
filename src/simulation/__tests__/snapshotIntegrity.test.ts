@@ -38,6 +38,7 @@ export async function runSnapshotTest(): Promise<{ success: boolean; log: string
       discountPercent: 0,
     },
     createdAt: '2026-08-30T16:50:00Z',
+    correlationId: 'mock-corr',
   };
 
   const createMockSnapshot = (

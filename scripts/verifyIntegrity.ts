@@ -15,6 +15,8 @@ import { runScenarioComparisonIntegrityTest } from '../src/simulation/__tests__/
 import { runResourceInfrastructureIntegrityTest } from '../src/simulation/__tests__/resourceInfrastructureIntegrity.test';
 import { runReconstructedChartsIntegrityTest } from '../src/simulation/__tests__/reconstructedChartsIntegrity.test';
 import { runRegionSplitIntegrityTest } from '../src/simulation/__tests__/regionSplitIntegrity.test';
+import { runReproducibilityTest } from '../src/simulation/__tests__/reproducibilityIntegrity.test';
+import { runQueueHistoryTest } from '../src/simulation/__tests__/queueHistoryIntegrity.test';
 
 async function main() {
   console.log('=================================================================');
@@ -104,6 +106,16 @@ async function main() {
   const test17 = await runRegionSplitIntegrityTest();
   console.log(test17.log.join('\n'));
 
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test18 = await runReproducibilityTest();
+  console.log(test18.log.join('\n'));
+
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test19 = await runQueueHistoryTest();
+  console.log(test19.log.join('\n'));
+
   const suites = [
     { name: '001 - Data Integrity', res: test1 },
     { name: '002 - Scenario Run Integrity', res: test2 },
@@ -122,6 +134,8 @@ async function main() {
     { name: '015 - Internal Resources & Asset Infrastructure', res: test15 },
     { name: '016 - Reconstructed Historical Charts', res: test16 },
     { name: '018-A - Faktenblatt v1.1 Region Split Integrity', res: test17 },
+    { name: '015 - Reproducibility (Golden Run)', res: test18 },
+    { name: '015a - Queue History', res: test19 },
   ];
 
   for (const s of suites) {
@@ -132,49 +146,14 @@ async function main() {
     }
   }
 
-  console.log('SUITES SUCCESS STATUS:', [
-    test1.success,
-    test2.success,
-    test3.success,
-    test4.success,
-    test5.success,
-    test6.success,
-    test7.success,
-    test8.success,
-    test9.success,
-    test10.success,
-    test11.success,
-    test12.success,
-    test13.success,
-    test14.success,
-    test15.success,
-    test16.success,
-    test17.success,
-  ]);
+  const allSuccess = suites.map((s) => s.res.success);
+  console.log('SUITES SUCCESS STATUS:', allSuccess);
 
-  if (
-    !test1.success ||
-    !test2.success ||
-    !test3.success ||
-    !test4.success ||
-    !test5.success ||
-    !test6.success ||
-    !test7.success ||
-    !test8.success ||
-    !test9.success ||
-    !test10.success ||
-    !test11.success ||
-    !test12.success ||
-    !test13.success ||
-    !test14.success ||
-    !test15.success ||
-    !test16.success ||
-    !test17.success
-  ) {
+  if (allSuccess.some((s) => !s)) {
     console.error('\n❌ INTEGRITY VERIFICATION FAILED!');
     process.exit(1);
   } else {
-    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 018-A) PASSED SUCCESSFULLY!');
+    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 015a) PASSED SUCCESSFULLY!');
   }
 }
 

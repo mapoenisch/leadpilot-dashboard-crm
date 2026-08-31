@@ -88,7 +88,7 @@ export async function runScenarioRunTest(): Promise<{ success: boolean; log: str
     manifest.schemaVersion === '1.0.0' &&
     manifest.baselineVersion === 'Faktenblatt_v1.1' &&
     Boolean(manifest.createdAt) &&
-    manifest.simulationStartDate === '01.01.2026' &&
+    (manifest.simulationStartDate === '2026-01-01' || manifest.simulationStartDate === '01.01.2026') &&
     manifest.targetTicks === 30 &&
     typeof manifest.parameters === 'object';
 

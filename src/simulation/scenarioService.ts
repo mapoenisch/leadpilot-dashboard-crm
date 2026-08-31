@@ -6,6 +6,8 @@ import { PreflightValidator } from './preflightValidator';
 import { KPIRegistry } from './kpiRegistry';
 import { GoalTargetEvaluator } from './goalTargetEvaluator';
 import { GoalTarget } from '../types/kpi';
+import { systemContext } from './systemContext';
+import { BASELINE_PERIOD_START } from './constants';
 import {
   DEFAULT_BASE_2026_PARAMETERS,
   DEFAULT_BASE_2026_SCENARIO_ID,
@@ -21,6 +23,7 @@ import {
   ParameterDiffItem,
   KPIComparisonItem,
   RunManifest,
+  RunOptions,
   Scenario,
   ScenarioError,
   ScenarioParameters,
@@ -84,10 +87,9 @@ export class ScenarioService {
     parameters?: Partial<ScenarioParameters>,
     parentScenarioId?: string
   ): { scenario: Scenario; version: ScenarioVersion } {
-    const randomSeed = Math.floor(Math.random() * 899999) + 100000;
-    const scenarioId = `scen-${randomSeed}`;
+    const scenarioId = systemContext.nextScenarioId();
     const versionId = `ver-${scenarioId}-v1`;
-    const nowIso = new Date().toISOString();
+    const nowIso = systemContext.now();
 
     const mergedParams: ScenarioParameters = {
       ...DEFAULT_BASE_2026_PARAMETERS,
@@ -143,7 +145,7 @@ export class ScenarioService {
     const existingVersions = this.repo.getVersionsByScenario(scenarioId);
     const nextVersionNum = existingVersions.length + 1;
     const versionId = `ver-${scenarioId}-v${nextVersionNum}`;
-    const nowIso = new Date().toISOString();
+    const nowIso = systemContext.now();
 
     const latestVersion = existingVersions[existingVersions.length - 1];
     const baseParams = latestVersion ? latestVersion.parameters : DEFAULT_BASE_2026_PARAMETERS;
@@ -182,14 +184,15 @@ export class ScenarioService {
   public runScenarioVersion(
     versionId: string,
     seedOverride?: number,
-    targetTicks = 50
+    targetTicks = 50,
+    opts?: RunOptions
   ): RunExecutionResult {
     const version = this.repo.getVersion(versionId);
     if (!version) {
       throw new ScenarioError('NOT_FOUND', `Szenarioversion "${versionId}" wurde nicht gefunden.`);
     }
 
-    const seed = seedOverride ?? Math.floor(Math.random() * 899999) + 100000;
+    const seed = seedOverride ?? systemContext.newRunSeed();
 
     // Run side-effect-free Preflight Validation
     const preflight = PreflightValidator.validateRun(versionId, seed, this.repo, parameterRegistry);
@@ -202,8 +205,9 @@ export class ScenarioService {
 
     const rng = new DeterministicRNG(seed);
     const initialRngState = rng.getState();
-    const runId = `run-s${seed}-v${version.versionNumber}-${Math.floor(Math.random() * 1000)}`;
-    const nowIso = new Date().toISOString();
+    const runId = systemContext.nextRunId(seed, version.versionNumber);
+    const nowIso = systemContext.now();
+    const correlationId = opts?.correlationId ?? systemContext.nextCorrelationId();
 
     // 1. Create immutable RunManifest
     const manifest: RunManifest = Object.freeze({
@@ -214,11 +218,12 @@ export class ScenarioService {
       initialRngState,
       modelVersion: '1.0.0-v1',
       schemaVersion: '1.0.0',
-      baselineVersion: 'Faktenblatt_v1.1',
+      baselineVersion: opts?.baselineVersion ?? 'Faktenblatt_v1.1',
       createdAt: nowIso,
-      simulationStartDate: '01.01.2026',
+      simulationStartDate: opts?.simulationStartDate ?? BASELINE_PERIOD_START,
       targetTicks,
       parameters: Object.freeze(JSON.parse(JSON.stringify(version.parameters))),
+      correlationId,
     });
 
     // 2. Prepare initial state & domain collections
@@ -289,6 +294,7 @@ export class ScenarioService {
       if (output.csQueueEntries) csQueueEntries = output.csQueueEntries;
       
       for (const evt of output.newEvents) {
+        if (evt.correlationId === undefined) evt.correlationId = correlationId;
         events.unshift(evt);
       }
 
@@ -310,7 +316,7 @@ export class ScenarioService {
     }
 
     currentState.isRunning = false;
-    const completedAtIso = new Date().toISOString();
+    const completedAtIso = systemContext.now();
 
     // 4. Construct SimulationRun object
     const run: SimulationRun = {
@@ -329,6 +335,7 @@ export class ScenarioService {
       finalState: Object.freeze(JSON.parse(JSON.stringify(currentState))),
       finalMetrics: currentState.metrics ? Object.freeze(JSON.parse(JSON.stringify(currentState.metrics))) : undefined,
       timeSeries,
+      correlationId,
     };
 
     // Save run to repository
@@ -353,9 +360,9 @@ export class ScenarioService {
   /**
    * Re-Run protocol ("Erneut ausführen")
    */
-  public reRun(versionId: string, targetTicks = 50): RunExecutionResult {
-    const newSeed = Math.floor(Math.random() * 899999) + 100000;
-    return this.runScenarioVersion(versionId, newSeed, targetTicks);
+  public reRun(versionId: string, targetTicks = 50, opts?: RunOptions): RunExecutionResult {
+    const newSeed = systemContext.newRunSeed();
+    return this.runScenarioVersion(versionId, newSeed, targetTicks, opts);
   }
 
   /**
@@ -368,7 +375,11 @@ export class ScenarioService {
     }
 
     const { seed, scenarioVersionId } = existingRun.manifest;
-    return this.runScenarioVersion(scenarioVersionId, seed, targetTicks);
+    return this.runScenarioVersion(scenarioVersionId, seed, targetTicks, {
+      simulationStartDate: existingRun.manifest.simulationStartDate,
+      baselineVersion: existingRun.manifest.baselineVersion,
+      correlationId: existingRun.manifest.correlationId,
+    });
   }
 
   /**

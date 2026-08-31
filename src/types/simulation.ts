@@ -134,4 +134,5 @@ export interface SimulationEvent {
   affectedDeal?: SimulationDeal;
   churnCause?: ChurnCause;
   timestamp: string;
+  correlationId?: string;
 }

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { ISimulationService } from '../simulation/ISimulationService';
 import { simulationService } from '../simulation/simulationService';
 import { scenarioService, ScenarioService } from '../simulation/scenarioService';
+import { systemContext } from '../simulation/systemContext';
 import { DEFAULT_BASE_2026_SCENARIO_ID, DEFAULT_BASE_2026_VERSION_ID } from '../simulation/scenarioRepository';
 import { ScenarioAggregationResult } from '../types/aggregation';
 import { Scenario, ScenarioParameters, ScenarioVersion, SimulationRun } from '../types/scenario';
@@ -157,7 +158,9 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
 
   const runVersion = useCallback(
     (versionId: string) => {
-      scenService.runScenarioVersion(versionId);
+      scenService.runScenarioVersion(versionId, undefined, undefined, {
+        correlationId: systemContext.nextCorrelationId(),
+      });
       refreshData();
     },
     [scenService, refreshData]
@@ -165,7 +168,9 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
 
   const reRun = useCallback(
     (versionId: string) => {
-      scenService.reRun(versionId);
+      scenService.reRun(versionId, undefined, {
+        correlationId: systemContext.nextCorrelationId(),
+      });
       refreshData();
     },
     [scenService, refreshData]

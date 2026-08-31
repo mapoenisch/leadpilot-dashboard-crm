@@ -5,6 +5,7 @@ import {
   ScenarioAggregationResult,
 } from '../types/aggregation';
 import { SimulationRun } from '../types/scenario';
+import { systemContext } from './systemContext';
 
 export class MonteCarloAggregator {
   /**
@@ -225,7 +226,7 @@ export class MonteCarloAggregator {
       runCount: runs.length,
       validRunCount: completedRuns.length,
       metrics,
-      aggregatedAt: new Date().toISOString(),
+      aggregatedAt: systemContext.now(),
     };
   }
 }

@@ -34,6 +34,7 @@ export async function runMonteCarloTest(): Promise<{ success: boolean; log: stri
       discountPercent: 0,
     },
     createdAt: '2026-08-30T16:00:00Z',
+    correlationId: 'mock-corr',
   };
 
   const createMockRun = (
@@ -76,6 +77,7 @@ export async function runMonteCarloTest(): Promise<{ success: boolean; log: stri
       startedAt: '2026-08-30T16:00:00Z',
       completedAt: status === 'COMPLETED' ? '2026-08-30T16:00:05Z' : undefined,
       finalMetrics: status === 'COMPLETED' ? metrics : undefined,
+      correlationId: manifest.correlationId,
     };
   };
 
