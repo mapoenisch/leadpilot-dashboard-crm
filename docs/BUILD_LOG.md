@@ -5,6 +5,26 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-01 — AUFTRAG 018: KPI-Zeitreihen-Detailseite & Monte-Carlo-Verteilung (Gate G3b)
+
+| Check | Ergebnis |
+|---|---|
+| `npx tsc --noEmit` | **EXIT 0** |
+| `npm run verify` | **23/23 Integrity-Suiten grün** (`[true ×23]`) |
+| `npm run build` | **erfolgreich**, 1613 Module, 1.02s (Exit 0) |
+| KPI-Zeitreihen-Detailseite (`KpiTimeSeriesDetailView.tsx`) | Vollwertige interaktive Detailanalyse mit KPI-Switcher (ARR, MRR, Kunden, Deals, EBITDA, Net Revenue, Net Cashflow) |
+| Unsicherheitsband & Median | P50-Median als Führungslinie (`#00e5ff`), P10/P90-Korridor als Polygon-Band, Ebene-A-Baseline bei Tick 0 fixiert |
+| Zielpfad & Zielsemantik | Dynamischer Zielpfad (`GoalTarget`) mit deterministischer `GoalTargetEvaluator`-Klassifikation (`ACHIEVED`, `AT_RISK`, `MISSED`) |
+| Monte-Carlo-Histogramm | Binned-Verteilungsdiagramm mit P10-, Median-, P90- und Mean-Markern aus echten Simulationsläufen |
+| Einzel-Run-Overlay | Striktes Limit auf max. 5 selektierbare Einzel-Runs (Entscheidungen 1300–1301) mit individuellen Farbpfaden |
+| Darstellungsmodi | Umschaltbar zwischen Absolutwerten, Delta zur Baseline (Δ) und Prozent (%) |
+| Top-3 Treiber & Events | Quantifizierte Top-3-Wachstumstreiber je KPI und Filterung zugehöriger Simulationsevents |
+| Integrity-Suite 023 | 7 Testfälle (P10/P50/P90-Monotonie, Tick-0-Baseline, Histogramm-Summe, Goal-Target-Klassifikation, Math-Precision, Max-5-Limit, KPIRegistry) erfolgreich |
+
+**Bewertung:** Gate G3b vollständig erfüllt. AUFTRAG 018 bereit zur Abnahme.
+
+---
+
 ## 2026-09-01 — AUFTRAG 017: Maßnahmen & Wirkungsvorschau (Gate G3)
 
 | Check | Ergebnis |

@@ -19,6 +19,7 @@ import { runReproducibilityTest } from '../src/simulation/__tests__/reproducibil
 import { runQueueHistoryTest } from '../src/simulation/__tests__/queueHistoryIntegrity.test';
 import { runDataSourceTest } from '../src/simulation/__tests__/dataSourceIntegrity.test';
 import { runMeasureTest } from '../src/simulation/__tests__/measureIntegrity.test';
+import { runKpiTimeSeriesTest } from '../src/simulation/__tests__/kpiTimeSeriesIntegrity.test';
 
 async function main() {
   console.log('=================================================================');
@@ -127,6 +128,10 @@ async function main() {
 
   const test21 = await runMeasureTest();
 
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test22 = await runKpiTimeSeriesTest();
+
   const suites = [
     { name: '001 - Data Integrity', res: test1 },
     { name: '002 - Scenario Run Integrity', res: test2 },
@@ -144,11 +149,12 @@ async function main() {
     { name: '014 - Scenario Comparison, Goal Target Evaluator & Multi-Run Analytics', res: test14 },
     { name: '015 - Internal Resources & Asset Infrastructure', res: test15 },
     { name: '016 - Reconstructed Historical Charts', res: test16 },
-    { name: '018-A - Faktenblatt v1.1 Region Split Integrity', res: test17 },
+    { name: '017 - Faktenblatt v1.1 Region Split Integrity', res: test17 },
     { name: '019 - Reproducibility (Golden Run & Snapshot Pinning)', res: test18 },
     { name: '020 - Queue History & Bounded Projections', res: test19 },
     { name: '021 - Data Sources & Baseline Snapshots', res: test20 },
     { name: '022 - Measures & Effective Parameters', res: { success: test21, log: [] } },
+    { name: '023 - KPI Time Series & Distribution UI', res: { success: test22, log: [] } },
   ];
 
   for (const s of suites) {
@@ -166,7 +172,7 @@ async function main() {
     console.error('\n❌ INTEGRITY VERIFICATION FAILED!');
     process.exit(1);
   } else {
-    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 022) PASSED SUCCESSFULLY!');
+    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 023) PASSED SUCCESSFULLY!');
   }
 }
 

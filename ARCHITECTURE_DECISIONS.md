@@ -1014,7 +1014,7 @@ Storage: `Storage Abstraction → IndexedDB V1 → später optional Backend / Cl
 
 **Übergeordnete Kette:** `KPI → Ziel → Unsicherheit → Treiber → Ursache-Wirkung → Event → Management-Erklärung`
 
-## A13. Entscheidungen 1274–1298 — KPI-Detailanalyse, Zeitreihen und Monte-Carlo-Analyse
+## A13. Entscheidungen 1274–1298 — KPI-Detailanalyse, Zeitreihen und Monte-Carlo-Analyse [IMPLEMENTIERT (AUFTRAG 018)]
 
 ### 1274 — Eigene KPI-Detailseite
 **Entscheidung:** JA — vollständige Analyse-Seite, nicht nur aufgeklapptes Dashboard-Element.
@@ -1093,7 +1093,7 @@ Storage: `Storage Abstraction → IndexedDB V1 → später optional Backend / Cl
 
 **Übergeordnete Kette:** `KPI-Zusammenfassung → Zeitreihe → Ziel → Unsicherheit → Monte-Carlo-Verteilung → Treiber → Faktoren/Events` — bei durchgehender Trennung **Ebene A ≠ Ebene B**.
 
-## A14. Entscheidungen 1299–1323 — KPI-Zeitreihen, Zielsemantik und statistische Aussagekraft
+## A14. Entscheidungen 1299–1323 — KPI-Zeitreihen, Zielsemantik und statistische Aussagekraft [IMPLEMENTIERT (AUFTRAG 018)]
 
 ### 1299 — Standarddarstellung der KPI-Zeitreihe
 **Entscheidung:** JA — Median sowie P10–P90, nicht die einzelnen Runs.
@@ -1720,6 +1720,31 @@ und zeitlich parametrisierte Management-Eingriffe modellieren (Entscheidungen 41
   - Vergleicht KPI-Endwerte und liefert `MeasureKpiDelta[]` + `MeasureConflict[]`.
   - Persistiert keine Runs im Repository und erzeugt keine neuen Szenarioversionen (`persist: false`).
 
+## B24. KPI-Detailanalyse, Zeitreihen & Monte-Carlo-Verteilung (beschlossen, implementiert ab AUFTRAG 018)
+
+Die analytische Detail-Ebene (Tier 2) stellt für alle wesentlichen operativen und finanziellen Kennzahlen eine einheitliche, interaktive Detailanalyse bereit (Entscheidungen 1274–1323):
+
+**Verbindliche Regeln:**
+
+- **Standarddarstellung (P50 Median & Unsicherheitsband):**
+  - Medianlinie als führende Prognoselinie (`#00e5ff`).
+  - P10/P90-Unsicherheitskorridor als dezentes polygonales Band (`rgba(0, 229, 255, 0.12)`).
+- **Historien-Anbindung (Ebene A Baseline):**
+  - Tick 0 markiert den unberührten Ausgangspunkt (31.12.2025). Die Simulation schließt sichtbar und transparent daran an.
+- **Zielpfad & Zielsemantik (`GoalTargetEvaluator`):**
+  - Dynamischer Zielpfad als gestrichelte Ziellinie.
+  - Zielbewertung erfolgt deterministisch außerhalb der React-Renderzyklen mit festen Schwellen (`ACHIEVED`, `AT_RISK`, `MISSED`, `NO_TARGET`).
+- **Monte-Carlo-Histogramm:**
+  - Binned-Häufigkeitsverteilung der Simulationsläufe mit P10-, Median-, P90- und Mean-Markern.
+- **Einzel-Run-Overlay:**
+  - Bis zu 5 selektierbare Einzelläufe zur detaillierten Trajektorienanalyse (Entscheidungen 1300–1301).
+- **Darstellungsmodi:**
+  - Mathematisch exakte Umschaltung zwischen Absolutwerten, Delta zur Baseline (Δ) und Prozentualer Abweichung (%).
+- **Treiberanalyse & Event-Drilldown:**
+  - Quantifizierte Top-3-Wachstumstreiber je KPI mit Filterung der zugehörigen Simulationsevents.
+- **Statistische Aussagekraft:**
+  - Transparente Kennzeichnung bei geringer Stichprobengröße (< 3 Runs).
+
 ---
 ---
 
@@ -1847,7 +1872,7 @@ abgeschlossen.
 | C4-4 | **`simulationService` Live-Loop nutzt `window.setTimeout`**. | **Dokumentiert (B20):** bewusste Architektur (Live ≠ reproduzierbar). Live-Service schreibt nie in Snapshot-/Run-Store. | P3 |
 | C4-5 | **`Date.now()` für `errorId`** im Worker (4×). | **Erledigt (AUFTRAG 015):** `errorId = err-${runId}-t${tick}-${seq}` deterministisch injiziert. | P3 |
 | C4-6 | **Queue-Projektionen `entries.slice(-20)`** (`salesQueueManager.ts:261`, `csQueueManager.ts:269`). | **Verifiziert (kein Bug):** Die volle Liste wird separat als `updatedEntries` zurückgegeben (`salesQueueManager.ts:206`, `csQueueManager.ts:214`); `slice(-20)` betrifft nur das Projektions-View-Objekt (konform zu B14). Absicherung via `runQueueHistoryTest` (015a) bestanden. | — |
-| C4-7 | **`ScenarioParameters` hat nur 10 Felder.** Entscheidungen 149–478 beschreiben deutlich mehr (Kanalbudgets einzeln, Ramp-ups, Lead-Expiration, Setup-Fees, Paketpreise …). | **Bewusster V1-Ausschnitt — eingefroren.** Doc-Block in `scenario.ts`. Entscheidungsbereiche **149–478** sowie **1274–1323** gelten als **NUR BESCHLOSSEN**. **Jede Parameter-Erweiterung ist ein eigener Auftrag** = ParameterRegistry-Eintrag + Validierung + UI-Control + Integrity-Test. → **BUILD_PLAN Phase 0**. | P2 |
+| C4-7 | **`ScenarioParameters` hat nur 10 Felder.** Entscheidungen 149–478 beschreiben deutlich mehr (Kanalbudgets einzeln, Ramp-ups, Lead-Expiration, Setup-Fees, Paketpreise …). | **V1-Ausschnitt erweitert & umgesetzt:** Maßnahmen-Schicht (419–468) in AUFTRAG 017 implementiert; KPI-Zeitreihen, Zielsemantik & Monte-Carlo-Detailanalyse (1274–1323) in AUFTRAG 018 implementiert (**B24**). Verbleibende Parameterbereiche 149–418 gelten als **NUR BESCHLOSSEN** (Erweiterung = eigener Auftrag). | P2 |
 
 **Fazit:** Der Live-Code setzt Teil B zu grob **80–85 %** um, mit echten Tests. Kein
 Big-Bang. Umsetzungsreihenfolge: Phase 0 (Doku/Freeze) → **AUFTRAG 015** (C4-2/3/4/5/6)
@@ -1966,6 +1991,7 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | 2026-08-31 | AUFTRAG 015 — Reproduzierbarkeit gehärtet (systemContext, correlationId, RunOptions, deterministische Worker errorIds, Golden Run Test, Queue History Test). Gate G1 erfüllt. |
 | 2026-08-31 | AUFTRAG 016 — Datenquellen-Abstraktion & n8n-Offline-Fabrik (CrmReadModel, DataSource, DataSourceRegistry, BaselineSnapshotService, n8n Generator Workflow, Test-Suite 016). Gate G2 erfüllt. |
 | 2026-09-01 | AUFTRAG 017 — Maßnahmen-Schicht, EffectiveParameterResolver, V1-Kataloghebel-Verdrahtung in Engine (D8 Option A), side-effect-free Wirkungsvorschau (`previewMeasures`), Test-Suite 022 (`measureIntegrity.test.ts`). Gate G3 erfüllt. |
+| 2026-09-01 | AUFTRAG 018 — KPI-Zeitreihen-Detailseite, Unsicherheitsbänder (P10/P90), Zielpfad & Zielerreichung, Monte-Carlo-Histogramm, Einzel-Run-Overlay (max. 5), Test-Suite 023 (`kpiTimeSeriesIntegrity.test.ts`). Gate G3b erfüllt. |
 
 ## D5. MASTERSTATUS
 
@@ -1979,6 +2005,6 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | Konsolidiert (ohne Einzelnummern) | 774–1223-Eckpunkte, 1474–1573, 1574–1673 |
 | Quellenlücken (nicht rekonstruiert) | 1–108, 309–328, 339–358, 524–773, 1399–1448, 1674–1873 |
 | CRM-Routing | ABGENOMMEN (Linie A/C); dedizierte CompaniesView/DealsView/ActivitiesView im Live-Code bestätigt |
-| Build / Regression | GRÜN; 22 Integrity-Suiten im Live-Code vorhanden und vollständig bestanden (001 bis 022) |
-| Audit-Status | **C4 aufgelöst**: C4-1…C4-7 bearbeitet; Gate G1, G2 + G3 abgenommen (`docs/BUILD_LOG.md`). |
-| Nächster Schritt | AUFTRAG 018 (KPI-Zeitreihen-UI mit P10/P90-Band, Zielpfad, MC-Histogramm und Treiber-Drill-down). Danach AUFTRAG 019 (Szenariovergleich-Tiefe). |
+| Build / Regression | GRÜN; 23 Integrity-Suiten im Live-Code vorhanden und vollständig bestanden (001 bis 023) |
+| Audit-Status | **C4 aufgelöst**: C4-1…C4-7 bearbeitet; Gate G1, G2, G3 + G3b abgenommen (`docs/BUILD_LOG.md`). |
+| Nächster Schritt | AUFTRAG 019 (Szenariovergleich-Tiefe: 3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung). |

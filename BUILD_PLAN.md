@@ -156,10 +156,9 @@ Vergleich übernehmen". Kein künstlicher Gesamt-Score. Neue Suite
 | Gate | Kriterium | Status |
 |---|---|---|
 | **G0** | Phase 0 committet; Teil B enthält B20–B22; Parameter-Surface eingefroren. | ✅ |
-| **G1** | `tsc` grün · `npm run verify` grün (alle Alt-Suiten + Reproducibility + Queue History) · Golden-Run: derselbe Run 2× → identischer Event-Stream, End-Snapshot, Manifest (bis auf `createdAt`/`runId`). | ✅ (01.09. unabh.) |
-| **G2** | `DataSource`/`DataSourceRegistry`/`BaselineSnapshotService` da · `simulated-crm` + n8n-`baseline-file:*` registriert · zwei Baselines koexistieren · alter Run an Original-`baselineVersion` gebunden · aktive Quelle + Baseline im Run-Start-UI · Schreib-Stubs `throw` · Fremdquelle registrierbar ohne Bruch. | ✅ (01.09. unabh.) |
-| **G3** (AUFTRAG 017) | `tsc`/`verify` (inkl. Suite 022)/`build` grün · Golden-Run **ohne** Maßnahmen byte-gleich · Reproduzierbarkeit **mit** Maßnahmen · `previewMeasures` persistiert nichts · Resolver-Tests (Ramp-up, Ende, Clamp, Mehrfach) · Konfliktwarnung · **jeder verdrahtete Katalog-Parameter verändert nachweislich eine Kern-KPI** · Teil C: 419–468 → IMPLEMENTIERT. | offen |
-| **G3b/c** | pro Feature (018, 019): eigener Auftrag, eigene Integrity-Suite, Teil C von NUR BESCHLOSSEN → IMPLEMENTIERT. | offen |
+| **G3** (AUFTRAG 017) | `tsc`/`verify` (inkl. Suite 022)/`build` grün · Golden-Run **ohne** Maßnahmen byte-gleich · Reproduzierbarkeit **mit** Maßnahmen · `previewMeasures` persistiert nichts · Resolver-Tests (Ramp-up, Ende, Clamp, Mehrfach) · Konfliktwarnung · **jeder verdrahtete Katalog-Parameter verändert nachweislich eine Kern-KPI** · Teil C: 419–468 → IMPLEMENTIERT. | ✅ (01.09. freigegeben) |
+| **G3b** (AUFTRAG 018) | `tsc`/`verify` (inkl. Suite 023)/`build` grün · KPI-Zeitreihen-Detailseite (`KpiTimeSeriesDetailView.tsx`) · P10/P90-Unsicherheitskorridor · Zielpfad & deterministische Zielbewertung · Histogramm-Verteilung · Max. 5 Einzel-Runs Overlay · 1274–1323 → IMPLEMENTIERT. | ✅ (01.09. umgesetzt) |
+| **G3c** (AUFTRAG 019) | Szenariovergleich-Tiefe (3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung) · Suite 024 · 849–873, 1637–1648 → IMPLEMENTIERT. | als Nächstes |
 
 ---
 
