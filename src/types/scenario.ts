@@ -75,9 +75,53 @@ export interface SimulationRun {
   errorInfo?: string;
 }
 
+import { BaselineComparisonResult, GoalTargetEvaluationResult } from './kpi';
+
 export class ScenarioError extends Error {
   constructor(public code: 'MAX_RUNS_EXCEEDED' | 'SCENARIO_PROTECTED_ERROR' | 'NOT_FOUND' | 'INVALID_VERSION' | 'VALIDATION_ERROR', message: string) {
     super(message);
     this.name = 'ScenarioError';
   }
+}
+
+export interface ParameterDiffItem {
+  key: keyof ScenarioParameters;
+  label: string;
+  unit: string;
+  valueA: any;
+  valueB: any;
+  hasChanged: boolean;
+  delta?: number;
+  deltaPercent?: number;
+  formattedValueA: string;
+  formattedValueB: string;
+}
+
+export interface KPIComparisonItem {
+  kpiId: string;
+  label: string;
+  unit: string;
+  direction: 'HIGHER_IS_BETTER' | 'LOWER_IS_BETTER';
+  baselineValue: number;
+  valueA: number;
+  valueB: number;
+  hasResultA: boolean;
+  hasResultB: boolean;
+  comparisonAB?: BaselineComparisonResult;
+  comparisonBaselineA?: BaselineComparisonResult;
+  comparisonBaselineB?: BaselineComparisonResult;
+  goalEvaluationA?: GoalTargetEvaluationResult;
+  goalEvaluationB?: GoalTargetEvaluationResult;
+}
+
+export interface VersionComparisonResult {
+  versionA: ScenarioVersion;
+  versionB: ScenarioVersion;
+  hasRunsA: boolean;
+  hasRunsB: boolean;
+  validRunCountA: number;
+  validRunCountB: number;
+  parameterDiffs: ParameterDiffItem[];
+  kpiComparisons: KPIComparisonItem[];
+  summaryExplanation: string;
 }

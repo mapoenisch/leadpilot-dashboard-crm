@@ -366,6 +366,95 @@ export async function runScenarioComparisonIntegrityTest(): Promise<{ success: b
   }
 
   // ---------------------------------------------------------
+  // TEST Y: ScenarioService.compareVersions computes Parameter Diffs
+  // ---------------------------------------------------------
+  log.push('\n--- TEST Y: ScenarioService.compareVersions computes Parameter Diffs ---');
+  const { scenarioService } = await import('../scenarioService');
+  const { DEFAULT_BASE_2026_SCENARIO_ID, DEFAULT_BASE_2026_VERSION_ID } = await import('../scenarioRepository');
+
+  // Create a second version with modified parameters for testing
+  const ver2 = scenarioService.createScenarioVersion(
+    DEFAULT_BASE_2026_SCENARIO_ID,
+    {
+      marketingBudgetYearly: 100000,
+      trialToPaidConversion: 25,
+      churnRateMonthly: 2.0,
+      salesRepCount: 4,
+    },
+    'Test Version 2 - Scale'
+  );
+
+  const diffResult = scenarioService.compareVersions(DEFAULT_BASE_2026_VERSION_ID, ver2.id);
+  const mktDiff = diffResult.parameterDiffs.find((p) => p.key === 'marketingBudgetYearly');
+  const churnDiff = diffResult.parameterDiffs.find((p) => p.key === 'churnRateMonthly');
+  const unchangedDiff = diffResult.parameterDiffs.find((p) => p.key === 'salesCycleDays');
+
+  const testYPassed =
+    Boolean(mktDiff && mktDiff.hasChanged && mktDiff.delta === 35000) &&
+    Boolean(churnDiff && churnDiff.hasChanged && churnDiff.delta === -0.8) &&
+    Boolean(unchangedDiff && !unchangedDiff.hasChanged && unchangedDiff.delta === 0);
+
+  if (testYPassed) {
+    log.push('✅ TEST Y PASSED: ScenarioService.compareVersions detected parameter changes and deltas accurately.');
+  } else {
+    log.push('❌ TEST Y FAILED: Parameter diff error in compareVersions!');
+    overallPassed = false;
+  }
+
+  // ---------------------------------------------------------
+  // TEST Z: ScenarioService.compareVersions evaluates KPI & Goal Statuses
+  // ---------------------------------------------------------
+  log.push('\n--- TEST Z: ScenarioService.compareVersions KPI & Goal Statuses ---');
+  const arrKpiComp = diffResult.kpiComparisons.find((k) => k.kpiId === 'liveARR');
+  const customersKpiComp = diffResult.kpiComparisons.find((k) => k.kpiId === 'liveCustomers');
+
+  const testZPassed =
+    Boolean(arrKpiComp && arrKpiComp.direction === 'HIGHER_IS_BETTER' && arrKpiComp.baselineValue === 411840) &&
+    Boolean(customersKpiComp && customersKpiComp.direction === 'HIGHER_IS_BETTER' && customersKpiComp.baselineValue === 66);
+
+  if (testZPassed) {
+    log.push('✅ TEST Z PASSED: KPI comparisons, Directionality and baseline values verified.');
+  } else {
+    log.push('❌ TEST Z FAILED: KPI comparison error in compareVersions!');
+    overallPassed = false;
+  }
+
+  // ---------------------------------------------------------
+  // TEST AA: ScenarioService.compareVersions generates structured explanation
+  // ---------------------------------------------------------
+  log.push('\n--- TEST AA: ScenarioService.compareVersions Structured Explanation ---');
+  const testAAPassed =
+    typeof diffResult.summaryExplanation === 'string' &&
+    diffResult.summaryExplanation.includes('Parameter geändert');
+
+  // ---------------------------------------------------------
+  // TEST AB: compareVersions accurately detects unsimulated vs simulated versions
+  // ---------------------------------------------------------
+  log.push('\n--- TEST AB: compareVersions unsimulated vs simulated semantics ---');
+  const testABUnsimulated =
+    diffResult.hasRunsB === false &&
+    diffResult.summaryExplanation.includes('Simulation ausstehend') &&
+    diffResult.kpiComparisons[0].hasResultB === false &&
+    diffResult.kpiComparisons[0].comparisonAB === undefined;
+
+  // Now execute a run for ver2
+  scenarioService.runScenarioVersion(ver2.id, 999111, 20);
+  const diffResultSimulated = scenarioService.compareVersions(DEFAULT_BASE_2026_VERSION_ID, ver2.id);
+
+  const testABSimulated =
+    diffResultSimulated.hasRunsB === true &&
+    diffResultSimulated.kpiComparisons[0].hasResultB === true &&
+    diffResultSimulated.kpiComparisons[0].comparisonAB !== undefined;
+
+  const testABPassed = testABUnsimulated && testABSimulated;
+  if (testABPassed) {
+    log.push('✅ TEST AB PASSED: compareVersions semantics distinguish unsimulated from simulated versions cleanly.');
+  } else {
+    log.push('❌ TEST AB FAILED: Semantic error in unsimulated vs simulated run detection!');
+    overallPassed = false;
+  }
+
+  // ---------------------------------------------------------
   // TEST X: Regressionsschutz Ebene A CRM Baseline
   // ---------------------------------------------------------
   log.push('\n--- TEST X: Regressionsschutz Ebene A CRM Baseline ---');
