@@ -1,0 +1,162 @@
+# LeadPilot Dashboard-CRM — Bauplan (Post-V1.0-Konsolidierung)
+
+**Stand:** 31.08.2026
+**Ausgangslage:** V1.0 getaggt (`v1.0.0` @ `f8384fb`), Teil B der Architektur zu ~80–85 % im Code umgesetzt, ~18 Integrity-Suiten grün berichtet.
+**Ziel dieses Plans:** die 7 Restbefunde (C4-1…7 aus `ARCHITECTURE_DECISIONS.md`) sauber abarbeiten, ohne Big-Bang, mit klaren Abnahmekriterien.
+
+Referenz für alle Befund-Nummern: `ARCHITECTURE_DECISIONS.md` → Teil C.4.
+
+---
+
+## 0. Kurzfassung
+
+| Phase | Auftrag | Inhalt | Aufwand | Blockt? |
+|---|---|---|---|---|
+| **0** | — | Doku-Sign-off + zwei Architektur-Grenzen in Teil B eintragen + `ScenarioParameters` v1 einfrieren | ~1 Tag | nein |
+| **1** | `AUFTRAG_015_REPRODUCIBILITY` | Reproduzierbarkeit härten: `systemContext` (Clock/IDs) injizieren, `simulationStartDate` explizit, `correlationId`, deterministische errorIds, Queue-Historie-Test, **Golden-Run-Test** (C4-2/3/4/5/6) | ~2–3 Tage | Phase 3 |
+| **2** | `AUFTRAG_016_DATA_SOURCES` | Datenquellen-Abstraktion (`DataSource`/`DataSourceRegistry`/`BaselineSnapshotService`) + n8n-Offline-Fabrik + Schreib-Stubs entfernen (C4-1) | ~3–5 Tage | — |
+| **3** | offen | Produkt-Features auf NUR-BESCHLOSSEN-Basis (Maßnahmen 419–468, Szenariovergleich-Tiefe, KPI-Zeitreihen-UI 1274–1323) — je eigener Auftrag | je Ziel | — |
+
+**Reihenfolge ist bindend:** 0 → 1 → 2 → 3. Phase 1 muss vor Phase 3 fertig sein (sonst baust du Features auf nicht beweisbar reproduzierbaren Runs).
+
+---
+
+## 1. Entscheidungspunkte — ENTSCHIEDEN am 31.08.2026
+
+Alternativen bleiben stehen (Nachvollziehbarkeit). Gewählt = ✅.
+
+### D1 — Was ist die App? ✅ ENTSCHIEDEN
+
+**Firmeninternes Echtzeit-Dashboard eines fiktiven Unternehmens**, gespeist aus
+**austauschbaren Datenquellen** — heute simuliertes CRM + n8n-Baselines, später
+theoretisch **eine oder mehrere echte Quellen** (HubSpot, Salesforce, Postgres, API).
+
+Kein operatives CRM. Umsetzung über eine `DataSource`-Abstraktion mit
+Frozen-Baseline-Reproduzierbarkeit (`ARCHITECTURE_DECISIONS.md` **B22**) →
+`AUFTRAG_016_DATA_SOURCES`. Schreib-Stubs (`getLeads/getDeals/getActivities/
+updateLeadStatus/addLead`) werden entfernt bzw. `throw`.
+
+**Was jetzt gebaut wird:** nur die Naht — `DataSource`-Interface,
+`DataSourceRegistry`, `BaselineSnapshotService`, zwei Quellen
+(`SimulatedCrmSource`, `BaselineFileSource`). **Nicht jetzt:** reale Konnektoren,
+`CompositeDataSource` (Merge mehrerer Quellen), echte `LiveFeed` — je ein eigener
+Auftrag, aber durch die Interfaces vorbereitet (ein `HubSpotSource` ist ein
+Drop-in, kein anderer Code ändert sich).
+
+*Verworfen:* „Simulations-Tool ohne Quellen-Abstraktion" (zu eng für das Ziel),
+„vollwertiges operatives CRM jetzt" (großes Fass, widerspricht V1.0-Abnahme).
+
+### D2 — Rolle von n8n (steuert AUFTRAG_016)
+
+| Option | Konsequenz |
+|---|---|
+| **A — n8n als Offline-Generator, Output = versionierte JSON-Artefakte** ✅ *Empfehlung* | n8n läuft on demand im Docker, erzeugt `baseline-<version>.json`, App lädt gepinnte Version. Keine Laufzeitkopplung. Einfachste Infrastruktur. |
+| B — n8n schreibt direkt in Supabase, getaggt mit `baseline_version` | „Realistischer", aber: Supabase-Schema-Migration nötig, n8n→Supabase-Credentials, und die App braucht trotzdem einen Pinning-Mechanismus. Mehr Infra, kein fachlicher Mehrwert für ein Solo-Projekt. |
+| C — n8n als Live-Webhook-Backend, App ruft n8n zur Laufzeit | **Abgelehnt.** Zerstört Reproduzierbarkeit (jeder Run bekäme andere Baseline) und Baseline-Versionierung (1601–1625). |
+
+### D3 — Wo liegt die Baseline? (steuert AUFTRAG_016)
+
+| Option | Konsequenz |
+|---|---|
+| **A — versionierte JSON-Dateien im Repo** unter `src/features/crm/data/baselines/baseline-<version>.json` ✅ *Empfehlung* | Diffbar, versioniert via Git, keine Infra, deterministisch ladbar. `crmImporter` bekommt eine `baselineVersion`-Auswahl. |
+| B — Supabase-Tabelle + `baseline_version`-Spalte | Setzt D2-B voraus. Braucht Migration + Seeder-Anpassung. Sinnvoll nur, wenn du ohnehin Multi-Client/Multi-User willst. |
+| C — JSON ist Source of Truth, wird zusätzlich in Supabase geseedet | Beides pflegen. Nur wenn du die Supabase-Ansicht im UI brauchst UND Git-Diffbarkeit willst. |
+
+### D4 — Injektionsmechanismus für Clock/IDs in `ScenarioService` (steuert AUFTRAG_015)
+
+Kontext: `ScenarioService` ist Singleton (`private constructor`, `getInstance()`). Aktuell `Math.random()` an Z. 87/192/205/357, `new Date().toISOString()` an Z. 90/146/206/313.
+
+| Option | Konsequenz |
+|---|---|
+| **A — `RunOptions`-Objekt-Parameter auf `runScenarioVersion`/`reRun` + Modul `systemContext.ts` mit `clock()`/`idFactory` (test-überschreibbar)** ✅ *Empfehlung* | Minimal-invasiv, Singleton bleibt, alle bestehenden Call-Sites laufen unverändert (Defaults). Tests übergeben `{ now, simulationStartDate, seed, runIdSuffix }` bzw. setzen `systemContext.override({...})`. |
+| B — Konstruktor bekommt `deps`-Objekt + `ScenarioService.createForTest(deps)` | Sauberere DI, aber Singleton-Verdrahtung (`getInstance`, exported `scenarioService`) muss angefasst werden; `SimulationContext.tsx` Prop `scenService?` bleibt kompatibel. |
+| C — DI-Container | Overkill für die Projektgröße. |
+
+### D5 — Testframework (steuert AUFTRAG_015)
+
+Kontext: kein `test`-Script in `package.json`. Konvention: `export async function run<Name>Test(): Promise<{success:boolean; log:string[]}>`, registriert in `scripts/verifyIntegrity.ts`, Lauf via `npx tsx scripts/verifyIntegrity.ts`.
+
+| Option | Konsequenz |
+|---|---|
+| **A — Konvention beibehalten, `npm run verify` + `npm test` als Alias ergänzen** ✅ *Empfehlung* | Null neue Dependencies, ein Teststil, CI-fähig. Neue Suiten `runReproducibilityTest`, `runQueueHistoryTest`. |
+| B — Vitest für neue Tests einführen | Bessere Assertions/Watch/Coverage, aber zwei Teststile koexistieren; Migrationsschuld. Nur wenn Phase 3 groß wird. |
+
+### D6 — `correlationId`-Umfang (C4-2, steuert AUFTRAG_015)
+
+| Option | Konsequenz |
+|---|---|
+| **A — `correlationId: string` auf `RunManifest` + in jedes `SimulationEvent` durchgereicht** ✅ *Empfehlung* | ~20 Zeilen, deckt die Nachvollziehbarkeit aus 1574–1584 ab. Kein Bus. |
+| B — separates Command-Log getrennt von der Event-Historie | Eigene Persistenzstruktur + UI. „Ausbaustufe 2", nicht jetzt. |
+
+### D7 — Größe des synthetischen CRM (AUFTRAG_016)
+
+| Option | Konsequenz |
+|---|---|
+| **A — gleich wie heute: 20 Companies / 100 Contacts / 40 Funnel-Deals + ~200 historische Activities** ✅ *Empfehlung* | Deckungsgleich mit V1.0-Baseline, Tests/Snapshots bleiben vergleichbar. n8n macht dieselbe Größe reproduzierbar + parametrierbar. |
+| B — konfigurierbare Größe (z. B. 20 / 100 / 200 / 500) | n8n-Workflow bekommt Input-Parameter. Mehr Testaufwand (Snapshot-Größen ändern sich). Sinnvoll für „Portfolio klein vs. Enterprise groß"-Vergleich. |
+
+---
+
+## 2. Phase 0 — Doku & Sign-off (kein Code-Auftrag)
+
+Checkliste:
+
+- [ ] `ARCHITECTURE_DECISIONS.md` durchsehen, Stichproben in Teil A, dann **committen** (eigener Commit, getrennt vom WIP `src/`-Kram).
+- [ ] Teil B ergänzen um **B20 — Ausführungspfade**:
+  > Es gibt zwei Pfade *by design*:
+  > **Live/Playground** (`SimulationService`, `window.setTimeout`, nicht reproduzierbar, nie entscheidungsrelevant, schreibt **nie** in Snapshot-/Run-Store) und
+  > **Reproduzierbare Runs** (`ScenarioService` + Worker, deterministisch, seed-/manifest-basiert, einzige Quelle entscheidungsrelevanter Zahlen).
+- [ ] Teil B ergänzen um **B21 — Anwendungs-Schichtung (V1, beschlossen)**:
+  > `UI → SimulationContext → ScenarioService / SimulationService → Domain/Engine → Repository/Storage`.
+  > Kein `CommandBus` in V1; Nachvollziehbarkeit über `correlationId`. Voller Command Layer (1574–1584) = Ausbaustufe.
+- [ ] `src/types/scenario.ts` — Doc-Block über `ScenarioParameters`:
+  > `// V1 PARAMETER SURFACE — bewusster Ausschnitt (10 Felder). NICHT in V1: Kanalbudgets einzeln, Ramp-ups, Lead-Expiration, Setup-Fees, Paketpreise (Entscheidungen 149–478). Erweiterung = eigener Auftrag mit ParameterRegistry-Eintrag + Validierung + UI + Test.`
+- [ ] `ARCHITECTURE_DECISIONS.md` Teil C — Entscheidungsbereiche **149–478** und **1274–1323** ausdrücklich als **NUR BESCHLOSSEN** listen.
+- [ ] `V1.0_RELEASE.md` und Git-Log-Auftragsnummern auf **eine** Zählung bringen (Vorschlag: `ANTIGRAVITY_AUFTRAG_0XX` ist führend; „023A"/„007"/„009" darauf mappen).
+
+Abnahme Phase 0: ein Commit „docs: consolidate architecture + freeze v1 parameter surface", `git status` sauber bis auf den bekannten `src/`-WIP.
+
+---
+
+## 3. Phasen 1 & 2
+
+Detailausführung in den separaten Dateien:
+
+- `ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md` — C4-2/3/4/5/6
+- `ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md` — C4-1 (Datenquellen-Abstraktion + n8n-Fabrik)
+
+Beide sind so geschrieben, dass sie einem Coding-Agent direkt übergeben werden können (Datei-für-Datei, mit Signaturen und Testassertions).
+
+---
+
+## 4. Abnahmetore (Gates)
+
+| Gate | Kriterium |
+|---|---|
+| **G0** | Phase 0 committet; Teil B enthält B20 + B21; Parameter-Surface eingefroren. |
+| **G1** | `npx tsc --noEmit` grün · `npm run verify` grün (alle Alt-Suiten + `runReproducibilityTest` + `runQueueHistoryTest`) · **Golden-Run**: derselbe Szenario-Run 2× erzeugt identischen Event-Stream, identischen End-Snapshot und identisches Manifest (bis auf `createdAt`/`runId`). |
+| **G2** | `DataSource`/`DataSourceRegistry`/`BaselineSnapshotService` existieren · `simulated-crm` + eine n8n-`baseline-file:*` registriert · zwei Baseline-Versionen koexistieren · alter Run bleibt an seine Original-`baselineVersion` gebunden · aktive Datenquelle + Baseline-Version im Run-Start-UI (1616) · Schreib-Stubs entfernt/`throw` · `HubSpotSource`-Stub registrierbar ohne anderen Code zu brechen. |
+| **G3** | pro Produkt-Feature: eigener Auftrag, eigene Integrity-Suite, `ARCHITECTURE_DECISIONS.md` Teil C von NUR BESCHLOSSEN → IMPLEMENTIERT. |
+
+---
+
+## 5. Risiken & Gegenmaßnahmen
+
+| Risiko | Gegenmaßnahme |
+|---|---|
+| Golden-Run-Test schlägt fehl, weil irgendwo noch `Math.random()`/`Date.now()` in der Tick-Kette steckt | AUFTRAG_015 Schritt 1: repo-weiter Grep als Akzeptanzbedingung; erlaubte Rest-Fundstellen explizit whitelisten (nur `SimulationService`-Live-Loop + Error-Path vor Fix). |
+| n8n-Workflow erzeugt inkonsistente Referenzen (Contact ohne Company etc.) | AUFTRAG_016: Validierungs-Node am Workflow-Ende + `BaselineSnapshotService.assertIntegrity` + `runDataSourceTest` in der App (referenzielle Integrität, Zählwerte, Periode). |
+| Snapshot-/Test-Baselines ändern sich durch neue Baseline-Daten → viele Suiten rot | D7-A (gleiche Größen/Verteilungen wie V1.0); `baseline-2026-08-31-v1.json` als „identisch zu V1.0" markieren; neue n8n-Baseline erst als `-v2`. |
+| `runScenarioVersion` wird durch `BaselineSnapshotService.capture` async → Aufrufer brechen | AUFTRAG_016 Schritt 5: `SimulationContext`-Callbacks (`runVersion`/`reRun`/`reproduce`) auf `await` umstellen; sind bereits `useCallback`. |
+| Singleton-Umbau (D4-B) bricht `SimulationContext`-Verdrahtung | D4-A gewählt (Options-Param + `systemContext`, kein Singleton-Umbau). |
+
+---
+
+## 6. Sofort-Start für die nächste Session (Reihenfolge)
+
+1. `git switch -c chore/architecture-consolidation` — Phase 0 committen (Doku + Parameter-Freeze), mergen.
+2. `git switch -c feat/auftrag-015-reproducibility` — `ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md` abarbeiten, Gate **G1**.
+3. `git switch -c feat/auftrag-016-data-sources` — `ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md` abarbeiten, Gate **G2**.
+4. Danach Phase 3 nach Produktpriorität schneiden.
+
+Nicht committete `src/`-WIP-Dateien (`ScenarioManagerModal.tsx`, `scenarioService.ts`, `scenario.ts`, `scenarioComparisonIntegrity.test.ts`) vorher entscheiden: fertigstellen+committen oder stashen. AUFTRAG_015 fasst `scenarioService.ts`/`scenario.ts` an — Merge-Konflikt vermeiden.
