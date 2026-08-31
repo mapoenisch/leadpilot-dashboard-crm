@@ -140,9 +140,9 @@ async function main() {
     { name: '015 - Internal Resources & Asset Infrastructure', res: test15 },
     { name: '016 - Reconstructed Historical Charts', res: test16 },
     { name: '018-A - Faktenblatt v1.1 Region Split Integrity', res: test17 },
-    { name: '015 - Reproducibility (Golden Run)', res: test18 },
-    { name: '015a - Queue History', res: test19 },
-    { name: '016 - Data Sources', res: test20 },
+    { name: '019 - Reproducibility (Golden Run & Snapshot Pinning)', res: test18 },
+    { name: '020 - Queue History & Bounded Projections', res: test19 },
+    { name: '021 - Data Sources & Baseline Snapshots', res: test20 },
   ];
 
   for (const s of suites) {
@@ -160,7 +160,7 @@ async function main() {
     console.error('\n❌ INTEGRITY VERIFICATION FAILED!');
     process.exit(1);
   } else {
-    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 016) PASSED SUCCESSFULLY!');
+    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 021) PASSED SUCCESSFULLY!');
   }
 }
 
