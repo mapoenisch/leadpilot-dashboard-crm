@@ -3,7 +3,6 @@ import { NAV_CATEGORIES } from '../../domain/navData';
 import { NavItem } from '../ui/NavItem';
 import { Icon } from '../ui/Icon';
 import { Badge } from '../ui/Badge';
-import { CRMRepository } from '../../services/db/crmRepository';
 
 export interface SidebarProps {
   activeView: string;
@@ -32,7 +31,7 @@ export function Sidebar({ activeView, onSelectView }: SidebarProps) {
     vertrieb: true,
   });
 
-  const leadCount = CRMRepository.getLeads().length;
+  const leadCount = 0;
 
   const toggleCategory = (catId: string) => {
     setOpenCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));

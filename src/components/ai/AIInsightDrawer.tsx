@@ -3,9 +3,8 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Alert } from '../ui/Alert';
-import { CRMRepository } from '../../services/db/crmRepository';
 import { simulationService } from '../../simulation/simulationService';
-import { Lead } from '@/types/crm';
+import { SimulationLead } from '@/types/simulation';
 
 export interface AIInsightDrawerProps {
   open: boolean;
@@ -22,8 +21,8 @@ export function AIInsightDrawer({ open, onClose }: AIInsightDrawerProps) {
     setLoading(true);
     setAnalysisText(null);
 
-    const leads = CRMRepository.getLeads();
-    const deals = CRMRepository.getDeals();
+    const leads = simulationService.getLeads();
+    const deals = simulationService.getDeals();
     const simState = simulationService.getState();
 
     setTimeout(() => {
@@ -33,7 +32,7 @@ export function AIInsightDrawer({ open, onClose }: AIInsightDrawerProps) {
 
 **1. Dashboard & Pipeline Status:**
 - Aktuell befinden sich **${leads.length} Leads** in der Pipeline.
-- **${leads.filter((l: Lead) => l.status === 'Hot').length} Leads** haben die Einstufung „Hot" erreicht und erfordern unverzügliche Kontaktaufnahme (SLA < 24h).
+- **${leads.filter((l) => l.status === 'Hot').length} Leads** haben die Einstufung „Hot" erreicht und erfordern unverzügliche Kontaktaufnahme (SLA < 24h).
 - Der aktuelle Jahresumsatz (ARR) liegt bei **${(simState.metrics?.liveARR ?? 43880).toLocaleString('de-DE')} €** über **${deals.length} aktive Abschlüsse**.
 
 **2. Erkannten Muster & Anomalien:**
@@ -41,7 +40,7 @@ export function AIInsightDrawer({ open, onClose }: AIInsightDrawerProps) {
 - **Trial-to-Paid Bottleneck**: 26% der Nutzer brechen beim Onboarding-Schritt 2 ab. Ein automatisierter geführter Trial-Flow in n8n kann den ARR um ca. +90.000 € steigern.
 
 **3. Handlungsempfehlungen:**
-- [ ] Kontaktieren Sie **${leads.find((l: Lead) => l.status === 'Hot')?.name || 'Ari Chen'}** (${leads.find((l: Lead) => l.status === 'Hot')?.company || 'Northwind GmbH'}) — KI-Match mit Buyer Persona Volker liegt bei 96%.
+- [ ] Kontaktieren Sie **${leads.find((l) => l.status === 'Hot')?.contactName || 'Ari Chen'}** (${leads.find((l) => l.status === 'Hot')?.companyName || 'Northwind GmbH'}) — KI-Match mit Buyer Persona Volker liegt bei 96%.
 - [ ] Aktivieren Sie die n8n-Automatisierung für automatische Erinnerungen nach 3 Tagen Inaktivität.
       `);
     }, 1200);

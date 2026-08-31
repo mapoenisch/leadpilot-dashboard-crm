@@ -1808,7 +1808,7 @@ abgeschlossen.
 
 | # | Befund | Beschluss & Umsetzung | Prio |
 |---|---|---|---:|
-| C4-1 | **CRM-Schreibpfad noch Stub.** `crmRepository.ts`: `getLeads()/getDeals()/getActivities()` → `[]`, `updateLeadStatus()` → `null`. Lesepfad ist echt. | **Kein operatives CRM.** Die App ist ein Echtzeit-Dashboard eines fiktiven Unternehmens mit **austauschbaren Datenquellen** (heute simuliertes CRM + n8n-Baseline, später theoretisch echte Quellen). Umsetzung: `DataSource`-Abstraktion + `BaselineSnapshotService` + n8n-Offline-Fabrik → **AUFTRAG 016**. Schreib-Stubs werden entfernt bzw. `throw`. Siehe **B22**. | P2 |
+| C4-1 | **CRM-Schreibpfad noch Stub.** `crmRepository.ts`: `getLeads()/getDeals()/getActivities()` → `[]`, `updateLeadStatus()` → `null`. Lesepfad ist echt. | **Erledigt (AUFTRAG 016 / Gate G2):** `DataSource`-Abstraktion (`CrmReadModel`, `DataSource`, `DataSourceRegistry`), `BaselineSnapshotService` zur konsistenten Snapshot-Erfassung & FK-Integritätsprüfung, n8n-Offline-Fabrik für deterministische Baseline-Datensätze, Schreib-Stubs in `crmRepository.ts` werfen informative Fehler. Test-Suite 016 grün. Siehe **B22**. | P2 |
 | C4-2 | **Kein dedizierter Command Layer / Correlation IDs** (1574–1584). | **Teilweise erledigt (AUFTRAG 015):** `correlationId` (String) in `RunManifest`, `SimulationRun` + jedem `SimulationEvent`, ausgehend von der UI-Aktion. Kein `CommandBus`. Voller Command Layer = Ausbaustufe (B21). | P2 |
 | C4-3 | **Run-*Erzeugung* nicht deterministisch/injizierbar.** `Math.random()` (Z. 87/192/205/357) und `new Date()` (Z. 90/146/206/313) in `scenarioService.ts`; `simulationStartDate` aus `new Date()` widerspricht 1346. | **Erledigt (AUFTRAG 015):** neues Modul `systemContext.ts` (test-überschreibbar) + `RunOptions`-Parameter; `simulationStartDate` aus `BASELINE_PERIOD_START`. Golden-Run-Test als Abnahme bestanden. | P2 |
 | C4-4 | **`simulationService` Live-Loop nutzt `window.setTimeout`**. | **Dokumentiert (B20):** bewusste Architektur (Live ≠ reproduzierbar). Live-Service schreibt nie in Snapshot-/Run-Store. | P3 |
@@ -1931,6 +1931,7 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | 2026-08-31 | Aufräumen: Entwurf zu `ARCHITECTURE_DECISIONS.md` promotet; `…1.md`/`…2.md`, Downloads-Kopie und `.codex/.chatgpt-projects Kopie/` in den Papierkorb. |
 | 2026-08-31 | Eigenprüfung des Live-Codes (`~/Projekte/LeadPilot Dashboard-CRM/`, V1.0/`v1.0.0`): C3-Audit als überholt markiert, C4 aufgelöst, 7 verbleibende Befunde (C4-1…7) aufgenommen. |
 | 2026-08-31 | AUFTRAG 015 — Reproduzierbarkeit gehärtet (systemContext, correlationId, RunOptions, deterministische Worker errorIds, Golden Run Test, Queue History Test). Gate G1 erfüllt. |
+| 2026-08-31 | AUFTRAG 016 — Datenquellen-Abstraktion & n8n-Offline-Fabrik (CrmReadModel, DataSource, DataSourceRegistry, BaselineSnapshotService, n8n Generator Workflow, Test-Suite 016). Gate G2 erfüllt. |
 
 ## D5. MASTERSTATUS
 
@@ -1944,6 +1945,6 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | Konsolidiert (ohne Einzelnummern) | 774–1223-Eckpunkte, 1474–1573, 1574–1673 |
 | Quellenlücken (nicht rekonstruiert) | 1–108, 309–328, 339–358, 524–773, 1399–1448, 1674–1873 |
 | CRM-Routing | ABGENOMMEN (Linie A/C); dedizierte CompaniesView/DealsView/ActivitiesView im Live-Code bestätigt |
-| Build / Regression | als GRÜN berichtet; ~18 Integrity-Suiten im Live-Code vorhanden (nicht neu ausgeführt) |
-| Audit-Status | **C4 aufgelöst**: C3 (externer Audit) betraf alten `Archiv.zip`; Live-Code setzt Teil B zu ~80–85 % um. C4-1…7 sind entschieden (31.08.), siehe `BUILD_PLAN.md`. |
-| Nächster Schritt | AUFTRAG 016 (Datenquellen-Abstraktion DataSource / DataSourceRegistry / BaselineSnapshotService, Gate G2) |
+| Build / Regression | GRÜN; 20 Integrity-Suiten im Live-Code vorhanden und vollständig bestanden (001 bis 016) |
+| Audit-Status | **C4 aufgelöst**: C4-1 bis C4-7 bearbeitet; Gate G1 und Gate G2 vollständig abgenommen. |
+| Nächster Schritt | Gemäß BUILD_PLAN Phase 3 Folgeaufträge |

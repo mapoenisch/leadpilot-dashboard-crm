@@ -193,7 +193,7 @@ export async function runParameterRegistryTest(): Promise<{ success: boolean; lo
 
   try {
     // Attempt to run corrupt version
-    service.runScenarioVersion('ver-corrupt', 42);
+    await service.runScenarioVersion('ver-corrupt', 42);
   } catch (err) {
     if (err instanceof ScenarioError) {
       invalidRunBlocked = true;
@@ -211,7 +211,7 @@ export async function runParameterRegistryTest(): Promise<{ success: boolean; lo
   // TEST I: Valid Run Passes Preflight
   // ---------------------------------------------------------
   log.push('\n--- TEST I: Valid Run Passes Preflight ---');
-  const validRunResult = service.runScenarioVersion(validVersion.id, 42, 10);
+  const validRunResult = await service.runScenarioVersion(validVersion.id, 42, 10);
   const testIPassed = validRunResult.run.status === 'COMPLETED';
 
   if (testIPassed) {

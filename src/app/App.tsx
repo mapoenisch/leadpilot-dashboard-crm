@@ -18,6 +18,7 @@ import { LiveDashboardView } from '@/features/simulation/LiveDashboardView';
 import { InternalResourcesView } from '@/features/resources/InternalResourcesView';
 import { SimulationProvider } from '@/context/SimulationContext';
 import { NAV_CATEGORIES } from '@/domain/navData';
+import '@/services/data';
 
 export function App() {
   const [activeView, setActiveView] = React.useState('s-exec');

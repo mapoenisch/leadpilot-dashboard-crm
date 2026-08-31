@@ -22,8 +22,8 @@ export async function runReproducibilityTest(): Promise<{ success: boolean; log:
     const svc = ScenarioService.getInstance();
 
     const { scenario, version } = svc.createScenario('Golden', 'reproducibility');
-    const A = svc.runScenarioVersion(version.id, 777001, 120);
-    const B = svc.runScenarioVersion(version.id, 777001, 120);
+    const A = await svc.runScenarioVersion(version.id, 777001, 120);
+    const B = await svc.runScenarioVersion(version.id, 777001, 120);
 
     // 1) Manifeste identisch (alle Quellen injiziert -> byte-gleich)
     ok = assert(log, 'Manifest identical across repeated runs', JSON.stringify(A.run.manifest) === JSON.stringify(B.run.manifest)) && ok;
@@ -38,6 +38,12 @@ export async function runReproducibilityTest(): Promise<{ success: boolean; log:
 
     // 4) simulationStartDate stammt NICHT aus der Wall-Clock
     ok = assert(log, 'simulationStartDate deterministic (2026-01-01)', A.run.manifest.simulationStartDate === '2026-01-01') && ok;
+
+    // 5) BaselineVersion in Manifest verankert & reproduce bindet Original-Baseline (Auftrag 016)
+    ok = assert(log, 'manifest.baselineVersion vorhanden & identisch', Boolean(A.run.manifest.baselineVersion) && A.run.manifest.baselineVersion === B.run.manifest.baselineVersion) && ok;
+
+    const repro = await svc.reproduce(A.run.runId, 120);
+    ok = assert(log, 'reproduce() bindet unverändert die Original-BaselineVersion', repro.run.manifest.baselineVersion === A.run.manifest.baselineVersion) && ok;
   } catch (err: any) {
     log.push(`❌ Unexpected error in Reproducibility Test: ${err.message}`);
     ok = false;

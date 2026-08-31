@@ -3,6 +3,7 @@ import { useSimulation } from '../../../context/SimulationContext';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 import { Alert } from '../../../components/ui/Alert';
+import { dataSourceRegistry } from '../../../services/data';
 
 interface RunActionModalProps {
   isOpen: boolean;
@@ -14,33 +15,35 @@ export const RunActionModal: React.FC<RunActionModalProps> = ({ isOpen, onClose 
   const [selectedRunId, setSelectedRunId] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleStartRun = () => {
+  const activeSource = dataSourceRegistry.getActive();
+
+  const handleStartRun = async () => {
     if (!activeVersion) return;
     try {
-      runVersion(activeVersion.id);
+      await runVersion(activeVersion.id);
       onClose();
     } catch (err: any) {
       setErrorMsg(err.message || 'Fehler beim Starten des Runs.');
     }
   };
 
-  const handleReRun = () => {
+  const handleReRun = async () => {
     if (!activeVersion) return;
     try {
-      reRun(activeVersion.id);
+      await reRun(activeVersion.id);
       onClose();
     } catch (err: any) {
       setErrorMsg(err.message || 'Fehler beim Ausführen von Re-Run.');
     }
   };
 
-  const handleReproduce = () => {
+  const handleReproduce = async () => {
     if (!selectedRunId) {
       setErrorMsg('Bitte wählen Sie einen Run zum Reproduzieren aus.');
       return;
     }
     try {
-      reproduce(selectedRunId);
+      await reproduce(selectedRunId);
       onClose();
     } catch (err: any) {
       setErrorMsg(err.message || 'Fehler beim Reproduzieren des Runs.');
@@ -56,8 +59,13 @@ export const RunActionModal: React.FC<RunActionModalProps> = ({ isOpen, onClose 
           </Alert>
         )}
 
-        <div style={{ fontSize: '13px', color: 'var(--color-text)' }}>
-          Aktive Version: <strong>{activeVersion ? `v${activeVersion.versionNumber} (${activeVersion.id})` : 'Keine'}</strong>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'var(--color-text)' }}>
+          <div>
+            Aktive Version: <strong>{activeVersion ? `v${activeVersion.versionNumber} (${activeVersion.id})` : 'Keine'}</strong>
+          </div>
+          <div style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>
+            Quelle: <strong style={{ color: 'var(--color-primary)' }}>{activeSource.info.label}</strong> ({activeSource.info.id})
+          </div>
         </div>
 
         {/* Action 1: Standard Run */}

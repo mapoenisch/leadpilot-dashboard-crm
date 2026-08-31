@@ -438,7 +438,7 @@ export async function runScenarioComparisonIntegrityTest(): Promise<{ success: b
     diffResult.kpiComparisons[0].comparisonAB === undefined;
 
   // Now execute a run for ver2
-  scenarioService.runScenarioVersion(ver2.id, 999111, 20);
+  await scenarioService.runScenarioVersion(ver2.id, 999111, 20);
   const diffResultSimulated = scenarioService.compareVersions(DEFAULT_BASE_2026_VERSION_ID, ver2.id);
 
   const testABSimulated =

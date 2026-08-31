@@ -84,6 +84,7 @@ export interface RunOptions {
   simulationStartDate?: string;
   correlationId?: string;
   baselineVersion?: string;
+  dataSourceId?: string;
 }
 
 import { BaselineComparisonResult, GoalTargetEvaluationResult } from './kpi';

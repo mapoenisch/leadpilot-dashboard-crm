@@ -1,13 +1,11 @@
 import { Company, Contact, ImportedFunnelDeal, ImportAuditSummary, Lead, Deal, Activity, LeadStatus } from '@/types/crm';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
-import { importCrmData } from '../import/crmImporter';
 import { seedSupabaseDatabase, SeedResult } from '../import/crmSeeder';
+import { dataSourceRegistry } from '../data';
 
 export class CRMRepository {
-  private static localData = importCrmData();
-
   /**
-   * Fetch all 20 Companies from Supabase PostgreSQL (or fallback to local validated import)
+   * Fetch all 20 Companies from Supabase PostgreSQL (or fallback to active DataSource)
    */
   public static async getCompanies(): Promise<Company[]> {
     if (isSupabaseConfigured && supabase) {
@@ -32,7 +30,8 @@ export class CRMRepository {
         console.warn('Supabase fetch failed for companies, using fallback repository data.', e);
       }
     }
-    return this.localData.companies;
+    const snapshot = await dataSourceRegistry.getActive().fetchSnapshot();
+    return snapshot.companies;
   }
 
   /**
@@ -44,7 +43,7 @@ export class CRMRepository {
   }
 
   /**
-   * Fetch all 100 Contacts from Supabase PostgreSQL (or fallback to local validated import)
+   * Fetch all 100 Contacts from Supabase PostgreSQL (or fallback to active DataSource)
    */
   public static async getContacts(): Promise<Contact[]> {
     if (isSupabaseConfigured && supabase) {
@@ -68,7 +67,8 @@ export class CRMRepository {
         console.warn('Supabase fetch failed for contacts, using fallback repository data.', e);
       }
     }
-    return this.localData.contacts;
+    const snapshot = await dataSourceRegistry.getActive().fetchSnapshot();
+    return snapshot.contacts;
   }
 
   /**
@@ -80,7 +80,7 @@ export class CRMRepository {
   }
 
   /**
-   * Fetch all 40 Imported Funnel Deals from Supabase PostgreSQL (or fallback to local import)
+   * Fetch all 40 Imported Funnel Deals from Supabase PostgreSQL (or fallback to active DataSource)
    */
   public static async getImportedFunnelDeals(): Promise<ImportedFunnelDeal[]> {
     if (isSupabaseConfigured && supabase) {
@@ -104,14 +104,16 @@ export class CRMRepository {
         console.warn('Supabase fetch failed for imported funnel deals, using fallback repository data.', e);
       }
     }
-    return this.localData.importedFunnelDeals;
+    const snapshot = await dataSourceRegistry.getActive().fetchSnapshot();
+    return snapshot.deals;
   }
 
   /**
    * Fetch Import & Mapping Audit Summary
    */
   public static async getAuditSummary(): Promise<ImportAuditSummary> {
-    return this.localData.audit;
+    const snapshot = await dataSourceRegistry.getActive().fetchSnapshot();
+    return snapshot.audit;
   }
 
   /**
@@ -121,30 +123,24 @@ export class CRMRepository {
     return seedSupabaseDatabase();
   }
 
-  // --- Stubs for Phase 3+ compatibility ---
-  public static getLeads(): Lead[] {
-    return [];
+  // --- Operative write/stub methods guarded in Auftrag 016 ---
+  public static getLeads(): never {
+    throw new Error('Operativer CRM-Schreibpfad ist nicht Teil dieser App (B22 / BUILD_PLAN D1).');
   }
 
-  public static getDeals(): Deal[] {
-    return [];
+  public static getDeals(): never {
+    throw new Error('Operativer CRM-Schreibpfad ist nicht Teil dieser App (B22 / BUILD_PLAN D1).');
   }
 
-  public static getActivities(): Activity[] {
-    return [];
+  public static getActivities(): never {
+    throw new Error('Operativer CRM-Schreibpfad ist nicht Teil dieser App (B22 / BUILD_PLAN D1).');
   }
 
-  // REMOVED IN AUFTRAG_016
-  public static addLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Lead {
-    return {
-      id: `lead-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      ...leadData,
-    };
+  public static addLead(_leadData: Omit<Lead, 'id' | 'createdAt'>): never {
+    throw new Error('Operativer CRM-Schreibpfad ist nicht Teil dieser App (B22 / BUILD_PLAN D1).');
   }
 
-  // REMOVED IN AUFTRAG_016
-  public static updateLeadStatus(leadId: string, newStatus: LeadStatus, reason?: string, triggeredBy?: string): Lead | null {
-    return null;
+  public static updateLeadStatus(_leadId: string, _newStatus: LeadStatus, _reason?: string, _triggeredBy?: string): never {
+    throw new Error('Operativer CRM-Schreibpfad ist nicht Teil dieser App (B22 / BUILD_PLAN D1).');
   }
 }

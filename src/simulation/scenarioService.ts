@@ -17,6 +17,8 @@ import {
 } from './scenarioRepository';
 import { MonteCarloAggregator } from './monteCarloAggregator';
 import { SnapshotPruningManager } from './snapshotPruningManager';
+import { BaselineSnapshotService } from '../services/data/baselineSnapshotService';
+import { dataSourceRegistry } from '../services/data';
 import { ISnapshotRepository } from '../services/db/ISnapshotRepository';
 import { ScenarioAggregationResult, TimeSeriesPoint } from '../types/aggregation';
 import {
@@ -181,12 +183,12 @@ export class ScenarioService {
    * Executes a SimulationRun for a given ScenarioVersion using strictly SimulationEngine.executeTick().
    * Runs Preflight Validation before execution and blocks if preflight fails.
    */
-  public runScenarioVersion(
+  public async runScenarioVersion(
     versionId: string,
     seedOverride?: number,
     targetTicks = 50,
     opts?: RunOptions
-  ): RunExecutionResult {
+  ): Promise<RunExecutionResult> {
     const version = this.repo.getVersion(versionId);
     if (!version) {
       throw new ScenarioError('NOT_FOUND', `Szenarioversion "${versionId}" wurde nicht gefunden.`);
@@ -201,6 +203,28 @@ export class ScenarioService {
       // Check if max runs limit was exceeded to preserve ScenarioError code
       const isMaxRuns = preflight.errors.some((e) => e.code === 'MAX_RUNS_EXCEEDED');
       throw new ScenarioError(isMaxRuns ? 'MAX_RUNS_EXCEEDED' : 'VALIDATION_ERROR', `Preflight-Validierung fehlgeschlagen: ${errorMsg}`);
+    }
+
+    const sourceId = opts?.dataSourceId ?? dataSourceRegistry.getActive().info.id;
+    let baselineVersion = opts?.baselineVersion;
+    if (!baselineVersion) {
+      const generatedVersion = `baseline-${sourceId}-${systemContext.now().slice(0, 10)}`;
+      try {
+        const captured = await BaselineSnapshotService.capture(
+          sourceId,
+          generatedVersion,
+          BASELINE_PERIOD_START,
+          systemContext.now()
+        );
+        baselineVersion = captured.version;
+      } catch (e: any) {
+        // If already frozen under generatedVersion, use existing
+        if (BaselineSnapshotService.listFrozen().includes(generatedVersion)) {
+          baselineVersion = generatedVersion;
+        } else {
+          baselineVersion = 'Faktenblatt_v1.1';
+        }
+      }
     }
 
     const rng = new DeterministicRNG(seed);
@@ -218,7 +242,7 @@ export class ScenarioService {
       initialRngState,
       modelVersion: '1.0.0-v1',
       schemaVersion: '1.0.0',
-      baselineVersion: opts?.baselineVersion ?? 'Faktenblatt_v1.1',
+      baselineVersion: baselineVersion || 'Faktenblatt_v1.1',
       createdAt: nowIso,
       simulationStartDate: opts?.simulationStartDate ?? BASELINE_PERIOD_START,
       targetTicks,
@@ -360,7 +384,7 @@ export class ScenarioService {
   /**
    * Re-Run protocol ("Erneut ausführen")
    */
-  public reRun(versionId: string, targetTicks = 50, opts?: RunOptions): RunExecutionResult {
+  public async reRun(versionId: string, targetTicks = 50, opts?: RunOptions): Promise<RunExecutionResult> {
     const newSeed = systemContext.newRunSeed();
     return this.runScenarioVersion(versionId, newSeed, targetTicks, opts);
   }
@@ -368,7 +392,7 @@ export class ScenarioService {
   /**
    * Reproduce protocol ("Reproduzieren")
    */
-  public reproduce(existingRunId: string, targetTicks = 50): RunExecutionResult {
+  public async reproduce(existingRunId: string, targetTicks = 50): Promise<RunExecutionResult> {
     const existingRun = this.repo.getRun(existingRunId);
     if (!existingRun) {
       throw new ScenarioError('NOT_FOUND', `Ergebnislauf "${existingRunId}" wurde nicht gefunden.`);

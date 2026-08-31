@@ -123,7 +123,7 @@ export async function runUiIntegrityTest(): Promise<{ success: boolean; log: str
   // TEST H: Re-Run Protocol (New Seed)
   // ---------------------------------------------------------
   log.push('\n--- TEST H: Re-Run Protocol ---');
-  const reRunResult = scenService.reRun(DEFAULT_BASE_2026_VERSION_ID, 10);
+  const reRunResult = await scenService.reRun(DEFAULT_BASE_2026_VERSION_ID, 10);
   const testHPassed =
     reRunResult.run !== undefined &&
     reRunResult.run.status === 'COMPLETED' &&
@@ -141,7 +141,7 @@ export async function runUiIntegrityTest(): Promise<{ success: boolean; log: str
   // ---------------------------------------------------------
   log.push('\n--- TEST I: Reproduce Protocol ---');
   const originalRunId = reRunResult.run.runId;
-  const reproduceResult = scenService.reproduce(originalRunId, 10);
+  const reproduceResult = await scenService.reproduce(originalRunId, 10);
 
   const testIPassed =
     reproduceResult.run.seed === reRunResult.run.seed &&

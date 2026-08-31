@@ -157,8 +157,8 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
   );
 
   const runVersion = useCallback(
-    (versionId: string) => {
-      scenService.runScenarioVersion(versionId, undefined, undefined, {
+    async (versionId: string) => {
+      await scenService.runScenarioVersion(versionId, undefined, undefined, {
         correlationId: systemContext.nextCorrelationId(),
       });
       refreshData();
@@ -167,8 +167,8 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
   );
 
   const reRun = useCallback(
-    (versionId: string) => {
-      scenService.reRun(versionId, undefined, {
+    async (versionId: string) => {
+      await scenService.reRun(versionId, undefined, {
         correlationId: systemContext.nextCorrelationId(),
       });
       refreshData();
@@ -177,8 +177,8 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
   );
 
   const reproduce = useCallback(
-    (runId: string) => {
-      scenService.reproduce(runId);
+    async (runId: string) => {
+      await scenService.reproduce(runId);
       refreshData();
     },
     [scenService, refreshData]
