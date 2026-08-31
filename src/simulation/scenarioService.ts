@@ -19,6 +19,7 @@ import { MonteCarloAggregator } from './monteCarloAggregator';
 import { SnapshotPruningManager } from './snapshotPruningManager';
 import { BaselineSnapshotService } from '../services/data/baselineSnapshotService';
 import { dataSourceRegistry } from '../services/data';
+import { DataSourceError } from '../types/dataSource';
 import { ISnapshotRepository } from '../services/db/ISnapshotRepository';
 import { ScenarioAggregationResult, TimeSeriesPoint } from '../types/aggregation';
 import {
@@ -205,32 +206,58 @@ export class ScenarioService {
       throw new ScenarioError(isMaxRuns ? 'MAX_RUNS_EXCEEDED' : 'VALIDATION_ERROR', `Preflight-Validierung fehlgeschlagen: ${errorMsg}`);
     }
 
-    const sourceId = opts?.dataSourceId ?? dataSourceRegistry.getActive().info.id;
-    let baselineVersion = opts?.baselineVersion;
-    if (!baselineVersion) {
-      const generatedVersion = `baseline-${sourceId}-${systemContext.now().slice(0, 10)}`;
-      try {
+    const nowIso = systemContext.now();
+    let baselineVersion: string;
+    let resolvedSourceId: string;
+
+    if (opts?.baselineVersion) {
+      baselineVersion = opts.baselineVersion;
+      if (BaselineSnapshotService.has(baselineVersion)) {
+        resolvedSourceId = BaselineSnapshotService.get(baselineVersion).sourceId;
+      } else {
+        // Attempt reconstruction from matching versioned file source
+        let matchingSourceId: string | null = null;
+        if (dataSourceRegistry.list().some((s) => s.id === baselineVersion)) {
+          matchingSourceId = baselineVersion;
+        } else if (dataSourceRegistry.list().some((s) => s.id === `baseline-file:${baselineVersion}`)) {
+          matchingSourceId = `baseline-file:${baselineVersion}`;
+        }
+
+        if (matchingSourceId) {
+          const captured = await BaselineSnapshotService.capture(
+            matchingSourceId,
+            baselineVersion,
+            BASELINE_PERIOD_START,
+            nowIso
+          );
+          resolvedSourceId = captured.sourceId;
+        } else {
+          throw new DataSourceError(
+            'UNKNOWN_SOURCE',
+            `Baseline-Version "${baselineVersion}" ist weder im Speicher noch als Dateiquelle verfügbar.`
+          );
+        }
+      }
+    } else {
+      const sourceId = opts?.dataSourceId ?? dataSourceRegistry.getActive().info.id;
+      resolvedSourceId = sourceId;
+      const generatedVersion = `baseline-${sourceId}-${nowIso.slice(0, 10)}`;
+      if (BaselineSnapshotService.has(generatedVersion)) {
+        baselineVersion = generatedVersion;
+      } else {
         const captured = await BaselineSnapshotService.capture(
           sourceId,
           generatedVersion,
           BASELINE_PERIOD_START,
-          systemContext.now()
+          nowIso
         );
         baselineVersion = captured.version;
-      } catch (e: any) {
-        // If already frozen under generatedVersion, use existing
-        if (BaselineSnapshotService.listFrozen().includes(generatedVersion)) {
-          baselineVersion = generatedVersion;
-        } else {
-          baselineVersion = 'Faktenblatt_v1.1';
-        }
       }
     }
 
     const rng = new DeterministicRNG(seed);
     const initialRngState = rng.getState();
     const runId = systemContext.nextRunId(seed, version.versionNumber);
-    const nowIso = systemContext.now();
     const correlationId = opts?.correlationId ?? systemContext.nextCorrelationId();
 
     // 1. Create immutable RunManifest
@@ -242,7 +269,8 @@ export class ScenarioService {
       initialRngState,
       modelVersion: '1.0.0-v1',
       schemaVersion: '1.0.0',
-      baselineVersion: baselineVersion || 'Faktenblatt_v1.1',
+      baselineVersion,
+      dataSourceId: resolvedSourceId,
       createdAt: nowIso,
       simulationStartDate: opts?.simulationStartDate ?? BASELINE_PERIOD_START,
       targetTicks,

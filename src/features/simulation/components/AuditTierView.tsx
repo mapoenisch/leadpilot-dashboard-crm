@@ -3,10 +3,80 @@ import { useSimulation } from '../../../context/SimulationContext';
 import { Card } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
-import { Icon } from '../../../components/ui/Icon';
 import { Modal } from '../../../components/ui/Modal';
 import { SimulationRun } from '../../../types/scenario';
-import { SnapshotIntegrityService } from '../../../simulation/snapshotIntegrityService';
+import { BaselineSnapshotService } from '../../../services/data/baselineSnapshotService';
+import { dataSourceRegistry } from '../../../services/data';
+
+export interface RunSourceAuditInfo {
+  baselineVersion: string;
+  dataSourceId: string;
+  sourceLabel: string;
+  sourceKind: 'simulated' | 'file' | 'external';
+  sourceDesc: string;
+  capturedAt?: string;
+  periodStart?: string;
+  counts?: { companies: number; contacts: number; deals: number; activities: number };
+  isFrozen: boolean;
+}
+
+export function resolveRunSourceAudit(run: SimulationRun): RunSourceAuditInfo {
+  const baselineVersion = run.manifest.baselineVersion;
+  let dataSourceId = run.manifest.dataSourceId;
+  let capturedAt: string | undefined;
+  let periodStart: string | undefined;
+  let counts: { companies: number; contacts: number; deals: number; activities: number } | undefined;
+  let isFrozen = false;
+
+  if (BaselineSnapshotService.has(baselineVersion)) {
+    const ds = BaselineSnapshotService.get(baselineVersion);
+    isFrozen = true;
+    dataSourceId = dataSourceId || ds.sourceId;
+    capturedAt = ds.capturedAt;
+    periodStart = ds.periodStart;
+    counts = ds.counts;
+  }
+
+  if (!dataSourceId) {
+    if (baselineVersion.startsWith('baseline-file:')) {
+      dataSourceId = baselineVersion;
+    } else if (baselineVersion.startsWith('baseline-')) {
+      const parts = baselineVersion.split('-');
+      dataSourceId = parts[1] || 'simulated-crm';
+    } else {
+      dataSourceId = 'simulated-crm';
+    }
+  }
+
+  let sourceLabel = dataSourceId;
+  let sourceKind: 'simulated' | 'file' | 'external' = 'simulated';
+  let sourceDesc = '';
+
+  try {
+    const info = dataSourceRegistry.get(dataSourceId).info;
+    sourceLabel = info.label;
+    sourceKind = info.kind;
+    sourceDesc = info.description;
+  } catch {
+    if (dataSourceId.startsWith('baseline-file:')) {
+      sourceKind = 'file';
+      sourceLabel = `Baseline-Datei (${dataSourceId.replace('baseline-file:', '')})`;
+      sourceDesc = 'Eingefrorener Dateidatensatz';
+    }
+  }
+
+  return {
+    baselineVersion,
+    dataSourceId,
+    sourceLabel,
+    sourceKind,
+    sourceDesc,
+    capturedAt,
+    periodStart,
+    counts,
+    isFrozen,
+  };
+}
 
 export const AuditTierView: React.FC = () => {
   const { runs, reRun, reproduce } = useSimulation();
@@ -31,6 +101,8 @@ export const AuditTierView: React.FC = () => {
     setSelectedRun(run);
     setActiveModalTab('manifest');
   };
+
+  const selectedSourceAudit = selectedRun ? resolveRunSourceAudit(selectedRun) : null;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
@@ -57,6 +129,7 @@ export const AuditTierView: React.FC = () => {
               <tr style={{ borderBottom: '2px solid var(--color-border)', color: 'var(--color-text)' }}>
                 <th style={{ padding: '12px' }}>Run-ID</th>
                 <th style={{ padding: '12px' }}>Szenario / Version</th>
+                <th style={{ padding: '12px' }}>Baseline / Quelle</th>
                 <th style={{ padding: '12px' }}>Seed</th>
                 <th style={{ padding: '12px' }}>Status</th>
                 <th style={{ padding: '12px' }}>Ergebnis ARR</th>
@@ -67,6 +140,7 @@ export const AuditTierView: React.FC = () => {
             <tbody>
               {runs.map((run) => {
                 const finalArr = run.finalMetrics?.liveARR || run.finalState?.metrics?.liveARR || 0;
+                const srcAudit = resolveRunSourceAudit(run);
                 return (
                   <tr key={run.runId} style={{ borderBottom: '1px solid var(--color-border-soft)' }}>
                     <td style={{ padding: '12px', fontFamily: 'monospace', fontWeight: 600, color: 'var(--color-primary)' }}>
@@ -75,6 +149,14 @@ export const AuditTierView: React.FC = () => {
                     <td style={{ padding: '12px', color: 'var(--color-text)' }}>
                       <div>{run.scenarioId}</div>
                       <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>{run.scenarioVersionId}</div>
+                    </td>
+                    <td style={{ padding: '12px', fontSize: '12px' }}>
+                      <div style={{ fontFamily: 'monospace', color: 'var(--color-primary)', fontWeight: 600 }}>
+                        {srcAudit.baselineVersion}
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                        {srcAudit.sourceLabel} ({srcAudit.sourceKind})
+                      </div>
                     </td>
                     <td style={{ padding: '12px', fontFamily: 'monospace', color: 'var(--color-text-muted)' }}>
                       {run.seed}
@@ -110,7 +192,7 @@ export const AuditTierView: React.FC = () => {
       </Card>
 
       {/* Technical Audit & Manifest Modal */}
-      {selectedRun && (
+      {selectedRun && selectedSourceAudit && (
         <Modal
           open={Boolean(selectedRun)}
           onClose={() => setSelectedRun(null)}
@@ -167,9 +249,46 @@ export const AuditTierView: React.FC = () => {
                   <span>{selectedRun.manifest.schemaVersion}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--color-text-muted)' }}>Baseline Version:</span>
-                  <span>{selectedRun.manifest.baselineVersion}</span>
+                  <span style={{ color: 'var(--color-text-muted)' }}>Correlation ID:</span>
+                  <span style={{ fontFamily: 'monospace' }}>{selectedRun.manifest.correlationId}</span>
                 </div>
+
+                {/* Data Source & Baseline Snapshot Section */}
+                <div style={{ background: 'var(--color-bg-deep)', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border-soft)', marginTop: '4px' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--color-text)', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span>Eingefrorene Datenquelle & Baseline</span>
+                    <Badge variant="cyan">{selectedSourceAudit.isFrozen ? 'EINGEFROREN (IMMUTABLE)' : 'FROZEN IN RUN'}</Badge>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '12px' }}>
+                    <div>
+                      <div style={{ color: 'var(--color-text-muted)', fontSize: '11px' }}>Baseline-Version:</div>
+                      <div style={{ fontFamily: 'monospace', color: 'var(--color-primary)', fontWeight: 600 }}>
+                        {selectedSourceAudit.baselineVersion}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ color: 'var(--color-text-muted)', fontSize: '11px' }}>Datenquellen-ID:</div>
+                      <div style={{ fontFamily: 'monospace', fontWeight: 600 }}>{selectedSourceAudit.dataSourceId}</div>
+                    </div>
+                    <div>
+                      <div style={{ color: 'var(--color-text-muted)', fontSize: '11px' }}>Quellenart:</div>
+                      <Badge variant={selectedSourceAudit.sourceKind === 'simulated' ? 'mint' : selectedSourceAudit.sourceKind === 'file' ? 'cyan' : 'orange'}>
+                        {selectedSourceAudit.sourceKind}
+                      </Badge>
+                    </div>
+                    <div>
+                      <div style={{ color: 'var(--color-text-muted)', fontSize: '11px' }}>Quellen-Label:</div>
+                      <div style={{ fontWeight: 600 }}>{selectedSourceAudit.sourceLabel}</div>
+                    </div>
+                  </div>
+                  {selectedSourceAudit.counts && (
+                    <div style={{ marginTop: '8px', fontSize: '11px', color: 'var(--color-text-muted)', borderTop: '1px solid var(--color-border-soft)', paddingTop: '6px' }}>
+                      Snapshot-Umfang: {selectedSourceAudit.counts.companies} Companies | {selectedSourceAudit.counts.contacts} Kontakte | {selectedSourceAudit.counts.deals} Deals | {selectedSourceAudit.counts.activities} Aktivitäten
+                      {selectedSourceAudit.capturedAt && ` (Erfasst: ${new Date(selectedSourceAudit.capturedAt).toLocaleTimeString('de-DE')})`}
+                    </div>
+                  )}
+                </div>
+
                 <div style={{ marginTop: '8px' }}>
                   <div style={{ fontWeight: 600, color: 'var(--color-text)', marginBottom: '4px' }}>Eingefrorene Run-Parameter:</div>
                   <pre

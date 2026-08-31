@@ -2,6 +2,8 @@ import { dataSourceRegistry } from '../../services/data';
 import { BaselineSnapshotService } from '../../services/data/baselineSnapshotService';
 import { DataSourceError } from '../../types/dataSource';
 import { CRMRepository } from '../../services/db/crmRepository';
+import { resolveRunSourceAudit } from '../../features/simulation/components/AuditTierView';
+import { SimulationRun } from '../../types/scenario';
 
 export async function runDataSourceTest(): Promise<{ success: boolean; log: string[] }> {
   const log: string[] = [];
@@ -72,6 +74,89 @@ export async function runDataSourceTest(): Promise<{ success: boolean; log: stri
   };
   dataSourceRegistry.register(dummyHubspot);
   ok = a(log, 'Pluggable source registration succeeds without breaking code', dataSourceRegistry.list().some((s) => s.id === 'hubspot-test-stub')) && ok;
+
+  // 11. AuditTierView metadata resolution test (Pflichtkorrektur 1)
+  const mockRunSimulated: SimulationRun = {
+    runId: 'run-audit-test-sim',
+    scenarioId: 'scenario-base-2026',
+    scenarioVersionId: 'ver-scenario-base-2026-v1',
+    seed: 42,
+    status: 'COMPLETED',
+    rngState: 12345,
+    modelVersion: '1.0.0-v1',
+    schemaVersion: '1.0.0',
+    baselineVersion: 'test-v1',
+    startedAt: '2026-01-01T00:00:00.000Z',
+    manifest: {
+      runId: 'run-audit-test-sim',
+      scenarioId: 'scenario-base-2026',
+      scenarioVersionId: 'ver-scenario-base-2026-v1',
+      seed: 42,
+      initialRngState: 42,
+      modelVersion: '1.0.0-v1',
+      schemaVersion: '1.0.0',
+      baselineVersion: 'test-v1',
+      dataSourceId: 'simulated-crm',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      simulationStartDate: '2026-01-01',
+      targetTicks: 50,
+      parameters: {} as any,
+      correlationId: 'corr-audit-sim',
+    },
+    correlationId: 'corr-audit-sim',
+  };
+
+  const auditSim = resolveRunSourceAudit(mockRunSimulated);
+  ok = a(
+    log,
+    'AuditTierView resolveRunSourceAudit visualisiert baselineVersion, dataSourceId, sourceKind und sourceLabel fehlerfrei (simulated-crm)',
+    auditSim.baselineVersion === 'test-v1' &&
+      auditSim.dataSourceId === 'simulated-crm' &&
+      auditSim.sourceKind === 'simulated' &&
+      auditSim.sourceLabel === 'Simuliertes CRM' &&
+      auditSim.isFrozen === true &&
+      auditSim.counts?.companies === 20
+  ) && ok;
+
+  const mockRunFile: SimulationRun = {
+    runId: 'run-audit-test-file',
+    scenarioId: 'scenario-base-2026',
+    scenarioVersionId: 'ver-scenario-base-2026-v1',
+    seed: 99,
+    status: 'COMPLETED',
+    rngState: 54321,
+    modelVersion: '1.0.0-v1',
+    schemaVersion: '1.0.0',
+    baselineVersion: 'baseline-file:2026-08-31-v1',
+    startedAt: '2026-01-01T00:00:00.000Z',
+    manifest: {
+      runId: 'run-audit-test-file',
+      scenarioId: 'scenario-base-2026',
+      scenarioVersionId: 'ver-scenario-base-2026-v1',
+      seed: 99,
+      initialRngState: 99,
+      modelVersion: '1.0.0-v1',
+      schemaVersion: '1.0.0',
+      baselineVersion: 'baseline-file:2026-08-31-v1',
+      dataSourceId: 'baseline-file:2026-08-31-v1',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      simulationStartDate: '2026-01-01',
+      targetTicks: 50,
+      parameters: {} as any,
+      correlationId: 'corr-audit-file',
+    },
+    correlationId: 'corr-audit-file',
+  };
+
+  const auditFile = resolveRunSourceAudit(mockRunFile);
+  ok = a(
+    log,
+    'AuditTierView resolveRunSourceAudit visualisiert baseline-file Quelle fehlerfrei',
+    auditFile.baselineVersion === 'baseline-file:2026-08-31-v1' &&
+      auditFile.dataSourceId === 'baseline-file:2026-08-31-v1' &&
+      auditFile.sourceKind === 'file' &&
+      auditFile.sourceLabel === 'Baseline-Datei 2026-08-31-v1'
+  ) && ok;
 
   log.push('\n=================================================================');
   if (ok) {

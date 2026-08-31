@@ -53,6 +53,7 @@ export interface RunManifest {
   readonly modelVersion: string;
   readonly schemaVersion: string;
   readonly baselineVersion: string;
+  readonly dataSourceId?: string;
   readonly createdAt: string;
   readonly simulationStartDate: string;
   readonly targetTicks: number;

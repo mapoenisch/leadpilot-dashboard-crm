@@ -43,6 +43,10 @@ export class BaselineSnapshotService {
     return ds;
   }
 
+  static has(version: string): boolean {
+    return this.frozen.has(version);
+  }
+
   static listFrozen(): string[] {
     return [...this.frozen.keys()];
   }
