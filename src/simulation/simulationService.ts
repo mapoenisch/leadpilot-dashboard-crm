@@ -65,7 +65,7 @@ export class SimulationService implements ISimulationService {
     };
   }
 
-  public getLeads(): SimulationLead[] {
+  public getSimulationLeads(): SimulationLead[] {
     return [...this.leads];
   }
 
@@ -73,11 +73,11 @@ export class SimulationService implements ISimulationService {
     return [...this.opportunities];
   }
 
-  public getDeals(): SimulationDeal[] {
+  public getSimulationDeals(): SimulationDeal[] {
     return [...this.deals];
   }
 
-  public getActivities(): SimulationActivity[] {
+  public getSimulationActivities(): SimulationActivity[] {
     return [...this.activities];
   }
 

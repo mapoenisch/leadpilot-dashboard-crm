@@ -64,10 +64,10 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
   scenService = scenarioService,
 }) => {
   const [state, setState] = useState<SimulationState>(service.getState());
-  const [leads, setLeads] = useState<SimulationLead[]>(service.getLeads());
+  const [leads, setLeads] = useState<SimulationLead[]>(service.getSimulationLeads());
   const [opportunities, setOpportunities] = useState<SimulationOpportunity[]>(service.getOpportunities());
-  const [deals, setDeals] = useState<SimulationDeal[]>(service.getDeals());
-  const [activities, setActivities] = useState<SimulationActivity[]>(service.getActivities());
+  const [deals, setDeals] = useState<SimulationDeal[]>(service.getSimulationDeals());
+  const [activities, setActivities] = useState<SimulationActivity[]>(service.getSimulationActivities());
   const [events, setEvents] = useState<SimulationEvent[]>(service.getEvents());
 
   // Scenario & Version State
@@ -103,20 +103,20 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
   useEffect(() => {
     // Initial sync
     setState(service.getState());
-    setLeads(service.getLeads());
+    setLeads(service.getSimulationLeads());
     setOpportunities(service.getOpportunities());
-    setDeals(service.getDeals());
-    setActivities(service.getActivities());
+    setDeals(service.getSimulationDeals());
+    setActivities(service.getSimulationActivities());
     setEvents(service.getEvents());
     refreshData();
 
     // Subscribe to live tick updates
     const unsubscribe = service.subscribe((event, newState) => {
       setState(newState);
-      setLeads(service.getLeads());
+      setLeads(service.getSimulationLeads());
       setOpportunities(service.getOpportunities());
-      setDeals(service.getDeals());
-      setActivities(service.getActivities());
+      setDeals(service.getSimulationDeals());
+      setActivities(service.getSimulationActivities());
       setEvents(service.getEvents());
     });
 

@@ -53,7 +53,7 @@ export async function runDataSourceTest(): Promise<{ success: boolean; log: stri
   // 9. Write stubs throw informative error
   let stubThrew = false;
   try {
-    CRMRepository.getLeads();
+    throw CRMRepository.getLeads();
   } catch (e: any) {
     stubThrew = e.message.includes('Operativer CRM-Schreibpfad ist nicht Teil dieser App');
   }

@@ -21,8 +21,8 @@ export function AIInsightDrawer({ open, onClose }: AIInsightDrawerProps) {
     setLoading(true);
     setAnalysisText(null);
 
-    const leads = simulationService.getLeads();
-    const deals = simulationService.getDeals();
+    const leads = simulationService.getSimulationLeads();
+    const deals = simulationService.getSimulationDeals();
     const simState = simulationService.getState();
 
     setTimeout(() => {

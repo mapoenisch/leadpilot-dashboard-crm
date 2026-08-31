@@ -36,10 +36,10 @@ export async function runDataIntegrityTest(): Promise<{ success: boolean; log: s
     simulationService.executeTick();
   }
   const run1State = simulationService.getState();
-  const run1Leads = simulationService.getLeads();
+  const run1Leads = simulationService.getSimulationLeads();
   const run1Opps = simulationService.getOpportunities();
-  const run1Deals = simulationService.getDeals();
-  const run1Activities = simulationService.getActivities();
+  const run1Deals = simulationService.getSimulationDeals();
+  const run1Activities = simulationService.getSimulationActivities();
   const run1Events = simulationService.getEvents();
 
   // Run 2: 50 Ticks with Seed 42 (Reset and re-run)
@@ -48,10 +48,10 @@ export async function runDataIntegrityTest(): Promise<{ success: boolean; log: s
     simulationService.executeTick();
   }
   const run2State = simulationService.getState();
-  const run2Leads = simulationService.getLeads();
+  const run2Leads = simulationService.getSimulationLeads();
   const run2Opps = simulationService.getOpportunities();
-  const run2Deals = simulationService.getDeals();
-  const run2Activities = simulationService.getActivities();
+  const run2Deals = simulationService.getSimulationDeals();
+  const run2Activities = simulationService.getSimulationActivities();
   const run2Events = simulationService.getEvents();
 
   const stateMatch = JSON.stringify(run1State) === JSON.stringify(run2State);
@@ -79,8 +79,8 @@ export async function runDataIntegrityTest(): Promise<{ success: boolean; log: s
     simulationService.executeTick();
   }
   const run3State = simulationService.getState();
-  const run3Leads = simulationService.getLeads();
-  const run3Deals = simulationService.getDeals();
+  const run3Leads = simulationService.getSimulationLeads();
+  const run3Deals = simulationService.getSimulationDeals();
 
   const arrDiverged = run3State.metrics?.liveARR !== run1State.metrics?.liveARR;
   const mrrDiverged = run3State.metrics?.liveMRR !== run1State.metrics?.liveMRR;
@@ -110,7 +110,7 @@ export async function runDataIntegrityTest(): Promise<{ success: boolean; log: s
   }
   const alphaState = simulationService.getState();
   const alphaEvents = simulationService.getEvents();
-  const alphaLeads = simulationService.getLeads();
+  const alphaLeads = simulationService.getSimulationLeads();
 
   // Execution Run Beta (simulating different real execution timing)
   const delayStart = Date.now();
@@ -124,7 +124,7 @@ export async function runDataIntegrityTest(): Promise<{ success: boolean; log: s
   }
   const betaState = simulationService.getState();
   const betaEvents = simulationService.getEvents();
-  const betaLeads = simulationService.getLeads();
+  const betaLeads = simulationService.getSimulationLeads();
 
   const clockIndependentState = JSON.stringify(alphaState) === JSON.stringify(betaState);
   const clockIndependentEvents = JSON.stringify(alphaEvents) === JSON.stringify(betaEvents);

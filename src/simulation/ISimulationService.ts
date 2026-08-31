@@ -14,10 +14,10 @@ export interface ISimulationService {
   setSpeed(speed: SimulationSpeed): void;
   executeTick(): void;
   getState(): SimulationState;
-  getLeads(): SimulationLead[];
+  getSimulationLeads(): SimulationLead[];
   getOpportunities(): SimulationOpportunity[];
-  getDeals(): SimulationDeal[];
-  getActivities(): SimulationActivity[];
+  getSimulationDeals(): SimulationDeal[];
+  getSimulationActivities(): SimulationActivity[];
   getEvents(): SimulationEvent[];
   subscribe(listener: (event: SimulationEvent | null, state: SimulationState) => void): () => void;
   resetSimulation(seed?: number): void;
