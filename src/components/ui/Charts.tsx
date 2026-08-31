@@ -136,6 +136,16 @@ export function SimpleChart({ config, height = 220 }: { config: ChartConfig; hei
           <span key={i}>{l}</span>
         ))}
       </div>
+      {datasets.length > 1 && (
+        <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', fontSize: '11.5px', marginTop: '4px' }}>
+          {datasets.map((ds, idx) => (
+            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: ds.color || '#00D9C6' }} />
+              <span style={{ color: 'var(--color-text-muted)' }}>{ds.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

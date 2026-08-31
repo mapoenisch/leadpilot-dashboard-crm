@@ -21,6 +21,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   finanzen: 'dollar',
   organisation: 'briefcase',
   strategie: 'award',
+  resources: 'layers',
   recht: 'fileText',
 };
 

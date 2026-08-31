@@ -21,6 +21,16 @@ export const WETTBEWERB = {
   ],
 };
 
+export const CHART_WETTBEWERB = {
+  type: 'bar' as const,
+  labels: ['Brevo', 'Zendesk', 'HubSpot', 'Salesforce', 'Pipedrive', 'LeadPilot'],
+  datasets: [{
+    label: 'Marktanteil Europa/DACH (%)',
+    data: [29.4, 23.5, 11.3, 8.5, 1.6, 0.1],
+    colors: ['#A7B0BA', '#A7B0BA', '#A7B0BA', '#A7B0BA', '#7CEFE6', '#00D9C6'],
+  }],
+};
+
 export const SWOT = {
   title: 'SWOT-Analyse der LeadPilot GmbH (GJ 2025)',
   strengths: [

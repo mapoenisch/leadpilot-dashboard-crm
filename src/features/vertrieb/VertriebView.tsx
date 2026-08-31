@@ -57,6 +57,12 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Vertrieb & Marketing" title="Marketing-Budget & ROI" description="Soll/Ist Budget-Vergleich." />
+        
+        <Card>
+          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Budget vs. Ist nach Kanal (€)</h4>
+          <SimpleChart config={MBUDGET.chartSpend as any} />
+        </Card>
+
         <Card padding="0">
           <Table columns={MBUDGET.headers.map((h, i) => ({ key: String(i), label: h }))} rows={MBUDGET.rows.map(r => ({ 0: r[0], 1: r[1], 2: r[2], 3: r[3], 4: r[4], 5: r[5], 6: r[6] }))} />
         </Card>
@@ -68,8 +74,16 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Vertrieb & Marketing" title="Brand & Digital Presence" description="Reichweite und Bewertungen." />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-4)' }}>
+          {BRAND.metrics.map((m) => (
+            <Card key={m.label}>
+              <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>{m.label}</div>
+              <div style={{ fontSize: '24px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--color-primary)', marginTop: '4px' }}>{m.val}</div>
+            </Card>
+          ))}
+        </div>
         <Card>
-          <h4 style={{ margin: '0 0 10px' }}>Wachstum Besucher & LinkedIn Follower</h4>
+          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Wachstum Besucher, Follower & Abonnenten (2025)</h4>
           <SimpleChart config={BRAND.chart as any} />
         </Card>
       </div>
@@ -103,7 +117,20 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
   if (activeSubView === 's-planung') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-        <SectionHeader eyebrow="Vertrieb & Marketing" title={PLANUNG.title} description="Geplante Kampagnen H2 2026." />
+        <SectionHeader eyebrow="Vertrieb & Marketing" title={PLANUNG.title} description="Geplante Kampagnen und Budgetallokation H2 2026." />
+        
+        {/* Charts Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
+          <Card>
+            <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Marketing-Budget 6-Monats-Planung H2 2026 (€)</h4>
+            <SimpleChart config={PLANUNG.chartPlanbudget as any} />
+          </Card>
+          <Card>
+            <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Marketing-Ziel-KPIs (Basis 2025 vs. Ziel Jan 2027)</h4>
+            <SimpleChart config={PLANUNG.chartPlankpi as any} />
+          </Card>
+        </div>
+
         <Card padding="0">
           <Table columns={[{ key: 'name', label: 'Initiative' }, { key: 'budget', label: 'Budget' }, { key: 'target', label: 'Zielsetzung' }]} rows={PLANUNG.initiatives} />
         </Card>
@@ -115,6 +142,7 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Vertrieb & Marketing" title={KAMPAGNE.title} description={KAMPAGNE.summary} />
+        
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-4)' }}>
           {KAMPAGNE.kpis.map((k) => (
             <Card key={k.label}>
@@ -123,6 +151,11 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
             </Card>
           ))}
         </div>
+
+        <Card>
+          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Kampagnenbudget-Verteilung Connect (€ 2.500 gesamt)</h4>
+          <SimpleChart config={KAMPAGNE.chartKampbudget as any} />
+        </Card>
       </div>
     );
   }

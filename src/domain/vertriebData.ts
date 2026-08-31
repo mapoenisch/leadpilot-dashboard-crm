@@ -72,6 +72,14 @@ export const KANAELE = {
 };
 
 export const MBUDGET = {
+  chartSpend: {
+    type: 'bar' as const,
+    labels: ['LinkedIn', 'SEO', 'Webinare', 'Outbound', 'Partner'],
+    datasets: [
+      { label: 'Budget (€)', data: [16000, 8000, 5000, 5000, 5000], color: '#7CEFE6' },
+      { label: 'Spend Ist (€)', data: [17712, 6560, 4920, 7380, 3936], color: '#FF7A3D' },
+    ],
+  },
   headers: ['Kanal', 'Budget 2025', 'Spend Ist', 'Abweichung', 'Neukunden', 'CAC', 'Bewertung'],
   rows: [
     ['LinkedIn-Content & Ads', '16.000 €', '17.712 €', '+11 %', '18', '984 €', '🟡 über Budget'],
@@ -85,11 +93,12 @@ export const MBUDGET = {
 
 export const BRAND = {
   chart: {
-    type: 'line',
-    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+    type: 'line' as const,
+    labels: ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25'],
     datasets: [
       { label: 'Website-Besucher/Mon.', data: [1900, 2300, 2600, 2900], color: '#00D9C6', fill: true },
-      { label: 'LinkedIn-Follower', data: [700, 900, 1150, 1400], color: '#FF7A3D' },
+      { label: 'LinkedIn-Follower', data: [700, 900, 1150, 1400], color: '#7CEFE6' },
+      { label: 'Newsletter-Abos', data: [280, 390, 510, 620], color: '#FF7A3D' },
     ],
   },
   metrics: [
@@ -121,6 +130,23 @@ export const TOOLS = {
 
 export const PLANUNG = {
   title: 'Marketingplanung H2 2026',
+  chartPlanbudget: {
+    type: 'bar' as const,
+    labels: ['Aug 26', 'Sep 26', 'Okt 26', 'Nov 26', 'Dez 26', 'Jan 27'],
+    datasets: [{
+      label: 'Monatsbudget (€)',
+      data: [2500, 3375, 3375, 3375, 2500, 4250],
+      color: '#00D9C6',
+    }],
+  },
+  chartPlankpi: {
+    type: 'bar' as const,
+    labels: ['Neukunden/Mon.', 'Marketing-CAC (€/10)', 'Trial-to-Paid (%)', 'Churn/Mon. (%)', 'KI-Scoring (%)'],
+    datasets: [
+      { label: 'Basis (2025)', data: [4, 86.2, 18, 2.8, 47], color: '#7CEFE6' },
+      { label: 'Ziel Jan 2027', data: [8, 72.0, 24, 2.2, 65], color: '#00D9C6' },
+    ],
+  },
   initiatives: [
     { name: 'Partner-Netzwerk Ausbau', budget: '12.000 €', target: '+15 Neukunden via Empfehlungen' },
     { name: 'Guided Onboarding Campaign', budget: '8.000 €', target: 'Trial-to-Paid auf 25% steigern' },
@@ -131,6 +157,14 @@ export const PLANUNG = {
 export const KAMPAGNE = {
   title: 'Kampagne: LeadPilot Connect',
   summary: 'Multichannel Outbound Kampagne zur Vermarktung der Nurturing-Sequenzen.',
+  chartKampbudget: {
+    type: 'doughnut' as const,
+    labels: ['Paid Social (Retargeting)', 'Content-Produktion', 'Sonstiges / Freelance', 'Kontingenz'],
+    datasets: [{
+      data: [1000, 875, 375, 250],
+      colors: ['#00D9C6', '#7CEFE6', '#FF9A66', '#FF7A3D'],
+    }],
+  },
   kpis: [
     { label: 'Erreichte B2B Entscheider', val: '1.250' },
     { label: 'Demo-Anfragen', val: '48' },

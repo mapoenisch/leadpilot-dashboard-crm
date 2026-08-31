@@ -25,6 +25,33 @@ export const SEGMENTE = {
   ],
 };
 
+export const REGIONEN = {
+  title: 'Regionale Kundenverteilung (Stand 31.12.2025)',
+  headers: ['Region / Land', 'Kunden', 'Anteil', 'Status'],
+  rows: [
+    { region: 'Deutschland', kunden: 61, share: '92,4 %', status: 'Kernmarkt' },
+    { region: 'Österreich', kunden: 3, share: '4,5 %', status: 'Erste B2B-Kunden' },
+    { region: 'Schweiz', kunden: 2, share: '3,0 %', status: 'Erste B2B-Kunden' },
+  ],
+  total: 66,
+  distribution: {
+    deutschland: 61,
+    oesterreich: 3,
+    schweiz: 2,
+    gesamt: 66,
+  },
+};
+
+export const CHART_SEGMENT = {
+  type: 'bar' as const,
+  labels: ['Maschinenbau', 'IT / Software', 'Großhandel', 'Agenturen'],
+  datasets: [{
+    label: 'ARR nach Segment (€)',
+    data: [178560, 112320, 78960, 42000],
+    colors: ['#00D9C6', '#7CEFE6', '#FF7A3D', '#FF9A66'],
+  }],
+};
+
 export const TOP10 = {
   title: 'Top B2B Referenzkunden (ICP-konform, < 200 MA)',
   headers: ['Kunde', 'Branche', 'Mitarbeiter', 'Paket', 'Nutzer', 'ARR (€)'],

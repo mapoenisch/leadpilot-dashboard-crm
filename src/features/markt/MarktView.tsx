@@ -2,13 +2,21 @@ import React from 'react';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Card } from '../../components/ui/Card';
 import { Table } from '../../components/ui/Table';
-import { MARKT, WETTBEWERB, SWOT } from '../../domain/marktData';
+import { SimpleChart } from '../../components/ui/Charts';
+import { MARKT, WETTBEWERB, SWOT, CHART_WETTBEWERB } from '../../domain/marktData';
 
 export function MarktView({ activeSubView = 's-markt' }: { activeSubView?: string }) {
   if (activeSubView === 's-wettbewerb') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Markt & Wettbewerb" title={WETTBEWERB.title} description="Vergleich führender B2B CRM & Lead-Systeme." />
+        
+        {/* Wettbewerb Chart */}
+        <Card>
+          <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Marktanteile Cloud-CRM Europa / DACH (%)</h3>
+          <SimpleChart config={CHART_WETTBEWERB} />
+        </Card>
+
         <Card padding="0">
           <Table 
             columns={WETTBEWERB.headers.map((h: string, i: number) => ({ key: String(i), label: h }))}

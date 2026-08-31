@@ -2,7 +2,7 @@
 # Architektur- und Entscheidungsdokumentation
 
 **Projekt:** LeadPilot Dashboard-CRM  
-**Projektordner:** `/Users/marcpoenisch/Documents/Projekte/LeadPilot Dashboard-CRM/`  
+**Projektordner:** `/Users/marcpoenisch/Projekte/LeadPilot Dashboard-CRM/`  
 **Dokument:** `ARCHITECTURE_DECISIONS.md`  
 **Stand:** 2026-08-29  
 **Zweck:** Zentrale, fortlaufende Dokumentation aller verbindlichen Produkt-, Fach- und Architekturentscheidungen.
@@ -220,7 +220,7 @@ Deshalb gilt:
 
 Alle neue Umsetzung und Dokumentation gehört in:
 
-`/Users/marcpoenisch/Documents/Projekte/LeadPilot Dashboard-CRM/`
+`/Users/marcpoenisch/Projekte/LeadPilot Dashboard-CRM/`
 
 Ältere Projektordner dienen als Referenz und werden nicht als laufende Quelle für Änderungen behandelt.
 
@@ -1037,7 +1037,7 @@ rekonstruiert gekennzeichnet. Es werden keine fehlenden Entscheidungen erfunden.
 # Architektur- und Entscheidungsdokumentation
 
 **Projekt:** LeadPilot Dashboard-CRM  
-**Projektordner:** `/Users/marcpoenisch/Documents/Projekte/LeadPilot Dashboard-CRM/`  
+**Projektordner:** `/Users/marcpoenisch/Projekte/LeadPilot Dashboard-CRM/`  
 **Dokument:** `ARCHITECTURE_DECISIONS.md`  
 **Stand:** 2026-08-29  
 **Zweck:** Zentrale, fortlaufende Dokumentation aller verbindlichen Produkt-, Fach- und Architekturentscheidungen.
@@ -1255,7 +1255,7 @@ Deshalb gilt:
 
 Alle neue Umsetzung und Dokumentation gehört in:
 
-`/Users/marcpoenisch/Documents/Projekte/LeadPilot Dashboard-CRM/`
+`/Users/marcpoenisch/Projekte/LeadPilot Dashboard-CRM/`
 
 Ältere Projektordner dienen als Referenz und werden nicht als laufende Quelle für Änderungen behandelt.
 

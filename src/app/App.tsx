@@ -15,6 +15,7 @@ import { ProjektkontextView } from '@/features/projektkontext/ProjektkontextView
 import { CRMView } from '@/features/crm/CRMView';
 import { StandaloneKitView } from '@/features/standalone/StandaloneKitView';
 import { LiveDashboardView } from '@/features/simulation/LiveDashboardView';
+import { InternalResourcesView } from '@/features/resources/InternalResourcesView';
 import { SimulationProvider } from '@/context/SimulationContext';
 import { NAV_CATEGORIES } from '@/domain/navData';
 
@@ -51,7 +52,7 @@ export function App() {
 
     // 3. CRM Data Layer (Phase 2.1)
     if (['s-crm', 'crm', 's-leads', 's-companies', 's-deals', 's-activities'].includes(activeView)) {
-      return <CRMView />;
+      return <CRMView activeSubView={activeView} />;
     }
 
     // 4. Unternehmen
@@ -107,6 +108,11 @@ export function App() {
     // 14. Projektkontext
     if (['s-projekt', 's-quellen'].includes(activeView)) {
       return <ProjektkontextView activeSubView={activeView} />;
+    }
+
+    // 15. Internal Resources
+    if (['s-kampagne-internal', 's-resources', 'resources'].includes(activeView)) {
+      return <InternalResourcesView />;
     }
 
     // Fallback Overview

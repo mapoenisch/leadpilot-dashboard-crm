@@ -2,7 +2,8 @@ import React from 'react';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Card } from '../../components/ui/Card';
 import { Table } from '../../components/ui/Table';
-import { GUV, BILANZ, UNIT, BUDGET } from '../../domain/finanzenData';
+import { SimpleChart } from '../../components/ui/Charts';
+import { GUV, BILANZ, UNIT, BUDGET, CHART_ERLOESE, CHART_KOSTEN, CHART_MRR26, CHART_CHURN26, CHART_BUDGET } from '../../domain/finanzenData';
 
 export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: string }) {
   if (activeSubView === 's-bilanz') {
@@ -30,7 +31,9 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
   if (activeSubView === 's-unit') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-        <SectionHeader eyebrow="Finanzen" title={UNIT.title} description="SaaS Wirtschaftlichkeits-Kennzahlen." />
+        <SectionHeader eyebrow="Finanzen" title={UNIT.title} description="SaaS Wirtschaftlichkeits-Kennzahlen & Projektionen." />
+        
+        {/* KPI Metrics Cards */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-4)' }}>
           {UNIT.metrics.map((m) => (
             <Card key={m.label} featured>
@@ -38,6 +41,18 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
               <div style={{ fontSize: '26px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--color-primary)', marginTop: '4px' }}>{m.val}</div>
             </Card>
           ))}
+        </div>
+
+        {/* Charts Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
+          <Card>
+            <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>MRR-Projektion 2026 (€)</h4>
+            <SimpleChart config={CHART_MRR26} />
+          </Card>
+          <Card>
+            <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Churn- & Trial-Entwicklung 2026 (%)</h4>
+            <SimpleChart config={CHART_CHURN26} />
+          </Card>
         </div>
       </div>
     );
@@ -47,6 +62,12 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Finanzen" title={BUDGET.title} description="Geplante Ausgaben und Ressourcenverteilung." />
+        
+        <Card>
+          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Budget- und Kostenallokation 2026 (€ 830.000 Gesamtbudget)</h4>
+          <SimpleChart config={CHART_BUDGET} />
+        </Card>
+
         <Card padding="0">
           <Table columns={[{ key: 'area', label: 'Bereich' }, { key: 'budget', label: 'Budget' }, { key: 'share', label: 'Anteil' }]} rows={BUDGET.allocations} />
         </Card>
@@ -58,6 +79,19 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       <SectionHeader eyebrow="Finanzen" title="Gewinn- und Verlustrechnung (GuV)" description="Geprüfte Finanzergebnisse 2024 – 2026." />
+      
+      {/* GuV Charts Grid */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
+        <Card>
+          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Erlösstruktur 2025 (€ 336.000 Gesamtumsatz)</h4>
+          <SimpleChart config={CHART_ERLOESE} />
+        </Card>
+        <Card>
+          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Kostenstruktur GuV FY 2024 vs. FY 2025 (k€)</h4>
+          <SimpleChart config={CHART_KOSTEN} />
+        </Card>
+      </div>
+
       <Card padding="0">
         <Table columns={GUV.headers.map((h, i) => ({ key: String(i), label: h }))} rows={GUV.rows.map(r => ({ 0: r[0], 1: r[1], 2: r[2], 3: r[3] }))} />
       </Card>

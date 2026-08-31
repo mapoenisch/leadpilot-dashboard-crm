@@ -3,9 +3,10 @@ import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Card } from '../../components/ui/Card';
 import { Table } from '../../components/ui/Table';
 import { Badge } from '../../components/ui/Badge';
+import { SimpleChart } from '../../components/ui/Charts';
 import { BUYER_PERSONA_VOLKER } from '../../domain/personaData';
 import { ICP_SPECS } from '../../domain/icpData';
-import { EMPATHY, SEGMENTE, TOP10, CS } from '../../domain/kundenData';
+import { EMPATHY, SEGMENTE, REGIONEN, TOP10, CS, CHART_SEGMENT } from '../../domain/kundenData';
 
 export function KundenView({ activeSubView = 's-icp' }: { activeSubView?: string }) {
   if (activeSubView === 's-persona') {
@@ -62,8 +63,31 @@ export function KundenView({ activeSubView = 's-icp' }: { activeSubView?: string
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Kunden" title={SEGMENTE.title} description="Branchen und Kundensegmente im Fokus." />
+        
+        {/* Segment Chart */}
+        <Card>
+          <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>ARR nach Kundensegment (€)</h3>
+          <SimpleChart config={CHART_SEGMENT} />
+        </Card>
+
         <Card padding="0">
           <Table columns={[{ key: 'branche', label: 'Branche' }, { key: 'anteil', label: 'Anteil' }, { key: 'charakter', label: 'Charakteristik' }]} rows={SEGMENTE.rows} />
+        </Card>
+
+        {/* Regional Distribution */}
+        <Card padding="0">
+          <div style={{ padding: 'var(--space-4) var(--space-5)', borderBottom: '1px solid var(--color-border-soft)' }}>
+            <h4 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--color-text)' }}>{REGIONEN.title}</h4>
+          </div>
+          <Table 
+            columns={[
+              { key: 'region', label: 'Region / Land' }, 
+              { key: 'kunden', label: 'Kunden' }, 
+              { key: 'share', label: 'Anteil' }, 
+              { key: 'status', label: 'Status' }
+            ]} 
+            rows={REGIONEN.rows} 
+          />
         </Card>
       </div>
     );

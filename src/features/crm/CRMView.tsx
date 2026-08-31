@@ -9,9 +9,16 @@ import { CRMRepository } from '@/services/db/crmRepository';
 import { isSupabaseConfigured } from '@/services/db/supabaseClient';
 import { Company, Contact, ImportedFunnelDeal, ImportAuditSummary } from '@/types/crm';
 import { SeedResult } from '@/services/import/crmSeeder';
+import { CompaniesView } from './components/CompaniesView';
+import { DealsView } from './components/DealsView';
+import { ActivitiesView } from './components/ActivitiesView';
 
-export function CRMView() {
-  const [activeTab, setActiveTab] = React.useState('companies');
+export interface CRMViewProps {
+  activeSubView?: string;
+}
+
+export function CRMView({ activeSubView = 's-leads' }: CRMViewProps) {
+  const [activeTab, setActiveTab] = React.useState('contacts');
   const [loading, setLoading] = React.useState(true);
 
   const [companies, setCompanies] = React.useState<Company[]>([]);
@@ -79,6 +86,22 @@ export function CRMView() {
     }
   };
 
+  // 1. Dedicated Sub-Route: Unternehmen (Accounts)
+  if (activeSubView === 's-companies') {
+    return <CompaniesView companies={companies} loading={loading} />;
+  }
+
+  // 2. Dedicated Sub-Route: Deal Pipeline
+  if (activeSubView === 's-deals') {
+    return <DealsView deals={importedFunnelDeals} loading={loading} />;
+  }
+
+  // 3. Dedicated Sub-Route: Aktivitäten-Historie
+  if (activeSubView === 's-activities') {
+    return <ActivitiesView />;
+  }
+
+  // 4. Default Sub-Route: Leads & Kontakte (s-leads / s-crm / crm)
   const companyColumns = [
     { key: 'name', label: 'Unternehmensname' },
     { key: 'domain', label: 'Domain', render: (r: Company) => <span style={{ color: 'var(--color-primary)' }}>{r.domain}</span> },
@@ -127,27 +150,27 @@ export function CRMView() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       <SectionHeader
-        eyebrow="CRM Data Layer & PostgreSQL Repository (Phase 2.2)"
-        title="Unternehmen, Kontakte & Funnel Deals"
-        description="Persistierter CRM-Datenbestand aus Supabase / PostgreSQL."
+        eyebrow="CRM & Pipeline"
+        title="Leads & Kontakte"
+        description="Persistierter CRM-Datenbestand aus Supabase / PostgreSQL mit 100 Kontakten und zugeordneten Accounts."
       />
 
       {/* Audit KPI Overview */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-4)' }}>
         <Card featured>
-          <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Unternehmen</div>
-          <div style={{ color: 'var(--color-primary)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 700, margin: '4px 0' }}>
-            {companies.length}
-          </div>
-          <div style={{ color: 'var(--color-success)', fontSize: '12px' }}>100 % valide Domains</div>
-        </Card>
-
-        <Card featured>
-          <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Kontakte</div>
+          <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Kontakte Gesamt</div>
           <div style={{ color: 'var(--color-primary)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 700, margin: '4px 0' }}>
             {contacts.length}
           </div>
           <div style={{ color: 'var(--color-success)', fontSize: '12px' }}>100 % Unternehmen zugeordnet</div>
+        </Card>
+
+        <Card>
+          <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Unternehmen (Accounts)</div>
+          <div style={{ color: 'var(--color-text)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 600, margin: '4px 0' }}>
+            {companies.length}
+          </div>
+          <div style={{ color: 'var(--color-success)', fontSize: '12px' }}>100 % valide Domains</div>
         </Card>
 
         <Card>
@@ -172,8 +195,8 @@ export function CRMView() {
       {/* Tabs */}
       <Tabs
         items={[
-          { id: 'companies', label: `Unternehmen (${companies.length})` },
           { id: 'contacts', label: `Kontakte (${contacts.length})` },
+          { id: 'companies', label: `Unternehmen (${companies.length})` },
           { id: 'funnel_deals', label: `Funnel Deals (${importedFunnelDeals.length})` },
           { id: 'audit', label: 'Supabase & Import Audit' },
         ]}
@@ -188,15 +211,15 @@ export function CRMView() {
         </Card>
       ) : (
         <>
-          {activeTab === 'companies' && (
-            <Card padding="0">
-              <Table columns={companyColumns} rows={companies} />
-            </Card>
-          )}
-
           {activeTab === 'contacts' && (
             <Card padding="0">
               <Table columns={contactColumns} rows={contacts} />
+            </Card>
+          )}
+
+          {activeTab === 'companies' && (
+            <Card padding="0">
+              <Table columns={companyColumns} rows={companies} />
             </Card>
           )}
 
@@ -228,8 +251,8 @@ export function CRMView() {
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '14px', marginTop: '12px' }}>
-                  <div>✔ <strong>Unternehmen:</strong> {companies.length} Datensätze (Schema: `companies` Tabelle in Supabase).</div>
                   <div>✔ <strong>Kontakte:</strong> {contacts.length} Datensätze (Schema: `contacts` Tabelle mit Foreign Key `company_id`).</div>
+                  <div>✔ <strong>Unternehmen:</strong> {companies.length} Datensätze (Schema: `companies` Tabelle in Supabase).</div>
                   <div>✔ <strong>Funnel Deals:</strong> {importedFunnelDeals.length} Datensätze (Schema: `imported_funnel_deals` Tabelle).</div>
                   <div>🔒 <strong>Sicherheits- & Architekturregeln:</strong> Supabase Anon-Key für Client; RLS aktiviert; Keine Secrets im Code; Repository-Kapselung gewahrt.</div>
                 </div>

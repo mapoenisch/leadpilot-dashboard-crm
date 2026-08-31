@@ -50,6 +50,25 @@ export const TREIBER = {
   ],
 };
 
+export const CHART_OKR = {
+  type: 'bar' as const,
+  labels: ['ARR (T€/10)', 'Kunden', 'Trial-to-Paid (%)', 'Churn (%)', 'KI-Scoring (%)', 'Headcount', 'LTV:CAC (x10)', 'Burn (T€/M)'],
+  datasets: [
+    { label: 'Basiswert 2025', data: [41.2, 66, 18, 2.8, 47, 10, 27, 25.75], color: '#7CEFE6' },
+    { label: 'Zielwert 2026', data: [62.0, 95, 26, 1.8, 65, 12, 35, 23.0], color: '#00D9C6' },
+  ],
+};
+
+export const CHART_TREIBER = {
+  type: 'bar' as const,
+  labels: ['Trial-to-Paid 18→26%', 'Churn 2,8→1,8%', 'Partnerprogramm', 'ICP-Schärfung (ARPA)', 'Upsell Starter→Growth'],
+  datasets: [{
+    label: 'ARR-Wachstumseffekt (€)',
+    data: [72000, 58000, 34000, 26000, 18000],
+    colors: ['#00D9C6', '#00D9C6', '#7CEFE6', '#7CEFE6', '#FF9A66'],
+  }],
+};
+
 export const RISIKO = {
   headers: ['Risiko', 'Wahrscheinlichkeit', 'Auswirkung', 'Minderungsmaßnahme'],
   rows: [

@@ -3,7 +3,8 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Card } from '@/components/ui/Card';
 import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
-import { OKR, BSC, MASSNAHMEN, TREIBER, RISIKO } from '@/domain/strategieData';
+import { SimpleChart } from '@/components/ui/Charts';
+import { OKR, BSC, MASSNAHMEN, TREIBER, RISIKO, CHART_OKR, CHART_TREIBER } from '@/domain/strategieData';
 
 export function StrategieView({ activeSubView = 's-okr' }: { activeSubView?: string }) {
   if (activeSubView === 's-bsc') {
@@ -39,7 +40,14 @@ export function StrategieView({ activeSubView = 's-okr' }: { activeSubView?: str
   if (activeSubView === 's-treiber') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-        <SectionHeader eyebrow="Strategie" title={TREIBER.title} description="Wachstumstreiber 2026+." />
+        <SectionHeader eyebrow="Strategie" title={TREIBER.title} description="Wachstumstreiber & Sensitivitäts-Effektbaum 2026+." />
+        
+        {/* Treiber Chart */}
+        <Card>
+          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>ARR-Wachstumseffekte der Kernhebel (€)</h4>
+          <SimpleChart config={CHART_TREIBER} />
+        </Card>
+
         <Card featured>
           <ul style={{ paddingLeft: '18px', fontSize: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {TREIBER.drivers.map((d: string, i: number) => <li key={i}>{d}</li>)}
@@ -63,6 +71,13 @@ export function StrategieView({ activeSubView = 's-okr' }: { activeSubView?: str
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       <SectionHeader eyebrow="Strategie" title={OKR.title} description="Ziele und Schlüsselergebnisse für 2026." />
+      
+      {/* OKR Target Gap Chart */}
+      <Card>
+        <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Zielerreichung & Zielkorridore (Basis 2025 vs. Ziel 2026)</h4>
+        <SimpleChart config={CHART_OKR} />
+      </Card>
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
         {OKR.objectives.map((o: { title: string; krs: string[] }) => (
           <Card key={o.title} featured>

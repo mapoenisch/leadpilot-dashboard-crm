@@ -58,12 +58,27 @@ export const PERF = {
     { label: 'Aktivierungsrate', val: '58 % (Ziel: 70 % · verfehlt)' },
     { label: 'WAU / MAU Verhältnis', val: '59 % (Ziel: 60 % · verfehlt)' },
     { label: 'Nutzung KI-Scoring (Kernfeature)', val: '47 % (Ziel: 65 % · verfehlt)' },
-    { label: 'Onboarding-Abschlussquote', val: '74 % (Ziel: 90 % · verfehlt)' },
-    { label: 'Time-to-Value', val: '11 Tage (Ziel: 7 Tage · verfehlt)' },
-    { label: 'Ø Support-Lösungszeit', val: '31 h (Ziel: 24 h · verfehlt)' },
-    { label: 'CSAT (Kunden-Zufriedenheit)', val: '4,0 / 5,0 (Ziel: 4,2 · verfehlt)' },
-    { label: 'Net Promoter Score (NPS)', val: '34 (Ziel: 40 · verfehlt)' },
+    { label: 'Time-to-First-Action (Onboarding)', val: '18 Minuten (Ziel: < 30 Min · erreicht)' },
+    { label: 'Support-Tickets / Monat', val: '14 Tickets (Ziel: < 20 · erreicht)' },
   ],
+};
+
+export const CHART_PRODUKT = {
+  type: 'line' as const,
+  labels: ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25'],
+  datasets: [
+    { label: 'Aktivierungsrate (%)', data: [49, 53, 56, 58], color: '#00D9C6', fill: true },
+    { label: 'KI-Scoring-Nutzung (%)', data: [38, 41, 44, 47], color: '#FF7A3D', fill: false },
+  ],
+};
+
+export const CHART_CHURN = {
+  type: 'doughnut' as const,
+  labels: ['Zu klein / kein Vertrieb', 'Onboarding nie abgeschlossen', 'Preis', 'Wechsel zum Wettbewerber'],
+  datasets: [{
+    data: [8, 5, 2, 2],
+    colors: ['#FF7A3D', '#FF9A66', '#00D9C6', '#A7B0BA'],
+  }],
 };
 
 export const ROADMAP = {

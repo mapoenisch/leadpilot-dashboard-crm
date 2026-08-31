@@ -12,6 +12,9 @@ import { runFinancialIntegrityTest } from '../src/simulation/__tests__/financial
 import { runStateMachineIntegrityTest } from '../src/simulation/__tests__/stateMachineIntegrity.test';
 import { runSnapshotPruningIntegrityTest } from '../src/simulation/__tests__/snapshotPruningIntegrity.test';
 import { runScenarioComparisonIntegrityTest } from '../src/simulation/__tests__/scenarioComparisonIntegrity.test';
+import { runResourceInfrastructureIntegrityTest } from '../src/simulation/__tests__/resourceInfrastructureIntegrity.test';
+import { runReconstructedChartsIntegrityTest } from '../src/simulation/__tests__/reconstructedChartsIntegrity.test';
+import { runRegionSplitIntegrityTest } from '../src/simulation/__tests__/regionSplitIntegrity.test';
 
 async function main() {
   console.log('=================================================================');
@@ -88,6 +91,19 @@ async function main() {
 
   console.log('\n-----------------------------------------------------------------\n');
 
+  const test15 = await runResourceInfrastructureIntegrityTest();
+  console.log(test15.log.join('\n'));
+
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test16 = await runReconstructedChartsIntegrityTest();
+  console.log(test16.log.join('\n'));
+
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test17 = await runRegionSplitIntegrityTest();
+  console.log(test17.log.join('\n'));
+
   const suites = [
     { name: '001 - Data Integrity', res: test1 },
     { name: '002 - Scenario Run Integrity', res: test2 },
@@ -103,6 +119,9 @@ async function main() {
     { name: '012 - State Machine & Invariant Engine', res: test12 },
     { name: '013 - Snapshot Pruning & Storage Optimization', res: test13 },
     { name: '014 - Scenario Comparison, Goal Target Evaluator & Multi-Run Analytics', res: test14 },
+    { name: '015 - Internal Resources & Asset Infrastructure', res: test15 },
+    { name: '016 - Reconstructed Historical Charts', res: test16 },
+    { name: '018-A - Faktenblatt v1.1 Region Split Integrity', res: test17 },
   ];
 
   for (const s of suites) {
@@ -128,6 +147,9 @@ async function main() {
     test12.success,
     test13.success,
     test14.success,
+    test15.success,
+    test16.success,
+    test17.success,
   ]);
 
   if (
@@ -144,12 +166,15 @@ async function main() {
     !test11.success ||
     !test12.success ||
     !test13.success ||
-    !test14.success
+    !test14.success ||
+    !test15.success ||
+    !test16.success ||
+    !test17.success
   ) {
     console.error('\n❌ INTEGRITY VERIFICATION FAILED!');
     process.exit(1);
   } else {
-    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001, 002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 013, 014) PASSED SUCCESSFULLY!');
+    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 018-A) PASSED SUCCESSFULLY!');
   }
 }
 

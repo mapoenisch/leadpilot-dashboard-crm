@@ -73,3 +73,49 @@ export const BUDGET = {
     { area: 'Software, Tools, Lizenzen', budget: '23.500 €', share: '4 %' },
   ],
 };
+
+export const CHART_ERLOESE = {
+  type: 'doughnut' as const,
+  labels: ['Abo-Umsatz', 'Onboarding & Setup', 'Sonstige Erlöse'],
+  datasets: [{
+    data: [307600, 23000, 5400],
+    colors: ['#00D9C6', '#FF7A3D', '#7CEFE6'],
+  }],
+};
+
+export const CHART_KOSTEN = {
+  type: 'bar' as const,
+  labels: ['Umsatz', 'Umsatzkosten', 'Sales & Mkt.', 'F&E', 'G&A', 'EBITDA'],
+  datasets: [
+    { label: 'FY 2024 (k€)', data: [164, 64, 141, 164, 83, -288], color: '#7CEFE6' },
+    { label: 'FY 2025 (k€)', data: [336, 121, 209, 208, 107, -309], color: '#00D9C6' },
+  ],
+};
+
+export const CHART_MRR26 = {
+  type: 'line' as const,
+  labels: ['Jan 26', 'Mär 26', 'Jun 26', 'Sep 26', 'Dez 26'],
+  datasets: [
+    { label: 'Gesamt-MRR (€)', data: [34320, 38000, 42500, 47000, 51667], color: '#00D9C6', fill: true },
+    { label: 'Neu-MRR (€)', data: [3200, 3500, 3800, 4000, 4200], color: '#7CEFE6' },
+    { label: 'Churn-MRR (€)', data: [960, 900, 850, 800, 750], color: '#FF7A3D' },
+  ],
+};
+
+export const CHART_CHURN26 = {
+  type: 'line' as const,
+  labels: ['Q1 26', 'Q2 26', 'Q3 26', 'Q4 26'],
+  datasets: [
+    { label: 'Account-Churn (%)', data: [2.6, 2.3, 2.0, 1.8], color: '#FF7A3D' },
+    { label: 'Trial-to-Paid (%)', data: [20, 22, 24, 26], color: '#00D9C6', fill: true },
+  ],
+};
+
+export const CHART_BUDGET = {
+  type: 'doughnut' as const,
+  labels: ['Personal', 'Cloud & KI-API', 'Marketing & Ads', 'Strategische Initiativen', 'Tools & Lizenzen', 'Büro & Verwaltung', 'Recht & Security'],
+  datasets: [{
+    data: [600000, 60000, 55000, 44000, 28000, 25000, 18000],
+    colors: ['#00D9C6', '#7CEFE6', '#FF7A3D', '#FF9A66', '#A7B0BA', '#3DDC97', '#FFD1B8'],
+  }],
+};

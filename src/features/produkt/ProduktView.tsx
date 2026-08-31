@@ -4,7 +4,8 @@ import { Card } from '../../components/ui/Card';
 import { Table } from '../../components/ui/Table';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-import { FUNKTION, PRICING, PERF, ROADMAP, INTEGR } from '../../domain/produktData';
+import { SimpleChart } from '../../components/ui/Charts';
+import { FUNKTION, PRICING, PERF, ROADMAP, INTEGR, CHART_PRODUKT, CHART_CHURN } from '../../domain/produktData';
 
 export function ProduktView({ activeSubView = 's-funktion' }: { activeSubView?: string }) {
   if (activeSubView === 's-pricing') {
@@ -49,6 +50,18 @@ export function ProduktView({ activeSubView = 's-funktion' }: { activeSubView?: 
               <div style={{ color: 'var(--color-primary)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 700, margin: '6px 0' }}>{m.val}</div>
             </Card>
           ))}
+        </div>
+
+        {/* Charts Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
+          <Card>
+            <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Produkt-Aktivierung & KI-Nutzung (2025)</h3>
+            <SimpleChart config={CHART_PRODUKT} />
+          </Card>
+          <Card>
+            <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Kündigungsgründe & Churn-Ursachen (2025)</h3>
+            <SimpleChart config={CHART_CHURN} />
+          </Card>
         </div>
       </div>
     );

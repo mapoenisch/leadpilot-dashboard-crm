@@ -109,6 +109,14 @@ export const NAV_CATEGORIES: NavCategory[] = [
     ]
   },
   { 
+    id: 'resources', 
+    label: 'Internal Resources', 
+    status: 'live', 
+    items: [
+      { id: 's-kampagne-internal', label: '📁 Originalmaterialien & Decks' },
+    ]
+  },
+  { 
     id: 'recht', 
     label: 'Recht & Gründung', 
     status: 'live', 
