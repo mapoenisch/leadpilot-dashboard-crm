@@ -11,7 +11,7 @@ interface RunActionModalProps {
 }
 
 export const RunActionModal: React.FC<RunActionModalProps> = ({ isOpen, onClose }) => {
-  const { activeVersion, runVersion, reRun, runs, reproduce } = useSimulation();
+  const { activeVersion, runVersion, reRun, runs, reproduce, draftMeasures } = useSimulation();
   const [selectedRunId, setSelectedRunId] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -62,6 +62,11 @@ export const RunActionModal: React.FC<RunActionModalProps> = ({ isOpen, onClose 
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'var(--color-text)' }}>
           <div>
             Aktive Version: <strong>{activeVersion ? `v${activeVersion.versionNumber} (${activeVersion.id})` : 'Keine'}</strong>
+            {draftMeasures.length > 0 && (
+              <span style={{ marginLeft: '8px', color: 'var(--color-primary)', fontSize: '12px' }}>
+                ({draftMeasures.length} aktive Maßnahme{draftMeasures.length > 1 ? 'n' : ''})
+              </span>
+            )}
           </div>
           <div style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>
             Quelle: <strong style={{ color: 'var(--color-primary)' }}>{activeSource.info.label}</strong> ({activeSource.info.id})

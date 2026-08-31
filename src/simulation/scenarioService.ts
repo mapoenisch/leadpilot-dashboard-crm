@@ -22,6 +22,8 @@ import { dataSourceRegistry } from '../services/data';
 import { DataSourceError } from '../types/dataSource';
 import { ISnapshotRepository } from '../services/db/ISnapshotRepository';
 import { ScenarioAggregationResult, TimeSeriesPoint } from '../types/aggregation';
+import { EffectiveParameterResolver } from './effectiveParameterResolver';
+import { Measure, MeasureConflict, MeasureKpiDelta } from '../types/measure';
 import {
   ParameterDiffItem,
   KPIComparisonItem,
@@ -39,6 +41,7 @@ import {
   SimulationDeal,
   SimulationEvent,
   SimulationLead,
+  SimulationMetrics,
   SimulationOpportunity,
   SimulationState,
 } from '../types/simulation';
@@ -260,7 +263,16 @@ export class ScenarioService {
     const runId = systemContext.nextRunId(seed, version.versionNumber);
     const correlationId = opts?.correlationId ?? systemContext.nextCorrelationId();
 
-    // 1. Create immutable RunManifest
+    // 1. Freeze measures & Create immutable RunManifest
+    const measures = Object.freeze(
+      (opts?.measures ?? []).map((m) =>
+        Object.freeze({
+          ...m,
+          changes: m.changes.map((c) => Object.freeze({ ...c })),
+        })
+      )
+    );
+
     const manifest: RunManifest = Object.freeze({
       runId,
       scenarioId: version.scenarioId,
@@ -276,6 +288,7 @@ export class ScenarioService {
       targetTicks,
       parameters: Object.freeze(JSON.parse(JSON.stringify(version.parameters))),
       correlationId,
+      measures,
     });
 
     // 2. Prepare initial state & domain collections
@@ -318,11 +331,13 @@ export class ScenarioService {
       },
     ];
 
-    // 3. Execute ticks using strictly SimulationEngine.executeTick()
+    // 3. Execute ticks using strictly SimulationEngine.executeTick() with EffectiveParameterResolver
+    const resolver = new EffectiveParameterResolver(manifest.parameters, measures);
     let queueEntries: any[] = [];
     let csQueueEntries: any[] = [];
 
     for (let i = 0; i < targetTicks; i++) {
+      const eff = resolver.at(i);
       const output: TickOutput = SimulationEngine.executeTick({
         state: currentState,
         rng,
@@ -330,9 +345,14 @@ export class ScenarioService {
         opportunities,
         deals,
         activities,
-        salesRepCount: manifest.parameters.salesRepCount,
-        csRepCount: manifest.parameters.csRepCount,
-        churnRateMonthly: manifest.parameters.churnRateMonthly,
+        salesRepCount: eff.salesRepCount,
+        csRepCount: eff.csRepCount,
+        churnRateMonthly: eff.churnRateMonthly,
+        marketingBudgetYearly: eff.marketingBudgetYearly,
+        channelMix: eff.channelMix,
+        trialToPaidConversion: eff.trialToPaidConversion,
+        salesCycleDays: eff.salesCycleDays,
+        discountPercent: eff.discountPercent,
         queueEntries,
         csQueueEntries,
       });
@@ -388,14 +408,18 @@ export class ScenarioService {
       finalMetrics: currentState.metrics ? Object.freeze(JSON.parse(JSON.stringify(currentState.metrics))) : undefined,
       timeSeries,
       correlationId,
+      measures,
     };
 
-    // Save run to repository
-    this.repo.saveRun(run);
+    // Save run to repository if persistence enabled
+    const shouldPersist = opts?.persist !== false;
+    if (shouldPersist) {
+      this.repo.saveRun(run);
 
-    // If snapshot repository is registered, trigger deterministic post-run pruning
-    if (this.snapshotRepo) {
-      SnapshotPruningManager.pruneRunSnapshots(runId, this.snapshotRepo, targetTicks).catch(() => {});
+      // If snapshot repository is registered, trigger deterministic post-run pruning
+      if (this.snapshotRepo) {
+        SnapshotPruningManager.pruneRunSnapshots(runId, this.snapshotRepo, targetTicks).catch(() => {});
+      }
     }
 
     return {
@@ -431,7 +455,75 @@ export class ScenarioService {
       simulationStartDate: existingRun.manifest.simulationStartDate,
       baselineVersion: existingRun.manifest.baselineVersion,
       correlationId: existingRun.manifest.correlationId,
+      dataSourceId: existingRun.manifest.dataSourceId,
+      measures: existingRun.manifest.measures ? [...existingRun.manifest.measures] : undefined,
     });
+  }
+
+  /**
+   * Side-effect-free measure impact preview ("Wirkungsvorschau", Decisions 1474–1573).
+   * Runs two parallel simulations with the same seed (Base vs. With-Measures) without persisting runs.
+   */
+  public async previewMeasures(
+    baseVersionId: string,
+    measures: Measure[],
+    targetTicks = 50,
+    opts?: RunOptions
+  ): Promise<{
+    base: RunExecutionResult;
+    withMeasures: RunExecutionResult;
+    kpiDeltas: MeasureKpiDelta[];
+    conflicts: MeasureConflict[];
+  }> {
+    const version = this.repo.getVersion(baseVersionId);
+    if (!version) {
+      throw new ScenarioError('NOT_FOUND', `Szenarioversion "${baseVersionId}" wurde nicht gefunden.`);
+    }
+
+    const seed = opts?.seed ?? systemContext.newRunSeed();
+    const base = await this.runScenarioVersion(baseVersionId, seed, targetTicks, { ...opts, measures: [], persist: false });
+    const withMeasures = await this.runScenarioVersion(baseVersionId, seed, targetTicks, { ...opts, measures, persist: false });
+
+    const kpiDeltas = this.diffFinalMetrics(base.run.finalMetrics, withMeasures.run.finalMetrics);
+    const conflicts = new EffectiveParameterResolver(version.parameters, measures).detectConflicts();
+
+    return { base, withMeasures, kpiDeltas, conflicts };
+  }
+
+  private diffFinalMetrics(
+    baseMetrics?: Readonly<SimulationMetrics>,
+    withMetrics?: Readonly<SimulationMetrics>
+  ): MeasureKpiDelta[] {
+    const baseArr = baseMetrics?.liveARR ?? 0;
+    const withArr = withMetrics?.liveARR ?? 0;
+    const baseMrr = baseMetrics?.liveMRR ?? 0;
+    const withMrr = withMetrics?.liveMRR ?? 0;
+    const baseCust = baseMetrics?.liveCustomers ?? 0;
+    const withCust = withMetrics?.liveCustomers ?? 0;
+    const baseCash = baseMetrics?.financialMetrics?.cumulativeCashFlow ?? 0;
+    const withCash = withMetrics?.financialMetrics?.cumulativeCashFlow ?? 0;
+    const baseEbitda = baseMetrics?.financialMetrics?.ebitda ?? 0;
+    const withEbitda = withMetrics?.financialMetrics?.ebitda ?? 0;
+
+    const createDelta = (
+      kpiId: 'liveARR' | 'liveMRR' | 'liveCustomers' | 'liveCash' | 'liveEBITDA',
+      label: string,
+      unit: string,
+      baseVal: number,
+      withVal: number
+    ): MeasureKpiDelta => {
+      const delta = withVal - baseVal;
+      const deltaPercent = baseVal !== 0 ? parseFloat(((delta / Math.abs(baseVal)) * 100).toFixed(1)) : 0;
+      return { kpiId, label, unit, baseValue: baseVal, withMeasuresValue: withVal, delta, deltaPercent };
+    };
+
+    return [
+      createDelta('liveARR', 'ARR (jährlich)', '€', baseArr, withArr),
+      createDelta('liveMRR', 'MRR (monatlich)', '€', baseMrr, withMrr),
+      createDelta('liveCustomers', 'Aktive Kunden', 'Kunden', baseCust, withCust),
+      createDelta('liveCash', 'Kumulierter Cash Flow', '€', baseCash, withCash),
+      createDelta('liveEBITDA', 'EBITDA (operatives Ergebnis)', '€', baseEbitda, withEbitda),
+    ];
   }
 
   /**

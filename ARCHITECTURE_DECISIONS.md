@@ -296,25 +296,30 @@ Verwendung sowie Filter-, Such- und Sortierfähigkeit.
 - Ergebnisse werden gecacht; Cache verwendet eine vollständige Simulationssignatur.
 
 ### 419–428 — Managementmaßnahmen
+**Status:** IMPLEMENTIERT (AUFTRAG 017 — `Measure`, `EffectiveParameterResolver`, `RunManifest.measures`, `MeasureManagerModal`).
 - Maßnahmen sind eigene Objekte mit Startzeitpunkt; dauerhaft oder zeitlich begrenzt; temporäre Maßnahmen werden automatisch zurückgesetzt.
 - Maßnahmen verändern niemals Ebene A; noch nicht ausgeführte können bearbeitet werden; ausgeführte nicht rückwirkend; Maßnahmenhistorie wird gespeichert.
 - Maßnahmen können in Ursache-Wirkungs-Erklärungen auftauchen; V1 enthält keinen automatischen Strategieoptimierer.
 
 ### 429–438 — Maßnahmenlogik
+**Status:** IMPLEMENTIERT (AUFTRAG 017 — Multi-Parameter-Änderungen, `MeasureConflict`-Detektion).
 - Eine Maßnahme kann mehrere Parameter gleichzeitig verändern; zusammengehörige Änderungen = eine Maßnahme.
 - Maßnahmen haben Namen und Beschreibung; erwarteter Effekt wird von der Simulation berechnet; Maßnahmen können Prioritäten besitzen.
 - Widersprüchliche Maßnahmen überschreiben sich nicht stillschweigend; Konflikte erzeugen Warnungen; Abhängigkeiten architektonisch vorbereitet; keine automatischen Maßnahmen aus Warnungen in V1.
 
 ### 439–448 — Maßnahmen-Zeit & Lifecycle
+**Status:** IMPLEMENTIERT (AUFTRAG 017 — `startTick`, `durationTicks`, `revert`).
 - Maßnahmen können sofort oder geplant starten; wiederkehrende Maßnahmen architektonisch vorbereitet; feste Laufzeit oder dauerhaft möglich.
 - Neue Maßnahmen können während eines laufenden Laufs hinzugefügt werden; keine rückwirkenden Änderungen der Simulation.
 - Geplante Maßnahmen können vor Ausführung geändert/gelöscht werden; ausgeführte bleiben Teil der Historie; Gegenmaßnahmen möglich, ohne die Vergangenheit zu überschreiben.
 
 ### 449–458 — V1-Maßnahmenkatalog
+**Status:** IMPLEMENTIERT (AUFTRAG 017 — V1-Kataloghebel in Engine verdrahtet: `marketingBudgetYearly`, `channelMix`, `trialToPaidConversion`, `salesRepCount`, `salesCycleDays`, `discountPercent`).
 - Aktiv: Marketing-Gesamtbudget, einzelne Kanalbudgets, Sales-FTE, Trial-to-Paid, globaler Sales Cycle, Paketpreise.
 - Bewusst außerhalb der direkten V1-Steuerung: Churn-Baseline, künstlicher CS-Qualitätsregler, direkte Paketwechsel bestehender Kunden.
 
 ### 459–468 — Maßnahmenwirkung & Timing
+**Status:** IMPLEMENTIERT (AUFTRAG 017 — `rampUpTicks`, lineare Interpolation).
 - Maßnahmen können zeitlich gestaffelt werden und einen Wirkungsverzug besitzen; Marketing und Sales-FTE erhalten je eigenen Ramp-up.
 - Trial-to-Paid wirkt für neu startende Trials unmittelbar; Sales-Cycle-Änderungen wirken sofort auf die verbleibende Zeit laufender Vorgänge; Paketpreisänderungen für neue Deals.
 - Marketing-Ramp-up konfigurierbar; unterschiedliche Kanäle mit unterschiedlichen Ramp-ups; die UI zeigt Start → Ramp-up → volle Wirkung → Ende.
@@ -1687,6 +1692,34 @@ n8n-generierte Baselines, später theoretisch eine oder mehrere **echte** Quelle
   `LiveFeed`-Implementierungen sind **je ein eigener Auftrag**. Jetzt wird nur
   die Naht (Interfaces + Registry + Snapshotting) gebaut.
 
+## B23. Maßnahmen-Schicht & Wirkungsvorschau (beschlossen, implementiert ab AUFTRAG 017)
+
+Maßnahmen sind eigenständige Steuerungsobjekte, die über der Szenario-Baseline liegen
+und zeitlich parametrisierte Management-Eingriffe modellieren (Entscheidungen 419–468, 1474–1573).
+
+**Verbindliche Regeln:**
+
+- **Unveränderliche Baseline (Ebene A):** Maßnahmen verändern niemals historische Daten
+  oder die statischen Baseline-Parameter der `ScenarioVersion`.
+- **`EffectiveParameterResolver`:** Berechnet für jeden Zeittakt (`tick`) die effektiven
+  Parameter aus `baseParameters + activeMeasures(tick)`.
+- **Ramp-up & Duration/Revert:**
+  - `startTick`: Tick, ab dem die Maßnahme aktiv wird.
+  - `rampUpTicks`: Lineare Interpolation zwischen Basiswert und Zielwert über die Ramp-up-Dauer.
+  - `durationTicks`: Nach Ablauf wird der Parameterwert deterministisch auf den Vorzustand zurückgesetzt.
+- **Parametermodi & Clamping:**
+  - Modi: `set` (absoluter Zielwert), `delta` (+/- Abweichung), `multiply` (Faktor).
+  - Effektive Werte werden strikt gegen die Min/Max-Grenzen der `V1_PARAMETER_DEFINITIONS` geclampt.
+- **Konflikterkennung:** Überlappende `set`- oder gemischte `set`/`delta`-Maßnahmen auf
+  denselben Parameter erzeugen nicht-blockierende Warnungen (`MeasureConflict`).
+- **Reproduzierbarkeit:** Bei echten Simulationsläufen werden die Maßnahmen im
+  `RunManifest.measures` tief eingefroren (`Object.freeze`). `reproduce(runId)` spielt
+  identische Maßnahmen mit identischen Ergebnissen ab.
+- **Side-Effect-Free Wirkungsvorschau (`previewMeasures`):**
+  - Führt eine Zwillings-Simulation mit identischem Seed aus (Base vs. mit Maßnahmen).
+  - Vergleicht KPI-Endwerte und liefert `MeasureKpiDelta[]` + `MeasureConflict[]`.
+  - Persistiert keine Runs im Repository und erzeugt keine neuen Szenarioversionen (`persist: false`).
+
 ---
 ---
 
@@ -1932,6 +1965,7 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | 2026-08-31 | Eigenprüfung des Live-Codes (`~/Projekte/LeadPilot Dashboard-CRM/`, V1.0/`v1.0.0`): C3-Audit als überholt markiert, C4 aufgelöst, 7 verbleibende Befunde (C4-1…7) aufgenommen. |
 | 2026-08-31 | AUFTRAG 015 — Reproduzierbarkeit gehärtet (systemContext, correlationId, RunOptions, deterministische Worker errorIds, Golden Run Test, Queue History Test). Gate G1 erfüllt. |
 | 2026-08-31 | AUFTRAG 016 — Datenquellen-Abstraktion & n8n-Offline-Fabrik (CrmReadModel, DataSource, DataSourceRegistry, BaselineSnapshotService, n8n Generator Workflow, Test-Suite 016). Gate G2 erfüllt. |
+| 2026-09-01 | AUFTRAG 017 — Maßnahmen-Schicht, EffectiveParameterResolver, V1-Kataloghebel-Verdrahtung in Engine (D8 Option A), side-effect-free Wirkungsvorschau (`previewMeasures`), Test-Suite 022 (`measureIntegrity.test.ts`). Gate G3 erfüllt. |
 
 ## D5. MASTERSTATUS
 
@@ -1945,6 +1979,6 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | Konsolidiert (ohne Einzelnummern) | 774–1223-Eckpunkte, 1474–1573, 1574–1673 |
 | Quellenlücken (nicht rekonstruiert) | 1–108, 309–328, 339–358, 524–773, 1399–1448, 1674–1873 |
 | CRM-Routing | ABGENOMMEN (Linie A/C); dedizierte CompaniesView/DealsView/ActivitiesView im Live-Code bestätigt |
-| Build / Regression | GRÜN; 20 Integrity-Suiten im Live-Code vorhanden und vollständig bestanden (001 bis 016) |
-| Audit-Status | **C4 aufgelöst**: C4-1 bis C4-7 bearbeitet; Gate G1 und Gate G2 vollständig abgenommen. |
-| Nächster Schritt | Gemäß BUILD_PLAN Phase 3 Folgeaufträge |
+| Build / Regression | GRÜN; 22 Integrity-Suiten im Live-Code vorhanden und vollständig bestanden (001 bis 022) |
+| Audit-Status | **C4 aufgelöst**: C4-1…C4-7 bearbeitet; Gate G1, G2 + G3 abgenommen (`docs/BUILD_LOG.md`). |
+| Nächster Schritt | AUFTRAG 018 (KPI-Zeitreihen-UI mit P10/P90-Band, Zielpfad, MC-Histogramm und Treiber-Drill-down). Danach AUFTRAG 019 (Szenariovergleich-Tiefe). |

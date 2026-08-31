@@ -304,6 +304,26 @@ export const AuditTierView: React.FC = () => {
                     {JSON.stringify(selectedRun.manifest.parameters, null, 2)}
                   </pre>
                 </div>
+
+                {selectedRun.manifest.measures && selectedRun.manifest.measures.length > 0 && (
+                  <div style={{ marginTop: '8px' }}>
+                    <div style={{ fontWeight: 600, color: 'var(--color-text)', marginBottom: '4px' }}>
+                      Eingefrorene Maßnahmen ({selectedRun.manifest.measures.length}):
+                    </div>
+                    <pre
+                      style={{
+                        background: 'var(--color-bg-deep)',
+                        padding: '10px',
+                        borderRadius: 'var(--radius-sm)',
+                        overflowX: 'auto',
+                        fontSize: '11px',
+                        color: 'var(--color-accent)',
+                      }}
+                    >
+                      {JSON.stringify(selectedRun.manifest.measures, null, 2)}
+                    </pre>
+                  </div>
+                )}
               </div>
             )}
 

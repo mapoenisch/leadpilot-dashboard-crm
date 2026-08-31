@@ -10,14 +10,19 @@ Referenz für alle Befund-Nummern: `ARCHITECTURE_DECISIONS.md` → Teil C.4.
 
 ## 0. Kurzfassung
 
-| Phase | Auftrag | Inhalt | Aufwand | Blockt? |
+| Phase | Auftrag | Inhalt | Aufwand | Status |
 |---|---|---|---|---|
-| **0** | — | Doku-Sign-off + zwei Architektur-Grenzen in Teil B eintragen + `ScenarioParameters` v1 einfrieren | ~1 Tag | nein |
-| **1** | `AUFTRAG_015_REPRODUCIBILITY` | Reproduzierbarkeit härten: `systemContext` (Clock/IDs) injizieren, `simulationStartDate` explizit, `correlationId`, deterministische errorIds, Queue-Historie-Test, **Golden-Run-Test** (C4-2/3/4/5/6) | ~2–3 Tage | Phase 3 |
-| **2** | `AUFTRAG_016_DATA_SOURCES` | Datenquellen-Abstraktion (`DataSource`/`DataSourceRegistry`/`BaselineSnapshotService`) + n8n-Offline-Fabrik + Schreib-Stubs entfernen (C4-1) | ~3–5 Tage | — |
-| **3** | offen | Produkt-Features auf NUR-BESCHLOSSEN-Basis (Maßnahmen 419–468, Szenariovergleich-Tiefe, KPI-Zeitreihen-UI 1274–1323) — je eigener Auftrag | je Ziel | — |
+| **0** | — | Doku-Sign-off + B20/B21/B22 in Teil B + `ScenarioParameters` v1 einfrieren | ~1 Tag | ✅ erledigt |
+| **1** | `AUFTRAG_015_REPRODUCIBILITY` | `systemContext` (Clock/IDs) injiziert, `simulationStartDate` explizit, `correlationId`, deterministische errorIds, Golden-Run-Test, Queue-Historie-Test (C4-2/3/4/5/6) | ~2–3 Tage | ✅ Gate G1 (unabh. verifiziert 01.09.) |
+| **2** | `AUFTRAG_016_DATA_SOURCES` | Datenquellen-Abstraktion (`DataSource`/`DataSourceRegistry`/`BaselineSnapshotService`) + n8n-Offline-Fabrik + Schreib-Stubs entfernt (C4-1) | ~3–5 Tage | ✅ Gate G2 (unabh. verifiziert 01.09.) |
+| **3a** | `AUFTRAG_017_MASSNAHMEN` | Maßnahmen als Objekte + `EffectiveParameterResolver` + Wirkungsvorschau + Katalog-Parameter in die Engine verdrahten (419–468, 1474–1573) | groß | ✅ Gate G3 erfüllt |
+| **3b** | `AUFTRAG_018_KPI_ZEITREIHEN_UI` | KPI-Detailseite: Zeitreihe + P10/P90-Band + Zielpfad + Monte-Carlo-Histogramm + Treiber-Drill-down (1274–1323) | mittel–groß | geplant — **als Nächstes** |
+| **3c** | `AUFTRAG_019_SZENARIOVERGLEICH_TIEFE` | über A/B hinaus: 3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung (849–873, 1637–1648) | mittel | geplant — nach 018 |
 
-**Reihenfolge ist bindend:** 0 → 1 → 2 → 3. Phase 1 muss vor Phase 3 fertig sein (sonst baust du Features auf nicht beweisbar reproduzierbaren Runs).
+**Reihenfolge ist bindend:** 0 → 1 → 2 → 3a → 3b → 3c. Begründung 3a zuerst:
+ohne Maßnahmen bleibt der Decision-Support-Kreislauf offen (`Beobachten → verstehen
+→ Maßnahme definieren → simulieren → vergleichen → entscheiden`). 3b macht die
+Maßnahmenwirkung sichtbar, 3c erweitert den vorhandenen Vergleich.
 
 ---
 
@@ -118,25 +123,43 @@ Abnahme Phase 0: ein Commit „docs: consolidate architecture + freeze v1 parame
 
 ---
 
-## 3. Phasen 1 & 2
+## 3. Auftrags-Dateien
 
-Detailausführung in den separaten Dateien:
+Detailausführung, Datei-für-Datei, mit Signaturen und Testassertions — direkt an einen Coding-Agent übergebbar:
 
-- `ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md` — C4-2/3/4/5/6
-- `ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md` — C4-1 (Datenquellen-Abstraktion + n8n-Fabrik)
+- `ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md` — C4-2/3/4/5/6 · **erledigt (G1)**
+- `ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md` — C4-1 (Datenquellen-Abstraktion + n8n-Fabrik) · **erledigt (G2)**
+- `ANTIGRAVITY_AUFTRAG_017_MASSNAHMEN.md` — Maßnahmen + `EffectiveParameterResolver` + Wirkungsvorschau + Katalog-Parameter verdrahten · **als Nächstes (G3)**
 
-Beide sind so geschrieben, dass sie einem Coding-Agent direkt übergeben werden können (Datei-für-Datei, mit Signaturen und Testassertions).
+**Noch zu schreiben (Kurzskizze, Detaildatei folgt bei Start):**
+
+### AUFTRAG 018 — KPI-Zeitreihen-Detailseite (1274–1323)
+Eigene Analyse-Seite je KPI: Zeitreihe (Median) + P10/P90-Unsicherheitsband +
+Zielpfad/Ziellinie + Übergang Historie→Simulation + Monte-Carlo-Histogramm mit
+P10/Median/P90-Markern + Einzel-Run-Overlay (max. 5) + Treiber-Bereich mit
+Drill-down zu Events. Umschaltung absolut / Δ-Baseline / %. Zentrale KPI-Semantik
+(Zielrichtung, Schwellen) aus einem KPI-Modell, nicht in Komponenten dupliziert.
+Neue Suite `023 - KPI Time Series & Distribution UI`. Kein Engine-Eingriff.
+
+### AUFTRAG 019 — Szenariovergleich-Tiefe (849–873, 1637–1648)
+Vorhandenen A/B-Diff (`compareVersions`, Suite 014) erweitern: 3–4 Szenarien
+gleichzeitig; Treiber-Diff (nicht nur KPI-Diff); automatische Identifikation der
+relevantesten Unterschiede mit Ursache; explizite Trade-off-Hervorhebung
+(Growth / Profitability / Liquidity / Acquisition / Retention); „Konfiguration aus
+Vergleich übernehmen". Kein künstlicher Gesamt-Score. Neue Suite
+`024 - Multi-Scenario Comparison`.
 
 ---
 
 ## 4. Abnahmetore (Gates)
 
-| Gate | Kriterium |
-|---|---|
-| **G0** | Phase 0 committet; Teil B enthält B20 + B21; Parameter-Surface eingefroren. |
-| **G1** | `npx tsc --noEmit` grün · `npm run verify` grün (alle Alt-Suiten + `runReproducibilityTest` + `runQueueHistoryTest`) · **Golden-Run**: derselbe Szenario-Run 2× erzeugt identischen Event-Stream, identischen End-Snapshot und identisches Manifest (bis auf `createdAt`/`runId`). |
-| **G2** | `DataSource`/`DataSourceRegistry`/`BaselineSnapshotService` existieren · `simulated-crm` + eine n8n-`baseline-file:*` registriert · zwei Baseline-Versionen koexistieren · alter Run bleibt an seine Original-`baselineVersion` gebunden · aktive Datenquelle + Baseline-Version im Run-Start-UI (1616) · Schreib-Stubs entfernt/`throw` · `HubSpotSource`-Stub registrierbar ohne anderen Code zu brechen. |
-| **G3** | pro Produkt-Feature: eigener Auftrag, eigene Integrity-Suite, `ARCHITECTURE_DECISIONS.md` Teil C von NUR BESCHLOSSEN → IMPLEMENTIERT. |
+| Gate | Kriterium | Status |
+|---|---|---|
+| **G0** | Phase 0 committet; Teil B enthält B20–B22; Parameter-Surface eingefroren. | ✅ |
+| **G1** | `tsc` grün · `npm run verify` grün (alle Alt-Suiten + Reproducibility + Queue History) · Golden-Run: derselbe Run 2× → identischer Event-Stream, End-Snapshot, Manifest (bis auf `createdAt`/`runId`). | ✅ (01.09. unabh.) |
+| **G2** | `DataSource`/`DataSourceRegistry`/`BaselineSnapshotService` da · `simulated-crm` + n8n-`baseline-file:*` registriert · zwei Baselines koexistieren · alter Run an Original-`baselineVersion` gebunden · aktive Quelle + Baseline im Run-Start-UI · Schreib-Stubs `throw` · Fremdquelle registrierbar ohne Bruch. | ✅ (01.09. unabh.) |
+| **G3** (AUFTRAG 017) | `tsc`/`verify` (inkl. Suite 022)/`build` grün · Golden-Run **ohne** Maßnahmen byte-gleich · Reproduzierbarkeit **mit** Maßnahmen · `previewMeasures` persistiert nichts · Resolver-Tests (Ramp-up, Ende, Clamp, Mehrfach) · Konfliktwarnung · **jeder verdrahtete Katalog-Parameter verändert nachweislich eine Kern-KPI** · Teil C: 419–468 → IMPLEMENTIERT. | offen |
+| **G3b/c** | pro Feature (018, 019): eigener Auftrag, eigene Integrity-Suite, Teil C von NUR BESCHLOSSEN → IMPLEMENTIERT. | offen |
 
 ---
 
@@ -152,11 +175,20 @@ Beide sind so geschrieben, dass sie einem Coding-Agent direkt übergeben werden 
 
 ---
 
-## 6. Sofort-Start für die nächste Session (Reihenfolge)
+## 6. Status & nächste Schritte (Stand 01.09.2026)
 
-1. `git switch -c chore/architecture-consolidation` — Phase 0 committen (Doku + Parameter-Freeze), mergen.
-2. `git switch -c feat/auftrag-015-reproducibility` — `ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md` abarbeiten, Gate **G1**.
-3. `git switch -c feat/auftrag-016-data-sources` — `ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md` abarbeiten, Gate **G2**.
-4. Danach Phase 3 nach Produktpriorität schneiden.
+**Erledigt:** Phase 0, AUFTRAG 015 (G1), AUFTRAG 016 (G2) — alle nach `main`
+gemergt (FF, HEAD `e516d0c`), unabhängig verifiziert (`docs/BUILD_LOG.md`).
 
-Nicht committete `src/`-WIP-Dateien (`ScenarioManagerModal.tsx`, `scenarioService.ts`, `scenario.ts`, `scenarioComparisonIntegrity.test.ts`) vorher entscheiden: fertigstellen+committen oder stashen. AUFTRAG_015 fasst `scenarioService.ts`/`scenario.ts` an — Merge-Konflikt vermeiden.
+**Offen — klein:**
+1. `main` nach `origin/main` pushen.
+2. `scripts/verifyIntegrity.ts`: Suite-Label `018-A` (Suite #17) → `017`.
+3. Feature-Branches `feat/auftrag-015-…` / `feat/auftrag-016-…` löschen (`git branch -d`).
+
+**Offen — nächster Auftrag:**
+4. `git switch -c feat/auftrag-017-massnahmen` → `ANTIGRAVITY_AUFTRAG_017_MASSNAHMEN.md` abarbeiten, Gate **G3**.
+   Erster Schritt im Auftrag ist ein Audit (welche Katalog-Parameter wirken heute überhaupt) — davon hängt ab, ob 017 in einem Durchgang läuft oder in 017a/017b splittet (Entscheidungspunkt D8 in der Auftragsdatei).
+
+**Konventionen:**
+- QA-/Bau-Protokolle → `docs/BUILD_LOG.md` (neueste oben), nicht als lose Dateien im Root.
+- Integrity-Suiten fortlaufend nummeriert (Suite ≠ Auftrag): nächste freie ist `022`.

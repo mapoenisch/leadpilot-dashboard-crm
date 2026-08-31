@@ -86,6 +86,8 @@ export interface SimulationClockContext {
   seed: number;
 }
 
+import { ChannelMix } from '../types/parameter';
+
 export class SimulationEventRules {
   /**
    * Evaluates new inbound lead creation rule using PRNG and ClockContext.
@@ -93,14 +95,43 @@ export class SimulationEventRules {
   public static evaluateNewLeadRule(
     clock: SimulationClockContext,
     rng: DeterministicRNG,
-    existingLeads: SimulationLead[]
+    existingLeads: SimulationLead[],
+    marketingBudgetYearly = 65000,
+    channelMix?: ChannelMix
   ): { lead: SimulationLead; event: SimulationEvent; activity: SimulationActivity } | null {
-    if (clock.tick % 2 !== 1 && rng.next() > 0.4) {
-      return null;
+    const budget = marketingBudgetYearly ?? 65000;
+    if (budget === 65000) {
+      if (clock.tick % 2 !== 1 && rng.next() > 0.4) {
+        return null;
+      }
+    } else {
+      const m = (2 * budget) / (budget + 65000);
+      const threshold = Math.max(0.05, Math.min(0.95, 0.4 * (2 - m)));
+      if (clock.tick % 2 !== 1 && rng.next() > threshold) {
+        return null;
+      }
     }
 
     const sample = rng.pick(SAMPLE_COMPANIES);
-    const sourceObj = rng.pick(LEAD_SOURCES);
+    let sourceObj = rng.pick(LEAD_SOURCES);
+    if (channelMix) {
+      const roll = rng.nextInt(1, 100);
+      let cumulative = 0;
+      const mixEntries = [
+        { source: 'LinkedIn Inbound', weight: channelMix.linkedIn, avgScore: 78 },
+        { source: 'SEO / Organic Search', weight: channelMix.seo, avgScore: 72 },
+        { source: 'Partner / Empfehlung', weight: channelMix.partner, avgScore: 88 },
+        { source: 'Webinare', weight: channelMix.webinar, avgScore: 65 },
+        { source: 'Outbound E-Mail', weight: channelMix.outbound, avgScore: 58 },
+      ];
+      for (const entry of mixEntries) {
+        cumulative += entry.weight;
+        if (roll <= cumulative) {
+          sourceObj = entry;
+          break;
+        }
+      }
+    }
     const pkg = rng.pick(PACKAGES);
     
     const leadId = `sim-lead-s${clock.seed}-t${clock.tick}`;
@@ -162,7 +193,10 @@ export class SimulationEventRules {
     clock: SimulationClockContext,
     rng: DeterministicRNG,
     leads: SimulationLead[],
-    opportunities: SimulationOpportunity[]
+    opportunities: SimulationOpportunity[],
+    trialToPaidConversion = 18,
+    salesCycleDays = 38,
+    discountPercent = 0
   ): {
     updatedLead?: SimulationLead;
     newOpportunity?: SimulationOpportunity;
@@ -173,6 +207,13 @@ export class SimulationEventRules {
   } | null {
     const activeLeads = leads.filter((l) => l.status !== 'Won' && l.status !== 'Lost' && l.status !== 'Disqualified');
     if (activeLeads.length === 0) return null;
+
+    if (salesCycleDays !== 38) {
+      const cycleMultiplier = 38 / salesCycleDays;
+      if (cycleMultiplier < 1.0 && rng.next() > cycleMultiplier) {
+        return null;
+      }
+    }
 
     const targetLead = rng.pick(activeLeads);
     let newStatus: LeadStatus = targetLead.status;
@@ -199,13 +240,25 @@ export class SimulationEventRules {
       details = `Entscheider-Pitch erfolgreich. Angebot wird erstellt.`;
     } else if (targetLead.status === 'Hot') {
       const pkg = rng.pick(PACKAGES);
-      const isWon = rng.next() >= 0.35; // 65% win probability for Hot Deals
+      
+      let isWon: boolean;
+      if (trialToPaidConversion === 18) {
+        isWon = rng.next() >= 0.35; // 65% win probability for Hot Deals
+      } else {
+        const winProb = Math.min(0.95, Math.max(0.10, 0.65 * (trialToPaidConversion / 18)));
+        isWon = rng.next() >= (1 - winProb);
+      }
 
       if (isWon) {
         newStatus = 'Won';
         eventType = 'DEAL_WON';
+
+        const discount = Math.max(0, Math.min(50, discountPercent ?? 0));
+        const arrValue = discount > 0 ? Math.round(pkg.arr * (1 - discount / 100)) : pkg.arr;
+        const mrrValue = discount > 0 ? Math.round(pkg.mrr * (1 - discount / 100)) : pkg.mrr;
+
         title = `🎉 DEAL GEWONNEN: ${targetLead.companyName}`;
-        details = `Vertrag unterzeichnet! Paket: ${pkg.name} (${pkg.arr.toLocaleString('de-DE')} € ARR / ${pkg.mrr.toLocaleString('de-DE')} € MRR).`;
+        details = `Vertrag unterzeichnet! Paket: ${pkg.name} (${arrValue.toLocaleString('de-DE')} € ARR / ${mrrValue.toLocaleString('de-DE')} € MRR)${discount > 0 ? ` [${discount}% Rabatt]` : ''}.`;
 
         const transitionRes = StateMachineEvaluator.validateAndTransitionLead(
           targetLead,
@@ -223,9 +276,9 @@ export class SimulationEventRules {
           companyName: targetLead.companyName,
           contactName: targetLead.contactName,
           dealName: `${targetLead.companyName} – ${pkg.name}`,
-          amount: pkg.arr,
-          mrr: pkg.mrr,
-          arr: pkg.arr,
+          amount: arrValue,
+          mrr: mrrValue,
+          arr: arrValue,
           packageName: pkg.name,
           wonAtTick: clock.tick,
           closeDate: clock.simulatedDate,
@@ -504,6 +557,7 @@ export class SimulationEventRules {
       csRepCount?: number;
       newWonDealsThisTick?: number;
       previousCumulativeCashFlow?: number;
+      marketingBudgetYearly?: number;
     }
   ): SimulationMetrics {
     const liveLeads = leads.length;
@@ -549,6 +603,7 @@ export class SimulationEventRules {
       deals,
       newWonDealsThisTick: financialOptions?.newWonDealsThisTick ?? 0,
       previousCumulativeCashFlow: financialOptions?.previousCumulativeCashFlow ?? 0,
+      marketingBudgetYearly: financialOptions?.marketingBudgetYearly,
     });
 
     return {

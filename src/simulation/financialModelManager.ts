@@ -8,6 +8,7 @@ export interface FinancialCalculationParams {
   deals: SimulationDeal[];
   newWonDealsThisTick: number;
   previousCumulativeCashFlow?: number;
+  marketingBudgetYearly?: number;
 }
 
 /**
@@ -40,6 +41,7 @@ export class FinancialModelManager {
       deals,
       newWonDealsThisTick,
       previousCumulativeCashFlow = 0,
+      marketingBudgetYearly,
     } = params;
 
     // 1. Headcount Costs (per tick = 1 day, i.e. monthly / 30)
@@ -64,7 +66,10 @@ export class FinancialModelManager {
     // 3. Variable & Fixed OPEX
     const newCustomers = Math.max(0, newWonDealsThisTick);
     const variableSalesCost = newCustomers * this.VARIABLE_SALES_COST_PER_DEAL;
-    const marketingCost = Math.round(this.MARKETING_COST_PER_MONTH / 30);
+    const marketingCost =
+      marketingBudgetYearly !== undefined && marketingBudgetYearly !== 65000
+        ? Math.round(marketingBudgetYearly / 360)
+        : Math.round(this.MARKETING_COST_PER_MONTH / 30);
     const otherOpex = Math.round(this.OTHER_OPEX_PER_MONTH / 30);
 
     const totalOpex = totalHeadcountCost + variableSalesCost + marketingCost + otherOpex;

@@ -6,6 +6,8 @@ import { systemContext } from '../simulation/systemContext';
 import { DEFAULT_BASE_2026_SCENARIO_ID, DEFAULT_BASE_2026_VERSION_ID } from '../simulation/scenarioRepository';
 import { ScenarioAggregationResult } from '../types/aggregation';
 import { Scenario, ScenarioParameters, ScenarioVersion, SimulationRun } from '../types/scenario';
+import { Measure, MeasureConflict, MeasureKpiDelta } from '../types/measure';
+import { RunExecutionResult } from '../simulation/scenarioService';
 import {
   SimulationActivity,
   SimulationDeal,
@@ -40,13 +42,26 @@ interface SimulationContextValue {
   aggregation: ScenarioAggregationResult;
   workerProgress: { completedRuns: number; totalRuns: number };
 
+  // Measures (Auftrag 017)
+  draftMeasures: Measure[];
+  addDraftMeasure: (measure: Measure) => void;
+  updateDraftMeasure: (measure: Measure) => void;
+  removeDraftMeasure: (measureId: string) => void;
+  setDraftMeasures: (measures: Measure[]) => void;
+  previewMeasures: (measures?: Measure[], targetTicks?: number) => Promise<{
+    base: RunExecutionResult;
+    withMeasures: RunExecutionResult;
+    kpiDeltas: MeasureKpiDelta[];
+    conflicts: MeasureConflict[];
+  }>;
+
   // Actions
   selectScenario: (scenarioId: string) => void;
   selectVersion: (versionId: string) => void;
   createNewVersion: (scenarioId: string, parameters: Partial<ScenarioParameters>, description?: string) => ScenarioVersion;
-  runVersion: (versionId: string) => void;
-  reRun: (versionId: string) => void;
-  reproduce: (runId: string) => void;
+  runVersion: (versionId: string) => Promise<void>;
+  reRun: (versionId: string) => Promise<void>;
+  reproduce: (runId: string) => Promise<void>;
   refreshData: () => void;
 }
 
@@ -82,6 +97,29 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
     completedRuns: runs.filter((r) => r.status === 'COMPLETED').length,
     totalRuns: runs.length || 1,
   });
+
+  // Draft Measures state for active version (Auftrag 017)
+  const [draftMeasures, setDraftMeasures] = useState<Measure[]>([]);
+
+  const addDraftMeasure = useCallback((measure: Measure) => {
+    setDraftMeasures((prev) => [...prev, measure]);
+  }, []);
+
+  const updateDraftMeasure = useCallback((measure: Measure) => {
+    setDraftMeasures((prev) => prev.map((m) => (m.id === measure.id ? measure : m)));
+  }, []);
+
+  const removeDraftMeasure = useCallback((measureId: string) => {
+    setDraftMeasures((prev) => prev.filter((m) => m.id !== measureId));
+  }, []);
+
+  const previewMeasures = useCallback(
+    async (measuresToPreview?: Measure[], targetTicks = 50) => {
+      const targetMeasures = measuresToPreview ?? draftMeasures;
+      return scenService.previewMeasures(activeVersionId, targetMeasures, targetTicks);
+    },
+    [scenService, activeVersionId, draftMeasures]
+  );
 
   const refreshData = useCallback(() => {
     const currentScenarios = scenService.getScenarios();
@@ -160,20 +198,22 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
     async (versionId: string) => {
       await scenService.runScenarioVersion(versionId, undefined, undefined, {
         correlationId: systemContext.nextCorrelationId(),
+        measures: draftMeasures,
       });
       refreshData();
     },
-    [scenService, refreshData]
+    [scenService, refreshData, draftMeasures]
   );
 
   const reRun = useCallback(
     async (versionId: string) => {
       await scenService.reRun(versionId, undefined, {
         correlationId: systemContext.nextCorrelationId(),
+        measures: draftMeasures,
       });
       refreshData();
     },
-    [scenService, refreshData]
+    [scenService, refreshData, draftMeasures]
   );
 
   const reproduce = useCallback(
@@ -209,6 +249,13 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
     runs,
     aggregation,
     workerProgress,
+
+    draftMeasures,
+    addDraftMeasure,
+    updateDraftMeasure,
+    removeDraftMeasure,
+    setDraftMeasures,
+    previewMeasures,
 
     selectScenario,
     selectVersion,

@@ -18,6 +18,7 @@ import { runRegionSplitIntegrityTest } from '../src/simulation/__tests__/regionS
 import { runReproducibilityTest } from '../src/simulation/__tests__/reproducibilityIntegrity.test';
 import { runQueueHistoryTest } from '../src/simulation/__tests__/queueHistoryIntegrity.test';
 import { runDataSourceTest } from '../src/simulation/__tests__/dataSourceIntegrity.test';
+import { runMeasureTest } from '../src/simulation/__tests__/measureIntegrity.test';
 
 async function main() {
   console.log('=================================================================');
@@ -122,6 +123,10 @@ async function main() {
   const test20 = await runDataSourceTest();
   console.log(test20.log.join('\n'));
 
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test21 = await runMeasureTest();
+
   const suites = [
     { name: '001 - Data Integrity', res: test1 },
     { name: '002 - Scenario Run Integrity', res: test2 },
@@ -143,6 +148,7 @@ async function main() {
     { name: '019 - Reproducibility (Golden Run & Snapshot Pinning)', res: test18 },
     { name: '020 - Queue History & Bounded Projections', res: test19 },
     { name: '021 - Data Sources & Baseline Snapshots', res: test20 },
+    { name: '022 - Measures & Effective Parameters', res: { success: test21, log: [] } },
   ];
 
   for (const s of suites) {
@@ -160,7 +166,7 @@ async function main() {
     console.error('\n❌ INTEGRITY VERIFICATION FAILED!');
     process.exit(1);
   } else {
-    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 021) PASSED SUCCESSFULLY!');
+    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 022) PASSED SUCCESSFULLY!');
   }
 }
 

@@ -42,6 +42,8 @@ export interface ScenarioVersion {
   description?: string;
 }
 
+import { Measure } from './measure';
+
 export type RunStatus = 'PREPARING' | 'RUNNING' | 'COMPLETED' | 'CANCELLED' | 'FAILED';
 
 export interface RunManifest {
@@ -59,6 +61,7 @@ export interface RunManifest {
   readonly targetTicks: number;
   readonly parameters: Readonly<ScenarioParameters>;
   readonly correlationId: string;
+  readonly measures?: readonly Measure[];
 }
 
 export interface SimulationRun {
@@ -79,6 +82,7 @@ export interface SimulationRun {
   timeSeries?: TimeSeriesPoint[];
   errorInfo?: string;
   correlationId: string;
+  measures?: readonly Measure[];
 }
 
 export interface RunOptions {
@@ -86,6 +90,9 @@ export interface RunOptions {
   correlationId?: string;
   baselineVersion?: string;
   dataSourceId?: string;
+  measures?: Measure[];
+  persist?: boolean;
+  seed?: number;
 }
 
 import { BaselineComparisonResult, GoalTargetEvaluationResult } from './kpi';

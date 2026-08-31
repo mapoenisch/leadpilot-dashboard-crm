@@ -6,6 +6,7 @@ import { SalesQueueEntry } from '../types/salesQueue';
 import { CSQueueEntry } from '../types/csQueue';
 import { TickInvariantValidator } from './tickInvariantValidator';
 import { RejectedTransitionEntry } from '../types/stateMachine';
+import { ChannelMix } from '../types/parameter';
 import {
   SimulationActivity,
   SimulationDeal,
@@ -25,6 +26,11 @@ export interface TickInput {
   salesRepCount?: number;
   csRepCount?: number;
   churnRateMonthly?: number;
+  marketingBudgetYearly?: number;
+  channelMix?: ChannelMix;
+  trialToPaidConversion?: number;
+  salesCycleDays?: number;
+  discountPercent?: number;
   queueEntries?: SalesQueueEntry[];
   csQueueEntries?: CSQueueEntry[];
 }
@@ -67,7 +73,13 @@ export class SimulationEngine {
     let updatedActivities = [...input.activities];
 
     // 1. Evaluate Inbound Lead Generation Rule
-    const newLeadResult = SimulationEventRules.evaluateNewLeadRule(clock, input.rng, updatedLeads);
+    const newLeadResult = SimulationEventRules.evaluateNewLeadRule(
+      clock,
+      input.rng,
+      updatedLeads,
+      input.marketingBudgetYearly,
+      input.channelMix
+    );
     let totalLeadsGenerated = input.state.totalLeadsGenerated;
     if (newLeadResult) {
       updatedLeads = [newLeadResult.lead, ...updatedLeads];
@@ -99,7 +111,10 @@ export class SimulationEngine {
       clock,
       input.rng,
       updatedLeads,
-      updatedOpps
+      updatedOpps,
+      input.trialToPaidConversion,
+      input.salesCycleDays,
+      input.discountPercent
     );
 
     const rejectedTransitions: RejectedTransitionEntry[] = [...(input.state.rejectedTransitions || [])];
@@ -174,6 +189,7 @@ export class SimulationEngine {
         csRepCount,
         newWonDealsThisTick,
         previousCumulativeCashFlow: prevCumulativeCashFlow,
+        marketingBudgetYearly: input.marketingBudgetYearly,
       }
     );
 

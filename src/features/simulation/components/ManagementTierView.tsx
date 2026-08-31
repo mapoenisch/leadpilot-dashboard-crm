@@ -11,11 +11,13 @@ import { BaselineComparisonMode } from '../../../types/kpi';
 interface ManagementTierViewProps {
   onOpenScenarioModal: () => void;
   onOpenRunModal: () => void;
+  onOpenMeasureModal: () => void;
 }
 
 export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
   onOpenScenarioModal,
   onOpenRunModal,
+  onOpenMeasureModal,
 }) => {
   const {
     state,
@@ -23,6 +25,7 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
     activeVersion,
     aggregation,
     workerProgress,
+    draftMeasures,
     start,
     pause,
     resetSimulation,
@@ -87,6 +90,9 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
             </Button>
             <Button variant="secondary" onClick={onOpenScenarioModal} iconLeft={<Icon name="sliders" size={14} />}>
               Szenarien & Parameter
+            </Button>
+            <Button variant="secondary" onClick={onOpenMeasureModal} iconLeft={<Icon name="layers" size={14} />}>
+              Maßnahmen ({draftMeasures.length})
             </Button>
             <Button variant="secondary" onClick={onOpenRunModal} iconLeft={<Icon name="playCircle" size={14} />}>
               Run Ausführen / Re-Run
