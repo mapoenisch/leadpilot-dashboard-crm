@@ -1,8 +1,8 @@
-# LeadPilot Dashboard-CRM — Bauplan (Post-V1.0-Konsolidierung)
+# LeadPilot Dashboard-CRM — Bauplan (Post-V1.1)
 
-**Stand:** 31.08.2026
-**Ausgangslage:** V1.0 getaggt (`v1.0.0` @ `f8384fb`), Teil B der Architektur zu ~80–85 % im Code umgesetzt, ~18 Integrity-Suiten grün berichtet.
-**Ziel dieses Plans:** die 7 Restbefunde (C4-1…7 aus `ARCHITECTURE_DECISIONS.md`) sauber abarbeiten, ohne Big-Bang, mit klaren Abnahmekriterien.
+**Stand:** 01.09.2026
+**Ausgangslage:** `v1.1.0` getaggt (Phase 0–3), AUFTRAG 020 (HubSpot-Quelle) umgesetzt. 25/25 Integrity-Suiten grün. `main` = `origin/main`.
+**Ziel dieses Plans:** die 7 Restbefunde (C4-1…7 aus `ARCHITECTURE_DECISIONS.md`) sauber abarbeiten, ohne Big-Bang, mit klaren Abnahmekriterien. **Alle C4-Befunde erledigt** (Gates G1–G4), Plan läuft als Phase-4-Roadmap weiter.
 
 Referenz für alle Befund-Nummern: `ARCHITECTURE_DECISIONS.md` → Teil C.4.
 
@@ -18,12 +18,12 @@ Referenz für alle Befund-Nummern: `ARCHITECTURE_DECISIONS.md` → Teil C.4.
 | **3a** | `AUFTRAG_017_MASSNAHMEN` | Maßnahmen als Objekte + `EffectiveParameterResolver` + Wirkungsvorschau + Katalog-Parameter in die Engine verdrahten (419–468, 1474–1573) | groß | ✅ Gate G3 erfüllt |
 | **3b** | `AUFTRAG_018_KPI_ZEITREIHEN_UI` | KPI-Detailseite: Zeitreihe + P10/P90-Band + Zielpfad + Monte-Carlo-Histogramm + Treiber-Drill-down (1274–1323) | mittel–groß | ✅ Gate G3b erfüllt |
 | **3c** | `AUFTRAG_019_SZENARIOVERGLEICH_TIEFE` | über A/B hinaus: 3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung (849–873, 1637–1648) | mittel | ✅ Gate G3c erfüllt |
-| **4** | `AUFTRAG_020_HUBSPOT_SOURCE` | erste **reale** Datenquelle: HubSpot offline über n8n eingefroren, `HubSpotBaselineSource` (`kind: 'external'`), belegt C4-1 endgültig (B22) | mittel–groß | 📄 Spec fertig, Gate G4 offen |
+| **4** | `AUFTRAG_020_HUBSPOT_SOURCE` | erste **reale** Datenquelle: HubSpot offline über n8n eingefroren, `HubSpotBaselineSource` (`kind: 'external'`), belegt C4-1 endgültig (B22) | mittel–groß | ✅ Gate G4 erfüllt (`12cc41b` + n8n-Wiring) |
 
-**Reihenfolge ist bindend:** 0 → 1 → 2 → 3a → 3b → 3c. Begründung 3a zuerst:
-ohne Maßnahmen bleibt der Decision-Support-Kreislauf offen (`Beobachten → verstehen
-→ Maßnahme definieren → simulieren → vergleichen → entscheiden`). 3b macht die
-Maßnahmenwirkung sichtbar, 3c erweitert den vorhandenen Vergleich.
+**Reihenfolge war bindend:** 0 → 1 → 2 → 3a → 3b → 3c → 4 — alle abgeschlossen.
+Begründung 3a zuerst (historisch): ohne Maßnahmen bleibt der Decision-Support-
+Kreislauf offen (`Beobachten → verstehen → Maßnahme definieren → simulieren →
+vergleichen → entscheiden`). Phase 4+ ist eine offene Roadmap (siehe §6).
 
 ---
 
@@ -189,5 +189,5 @@ mit Signaturen und Testassertions — direkt an einen Coding-Agent übergebbar).
 
 - Detail-Auftragsdateien → `docs/auftraege/`. QA-/Bau-Protokolle → `docs/BUILD_LOG.md`
   (neueste oben). Release-Meldungen → `docs/releases/`. Überholte Analysen → `docs/archiv/`.
-- Integrity-Suiten fortlaufend nummeriert (Suite ≠ Auftrag): nächste freie ist `025`.
-- Suite-Nummer ≠ Auftrags-Nummer (historisch verschoben, ab `f956f4b` fortlaufend 001–024).
+- Integrity-Suiten fortlaufend nummeriert (Suite ≠ Auftrag): nächste freie ist `026`.
+- Suite-Nummer ≠ Auftrags-Nummer (historisch verschoben, ab `f956f4b` fortlaufend 001–025).
