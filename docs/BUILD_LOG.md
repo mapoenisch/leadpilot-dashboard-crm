@@ -69,13 +69,13 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `id`: `hubspot-baseline:<version>`
   - `kind`: `'external'`
   - `supportsLiveFeed`: `false`
-  - Versionen: `fixture`, `2026-09-15`
+  - Versionen: `fixture`, `2026-09-01`
 - **n8n-Workflow & Stage-Map:**
   - [`tools/n8n/generate-baseline-hubspot.workflow.json`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/tools/n8n/generate-baseline-hubspot.workflow.json)
   - [`tools/n8n/hubspot-stage-map.json`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/tools/n8n/hubspot-stage-map.json)
   - [`tools/n8n/README.md`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/tools/n8n/README.md)
 - **Ergebnis-Baseline:**
-  - [`src/features/crm/data/baselines/baseline-hubspot-2026-09-15.json`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/features/crm/data/baselines/baseline-hubspot-2026-09-15.json)
+  - [`src/features/crm/data/baselines/baseline-hubspot-2026-09-01.json`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/features/crm/data/baselines/baseline-hubspot-2026-09-01.json)
 - **Suite 025:**
   - [`src/simulation/__tests__/hubSpotSourceIntegrity.test.ts`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/simulation/__tests__/hubSpotSourceIntegrity.test.ts)
   - 9/9 Assertions bestanden (Envelope, kind: external, integrity throw, FK-Integrität, Funnel-Stages, capture() Determinismus, ScenarioService Reproduzierbarkeit, Registry default).

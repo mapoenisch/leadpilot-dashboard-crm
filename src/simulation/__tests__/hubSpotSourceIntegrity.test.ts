@@ -152,9 +152,23 @@ export async function runHubSpotSourceTest(): Promise<{ success: boolean; log: s
     ok =
       assert(
         log,
-        'hubspot-baseline:fixture ist in dataSourceRegistry registriert; getActive().info.id bleibt standardmäßig "simulated-crm"',
+        'hubspot-baseline:fixture und hubspot-baseline:2026-09-01 sind in dataSourceRegistry registriert; getActive().info.id bleibt "simulated-crm"',
         dataSourceRegistry.list().some((s) => s.id === 'hubspot-baseline:fixture') &&
+          dataSourceRegistry.list().some((s) => s.id === 'hubspot-baseline:2026-09-01') &&
           dataSourceRegistry.getActive().info.id === 'simulated-crm'
+      ) && ok;
+
+    // 10. Versioned baseline 2026-09-01 loading test
+    const source2026 = makeHubSpotBaselineSource('2026-09-01');
+    const readModel2026 = await source2026.fetchSnapshot();
+    ok =
+      assert(
+        log,
+        'makeHubSpotBaselineSource("2026-09-01").fetchSnapshot() lädt reale versionierte Baseline (12 Companies, 24 Kontakte, 15 Deals)',
+        readModel2026.companies.length === 12 &&
+          readModel2026.contacts.length === 24 &&
+          readModel2026.deals.length === 15 &&
+          source2026.info.kind === 'external'
       ) && ok;
 
   } catch (err: any) {
