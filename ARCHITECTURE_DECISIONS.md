@@ -1688,9 +1688,13 @@ n8n-generierte Baselines, später theoretisch eine oder mehrere **echte** Quelle
 - **n8n ist die Integrationsschicht und läuft immer offline gegenüber der App:**
   es erzeugt bzw. normalisiert Datensätze und schreibt versionierte Artefakte;
   es wird von der App zur Laufzeit nicht aufgerufen.
-- Reale Konnektoren, `CompositeDataSource` (Merge mehrerer Quellen) und echte
-  `LiveFeed`-Implementierungen sind **je ein eigener Auftrag**. Jetzt wird nur
-  die Naht (Interfaces + Registry + Snapshotting) gebaut.
+- **Erste reale externe Quelle (AUFTRAG 020 / Gate G4):** HubSpot wird ausschließlich offline über n8n
+  angebunden (`generate-baseline-hubspot.workflow.json` + `hubspot-stage-map.json`); der gezogene Snapshot wird
+  als versionierte JSON-Baseline (`baseline-hubspot-<datum>.json`) im Repo eingefroren und über
+  `HubSpotBaselineSource` (`kind: 'external'`, `supportsLiveFeed: false`, ID `hubspot-baseline:<version>`)
+  quellen-agnostisch bereitgestellt. Kein Secret im Repo, kein Netz-Call in App-Code oder Tests.
+- Reale Live-Konnektoren, `CompositeDataSource` (Merge mehrerer Quellen) und echte
+  `LiveFeed`-Implementierungen sind **je ein eigener Auftrag**.
 
 ## B23. Maßnahmen-Schicht & Wirkungsvorschau (beschlossen, implementiert ab AUFTRAG 017)
 
@@ -2022,11 +2026,11 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | 2026-09-01 | AUFTRAG 019 — Multi-Szenario-Vergleich (2–4 Versionen), 5-Dimensionen-Trade-Offs (ohne Composite Score), automatische Treiber-Diff-Ursachenerkennung (`INDETERMINATE`-Transparenz), Konfigurationsübernahme (`adoptConfiguration`), Test-Suite 024 (`multiScenarioComparisonIntegrity.test.ts`). Gate G3c erfüllt. |
 | 2026-09-01 | **Release `v1.1.0`** (Phase 3 = Aufträge 015–019) getaggt & auf GitHub veröffentlicht; Fresh-Clone-Test 24/24 grün. Release-Doku `docs/releases/V1.1.md`. |
 | 2026-09-01 | Doku-Hygiene: Release-Meldungen → `docs/releases/`, Detail-Auftragsdateien → `docs/auftraege/`, `LEADPILOT_GAP_ANALYSIS.md` + `chat_protokoll_auftrag_016_gate_g2.md` → `docs/archiv/`, `CONTENT_VISUAL_REINTEGRATION_PLAN.md` → `docs/`. `Archiv.zip` (326 MB, gitignore) in den Papierkorb. |
-| 2026-09-01 | AUFTRAG 020 — Spec geschrieben (`docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md`): HubSpot als erste reale Datenquelle, offline über n8n eingefroren, `HubSpotBaselineSource` (`kind: 'external'`), Suite 025, Gate G4. Bau offen. |
+| 2026-09-01 | AUFTRAG 020 — HubSpot als erste reale Datenquelle (offline über n8n eingefroren, `HubSpotBaselineSource` mit `kind: 'external'`, Stage-Map `tools/n8n/hubspot-stage-map.json`, Workflow `generate-baseline-hubspot.workflow.json`, Test-Suite 025). Gate G4 erfüllt. |
 
 ## D5. MASTERSTATUS
 
-**Datei:** `ARCHITECTURE_DECISIONS.md` (aus `…_KANON.md` promotet; committet, Stand `v1.1.0`)
+**Datei:** `ARCHITECTURE_DECISIONS.md` (aus `…_KANON.md` promotet; committet, Stand `v1.1.0` + AUFTRAG 020)
 
 | Feld | Wert |
 |---|---|
@@ -2036,6 +2040,6 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | Konsolidiert (ohne Einzelnummern) | 774–1223-Eckpunkte, 1474–1573, 1574–1673 |
 | Quellenlücken (nicht rekonstruiert) | 1–108, 309–328, 339–358, 524–773, 1399–1448, 1674–1873 |
 | CRM-Routing | ABGENOMMEN (Linie A/C); dedizierte CompaniesView/DealsView/ActivitiesView im Live-Code bestätigt |
-| Build / Regression | GRÜN; `tsc` EXIT 0, `build` EXIT 0, **24/24** Integrity-Suiten (001 bis 024). Auf `v1.1.0` per Fresh-Clone-Test (`npm ci && npm run verify`) unabhängig bestätigt. `main` = `origin/main`. |
-| Audit-Status | **C4 aufgelöst**: C4-1…C4-7 bearbeitet; Gate G1, G2, G3, G3b + G3c abgenommen (`docs/BUILD_LOG.md`). Phase 3 komplett, als `v1.1.0` released. |
-| Nächster Schritt | **B** — Phase-3-Browser-Abnahme (3 neue UIs headless abgenommen, visuelle QA fehlt) → `docs/BUILD_LOG.md`. Danach **AUFTRAG 020 / Gate G4** (`docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md`): HubSpot als erste reale Quelle, Suite 025. Klein-offen: `vite.config.ts` `manualChunks`, `dataSourceIntegrity.test.ts:56`. |
+| Build / Regression | GRÜN; `tsc` EXIT 0, `build` EXIT 0, **25/25** Integrity-Suiten (001 bis 025). `main` = `origin/main`. |
+| Audit-Status | **C4 aufgelöst & C4-1 vollständig belegt**: Gate G1, G2, G3, G3b, G3c + G4 abgenommen (`docs/BUILD_LOG.md`). |
+| Nächster Schritt | Phase 4 Folge-Aufträge (Composite Data Sources / Multi-Source Merge oder erweiterte Feld-Extraktionen). |

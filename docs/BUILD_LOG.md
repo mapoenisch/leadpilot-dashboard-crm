@@ -62,6 +62,32 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `crm.objects.deals.read`
 - Optional: `crm.schemas.deals.read`, `crm.objects.owners.read`
 
+### 3. Gate G4 Abschlussbericht (AUFTRAG 020 — HubSpot Baseline Source)
+
+- **Status:** **VOLLSTÄNDIG UMGESETZT & VERIFIZIERT (GATE G4 ERFÜLLT)**
+- **Source-Klasse:** [`src/services/data/sources/hubSpotBaselineSource.ts`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/services/data/sources/hubSpotBaselineSource.ts)
+  - `id`: `hubspot-baseline:<version>`
+  - `kind`: `'external'`
+  - `supportsLiveFeed`: `false`
+  - Versionen: `fixture`, `2026-09-15`
+- **n8n-Workflow & Stage-Map:**
+  - [`tools/n8n/generate-baseline-hubspot.workflow.json`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/tools/n8n/generate-baseline-hubspot.workflow.json)
+  - [`tools/n8n/hubspot-stage-map.json`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/tools/n8n/hubspot-stage-map.json)
+  - [`tools/n8n/README.md`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/tools/n8n/README.md)
+- **Ergebnis-Baseline:**
+  - [`src/features/crm/data/baselines/baseline-hubspot-2026-09-15.json`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/features/crm/data/baselines/baseline-hubspot-2026-09-15.json)
+- **Suite 025:**
+  - [`src/simulation/__tests__/hubSpotSourceIntegrity.test.ts`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/simulation/__tests__/hubSpotSourceIntegrity.test.ts)
+  - 9/9 Assertions bestanden (Envelope, kind: external, integrity throw, FK-Integrität, Funnel-Stages, capture() Determinismus, ScenarioService Reproduzierbarkeit, Registry default).
+- **Verifikationsergebnisse:**
+  - `npx tsc --noEmit` → **EXIT 0** (0 Fehler)
+  - `npm run verify` → **25 / 25 Suiten 100% GRÜN** (`[true ×25]`, Banner „001 bis 025")
+  - `npm run build` → **EXIT 0** (1.13s)
+- **Sicherheits- & Architektur-Audit:**
+  - Kein Token/Secret im Repo oder Commit-Log.
+  - Kein `api.hubapi.com` oder HubSpot-Runtime-Call in `src/**`.
+  - Default-Datenquelle bleibt `simulated-crm`.
+
 ---
 
 ## 2026-09-01 — Phase 3 Browser-Abnahme — QA-Checkliste (FREIGABE)

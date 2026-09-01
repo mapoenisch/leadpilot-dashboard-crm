@@ -1,0 +1,530 @@
+{
+  "version": "2026-09-15",
+  "generatedAt": "2026-09-01T10:30:00.000Z",
+  "generator": "n8n",
+  "generatorSeed": null,
+  "sourceSystem": "hubspot",
+  "hubspotPortalId": "48123901",
+  "periodStart": "2026-01-01",
+  "counts": {
+    "companies": 12,
+    "contacts": 24,
+    "deals": 15,
+    "activities": 0
+  },
+  "companies": [
+    {
+      "id": "hs-co-101",
+      "name": "NovaPay Financial Technologies GmbH",
+      "domain": "novapay.de",
+      "industry": "FinTech",
+      "city": "Frankfurt am Main",
+      "postalCode": "60311",
+      "employeeCount": 140,
+      "revenue": "28M €",
+      "icpScore": 94,
+      "createdAt": "2025-02-10T08:30:00.000Z"
+    },
+    {
+      "id": "hs-co-102",
+      "name": "AeroCargo Logistics Europe SE",
+      "domain": "aerocargo-logistics.com",
+      "industry": "Logistik & Transport",
+      "city": "Hamburg",
+      "postalCode": "20095",
+      "employeeCount": 320,
+      "revenue": "65M €",
+      "icpScore": 91,
+      "createdAt": "2025-03-01T10:15:00.000Z"
+    },
+    {
+      "id": "hs-co-103",
+      "name": "Bavaria Robotics & Automation GmbH",
+      "domain": "bavaria-robotics.de",
+      "industry": "Industrie 4.0",
+      "city": "München",
+      "postalCode": "80333",
+      "employeeCount": 95,
+      "revenue": "18M €",
+      "icpScore": 87,
+      "createdAt": "2025-03-20T14:00:00.000Z"
+    },
+    {
+      "id": "hs-co-104",
+      "name": "MedLife Healthcare Solutions AG",
+      "domain": "medlife-health.ch",
+      "industry": "Gesundheitswesen",
+      "city": "Basel",
+      "postalCode": "4051",
+      "employeeCount": 180,
+      "revenue": "38M €",
+      "icpScore": 89,
+      "createdAt": "2025-04-05T09:45:00.000Z"
+    },
+    {
+      "id": "hs-co-105",
+      "name": "Alpine SaaS Commerce Solutions GmbH",
+      "domain": "alpine-commerce.at",
+      "industry": "E-Commerce",
+      "city": "Wien",
+      "postalCode": "1010",
+      "employeeCount": 65,
+      "revenue": "11M €",
+      "icpScore": 82,
+      "createdAt": "2025-04-18T11:20:00.000Z"
+    },
+    {
+      "id": "hs-co-106",
+      "name": "CyberShield Defense Systems GmbH",
+      "domain": "cybershield.de",
+      "industry": "Cybersecurity",
+      "city": "Berlin",
+      "postalCode": "10115",
+      "employeeCount": 75,
+      "revenue": "14M €",
+      "icpScore": 90,
+      "createdAt": "2025-05-02T13:10:00.000Z"
+    },
+    {
+      "id": "hs-co-107",
+      "name": "Solaris Green Energy AG",
+      "domain": "solaris-energy.de",
+      "industry": "Erneuerbare Energien",
+      "city": "Stuttgart",
+      "postalCode": "70173",
+      "employeeCount": 110,
+      "revenue": "22M €",
+      "icpScore": 86,
+      "createdAt": "2025-05-25T15:30:00.000Z"
+    },
+    {
+      "id": "hs-co-108",
+      "name": "QuantData Analytics Europe GmbH",
+      "domain": "quantdata.de",
+      "industry": "Data & AI",
+      "city": "Düsseldorf",
+      "postalCode": "40212",
+      "employeeCount": 50,
+      "revenue": "8M €",
+      "icpScore": 84,
+      "createdAt": "2025-06-12T10:00:00.000Z"
+    },
+    {
+      "id": "hs-co-109",
+      "name": "Helvetia InsurTech Labs AG",
+      "domain": "helvetia-insurtech.ch",
+      "industry": "Versicherungswesen",
+      "city": "Zürich",
+      "postalCode": "8002",
+      "employeeCount": 85,
+      "revenue": "16M €",
+      "icpScore": 88,
+      "createdAt": "2025-06-30T16:20:00.000Z"
+    },
+    {
+      "id": "hs-co-110",
+      "name": "CleanWater Environmental Systems GmbH",
+      "domain": "cleanwater-sys.at",
+      "industry": "Umwelttechnik",
+      "city": "Salzburg",
+      "postalCode": "5020",
+      "employeeCount": 40,
+      "revenue": "6M €",
+      "icpScore": 78,
+      "createdAt": "2025-07-14T08:50:00.000Z"
+    },
+    {
+      "id": "hs-co-111",
+      "name": "OmniChannel Retail Automation SE",
+      "domain": "omnichannel-retail.de",
+      "industry": "Retail Tech",
+      "city": "Köln",
+      "postalCode": "50667",
+      "employeeCount": 210,
+      "revenue": "45M €",
+      "icpScore": 93,
+      "createdAt": "2025-08-01T12:00:00.000Z"
+    },
+    {
+      "id": "hs-co-112",
+      "name": "LegalFlow Compliance Cloud GmbH",
+      "domain": "legalflow.de",
+      "industry": "LegalTech",
+      "city": "Frankfurt am Main",
+      "postalCode": "60325",
+      "employeeCount": 55,
+      "revenue": "9M €",
+      "icpScore": 81,
+      "createdAt": "2025-08-20T14:40:00.000Z"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "hs-ct-201",
+      "companyId": "hs-co-101",
+      "firstName": "Alexander",
+      "lastName": "Vogel",
+      "email": "a.vogel@novapay.de",
+      "jobTitle": "Chief Revenue Officer",
+      "name": "Alexander Vogel"
+    },
+    {
+      "id": "hs-ct-202",
+      "companyId": "hs-co-101",
+      "firstName": "Melanie",
+      "lastName": "Kraus",
+      "email": "m.kraus@novapay.de",
+      "jobTitle": "Head of Partnerships",
+      "name": "Melanie Kraus"
+    },
+    {
+      "id": "hs-ct-203",
+      "companyId": "hs-co-102",
+      "firstName": "Torsten",
+      "lastName": "Peters",
+      "email": "t.peters@aerocargo-logistics.com",
+      "jobTitle": "VP Global Supply",
+      "name": "Torsten Peters"
+    },
+    {
+      "id": "hs-ct-204",
+      "companyId": "hs-co-102",
+      "firstName": "Sabine",
+      "lastName": "Brandt",
+      "email": "s.brandt@aerocargo-logistics.com",
+      "jobTitle": "Director Operations",
+      "name": "Sabine Brandt"
+    },
+    {
+      "id": "hs-ct-205",
+      "companyId": "hs-co-103",
+      "firstName": "Maximilian",
+      "lastName": "Huber",
+      "email": "m.huber@bavaria-robotics.de",
+      "jobTitle": "CEO",
+      "name": "Maximilian Huber"
+    },
+    {
+      "id": "hs-ct-206",
+      "companyId": "hs-co-103",
+      "firstName": "Eva",
+      "lastName": "Sommer",
+      "email": "e.sommer@bavaria-robotics.de",
+      "jobTitle": "Head of Automation",
+      "name": "Eva Sommer"
+    },
+    {
+      "id": "hs-ct-207",
+      "companyId": "hs-co-104",
+      "firstName": "Dominique",
+      "lastName": "Keller",
+      "email": "d.keller@medlife-health.ch",
+      "jobTitle": "Head of Digital Health",
+      "name": "Dominique Keller"
+    },
+    {
+      "id": "hs-ct-208",
+      "companyId": "hs-co-104",
+      "firstName": "Urs",
+      "lastName": "Meier",
+      "email": "u.meier@medlife-health.ch",
+      "jobTitle": "IT Procurement Director",
+      "name": "Urs Meier"
+    },
+    {
+      "id": "hs-ct-209",
+      "companyId": "hs-co-105",
+      "firstName": "Franziska",
+      "lastName": "Pichler",
+      "email": "f.pichler@alpine-commerce.at",
+      "jobTitle": "Managing Director",
+      "name": "Franziska Pichler"
+    },
+    {
+      "id": "hs-ct-210",
+      "companyId": "hs-co-105",
+      "firstName": "Klaus",
+      "lastName": "Gruber",
+      "email": "k.gruber@alpine-commerce.at",
+      "jobTitle": "Head of Sales",
+      "name": "Klaus Gruber"
+    },
+    {
+      "id": "hs-ct-211",
+      "companyId": "hs-co-106",
+      "firstName": "Niklas",
+      "lastName": "Stein",
+      "email": "n.stein@cybershield.de",
+      "jobTitle": "CISO",
+      "name": "Niklas Stein"
+    },
+    {
+      "id": "hs-ct-212",
+      "companyId": "hs-co-106",
+      "firstName": "Katrin",
+      "lastName": "Lange",
+      "email": "k.lange@cybershield.de",
+      "jobTitle": "Security Operations Lead",
+      "name": "Katrin Lange"
+    },
+    {
+      "id": "hs-ct-213",
+      "companyId": "hs-co-107",
+      "firstName": "Jürgen",
+      "lastName": "Wirth",
+      "email": "j.wirth@solaris-energy.de",
+      "jobTitle": "CTO",
+      "name": "Jürgen Wirth"
+    },
+    {
+      "id": "hs-ct-214",
+      "companyId": "hs-co-107",
+      "firstName": "Hanna",
+      "lastName": "Beck",
+      "email": "h.beck@solaris-energy.de",
+      "jobTitle": "VP Infrastructure",
+      "name": "Hanna Beck"
+    },
+    {
+      "id": "hs-ct-215",
+      "companyId": "hs-co-108",
+      "firstName": "Dr. Tobias",
+      "lastName": "Braun",
+      "email": "t.braun@quantdata.de",
+      "jobTitle": "Chief Data Officer",
+      "name": "Dr. Tobias Braun"
+    },
+    {
+      "id": "hs-ct-216",
+      "companyId": "hs-co-108",
+      "firstName": "Sandra",
+      "lastName": "König",
+      "email": "s.koenig@quantdata.de",
+      "jobTitle": "Head of AI Architecture",
+      "name": "Sandra König"
+    },
+    {
+      "id": "hs-ct-217",
+      "companyId": "hs-co-109",
+      "firstName": "Pascal",
+      "lastName": "Frei",
+      "email": "p.frei@helvetia-insurtech.ch",
+      "jobTitle": "Managing Director",
+      "name": "Pascal Frei"
+    },
+    {
+      "id": "hs-ct-218",
+      "companyId": "hs-co-109",
+      "firstName": "Corinne",
+      "lastName": "Egger",
+      "email": "c.egger@helvetia-insurtech.ch",
+      "jobTitle": "Product Manager",
+      "name": "Corinne Egger"
+    },
+    {
+      "id": "hs-ct-219",
+      "companyId": "hs-co-110",
+      "firstName": "Martin",
+      "lastName": "Hofer",
+      "email": "m.hofer@cleanwater-sys.at",
+      "jobTitle": "Technical Director",
+      "name": "Martin Hofer"
+    },
+    {
+      "id": "hs-ct-220",
+      "companyId": "hs-co-110",
+      "firstName": "Theresa",
+      "lastName": "Wallner",
+      "email": "t.wallner@cleanwater-sys.at",
+      "jobTitle": "COO",
+      "name": "Theresa Wallner"
+    },
+    {
+      "id": "hs-ct-221",
+      "companyId": "hs-co-111",
+      "firstName": "Bernd",
+      "lastName": "Schneider",
+      "email": "b.schneider@omnichannel-retail.de",
+      "jobTitle": "VP Commerce",
+      "name": "Bernd Schneider"
+    },
+    {
+      "id": "hs-ct-222",
+      "companyId": "hs-co-111",
+      "firstName": "Claudia",
+      "lastName": "Fuchs",
+      "email": "c.fuchs@omnichannel-retail.de",
+      "jobTitle": "Head of Enterprise IT",
+      "name": "Claudia Fuchs"
+    },
+    {
+      "id": "hs-ct-223",
+      "companyId": "hs-co-112",
+      "firstName": "Christian",
+      "lastName": "Bender",
+      "email": "c.bender@legalflow.de",
+      "jobTitle": "Managing Partner",
+      "name": "Christian Bender"
+    },
+    {
+      "id": "hs-ct-224",
+      "companyId": "hs-co-112",
+      "firstName": "Stefanie",
+      "lastName": "Roth",
+      "email": "s.roth@legalflow.de",
+      "jobTitle": "Director Compliance",
+      "name": "Stefanie Roth"
+    }
+  ],
+  "importedFunnelDeals": [
+    {
+      "id": "hs-dl-301",
+      "companyId": "hs-co-101",
+      "dealName": "NovaPay - Enterprise Platform Deal",
+      "stage": "WON",
+      "amount": 36000,
+      "closeDate": "2026-01-20",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-302",
+      "companyId": "hs-co-102",
+      "dealName": "AeroCargo - Fleet Management Integration",
+      "stage": "WON",
+      "amount": 48000,
+      "closeDate": "2026-02-15",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-303",
+      "companyId": "hs-co-103",
+      "dealName": "Bavaria Robotics - Production Monitoring",
+      "stage": "CLOSING",
+      "amount": 24000,
+      "closeDate": "2026-03-31",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-304",
+      "companyId": "hs-co-104",
+      "dealName": "MedLife - Clinical Intelligence Suite",
+      "stage": "PROPOSAL",
+      "amount": 42000,
+      "closeDate": "2026-04-30",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-305",
+      "companyId": "hs-co-105",
+      "dealName": "Alpine Commerce - Omnichannel Pilot",
+      "stage": "PITCH_DEMO",
+      "amount": 18000,
+      "closeDate": "2026-05-15",
+      "pipeline": "sales_midmarket"
+    },
+    {
+      "id": "hs-dl-306",
+      "companyId": "hs-co-106",
+      "dealName": "CyberShield - Threat Detection Module",
+      "stage": "QUALIFIED_LEAD",
+      "amount": 30000,
+      "closeDate": "2026-06-30",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-307",
+      "companyId": "hs-co-107",
+      "dealName": "Solaris Energy - Grid Forecast Connector",
+      "stage": "LEAD",
+      "amount": 28000,
+      "closeDate": "2026-07-15",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-308",
+      "companyId": "hs-co-108",
+      "dealName": "QuantData - Analytics Acceleration",
+      "stage": "WON",
+      "amount": 19000,
+      "closeDate": "2026-02-28",
+      "pipeline": "sales_midmarket"
+    },
+    {
+      "id": "hs-dl-309",
+      "companyId": "hs-co-109",
+      "dealName": "Helvetia InsurTech - Claims Automation",
+      "stage": "PROPOSAL",
+      "amount": 34000,
+      "closeDate": "2026-05-30",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-310",
+      "companyId": "hs-co-110",
+      "dealName": "CleanWater - IoT Telemetry Hub",
+      "stage": "LOST",
+      "amount": 15000,
+      "closeDate": "2026-02-10",
+      "pipeline": "sales_midmarket"
+    },
+    {
+      "id": "hs-dl-311",
+      "companyId": "hs-co-111",
+      "dealName": "OmniChannel Retail - Enterprise Rollout",
+      "stage": "WON",
+      "amount": 54000,
+      "closeDate": "2026-01-30",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-312",
+      "companyId": "hs-co-112",
+      "dealName": "LegalFlow - Compliance Gateway",
+      "stage": "QUALIFIED_LEAD",
+      "amount": 21000,
+      "closeDate": "2026-06-15",
+      "pipeline": "sales_midmarket"
+    },
+    {
+      "id": "hs-dl-313",
+      "companyId": "hs-co-101",
+      "dealName": "NovaPay - Add-on Fraud Detection",
+      "stage": "PITCH_DEMO",
+      "amount": 12000,
+      "closeDate": "2026-04-10",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-314",
+      "companyId": "hs-co-102",
+      "dealName": "AeroCargo - Customs Automation Module",
+      "stage": "LEAD",
+      "amount": 26000,
+      "closeDate": "2026-08-01",
+      "pipeline": "sales_enterprise"
+    },
+    {
+      "id": "hs-dl-315",
+      "companyId": "hs-co-104",
+      "dealName": "MedLife - Multi-Hospital License",
+      "stage": "LOST",
+      "amount": 60000,
+      "closeDate": "2026-03-15",
+      "pipeline": "sales_enterprise"
+    }
+  ],
+  "activities": [],
+  "audit": {
+    "companiesLoaded": 12,
+    "companiesValid": 12,
+    "companiesErrors": 0,
+    "contactsLoaded": 26,
+    "contactsValid": 24,
+    "contactsMatched": 24,
+    "contactsErrors": 2,
+    "dealsLoaded": 15,
+    "dealsValid": 15,
+    "dealsErrors": 0,
+    "unmappedStages": {}
+  }
+}

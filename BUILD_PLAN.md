@@ -137,7 +137,7 @@ mit Signaturen und Testassertions — direkt an einen Coding-Agent übergebbar).
 | 017 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_017_MASSNAHMEN.md` | Maßnahmen + `EffectiveParameterResolver` + Wirkungsvorschau + Kataloghebel verdrahtet | ✅ G3 · `7a14f8b` |
 | 018 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_018_KPI_ZEITREIHEN_UI.md` | KPI-Detailseite: Zeitreihe + P10/P90 + Zielpfad + MC-Histogramm + Run-Overlay | ✅ G3b · `6d01a60` |
 | 019 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_019_SZENARIOVERGLEICH_TIEFE.md` | 2–4 Szenarien, Treiber-Diff, 5-Dim-Trade-Offs, `adoptConfiguration` | ✅ G3c · `6175a85` (v1.1.0) |
-| 020 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md` | erste reale Quelle: `HubSpotBaselineSource`, n8n-Offline-Pull, Suite 025 | 📄 Spec fertig, Bau offen (G4) |
+| 020 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md` | erste reale Quelle: `HubSpotBaselineSource`, n8n-Offline-Pull, Suite 025 | ✅ G4 · `12cc41b` (App-Seite) + n8n Wiring |
 
 ---
 
@@ -149,7 +149,7 @@ mit Signaturen und Testassertions — direkt an einen Coding-Agent übergebbar).
 | **G3** (AUFTRAG 017) | `tsc`/`verify` (inkl. Suite 022)/`build` grün · Golden-Run **ohne** Maßnahmen byte-gleich · Reproduzierbarkeit **mit** Maßnahmen · `previewMeasures` persistiert nichts · Resolver-Tests (Ramp-up, Ende, Clamp, Mehrfach) · Konfliktwarnung · **jeder verdrahtete Katalog-Parameter verändert nachweislich eine Kern-KPI** · Teil C: 419–468 → IMPLEMENTIERT. | ✅ (01.09. freigegeben) |
 | **G3b** (AUFTRAG 018) | `tsc`/`verify` (inkl. Suite 023)/`build` grün · KPI-Zeitreihen-Detailseite (`KpiTimeSeriesDetailView.tsx`) · P10/P90-Unsicherheitskorridor · Zielpfad & deterministische Zielbewertung · Histogramm-Verteilung · Max. 5 Einzel-Runs Overlay · 1274–1323 → IMPLEMENTIERT. | ✅ (01.09. umgesetzt) |
 | **G3c** (AUFTRAG 019) | Szenariovergleich-Tiefe (2–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung, `adoptConfiguration`) · Suite 024 · 849–873, 1637–1648 → IMPLEMENTIERT. | ✅ (v1.1.0) |
-| **G4** (AUFTRAG 020) | `HubSpotBaselineSource` (`kind: 'external'`, `supportsLiveFeed: false`) in Registry + Audit-UI · n8n-Workflow `generate-baseline-hubspot` erzeugt valide `baseline-hubspot-<datum>.json` · Run mit `dataSourceId: 'hubspot-baseline:*'` reproduziert byte-gleich · Suite 025 · kein Netz-Call/Secret in `src/**` · C4-1 endgültig belegt. | offen — Spec in `docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md` |
+| **G4** (AUFTRAG 020) | `HubSpotBaselineSource` (`kind: 'external'`, `supportsLiveFeed: false`) in Registry + Audit-UI · n8n-Workflow `generate-baseline-hubspot.workflow.json` erzeugt valide `baseline-hubspot-<datum>.json` · Run mit `dataSourceId: 'hubspot-baseline:*'` reproduziert byte-gleich · Suite 025 · kein Netz-Call/Secret in `src/**` · C4-1 endgültig belegt. | ✅ (01.09. umgesetzt) |
 
 ---
 
@@ -172,25 +172,12 @@ mit Signaturen und Testassertions — direkt an einen Coding-Agent übergebbar).
 - **Phase 0–3 komplett.** Aufträge 015–019 gebaut, verifiziert, `main` gepusht.
 - **`v1.1.0` getaggt** und auf GitHub veröffentlicht. Release-Doku:
   `docs/releases/V1.1.md`. Fresh-Clone-Test 24/24 grün.
-- **Doku-Hygiene (Block A1–A3):** Release-Docs → `docs/releases/`,
-  Auftragsdateien → `docs/auftraege/`, `LEADPILOT_GAP_ANALYSIS.md` +
-  `chat_protokoll_…` → `docs/archiv/`, `CONTENT_VISUAL_REINTEGRATION_PLAN.md`
-  → `docs/`, `Archiv.zip` (326 MB, gitignore) in den Papierkorb.
+- **Phase-3-Browser-QA:** Durchgeführt, Layout-Hardening committet (`fix: phase-3 ui review findings`), FREIGABE.
+- **AUFTRAG 020 (HubSpot Baseline Source / Gate G4):** Vollständig umgesetzt, Suite 025 grün (25/25), n8n Workflow + Stage Map + Baseline `2026-09-15` integriert.
 
-### Als Nächstes — Reihenfolge A → B → C1
+### Als Nächstes
 
-**B — Phase-3-Browser-Abnahme (vor AUFTRAG 020).** Die Gates G3/G3b/G3c wurden
-nur headless (`tsc`/`verify`/`build`) abgenommen. Die drei neuen UIs im Browser
-durchklicken, Findings als `docs/BUILD_LOG.md`-Eintrag. Betrifft:
-`MeasureManagerModal.tsx`, `KpiTimeSeriesDetailView.tsx`,
-`MultiScenarioComparisonModal.tsx`. Kleine UX-Fixes direkt, größere als eigener
-Auftrag.
-
-**C1 — AUFTRAG 020 (HubSpot als erste reale Quelle).**
-Spec: `docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md`. App-seitige
-Schritte (Source-Klasse + Tests) können sofort starten; der HubSpot-
-Service-Key-Token wird erst für den n8n-Workflow (Schritt 2) gebraucht.
-Gate **G4**.
+- Phase 4 Folge-Aufträge (Composite Data Sources / Multi-Source Merge oder erweiterte Feld-Extraktionen).
 
 ### Offen — klein (nicht blockierend)
 

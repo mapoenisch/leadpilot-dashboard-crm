@@ -62,6 +62,10 @@ export function resolveRunSourceAudit(run: SimulationRun): RunSourceAuditInfo {
       sourceKind = 'file';
       sourceLabel = `Baseline-Datei (${dataSourceId.replace('baseline-file:', '')})`;
       sourceDesc = 'Eingefrorener Dateidatensatz';
+    } else if (dataSourceId.startsWith('hubspot-baseline:')) {
+      sourceKind = 'external';
+      sourceLabel = `HubSpot-Baseline (${dataSourceId.replace('hubspot-baseline:', '')})`;
+      sourceDesc = 'Offline per n8n gezogener HubSpot-Snapshot';
     }
   }
 
