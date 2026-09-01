@@ -1885,7 +1885,7 @@ korrekt, C3 ist überholt.**
 
 `engine.ts` ist tatsächlich pure/headless (Header + Imports: kein React/window/Timer);
 Tick-Ablauf: Rules → Queues → Churn → Metrics → State bauen → **Invariantenprüfung →
-stempeln → immutably zurückgeben.** `V1.0_RELEASE.md` listet Aufträge 001–014 als
+stempeln → immutably zurückgeben.** `docs/releases/V1.0.md` listet Aufträge 001–014 als
 abgeschlossen.
 
 ### Verbleibende echte Befunde (Eigenreview, nicht C3) — mit Beschluss vom 31.08.
@@ -1903,7 +1903,7 @@ abgeschlossen.
 **Fazit:** Der Live-Code setzt Teil B zu grob **80–85 %** um, mit echten Tests. Kein
 Big-Bang. Umsetzungsreihenfolge: Phase 0 (Doku/Freeze) → **AUFTRAG 015** (C4-2/3/4/5/6)
 → **AUFTRAG 016** (C4-1 als Datenquellen-Abstraktion). Details: `BUILD_PLAN.md`,
-`ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md`, `ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md`.
+`docs/auftraege/ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md`, `docs/auftraege/ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md`.
 
 ## C5. Priorisierte GAP-Liste (aus `LEADPILOT_GAP_ANALYSIS.md`, 30.08.2026)
 
@@ -1944,7 +1944,7 @@ Ergebnis dokumentieren. Bestehende, konforme Teile bleiben erhalten.
 
 ## C7. Antigravity-Aufträge — Einordnung
 
-Im Projekt liegen Auftragsdokumente `ANTIGRAVITY_AUFTRAG_001` … `006`
+Im Projekt liegen Auftragsdokumente `docs/auftraege/ANTIGRAVITY_AUFTRAG_001` … `006`
 (Simulation, Szenario-Run, Parameter-Registry, Web-Worker, Monte-Carlo-
 Aggregation, Snapshot/IndexedDB). Der Git-Verlauf nennt zusätzlich „Auftrag 007“,
 „Auftrag 009“ sowie „Auftrag 014“. Verschiedene Dokumente sprechen abwechselnd
@@ -1966,7 +1966,7 @@ Artefakt-/Versionsabgleichs.
 | Linie A | `~/.Trash/ARCHITECTURE_DECISIONS.md` (≈710 Zeilen, 31.08.) | schlanke Konsolidierung; Basis für Kopf, Teil B, Teil C, Teil D |
 | Linie C | `ARCHITECTURE_DECISIONS2.md` (Projekt, 1.795 Zeilen, 31.08., untracked) | jüngste Projektfassung; Quelle für 109–523, 299–308, Architektur-Grundsätze |
 | Linie D | `~/Downloads/ARCHITECTURE_DECISIONS.md` (2.902 Zeilen, „Stand 29.08.“) | Voll-Historie; Quelle für 774–1473 im Volltext, Designsystem-Audit |
-| — | `LEADPILOT_GAP_ANALYSIS.md` (Projekt, 30.08.) | GAP-Liste C5 |
+| — | `docs/archiv/LEADPILOT_GAP_ANALYSIS.md` (Projekt, 30.08.) | GAP-Liste C5 |
 | — | `CODE_VS_ARCHITECTURE_AUDIT.md` (Codex-Projekt, 30.08.) | externer Audit C3 |
 | — | `ARCHITECTURE_DECISIONS1.md` (Projekt, untracked) | inhaltlich = Linie C minus Block 299–308; nicht separat benötigt |
 | — | `archive/architecture-decisions/ARCHITECTURE_DECISIONS(20260830-113118).md` (git-tracked) | ≈ Linie D; bleibt als historische Voll-Fassung im Archiv |
@@ -1998,7 +1998,7 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 1. **Widerspruch C2 ↔ C3 auflösen** (Artefakt-/Versionsabgleich), dann Teil C aktualisieren.
 2. **1674–1873**: prüfen, ob irgendwo ein belastbares Originalprotokoll existiert; sonst dauerhaft als Quellenlücke führen.
 3. **1–108 / 309–328 / 339–358 / 524–773 / 1399–1448**: dito.
-4. **Auftrags-Nummerierung** vereinheitlichen: `ANTIGRAVITY_AUFTRAG_001…006`, Git-Log „007/009", `V1.0_RELEASE.md` „001–014", Doku-Text „023A" — Git-Commit-Labels 007/009 waren Zwischenbezeichnungen; verbindlich ist die Zählung aus `V1.0_RELEASE.md`. Integrity-Suiten sind seit `f956f4b` fortlaufend (001–024, Suite ≠ Auftrag).
+4. **Auftrags-Nummerierung** vereinheitlichen: `ANTIGRAVITY_AUFTRAG_001…006`, Git-Log „007/009", `docs/releases/V1.0.md` „001–014", Doku-Text „023A" — Git-Commit-Labels 007/009 waren Zwischenbezeichnungen; verbindlich ist die Zählung aus `docs/releases/V1.0.md`. Integrity-Suiten sind seit `f956f4b` fortlaufend (001–024, Suite ≠ Auftrag).
 5. ~~**C4-3** umsetzen (Clock/ID-Factory in `ScenarioService` injizieren)~~ — erledigt AUFTRAG 015 (`systemContext`). ~~**C4-4** in Teil B als bewusste Live-/Reproduzierbar-Grenze festhalten~~ — erledigt (B20).
 6. ~~**C4-1** entscheiden~~ — entschieden: kein operativer Schreibpfad, `DataSource`-Abstraktion (B22), Stubs `throw`. Erledigt AUFTRAG 016.
 7. **Release v1.1.0** durchziehen — siehe D5 „Nächster Schritt" bzw. `BUILD_PLAN.md` §6.
@@ -2020,10 +2020,13 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | 2026-09-01 | AUFTRAG 017 — Maßnahmen-Schicht, EffectiveParameterResolver, V1-Kataloghebel-Verdrahtung in Engine (D8 Option A), side-effect-free Wirkungsvorschau (`previewMeasures`), Test-Suite 022 (`measureIntegrity.test.ts`). Gate G3 erfüllt. |
 | 2026-09-01 | AUFTRAG 018 — KPI-Zeitreihen-Detailseite, Unsicherheitsbänder (P10/P90), Zielpfad & Zielerreichung, Monte-Carlo-Histogramm, Einzel-Run-Overlay (max. 5), Test-Suite 023 (`kpiTimeSeriesIntegrity.test.ts`). Gate G3b erfüllt. |
 | 2026-09-01 | AUFTRAG 019 — Multi-Szenario-Vergleich (2–4 Versionen), 5-Dimensionen-Trade-Offs (ohne Composite Score), automatische Treiber-Diff-Ursachenerkennung (`INDETERMINATE`-Transparenz), Konfigurationsübernahme (`adoptConfiguration`), Test-Suite 024 (`multiScenarioComparisonIntegrity.test.ts`). Gate G3c erfüllt. |
+| 2026-09-01 | **Release `v1.1.0`** (Phase 3 = Aufträge 015–019) getaggt & auf GitHub veröffentlicht; Fresh-Clone-Test 24/24 grün. Release-Doku `docs/releases/V1.1.md`. |
+| 2026-09-01 | Doku-Hygiene: Release-Meldungen → `docs/releases/`, Detail-Auftragsdateien → `docs/auftraege/`, `LEADPILOT_GAP_ANALYSIS.md` + `chat_protokoll_auftrag_016_gate_g2.md` → `docs/archiv/`, `CONTENT_VISUAL_REINTEGRATION_PLAN.md` → `docs/`. `Archiv.zip` (326 MB, gitignore) in den Papierkorb. |
+| 2026-09-01 | AUFTRAG 020 — Spec geschrieben (`docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md`): HubSpot als erste reale Datenquelle, offline über n8n eingefroren, `HubSpotBaselineSource` (`kind: 'external'`), Suite 025, Gate G4. Bau offen. |
 
 ## D5. MASTERSTATUS
 
-**Datei:** `ARCHITECTURE_DECISIONS.md` (aus `…_KANON.md` promotet; Basis committet als `d9c7ee5`; laufende Ergänzungen 017–019 noch uncommittet)
+**Datei:** `ARCHITECTURE_DECISIONS.md` (aus `…_KANON.md` promotet; committet, Stand `v1.1.0`)
 
 | Feld | Wert |
 |---|---|
@@ -2033,6 +2036,6 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | Konsolidiert (ohne Einzelnummern) | 774–1223-Eckpunkte, 1474–1573, 1574–1673 |
 | Quellenlücken (nicht rekonstruiert) | 1–108, 309–328, 339–358, 524–773, 1399–1448, 1674–1873 |
 | CRM-Routing | ABGENOMMEN (Linie A/C); dedizierte CompaniesView/DealsView/ActivitiesView im Live-Code bestätigt |
-| Build / Regression | GRÜN (lokal); `tsc` EXIT 0, `build` EXIT 0, 24 Integrity-Suiten vollständig bestanden (001 bis 024). AUFTRAG 019 nur lokal — 2 Dateien noch nicht `git add`-et (`MultiScenarioComparisonModal.tsx`, `multiScenarioComparisonIntegrity.test.ts`); frischer Clone bricht bis zum Commit. |
-| Audit-Status | **C4 aufgelöst**: C4-1…C4-7 bearbeitet; Gate G1, G2, G3, G3b + G3c abgenommen (`docs/BUILD_LOG.md`). Phase 3 inhaltlich komplett. |
-| Nächster Schritt | Release-Kette zu **v1.1.0** (`BUILD_PLAN.md` §6): (1) AUFTRAG 019 committen inkl. `git add` der 2 untracked Dateien, (2) Doku-Commit, (3) Fresh-Clone-Test `npm ci && npm run verify`, (4) `git push origin main` — `origin/main` liegt 12 Commits zurück, (5) `V1.1_RELEASE.md`, (6) Tag `v1.1.0`. |
+| Build / Regression | GRÜN; `tsc` EXIT 0, `build` EXIT 0, **24/24** Integrity-Suiten (001 bis 024). Auf `v1.1.0` per Fresh-Clone-Test (`npm ci && npm run verify`) unabhängig bestätigt. `main` = `origin/main`. |
+| Audit-Status | **C4 aufgelöst**: C4-1…C4-7 bearbeitet; Gate G1, G2, G3, G3b + G3c abgenommen (`docs/BUILD_LOG.md`). Phase 3 komplett, als `v1.1.0` released. |
+| Nächster Schritt | **B** — Phase-3-Browser-Abnahme (3 neue UIs headless abgenommen, visuelle QA fehlt) → `docs/BUILD_LOG.md`. Danach **AUFTRAG 020 / Gate G4** (`docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md`): HubSpot als erste reale Quelle, Suite 025. Klein-offen: `vite.config.ts` `manualChunks`, `dataSourceIntegrity.test.ts:56`. |

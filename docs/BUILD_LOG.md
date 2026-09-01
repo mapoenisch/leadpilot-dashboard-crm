@@ -5,6 +5,22 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-01 — v1.1.0 released + Doku-Hygiene (Block A1–A3)
+
+Reiner Doku-/Ablage-Vorgang, kein Code-Eingriff.
+
+| Vorgang | Ergebnis |
+|---|---|
+| Release `v1.1.0` | AUFTRAG 019 committet (`6175a85`), Doku-Commit (`7554fe1`), Lockfile-Sync (`635b3ce`), `main` → `origin/main` gepusht, Tag `v1.1.0` gesetzt & gepusht. Fresh-Clone-Test `npm ci && npm run verify` → **24/24** grün. `docs/releases/V1.1.md` auf „TECHNISCH ABNAHMEBEREIT". |
+| **A1** Release-Docs | `V1.0_RELEASE.md` → `docs/releases/V1.0.md`, `V1.1_RELEASE.md` → `docs/releases/V1.1.md`. Refs in `ARCHITECTURE_DECISIONS.md` angepasst. |
+| **A2** Auftragsdateien | alle `ANTIGRAVITY_AUFTRAG_0*.md` (001–006, 015–020) → `docs/auftraege/`. Refs in `BUILD_PLAN.md` §3 + `ARCHITECTURE_DECISIONS.md` angepasst. |
+| **A3** toter Ballast | `LEADPILOT_GAP_ANALYSIS.md` + `chat_protokoll_auftrag_016_gate_g2.md` → `docs/archiv/`. `CONTENT_VISUAL_REINTEGRATION_PLAN.md` → `docs/` (kein Ballast — eigener Workstream). `Archiv.zip` (326 MB, bereits in `.gitignore`) → Papierkorb. |
+| Verifikation | `npm run verify` **24/24** grün nach den Moves (Doku-Moves ohne Code-Wirkung, geprüft). `git grep` auf gebrochene Pfad-Refs: sauber. |
+
+**Nächste Schritte:** B (Phase-3-Browser-Abnahme) → AUFTRAG 020 (Gate G4). Siehe `BUILD_PLAN.md` §6.
+
+---
+
 ## 2026-09-01 — Doku-Konsolidierung & Release-Bereitschaft V1.1
 
 Reiner Doku-Vorgang, kein Code-Eingriff.

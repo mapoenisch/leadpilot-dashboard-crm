@@ -118,7 +118,7 @@ Checkliste:
 - [ ] `src/types/scenario.ts` — Doc-Block über `ScenarioParameters`:
   > `// V1 PARAMETER SURFACE — bewusster Ausschnitt (10 Felder). NICHT in V1: Kanalbudgets einzeln, Ramp-ups, Lead-Expiration, Setup-Fees, Paketpreise (Entscheidungen 149–478). Erweiterung = eigener Auftrag mit ParameterRegistry-Eintrag + Validierung + UI + Test.`
 - [ ] `ARCHITECTURE_DECISIONS.md` Teil C — Entscheidungsbereiche **149–478** und **1274–1323** ausdrücklich als **NUR BESCHLOSSEN** listen.
-- [ ] `V1.0_RELEASE.md` und Git-Log-Auftragsnummern auf **eine** Zählung bringen (Vorschlag: `ANTIGRAVITY_AUFTRAG_0XX` ist führend; „023A"/„007"/„009" darauf mappen).
+- [ ] `docs/releases/V1.0.md` und Git-Log-Auftragsnummern auf **eine** Zählung bringen (Vorschlag: `ANTIGRAVITY_AUFTRAG_0XX` ist führend; „023A"/„007"/„009" darauf mappen).
 
 Abnahme Phase 0: ein Commit „docs: consolidate architecture + freeze v1 parameter surface", `git status` sauber bis auf den bekannten `src/`-WIP.
 
@@ -126,29 +126,18 @@ Abnahme Phase 0: ein Commit „docs: consolidate architecture + freeze v1 parame
 
 ## 3. Auftrags-Dateien
 
-Detailausführung, Datei-für-Datei, mit Signaturen und Testassertions — direkt an einen Coding-Agent übergebbar:
+Alle Detail-Auftragsdateien liegen unter **`docs/auftraege/`** (Datei-für-Datei,
+mit Signaturen und Testassertions — direkt an einen Coding-Agent übergebbar).
+Ältere abgeschlossene Aufträge (001–006) ebenfalls dort, als Historie.
 
-- `ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md` — C4-2/3/4/5/6 · **erledigt (G1)**
-- `ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md` — C4-1 (Datenquellen-Abstraktion + n8n-Fabrik) · **erledigt (G2)**
-- `ANTIGRAVITY_AUFTRAG_017_MASSNAHMEN.md` — Maßnahmen + `EffectiveParameterResolver` + Wirkungsvorschau + Katalog-Parameter verdrahten · **als Nächstes (G3)**
-
-**Noch zu schreiben (Kurzskizze, Detaildatei folgt bei Start):**
-
-### AUFTRAG 018 — KPI-Zeitreihen-Detailseite (1274–1323)
-Eigene Analyse-Seite je KPI: Zeitreihe (Median) + P10/P90-Unsicherheitsband +
-Zielpfad/Ziellinie + Übergang Historie→Simulation + Monte-Carlo-Histogramm mit
-P10/Median/P90-Markern + Einzel-Run-Overlay (max. 5) + Treiber-Bereich mit
-Drill-down zu Events. Umschaltung absolut / Δ-Baseline / %. Zentrale KPI-Semantik
-(Zielrichtung, Schwellen) aus einem KPI-Modell, nicht in Komponenten dupliziert.
-Neue Suite `023 - KPI Time Series & Distribution UI`. Kein Engine-Eingriff.
-
-### AUFTRAG 019 — Szenariovergleich-Tiefe (849–873, 1637–1648)
-Vorhandenen A/B-Diff (`compareVersions`, Suite 014) erweitern: 3–4 Szenarien
-gleichzeitig; Treiber-Diff (nicht nur KPI-Diff); automatische Identifikation der
-relevantesten Unterschiede mit Ursache; explizite Trade-off-Hervorhebung
-(Growth / Profitability / Liquidity / Acquisition / Retention); „Konfiguration aus
-Vergleich übernehmen". Kein künstlicher Gesamt-Score. Neue Suite
-`024 - Multi-Scenario Comparison`.
+| Auftrag | Datei | Inhalt | Status |
+|---|---|---|---|
+| 015 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_015_REPRODUCIBILITY.md` | C4-2/3/4/5/6 · `systemContext`, `correlationId`, Golden-Run | ✅ G1 · `99181ba` |
+| 016 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_016_DATA_SOURCES.md` | C4-1 · Datenquellen-Abstraktion + n8n-Fabrik | ✅ G2 · `74d068f`…`e516d0c` |
+| 017 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_017_MASSNAHMEN.md` | Maßnahmen + `EffectiveParameterResolver` + Wirkungsvorschau + Kataloghebel verdrahtet | ✅ G3 · `7a14f8b` |
+| 018 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_018_KPI_ZEITREIHEN_UI.md` | KPI-Detailseite: Zeitreihe + P10/P90 + Zielpfad + MC-Histogramm + Run-Overlay | ✅ G3b · `6d01a60` |
+| 019 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_019_SZENARIOVERGLEICH_TIEFE.md` | 2–4 Szenarien, Treiber-Diff, 5-Dim-Trade-Offs, `adoptConfiguration` | ✅ G3c · `6175a85` (v1.1.0) |
+| 020 | `docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md` | erste reale Quelle: `HubSpotBaselineSource`, n8n-Offline-Pull, Suite 025 | 📄 Spec fertig, Bau offen (G4) |
 
 ---
 
@@ -160,7 +149,7 @@ Vergleich übernehmen". Kein künstlicher Gesamt-Score. Neue Suite
 | **G3** (AUFTRAG 017) | `tsc`/`verify` (inkl. Suite 022)/`build` grün · Golden-Run **ohne** Maßnahmen byte-gleich · Reproduzierbarkeit **mit** Maßnahmen · `previewMeasures` persistiert nichts · Resolver-Tests (Ramp-up, Ende, Clamp, Mehrfach) · Konfliktwarnung · **jeder verdrahtete Katalog-Parameter verändert nachweislich eine Kern-KPI** · Teil C: 419–468 → IMPLEMENTIERT. | ✅ (01.09. freigegeben) |
 | **G3b** (AUFTRAG 018) | `tsc`/`verify` (inkl. Suite 023)/`build` grün · KPI-Zeitreihen-Detailseite (`KpiTimeSeriesDetailView.tsx`) · P10/P90-Unsicherheitskorridor · Zielpfad & deterministische Zielbewertung · Histogramm-Verteilung · Max. 5 Einzel-Runs Overlay · 1274–1323 → IMPLEMENTIERT. | ✅ (01.09. umgesetzt) |
 | **G3c** (AUFTRAG 019) | Szenariovergleich-Tiefe (2–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung, `adoptConfiguration`) · Suite 024 · 849–873, 1637–1648 → IMPLEMENTIERT. | ✅ (v1.1.0) |
-| **G4** (AUFTRAG 020) | `HubSpotBaselineSource` (`kind: 'external'`, `supportsLiveFeed: false`) in Registry + Audit-UI · n8n-Workflow `generate-baseline-hubspot` erzeugt valide `baseline-hubspot-<datum>.json` · Run mit `dataSourceId: 'hubspot-baseline:*'` reproduziert byte-gleich · Suite 025 · kein Netz-Call/Secret in `src/**` · C4-1 endgültig belegt. | offen — Spec in `ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md` |
+| **G4** (AUFTRAG 020) | `HubSpotBaselineSource` (`kind: 'external'`, `supportsLiveFeed: false`) in Registry + Audit-UI · n8n-Workflow `generate-baseline-hubspot` erzeugt valide `baseline-hubspot-<datum>.json` · Run mit `dataSourceId: 'hubspot-baseline:*'` reproduziert byte-gleich · Suite 025 · kein Netz-Call/Secret in `src/**` · C4-1 endgültig belegt. | offen — Spec in `docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md` |
 
 ---
 
@@ -178,59 +167,40 @@ Vergleich übernehmen". Kein künstlicher Gesamt-Score. Neue Suite
 
 ## 6. Status & nächste Schritte (Stand 01.09.2026)
 
-### Phase 3 inhaltlich abgeschlossen
+### Erledigt
 
-Alle drei Aufträge sind gebaut, verdrahtet und lokal grün:
+- **Phase 0–3 komplett.** Aufträge 015–019 gebaut, verifiziert, `main` gepusht.
+- **`v1.1.0` getaggt** und auf GitHub veröffentlicht. Release-Doku:
+  `docs/releases/V1.1.md`. Fresh-Clone-Test 24/24 grün.
+- **Doku-Hygiene (Block A1–A3):** Release-Docs → `docs/releases/`,
+  Auftragsdateien → `docs/auftraege/`, `LEADPILOT_GAP_ANALYSIS.md` +
+  `chat_protokoll_…` → `docs/archiv/`, `CONTENT_VISUAL_REINTEGRATION_PLAN.md`
+  → `docs/`, `Archiv.zip` (326 MB, gitignore) in den Papierkorb.
 
-| Auftrag | Commit | verify | Stand |
-|---|---|---|---|
-| 015 Reproducibility | `99181ba` | — | committet + gepusht wäre offen (s. u.) |
-| 016 Data Sources | `74d068f` … `e516d0c` | — | committet |
-| 017 Maßnahmen | `7a14f8b` | Suite 022 grün | committet |
-| 018 KPI-Zeitreihen-UI | `6d01a60` | Suite 023 grün | committet |
-| 019 Szenariovergleich-Tiefe | **— fehlt —** | Suite 024 grün (lokal) | **nicht committet** |
+### Als Nächstes — Reihenfolge A → B → C1
 
-Gesamtlauf lokal: `tsc` EXIT 0 · `npm run build` EXIT 0 · `npm run verify` **24/24**
-(„001 bis 024"). Details je Gate in `docs/BUILD_LOG.md`.
+**B — Phase-3-Browser-Abnahme (vor AUFTRAG 020).** Die Gates G3/G3b/G3c wurden
+nur headless (`tsc`/`verify`/`build`) abgenommen. Die drei neuen UIs im Browser
+durchklicken, Findings als `docs/BUILD_LOG.md`-Eintrag. Betrifft:
+`MeasureManagerModal.tsx`, `KpiTimeSeriesDetailView.tsx`,
+`MultiScenarioComparisonModal.tsx`. Kleine UX-Fixes direkt, größere als eigener
+Auftrag.
 
-### Blocker vor einem v1.1.0-Release
+**C1 — AUFTRAG 020 (HubSpot als erste reale Quelle).**
+Spec: `docs/auftraege/ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md`. App-seitige
+Schritte (Source-Klasse + Tests) können sofort starten; der HubSpot-
+Service-Key-Token wird erst für den n8n-Workflow (Schritt 2) gebraucht.
+Gate **G4**.
 
-1. **AUFTRAG 019 committen.** Zwei Dateien sind noch nicht mal `git add`-et —
-   ein frischer Clone bricht, weil `verifyIntegrity.ts` sie importiert:
-   - `src/features/simulation/components/MultiScenarioComparisonModal.tsx`
-   - `src/simulation/__tests__/multiScenarioComparisonIntegrity.test.ts`
+### Offen — klein (nicht blockierend)
 
-   Dazu die uncommitteten Änderungen an `scenarioService.ts` (+382),
-   `scenario.ts` (+81), `SimulationContext.tsx`, `LiveDashboardView.tsx`,
-   `ManagementTierView.tsx`, `scripts/verifyIntegrity.ts`.
-   → **Ein** Commit `feat(auftrag-019): multi-scenario comparison & trade-offs`.
-2. **Doku-Commit** separat: `ARCHITECTURE_DECISIONS.md`, `BUILD_PLAN.md`,
-   `docs/BUILD_LOG.md`, `ANTIGRAVITY_AUFTRAG_017/018/019_*.md`,
-   `docs/ABLAUFPROTOKOLL_2026-09-01_AUFTRAEGE_015_BIS_019.md`.
-3. **Fresh-Clone-Test:** Repo nach `/tmp` clonen, `npm ci && npm run verify` →
-   muss 24/24 **ohne** die lokalen Arbeitskopien schaffen.
-4. **`git push origin main`** — `origin/main` ist 12 Commits im Rückstand
-   (`git describe` = `v1.0.0-11-g6d01a60`, plus 019). Die ganze Post-V1.0-Arbeit
-   liegt bisher nur lokal.
-5. **`V1.1_RELEASE.md`** (analog `V1.0_RELEASE.md`): Scope = Phase 3, 24 Suiten,
-   Abnahme-Checkliste, Baseline-Schutz.
-6. **`git tag v1.1.0 && git push origin v1.1.0`** — Minor-Release (drei neue
-   Nutzer-Features: Maßnahmen-Simulation, KPI-Zeitreihen-Detailseite,
-   Multi-Szenario-Vergleich).
-
-### Optional vor dem Tag (nicht blockierend)
-
-- `ARCHITECTURE_DECISIONS.md` D5 MASTERSTATUS: „nicht committet" ist überholt
-  (Basis = `d9c7ee5`).
-- `V1.0_RELEASE.md` → nach `docs/releases/V1.0.md` verschieben, damit die
-  „14/14 Suiten"-Zahl nicht neben den aktuellen 24 verwirrt.
 - `vite.config.ts`: `build.rollupOptions.output.manualChunks` gegen die 736-kB-Warnung.
 - `src/simulation/__tests__/dataSourceIntegrity.test.ts:56`: redundantes `throw` vor dem Stub-Aufruf.
-- Feature-Branches `feat/auftrag-015-…` / `feat/auftrag-016-…` löschen (`git branch -d`).
+- Feature-Branches `feat/auftrag-015-…` / `feat/auftrag-016-…` löschen, falls lokal noch vorhanden.
 
 ### Konventionen
 
-- QA-/Bau-Protokolle → `docs/BUILD_LOG.md` (neueste oben), nicht als lose Dateien im Root.
+- Detail-Auftragsdateien → `docs/auftraege/`. QA-/Bau-Protokolle → `docs/BUILD_LOG.md`
+  (neueste oben). Release-Meldungen → `docs/releases/`. Überholte Analysen → `docs/archiv/`.
 - Integrity-Suiten fortlaufend nummeriert (Suite ≠ Auftrag): nächste freie ist `025`.
-- Suite-Label `017` (`scripts/verifyIntegrity.ts` Z. 157) ist korrigiert — die
-  frühere `018-A`-Notiz ist erledigt.
+- Suite-Nummer ≠ Auftrags-Nummer (historisch verschoben, ab `f956f4b` fortlaufend 001–024).
