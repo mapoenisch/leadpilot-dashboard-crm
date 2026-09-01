@@ -5,6 +5,19 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-01 — AUFTRAG 020 — echter HubSpot-Pull ersetzt synthetische Baseline
+
+| Vorgang | Ergebnis |
+|---|---|
+| Quelle | Developer-Test-Portal `148979005` (`app-eu1`, EUR). Zug über verbundenen HubSpot-MCP (`query_crm_data`), da n8n-Output-Copy im Browser durch Chrome-Übersetzung unbrauchbar wurde. |
+| `baseline-hubspot-2026-09-01.json` | synthetische Platzhalter (12/24/15, „NovaPay", Fake-Portal `48123901`) **ersetzt** durch echte Daten: **44 Companies, 55 Deals, 0 Contacts**. `generator: "hubspot-mcp"`, `hubspotPortalId: "148979005"`. |
+| Contacts = 0 | Kontakt-Pull vom Auto-Mode-Classifier geblockt (PII); der n8n-Lauf hatte ohnehin nur 5/100 verknüpft (fehlende Company-Assoziation im Fetch). Dashboard-KPIs (ARR/MRR/Deals/Kunden) hängen an Companies+Deals — beide 100 % sauber, 0 dangling refs, alle 7 Funnel-Stages gemappt (`unmappedStages: {}`). |
+| Test `hubSpotSourceIntegrity` #10 | war hart auf `12/24/15` verdrahtet (synthetische Zahlen) → auf **struktur-/integritätsbasiert** umgestellt (nicht-leer, deal→company referenz-integer, gültige Funnel-Stages). Übersteht künftige Re-Pulls. |
+| Prüfstand | `tsc` EXIT 0 · `npm run build` EXIT 0 (kein Chunk-Warning mehr) · `npm run verify` **25/25 grün**. |
+| Offen | Für volle Kontakt-Daten: n8n-Workflow „Fetch Contacts" um `associations=companies` erweitern und erneut ziehen — eigener kleiner Nachtrag. |
+
+---
+
 ## 2026-09-01 — AUFTRAG 020 — Nachbesserung & Prüffreigabe
 
 ### 1. Datumskonsistenz der HubSpot-Baseline
