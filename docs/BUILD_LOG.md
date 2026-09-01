@@ -5,6 +5,32 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-01 — AUFTRAG 020 — Nachbesserung & Prüffreigabe
+
+### 1. Datumskonsistenz der HubSpot-Baseline
+- Versionierte Datei auf `baseline-hubspot-2026-09-01.json` vereinheitlicht.
+- Referenzen in Loader, Tests und Build-Log auf `2026-09-01` synchronisiert.
+- Capture-/Versionsdatum damit konsistent zum dokumentierten Stand vom 2026-09-01.
+
+### 2. Sicherheits- und Secret-Audit
+- Repository-Checks auf `Bearer`, Token-/Secret-Muster und `api.hubapi.com` erneut durchgeführt.
+- Ergebnis: keine `Bearer`-Fundstellen und keine HubSpot-Runtime-URLs in `src/**`.
+- n8n bleibt über Credential-Referenz angebunden; kein Secret im App-Code oder Repository.
+
+### 3. Verifikation & Prüfergebnis
+- Vorliegender Nachbesserungsstand wurde als **FREIGABE MIT HINWEISEN** bewertet.
+- Commit-Stand bestätigt mit:
+  - `12cc41b` — `feat(auftrag-020): hubspot baseline source (app side)`
+  - `1237ae0` — `feat(auftrag-020): hubspot baseline pull + wiring`
+  - `6a97185` — `fix(auftrag-020): align hubspot baseline capture date to 2026-09-01`
+- Zentrale AUFTRAG-020-Dateien vorhanden, Secret-Checks in `src/**` unauffällig.
+
+### 4. Status
+- **AUFTRAG 020 bleibt freigegeben.**
+- Offener Hinweis aus der Prüfung: Typecheck / Verify / Build wurden im Prüfkontext nicht erneut unabhängig ausgeführt, aber vom Umsetzungsbericht mit Exit Code 0 dokumentiert.
+
+---
+
 ## 2026-09-01 — AUFTRAG 020 — HubSpot Baseline Source (Gate G4) — Schritt 0.1 Feldinventar & Scopes
 
 ### 1. Reale CRM-Felddefinitionen aus `src/types/crm.ts`
