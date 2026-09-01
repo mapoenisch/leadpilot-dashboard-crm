@@ -18,6 +18,7 @@ Referenz für alle Befund-Nummern: `ARCHITECTURE_DECISIONS.md` → Teil C.4.
 | **3a** | `AUFTRAG_017_MASSNAHMEN` | Maßnahmen als Objekte + `EffectiveParameterResolver` + Wirkungsvorschau + Katalog-Parameter in die Engine verdrahten (419–468, 1474–1573) | groß | ✅ Gate G3 erfüllt |
 | **3b** | `AUFTRAG_018_KPI_ZEITREIHEN_UI` | KPI-Detailseite: Zeitreihe + P10/P90-Band + Zielpfad + Monte-Carlo-Histogramm + Treiber-Drill-down (1274–1323) | mittel–groß | ✅ Gate G3b erfüllt |
 | **3c** | `AUFTRAG_019_SZENARIOVERGLEICH_TIEFE` | über A/B hinaus: 3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung (849–873, 1637–1648) | mittel | ✅ Gate G3c erfüllt |
+| **4** | `AUFTRAG_020_HUBSPOT_SOURCE` | erste **reale** Datenquelle: HubSpot offline über n8n eingefroren, `HubSpotBaselineSource` (`kind: 'external'`), belegt C4-1 endgültig (B22) | mittel–groß | 📄 Spec fertig, Gate G4 offen |
 
 **Reihenfolge ist bindend:** 0 → 1 → 2 → 3a → 3b → 3c. Begründung 3a zuerst:
 ohne Maßnahmen bleibt der Decision-Support-Kreislauf offen (`Beobachten → verstehen
@@ -158,7 +159,8 @@ Vergleich übernehmen". Kein künstlicher Gesamt-Score. Neue Suite
 | **G0** | Phase 0 committet; Teil B enthält B20–B22; Parameter-Surface eingefroren. | ✅ |
 | **G3** (AUFTRAG 017) | `tsc`/`verify` (inkl. Suite 022)/`build` grün · Golden-Run **ohne** Maßnahmen byte-gleich · Reproduzierbarkeit **mit** Maßnahmen · `previewMeasures` persistiert nichts · Resolver-Tests (Ramp-up, Ende, Clamp, Mehrfach) · Konfliktwarnung · **jeder verdrahtete Katalog-Parameter verändert nachweislich eine Kern-KPI** · Teil C: 419–468 → IMPLEMENTIERT. | ✅ (01.09. freigegeben) |
 | **G3b** (AUFTRAG 018) | `tsc`/`verify` (inkl. Suite 023)/`build` grün · KPI-Zeitreihen-Detailseite (`KpiTimeSeriesDetailView.tsx`) · P10/P90-Unsicherheitskorridor · Zielpfad & deterministische Zielbewertung · Histogramm-Verteilung · Max. 5 Einzel-Runs Overlay · 1274–1323 → IMPLEMENTIERT. | ✅ (01.09. umgesetzt) |
-| **G3c** (AUFTRAG 019) | Szenariovergleich-Tiefe (2–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung, `adoptConfiguration`) · Suite 024 · 849–873, 1637–1648 → IMPLEMENTIERT. | ✅ (01.09. umgesetzt, Commit ausstehend — s. §6) |
+| **G3c** (AUFTRAG 019) | Szenariovergleich-Tiefe (2–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung, `adoptConfiguration`) · Suite 024 · 849–873, 1637–1648 → IMPLEMENTIERT. | ✅ (v1.1.0) |
+| **G4** (AUFTRAG 020) | `HubSpotBaselineSource` (`kind: 'external'`, `supportsLiveFeed: false`) in Registry + Audit-UI · n8n-Workflow `generate-baseline-hubspot` erzeugt valide `baseline-hubspot-<datum>.json` · Run mit `dataSourceId: 'hubspot-baseline:*'` reproduziert byte-gleich · Suite 025 · kein Netz-Call/Secret in `src/**` · C4-1 endgültig belegt. | offen — Spec in `ANTIGRAVITY_AUFTRAG_020_HUBSPOT_SOURCE.md` |
 
 ---
 
