@@ -145,3 +145,84 @@ export interface VersionComparisonResult {
   kpiComparisons: KPIComparisonItem[];
   summaryExplanation: string;
 }
+
+// ---------------------------------------------------------------------------
+// AUFTRAG 019: Multi-Scenario Comparison & Trade-Off Dimensions (Decisions 849–873)
+// ---------------------------------------------------------------------------
+
+export type TradeOffDimension =
+  | 'GROWTH'
+  | 'PROFITABILITY'
+  | 'LIQUIDITY'
+  | 'ACQUISITION'
+  | 'RETENTION';
+
+export interface ParameterMatrixRow {
+  key: keyof ScenarioParameters;
+  label: string;
+  unit: string;
+  valuesByVersionId: Record<string, any>;
+  formattedValuesByVersionId: Record<string, string>;
+  hasChangedAgainstRef: Record<string, boolean>;
+}
+
+export interface KpiMatrixValue {
+  median: number;
+  p10: number;
+  p90: number;
+  mean?: number;
+}
+
+export interface KpiMatrixRow {
+  kpiId: string;
+  label: string;
+  unit: string;
+  direction: 'HIGHER_IS_BETTER' | 'LOWER_IS_BETTER';
+  baselineValue: number;
+  valuesByVersionId: Record<string, KpiMatrixValue | undefined>;
+  deltasAgainstRef: Record<string, number | undefined>;
+  percentAgainstRef: Record<string, number | undefined>;
+  isFavorableAgainstRef: Record<string, boolean | undefined>;
+}
+
+export interface TradeOffVersionEvaluation {
+  versionId: string;
+  versionName: string;
+  isLeader: boolean;
+  metricHighlight: string;
+  pros: string[];
+  cons: string[];
+}
+
+export interface TradeOffEvaluation {
+  dimension: TradeOffDimension;
+  label: string;
+  description: string;
+  primaryKpiId: string;
+  bestVersionId: string;
+  evaluations: Record<string, TradeOffVersionEvaluation>;
+  tradeOffSummary: string;
+}
+
+export interface KeyDifferenceItem {
+  id: string;
+  parameterKey: keyof ScenarioParameters;
+  parameterLabel: string;
+  affectedKpiId: string;
+  affectedKpiLabel: string;
+  dimension: TradeOffDimension;
+  explanation: string;
+  divergenceLevel: 'HIGH' | 'MEDIUM' | 'LOW';
+  causeClarity: 'CLEAR' | 'MULTIPLE_POSSIBLE' | 'INDETERMINATE';
+}
+
+export interface MultiVersionComparisonResult {
+  referenceVersionId: string;
+  versions: ScenarioVersion[];
+  parameterMatrix: ParameterMatrixRow[];
+  kpiMatrix: KpiMatrixRow[];
+  tradeOffs: TradeOffEvaluation[];
+  keyDifferences: KeyDifferenceItem[];
+  comparisonWarnings: string[];
+  summaryText: string;
+}

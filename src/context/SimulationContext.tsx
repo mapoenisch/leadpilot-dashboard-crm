@@ -5,7 +5,8 @@ import { scenarioService, ScenarioService } from '../simulation/scenarioService'
 import { systemContext } from '../simulation/systemContext';
 import { DEFAULT_BASE_2026_SCENARIO_ID, DEFAULT_BASE_2026_VERSION_ID } from '../simulation/scenarioRepository';
 import { ScenarioAggregationResult } from '../types/aggregation';
-import { Scenario, ScenarioParameters, ScenarioVersion, SimulationRun } from '../types/scenario';
+import { Scenario, ScenarioParameters, ScenarioVersion, SimulationRun, MultiVersionComparisonResult } from '../types/scenario';
+import { GoalTarget } from '../types/kpi';
 import { Measure, MeasureConflict, MeasureKpiDelta } from '../types/measure';
 import { RunExecutionResult } from '../simulation/scenarioService';
 import {
@@ -54,6 +55,10 @@ interface SimulationContextValue {
     kpiDeltas: MeasureKpiDelta[];
     conflicts: MeasureConflict[];
   }>;
+
+  // Multi-Scenario Comparison & Configuration Adoption (Auftrag 019)
+  compareMultipleVersions: (versionIds: string[], targets?: Record<string, GoalTarget>, referenceVersionId?: string) => MultiVersionComparisonResult;
+  adoptConfiguration: (sourceVersionId: string, targetScenarioId: string, description?: string) => ScenarioVersion;
 
   // Actions
   selectScenario: (scenarioId: string) => void;
@@ -224,6 +229,23 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
     [scenService, refreshData]
   );
 
+  const compareMultipleVersions = useCallback(
+    (versionIds: string[], targets?: Record<string, GoalTarget>, referenceVersionId?: string): MultiVersionComparisonResult => {
+      return scenService.compareMultipleVersions(versionIds, targets, referenceVersionId);
+    },
+    [scenService]
+  );
+
+  const adoptConfiguration = useCallback(
+    (sourceVersionId: string, targetScenarioId: string, description?: string): ScenarioVersion => {
+      const newVer = scenService.adoptConfiguration(sourceVersionId, targetScenarioId, description);
+      setActiveVersionId(newVer.id);
+      refreshData();
+      return newVer;
+    },
+    [scenService, refreshData]
+  );
+
   const activeScenario = scenarios.find((s) => s.id === activeScenarioId);
   const versions = scenService.getVersionsForScenario(activeScenarioId);
   const activeVersion = versions.find((v) => v.id === activeVersionId) || versions[versions.length - 1];
@@ -256,6 +278,9 @@ export const SimulationProvider: React.FC<SimulationProviderProps> = ({
     removeDraftMeasure,
     setDraftMeasures,
     previewMeasures,
+
+    compareMultipleVersions,
+    adoptConfiguration,
 
     selectScenario,
     selectVersion,

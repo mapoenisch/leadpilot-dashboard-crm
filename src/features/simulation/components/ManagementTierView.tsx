@@ -12,12 +12,14 @@ interface ManagementTierViewProps {
   onOpenScenarioModal: () => void;
   onOpenRunModal: () => void;
   onOpenMeasureModal: () => void;
+  onOpenMultiCompareModal?: () => void;
 }
 
 export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
   onOpenScenarioModal,
   onOpenRunModal,
   onOpenMeasureModal,
+  onOpenMultiCompareModal,
 }) => {
   const {
     state,
@@ -94,6 +96,11 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
             <Button variant="secondary" onClick={onOpenMeasureModal} iconLeft={<Icon name="layers" size={14} />}>
               Maßnahmen ({draftMeasures.length})
             </Button>
+            {onOpenMultiCompareModal && (
+              <Button variant="secondary" onClick={onOpenMultiCompareModal} iconLeft={<Icon name="gitCompare" size={14} />}>
+                Szenariovergleich (3–4)
+              </Button>
+            )}
             <Button variant="secondary" onClick={onOpenRunModal} iconLeft={<Icon name="playCircle" size={14} />}>
               Run Ausführen / Re-Run
             </Button>

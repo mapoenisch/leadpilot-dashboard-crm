@@ -20,6 +20,7 @@ import { runQueueHistoryTest } from '../src/simulation/__tests__/queueHistoryInt
 import { runDataSourceTest } from '../src/simulation/__tests__/dataSourceIntegrity.test';
 import { runMeasureTest } from '../src/simulation/__tests__/measureIntegrity.test';
 import { runKpiTimeSeriesTest } from '../src/simulation/__tests__/kpiTimeSeriesIntegrity.test';
+import { runMultiScenarioComparisonTest } from '../src/simulation/__tests__/multiScenarioComparisonIntegrity.test';
 
 async function main() {
   console.log('=================================================================');
@@ -132,6 +133,10 @@ async function main() {
 
   const test22 = await runKpiTimeSeriesTest();
 
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test23 = await runMultiScenarioComparisonTest();
+
   const suites = [
     { name: '001 - Data Integrity', res: test1 },
     { name: '002 - Scenario Run Integrity', res: test2 },
@@ -155,6 +160,7 @@ async function main() {
     { name: '021 - Data Sources & Baseline Snapshots', res: test20 },
     { name: '022 - Measures & Effective Parameters', res: { success: test21, log: [] } },
     { name: '023 - KPI Time Series & Distribution UI', res: { success: test22, log: [] } },
+    { name: '024 - Multi-Scenario Comparison & Trade-Offs', res: { success: test23, log: [] } },
   ];
 
   for (const s of suites) {
@@ -172,7 +178,7 @@ async function main() {
     console.error('\n❌ INTEGRITY VERIFICATION FAILED!');
     process.exit(1);
   } else {
-    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 023) PASSED SUCCESSFULLY!');
+    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 024) PASSED SUCCESSFULLY!');
   }
 }
 

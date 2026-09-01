@@ -11,6 +11,7 @@ import { AuditTierView } from './components/AuditTierView';
 import { ScenarioManagerModal } from './components/ScenarioManagerModal';
 import { RunActionModal } from './components/RunActionModal';
 import { MeasureManagerModal } from './components/MeasureManagerModal';
+import { MultiScenarioComparisonModal } from './components/MultiScenarioComparisonModal';
 
 export function LiveDashboardView() {
   const { state, leads, deals, events } = useSimulation();
@@ -22,6 +23,7 @@ export function LiveDashboardView() {
   const [isScenarioModalOpen, setIsScenarioModalOpen] = useState<boolean>(false);
   const [isRunModalOpen, setIsRunModalOpen] = useState<boolean>(false);
   const [isMeasureModalOpen, setIsMeasureModalOpen] = useState<boolean>(false);
+  const [isMultiCompareModalOpen, setIsMultiCompareModalOpen] = useState<boolean>(false);
 
   // Operative sub-tab filter
   const [activeOperativeTab, setActiveOperativeTab] = useState<string>('leads');
@@ -86,6 +88,7 @@ export function LiveDashboardView() {
           onOpenScenarioModal={() => setIsScenarioModalOpen(true)}
           onOpenRunModal={() => setIsRunModalOpen(true)}
           onOpenMeasureModal={() => setIsMeasureModalOpen(true)}
+          onOpenMultiCompareModal={() => setIsMultiCompareModalOpen(true)}
         />
       )}
 
@@ -285,6 +288,7 @@ export function LiveDashboardView() {
       <ScenarioManagerModal isOpen={isScenarioModalOpen} onClose={() => setIsScenarioModalOpen(false)} />
       <RunActionModal isOpen={isRunModalOpen} onClose={() => setIsRunModalOpen(false)} />
       <MeasureManagerModal isOpen={isMeasureModalOpen} onClose={() => setIsMeasureModalOpen(false)} />
+      <MultiScenarioComparisonModal isOpen={isMultiCompareModalOpen} onClose={() => setIsMultiCompareModalOpen(false)} />
     </div>
   );
 }

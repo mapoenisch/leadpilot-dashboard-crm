@@ -35,6 +35,13 @@ import {
   ScenarioVersion,
   SimulationRun,
   VersionComparisonResult,
+  MultiVersionComparisonResult,
+  ParameterMatrixRow,
+  KpiMatrixRow,
+  KpiMatrixValue,
+  TradeOffEvaluation,
+  TradeOffDimension,
+  KeyDifferenceItem,
 } from '../types/scenario';
 import {
   SimulationActivity,
@@ -793,6 +800,381 @@ export class ScenarioService {
       kpiComparisons,
       summaryExplanation,
     };
+  }
+
+  /**
+   * AUFTRAG 019: Deep Multi-Scenario Comparison across 3-4 ScenarioVersions (Decisions 849–873).
+   * Computes Parameter Matrix, KPI Matrix, 5-Dimension Trade-Offs without artificial composite scores,
+   * and identifies primary root-cause drivers.
+   */
+  public compareMultipleVersions(
+    versionIds: string[],
+    targets?: Record<string, GoalTarget>,
+    referenceVersionId?: string
+  ): MultiVersionComparisonResult {
+    if (!versionIds || versionIds.length < 2 || versionIds.length > 4) {
+      throw new ScenarioError(
+        'INVALID_VERSION',
+        `Multi-Szenario-Vergleich erfordert zwischen 2 und 4 Versionen (erhalten: ${versionIds?.length ?? 0}).`
+      );
+    }
+
+    // 1. Fetch and validate all versions
+    const versions: ScenarioVersion[] = [];
+    for (const vid of versionIds) {
+      const v = this.repo.getVersion(vid);
+      if (!v) {
+        throw new ScenarioError('NOT_FOUND', `ScenarioVersion "${vid}" wurde nicht gefunden.`);
+      }
+      versions.push(v);
+    }
+
+    const refId = referenceVersionId && versionIds.includes(referenceVersionId) ? referenceVersionId : versionIds[0];
+    const refVersion = versions.find((v) => v.id === refId)!;
+
+    // 2. Build Parameter Matrix
+    const paramKeys = Object.keys(V1_PARAMETER_DEFINITIONS) as (keyof ScenarioParameters)[];
+    const parameterMatrix: ParameterMatrixRow[] = [];
+
+    for (const key of paramKeys) {
+      const def = V1_PARAMETER_DEFINITIONS[key];
+      const valuesByVersionId: Record<string, any> = {};
+      const formattedValuesByVersionId: Record<string, string> = {};
+      const hasChangedAgainstRef: Record<string, boolean> = {};
+
+      const refVal = refVersion.parameters[key];
+
+      for (const v of versions) {
+        const val = v.parameters[key];
+        valuesByVersionId[v.id] = val;
+
+        if (typeof val === 'number') {
+          formattedValuesByVersionId[v.id] = `${val.toLocaleString('de-DE')} ${def.unit}`;
+          hasChangedAgainstRef[v.id] = val !== refVal;
+        } else if (typeof val === 'object') {
+          formattedValuesByVersionId[v.id] = Object.entries(val || {})
+            .map(([k, count]) => `${k}: ${count}%`)
+            .join(', ');
+          hasChangedAgainstRef[v.id] = JSON.stringify(val) !== JSON.stringify(refVal);
+        } else {
+          formattedValuesByVersionId[v.id] = String(val ?? '');
+          hasChangedAgainstRef[v.id] = val !== refVal;
+        }
+      }
+
+      parameterMatrix.push({
+        key,
+        label: def.label,
+        unit: def.unit,
+        valuesByVersionId,
+        formattedValuesByVersionId,
+        hasChangedAgainstRef,
+      });
+    }
+
+    // 3. Build KPI Matrix with Aggregations
+    const aggregations: Record<string, ScenarioAggregationResult> = {};
+    for (const v of versions) {
+      aggregations[v.id] = this.getScenarioAggregation(v.id);
+    }
+
+    const kpiDefinitions = [
+      { id: 'liveARR', baseline: 411840, extract: (a: ScenarioAggregationResult) => a.metrics.arr },
+      { id: 'liveMRR', baseline: 34320, extract: (a: ScenarioAggregationResult) => a.metrics.mrr },
+      { id: 'liveCustomers', baseline: 66, extract: (a: ScenarioAggregationResult) => a.metrics.customers },
+      { id: 'liveWonDeals', baseline: 0, extract: (a: ScenarioAggregationResult) => a.metrics.wonDeals },
+      {
+        id: 'ebitda',
+        baseline: 0,
+        extract: (a: ScenarioAggregationResult) =>
+          a.metrics.financialMetrics?.ebitda ?? { median: 0, p10: 0, p90: 0, mean: 0, stdDev: 0, min: 0, max: 0 },
+      },
+      {
+        id: 'netRevenue',
+        baseline: 411840,
+        extract: (a: ScenarioAggregationResult) =>
+          a.metrics.financialMetrics?.netRevenue ?? { median: 411840, p10: 411840, p90: 411840, mean: 411840, stdDev: 0, min: 411840, max: 411840 },
+      },
+      {
+        id: 'netCashFlow',
+        baseline: 0,
+        extract: (a: ScenarioAggregationResult) =>
+          a.metrics.financialMetrics?.netCashFlow ?? { median: 0, p10: 0, p90: 0, mean: 0, stdDev: 0, min: 0, max: 0 },
+      },
+      {
+        id: 'cac',
+        baseline: 600,
+        extract: (a: ScenarioAggregationResult) =>
+          a.metrics.financialMetrics?.cac ?? { median: 600, p10: 600, p90: 600, mean: 600, stdDev: 0, min: 600, max: 600 },
+      },
+    ];
+
+    const kpiMatrix: KpiMatrixRow[] = [];
+
+    for (const kDef of kpiDefinitions) {
+      const kpiInfo = KPIRegistry.getKPI(kDef.id);
+      const valuesByVersionId: Record<string, KpiMatrixValue | undefined> = {};
+      const deltasAgainstRef: Record<string, number | undefined> = {};
+      const percentAgainstRef: Record<string, number | undefined> = {};
+      const isFavorableAgainstRef: Record<string, boolean | undefined> = {};
+
+      const refAgg = aggregations[refId];
+      const refKpiStats = refAgg.validRunCount > 0 ? kDef.extract(refAgg) : undefined;
+      const refMedian = refKpiStats?.median;
+
+      for (const v of versions) {
+        const agg = aggregations[v.id];
+        if (agg.validRunCount > 0) {
+          const stats = kDef.extract(agg);
+          valuesByVersionId[v.id] = {
+            median: stats.median,
+            p10: stats.p10,
+            p90: stats.p90,
+            mean: stats.mean,
+          };
+
+          if (refMedian !== undefined) {
+            const comp = GoalTargetEvaluator.computeBaselineComparison(kDef.id, stats.median, refMedian);
+            deltasAgainstRef[v.id] = comp.absoluteDelta;
+            percentAgainstRef[v.id] = comp.percentChange;
+            isFavorableAgainstRef[v.id] = comp.isPositiveChange;
+          }
+        } else {
+          valuesByVersionId[v.id] = undefined;
+          deltasAgainstRef[v.id] = undefined;
+          percentAgainstRef[v.id] = undefined;
+          isFavorableAgainstRef[v.id] = undefined;
+        }
+      }
+
+      kpiMatrix.push({
+        kpiId: kDef.id,
+        label: kpiInfo.label,
+        unit: kpiInfo.unit,
+        direction: kpiInfo.direction,
+        baselineValue: kDef.baseline,
+        valuesByVersionId,
+        deltasAgainstRef,
+        percentAgainstRef,
+        isFavorableAgainstRef,
+      });
+    }
+
+    // 4. Trade-Off Evaluations in 5 Dimensions (Decisions 864–868)
+    const tradeOffDimensions: { dim: TradeOffDimension; label: string; desc: string; kpiId: string }[] = [
+      {
+        dim: 'GROWTH',
+        label: 'Wachstum (Growth)',
+        desc: 'Umsatzskalierung gemessen an ARR und MRR-Zuwachs.',
+        kpiId: 'liveARR',
+      },
+      {
+        dim: 'PROFITABILITY',
+        label: 'Profitabilität (Profitability)',
+        desc: 'Ertragskraft nach Abzug aller Vertriebs-, Personal- und Betriebskosten (EBITDA).',
+        kpiId: 'ebitda',
+      },
+      {
+        dim: 'LIQUIDITY',
+        label: 'Liquidität (Liquidity)',
+        desc: 'Operativer Netto-Cashflow und Kapitalerhalt im Simulationsverlauf.',
+        kpiId: 'netCashFlow',
+      },
+      {
+        dim: 'ACQUISITION',
+        label: 'Neukundengewinnung (Acquisition)',
+        desc: 'Effizienz der Lead-Generierung und Kundenakquisitionskosten (CAC).',
+        kpiId: 'cac',
+      },
+      {
+        dim: 'RETENTION',
+        label: 'Kundenbindung & Churn (Retention)',
+        desc: 'Bestandskundensicherung und Minimierung von Kündigungsverlusten.',
+        kpiId: 'liveCustomers',
+      },
+    ];
+
+    const tradeOffs: TradeOffEvaluation[] = tradeOffDimensions.map((dimObj) => {
+      const kRow = kpiMatrix.find((r) => r.kpiId === dimObj.kpiId)!;
+      const kInfo = KPIRegistry.getKPI(dimObj.kpiId);
+
+      // Determine best version for this dimension
+      let bestVerId = versions[0].id;
+      let bestVal = valuesByVersionIdBest(kRow, versions[0].id, kInfo.direction);
+
+      for (const v of versions) {
+        const val = valuesByVersionIdBest(kRow, v.id, kInfo.direction);
+        if (kInfo.direction === 'HIGHER_IS_BETTER') {
+          if (val > bestVal) {
+            bestVal = val;
+            bestVerId = v.id;
+          }
+        } else {
+          if (val < bestVal) {
+            bestVal = val;
+            bestVerId = v.id;
+          }
+        }
+      }
+
+      const evaluations: Record<string, any> = {};
+      for (const v of versions) {
+        const valObj = kRow.valuesByVersionId[v.id];
+        const isLeader = v.id === bestVerId;
+        const pros: string[] = [];
+        const cons: string[] = [];
+
+        if (isLeader) {
+          pros.push(`Führend in ${dimObj.label} mit ${valObj?.median.toLocaleString('de-DE') ?? '–'} ${kRow.unit}.`);
+        } else {
+          cons.push(`Liegt hinter Spitzenreiter zurück (${valObj?.median.toLocaleString('de-DE') ?? '–'} ${kRow.unit}).`);
+        }
+
+        evaluations[v.id] = {
+          versionId: v.id,
+          versionName: `v${v.versionNumber}`,
+          isLeader,
+          metricHighlight: valObj ? `${valObj.median.toLocaleString('de-DE')} ${kRow.unit}` : 'Keine Runs',
+          pros,
+          cons,
+        };
+      }
+
+      return {
+        dimension: dimObj.dim,
+        label: dimObj.label,
+        description: dimObj.desc,
+        primaryKpiId: dimObj.kpiId,
+        bestVersionId: bestVerId,
+        evaluations,
+        tradeOffSummary: `Spitzenreiter in ${dimObj.label}: v${versions.find((v) => v.id === bestVerId)?.versionNumber ?? ''} (${evaluations[bestVerId]?.metricHighlight}).`,
+      };
+    });
+
+    function valuesByVersionIdBest(row: KpiMatrixRow, vId: string, dir: 'HIGHER_IS_BETTER' | 'LOWER_IS_BETTER'): number {
+      const obj = row.valuesByVersionId[vId];
+      if (!obj) return dir === 'HIGHER_IS_BETTER' ? -Infinity : Infinity;
+      return obj.median;
+    }
+
+    // 5. Root-Cause Key Differences Identification (Decisions 869–871)
+    const keyDifferences: KeyDifferenceItem[] = [];
+
+    for (const pRow of parameterMatrix) {
+      const changedVersions = versions.filter((v) => pRow.hasChangedAgainstRef[v.id]);
+      if (changedVersions.length > 0) {
+        let affectedKpi = 'liveARR';
+        let affectedLabel = 'ARR';
+        let dim: TradeOffDimension = 'GROWTH';
+        let explanation = '';
+
+        if (pRow.key === 'salesRepCount') {
+          affectedKpi = 'liveARR';
+          affectedLabel = 'ARR & Personalaufwand';
+          dim = 'GROWTH';
+          explanation = 'Veränderung der Sales-FTE-Kapazität skaliert den Deal-Durchsatz, erhöht jedoch die fixen Headcount-Kosten (8.000 €/Monat je FTE).';
+        } else if (pRow.key === 'marketingBudgetYearly') {
+          affectedKpi = 'cac';
+          affectedLabel = 'CAC & Lead-Inflow';
+          dim = 'ACQUISITION';
+          explanation = 'Veränderung des Marketingbudgets verschiebt die Lead-Akquisitionsrate entlang der Sättigungskurve und beeinflusst die Marketing-OPEX.';
+        } else if (pRow.key === 'trialToPaidConversion') {
+          affectedKpi = 'liveWonDeals';
+          affectedLabel = 'Abschlüsse & Konvertierung';
+          dim = 'GROWTH';
+          explanation = 'Höhere Conversion-Rate steigert die Win-Wahrscheinlichkeit von Hot Deals direkt ohne zusätzliche Fixkosten.';
+        } else if (pRow.key === 'churnRateMonthly' || pRow.key === 'csRepCount') {
+          affectedKpi = 'liveCustomers';
+          affectedLabel = 'Kundenbestand & Churn Loss';
+          dim = 'RETENTION';
+          explanation = 'Beeinflusst die Kündigungsdynamik und den Erhalt des bestehenden Kundenstamms.';
+        } else if (pRow.key === 'discountPercent') {
+          affectedKpi = 'ebitda';
+          affectedLabel = 'Deckungsbeitrag & ARR';
+          dim = 'PROFITABILITY';
+          explanation = 'Rabattierung mindert den durchschnittlichen Vertragswert und schmälert die operative Marge.';
+        } else {
+          affectedKpi = 'liveARR';
+          affectedLabel = 'ARR';
+          dim = 'GROWTH';
+          explanation = `Parameter-Divergenz in ${pRow.label}.`;
+        }
+
+        keyDifferences.push({
+          id: `diff-${pRow.key}`,
+          parameterKey: pRow.key,
+          parameterLabel: pRow.label,
+          affectedKpiId: affectedKpi,
+          affectedKpiLabel: affectedLabel,
+          dimension: dim,
+          explanation,
+          divergenceLevel: changedVersions.length >= 2 ? 'HIGH' : 'MEDIUM',
+          causeClarity: 'CLEAR',
+        });
+      }
+    }
+
+    // 6. Validation of Equal Run Count & Duration (Decisions 854, 855)
+    const comparisonWarnings: string[] = [];
+    const validRunCounts = versions.map((v) => aggregations[v.id].validRunCount);
+    const completedVersions = versions.filter((v) => aggregations[v.id].validRunCount > 0);
+
+    if (completedVersions.length > 1) {
+      const firstCount = aggregations[completedVersions[0].id]?.validRunCount ?? 0;
+      const hasDifferentCounts = completedVersions.some((v) => (aggregations[v.id]?.validRunCount ?? 0) !== firstCount);
+      if (hasDifferentCounts) {
+        comparisonWarnings.push(
+          `Unterschiedliche Run-Anzahl festgestellt (${completedVersions.map((v) => `v${v.versionNumber}: ${aggregations[v.id]?.validRunCount ?? 0} Runs`).join(', ')}). Für maximale statistische Vergleichbarkeit wird die gleiche Run-Anzahl empfohlen (Entscheidung 855).`
+        );
+      }
+
+      const firstDuration = aggregations[completedVersions[0].id]?.metrics?.timeSeries?.length ?? 0;
+      const hasDifferentDurations = completedVersions.some((v) => (aggregations[v.id]?.metrics?.timeSeries?.length ?? 0) !== firstDuration);
+      if (hasDifferentDurations) {
+        comparisonWarnings.push(
+          `Unterschiedliche Simulationsdauer festgestellt. Gleicher Zeithorizont wird für fairen Vergleich empfohlen (Entscheidung 854).`
+        );
+      }
+    }
+
+    const summaryText = `Multi-Szenario-Vergleich (${versions.length} Versionen): ${
+      keyDifferences.length === 0
+        ? 'Alle verglichenen Versionen weisen identische Parameterkonfigurationen auf.'
+        : `${keyDifferences.length} primäre Treiber-Unterschiede identifiziert. Trade-offs zwischen ${tradeOffs.map((t) => t.label).join(', ')} sind transparent ausgewiesen.`
+    }`;
+
+    return {
+      referenceVersionId: refId,
+      versions,
+      parameterMatrix,
+      kpiMatrix,
+      tradeOffs,
+      keyDifferences,
+      comparisonWarnings,
+      summaryText,
+    };
+  }
+
+  /**
+   * AUFTRAG 019: Adopts the parameter configuration of a compared scenario into a target scenario (Decision 872).
+   */
+  public adoptConfiguration(
+    sourceVersionId: string,
+    targetScenarioId: string,
+    description?: string
+  ): ScenarioVersion {
+    const sourceVer = this.repo.getVersion(sourceVersionId);
+    if (!sourceVer) {
+      throw new ScenarioError('NOT_FOUND', `Quellversion "${sourceVersionId}" wurde nicht gefunden.`);
+    }
+
+    const targetScenario = this.repo.getScenario(targetScenarioId);
+    if (!targetScenario) {
+      throw new ScenarioError('NOT_FOUND', `Zielszenario "${targetScenarioId}" wurde nicht gefunden.`);
+    }
+
+    const adoptDesc = description || `Konfiguration übernommen aus Version ${sourceVer.versionNumber} (${sourceVer.id})`;
+    return this.createScenarioVersion(targetScenarioId, sourceVer.parameters, adoptDesc);
   }
 }
 
