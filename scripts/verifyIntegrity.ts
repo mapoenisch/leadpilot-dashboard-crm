@@ -21,6 +21,7 @@ import { runDataSourceTest } from '../src/simulation/__tests__/dataSourceIntegri
 import { runMeasureTest } from '../src/simulation/__tests__/measureIntegrity.test';
 import { runKpiTimeSeriesTest } from '../src/simulation/__tests__/kpiTimeSeriesIntegrity.test';
 import { runMultiScenarioComparisonTest } from '../src/simulation/__tests__/multiScenarioComparisonIntegrity.test';
+import { runHubSpotSourceTest } from '../src/simulation/__tests__/hubSpotSourceIntegrity.test';
 
 async function main() {
   console.log('=================================================================');
@@ -137,6 +138,11 @@ async function main() {
 
   const test23 = await runMultiScenarioComparisonTest();
 
+  console.log('\n-----------------------------------------------------------------\n');
+
+  const test24 = await runHubSpotSourceTest();
+  console.log(test24.log.join('\n'));
+
   const suites = [
     { name: '001 - Data Integrity', res: test1 },
     { name: '002 - Scenario Run Integrity', res: test2 },
@@ -161,6 +167,7 @@ async function main() {
     { name: '022 - Measures & Effective Parameters', res: { success: test21, log: [] } },
     { name: '023 - KPI Time Series & Distribution UI', res: { success: test22, log: [] } },
     { name: '024 - Multi-Scenario Comparison & Trade-Offs', res: { success: test23, log: [] } },
+    { name: '025 - HubSpot Baseline Source', res: test24 },
   ];
 
   for (const s of suites) {
@@ -178,7 +185,7 @@ async function main() {
     console.error('\n❌ INTEGRITY VERIFICATION FAILED!');
     process.exit(1);
   } else {
-    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 024) PASSED SUCCESSFULLY!');
+    console.log('\n🎉 ALL INTEGRITY VERIFICATION SUITES (001 bis 025) PASSED SUCCESSFULLY!');
   }
 }
 

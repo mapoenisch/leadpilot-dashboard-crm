@@ -34,6 +34,7 @@ export interface ImportedFunnelDeal {
   amount: number;
   closeDate: string;
   pipeline: string;
+  companyId?: string;
 }
 
 // Operative CRM Entitäten (Vorbereitet für spätere Phasen)

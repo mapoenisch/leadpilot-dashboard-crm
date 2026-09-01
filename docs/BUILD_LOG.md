@@ -5,6 +5,65 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-01 — AUFTRAG 020 — HubSpot Baseline Source (Gate G4) — Schritt 0.1 Feldinventar & Scopes
+
+### 1. Reale CRM-Felddefinitionen aus `src/types/crm.ts`
+
+- **`Company`**:
+  - `id: string` (Primary Key, HubSpot `hs_object_id`)
+  - `name: string` (HubSpot `name`)
+  - `domain?: string` (HubSpot `domain`)
+  - `industry: string` (HubSpot `industry`)
+  - `city: string` (HubSpot `city`)
+  - `postalCode?: string` (HubSpot `zip`)
+  - `employeeCount: number` (HubSpot `numberofemployees`)
+  - `revenue?: string`
+  - `icpScore?: number`
+  - `createdAt?: string`
+
+- **`Contact`**:
+  - `id: string` (Primary Key, HubSpot `hs_object_id`)
+  - `companyId: string` (Foreign Key auf `Company.id`, aus Company-Assoziation)
+  - `email: string` (HubSpot `email`)
+  - `firstName?: string` (HubSpot `firstname`)
+  - `lastName?: string` (HubSpot `lastname`)
+  - `jobTitle?: string` (HubSpot `jobtitle`)
+  - `name?: string`
+  - `role?: string`
+  - `phone?: string`
+  - `personaMatch?: string`
+  - `companyName?: string`
+
+- **`ImportedFunnelDeal`**:
+  - `id: string` (Primary Key, HubSpot `hs_object_id`)
+  - `dealName: string` (HubSpot `dealname`)
+  - `stage: string` (gemappte Funnel-Stage, z. B. `WON`, `LEAD`, `PROPOSAL`)
+  - `amount: number` (HubSpot `amount`)
+  - `closeDate: string` (HubSpot `closedate`, YYYY-MM-DD)
+  - `pipeline: string` (HubSpot `pipeline`)
+
+- **`ImportAuditSummary`**:
+  - `companiesLoaded: number`, `companiesValid: number`, `companiesErrors: number`
+  - `contactsLoaded: number`, `contactsValid: number`, `contactsMatched: number`, `contactsErrors: number`
+  - `dealsLoaded: number`, `dealsValid: number`, `dealsErrors: number`
+
+- **Funnel Stages (LeadPilot Domain Enum)**:
+  - `LEAD` ('Termin vereinbart' / `appointmentscheduled`)
+  - `QUALIFIED_LEAD` ('Für Kauf qualifiziert' / `qualifiedtobuy`)
+  - `PITCH_DEMO` ('Präsentation vereinbart' / `presentationscheduled`)
+  - `PROPOSAL` ('Entscheidungsträger hat zugestimmt' / `decisionmakerboughtin`)
+  - `CLOSING` ('Vertrag gesendet' / `contractsent`)
+  - `WON` ('Abgeschlossen und gewonnen' / `closedwon`)
+  - `LOST` ('Abgeschlossen und verloren' / `closedlost`)
+
+### 2. Gewählte HubSpot Service-Key Scopes
+- `crm.objects.companies.read`
+- `crm.objects.contacts.read`
+- `crm.objects.deals.read`
+- Optional: `crm.schemas.deals.read`, `crm.objects.owners.read`
+
+---
+
 ## 2026-09-01 — Phase 3 Browser-Abnahme — QA-Checkliste (FREIGABE)
 
 ### 1. MeasureManagerModal (Maßnahmen-Manager & Wirkungsvorschau)
