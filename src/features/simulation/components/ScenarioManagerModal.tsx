@@ -300,8 +300,8 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
   ];
 
   return (
-    <Modal open={isOpen} onClose={onClose} title="Szenario- & Versions-Manager">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', minWidth: '720px', maxWidth: '900px' }}>
+    <Modal open={isOpen} onClose={onClose} title="Szenario- & Versions-Manager" maxWidth="960px">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', width: '100%' }}>
         
         {/* Navigation Tabs */}
         <div style={{ display: 'flex', borderBottom: '1px solid var(--color-border)', gap: '8px', paddingBottom: '8px' }}>
@@ -508,18 +508,18 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
             {/* Version Selectors & Controls */}
             <div
               style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr auto 1fr',
+                display: 'flex',
+                flexWrap: 'wrap',
                 gap: 'var(--space-3)',
                 alignItems: 'center',
                 background: 'var(--color-bg-deep)',
-                padding: '12px 16px',
+                padding: '14px 16px',
                 borderRadius: 'var(--radius-md)',
                 border: '1px solid var(--color-border)',
               }}
             >
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-text-muted)', display: 'block', marginBottom: '4px' }}>
+              <div style={{ flex: '1 1 200px', minWidth: '180px' }}>
+                <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-text-muted)', display: 'block', marginBottom: '4px', whiteSpace: 'nowrap' }}>
                   Referenz-Version (Version A):
                 </label>
                 <select
@@ -527,12 +527,13 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
                   onChange={(e) => setDiffVersionIdA(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '6px 10px',
+                    padding: '7px 10px',
                     borderRadius: 'var(--radius-sm)',
                     background: 'var(--color-surface)',
                     color: 'var(--color-text)',
                     border: '1px solid var(--color-border)',
                     fontSize: '13px',
+                    boxSizing: 'border-box',
                   }}
                 >
                   {versions.map((v) => (
@@ -543,14 +544,14 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
                 </select>
               </div>
 
-              <div style={{ textAlign: 'center' }}>
-                <Button variant="secondary" size="sm" onClick={handleSwapVersions} title="Versionen tauschen">
+              <div style={{ alignSelf: 'center', flexShrink: 0, padding: '0 4px' }}>
+                <Button variant="secondary" size="sm" onClick={handleSwapVersions} title="Versionen tauschen" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
                   ⇄ Tauschen
                 </Button>
               </div>
 
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-primary)', display: 'block', marginBottom: '4px' }}>
+              <div style={{ flex: '1 1 200px', minWidth: '180px' }}>
+                <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-primary)', display: 'block', marginBottom: '4px', whiteSpace: 'nowrap' }}>
                   Vergleichs-Version (Version B):
                 </label>
                 <select
@@ -558,13 +559,14 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
                   onChange={(e) => setDiffVersionIdB(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '6px 10px',
+                    padding: '7px 10px',
                     borderRadius: 'var(--radius-sm)',
                     background: 'var(--color-surface)',
                     color: 'var(--color-primary)',
                     border: '1px solid var(--color-primary)',
                     fontSize: '13px',
                     fontWeight: 600,
+                    boxSizing: 'border-box',
                   }}
                 >
                   {versions.map((v) => (
@@ -593,24 +595,26 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
 
             {/* SECTION 1: KPI-Diff & Zielstatus */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
                 <h4 style={{ margin: 0, fontSize: '14px', color: 'var(--color-text)' }}>
                   📊 KPI-Auswirkung & Zielerreichung (vA vs. vB)
                 </h4>
                 <Badge variant="neutral">Directionality-bewertet</Badge>
               </div>
               <Card padding="0">
-                <Table columns={kpiDiffColumns} rows={comparisonResult?.kpiComparisons || []} />
+                <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                  <Table columns={kpiDiffColumns} rows={comparisonResult?.kpiComparisons || []} minWidth="650px" />
+                </div>
               </Card>
             </div>
 
             {/* SECTION 2: Parameter-Diff */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
                 <h4 style={{ margin: 0, fontSize: '14px', color: 'var(--color-text)' }}>
                   ⚙️ Parameter-Gegenüberstellung (Side-by-Side)
                 </h4>
-                <label style={{ fontSize: '12px', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <label style={{ fontSize: '12px', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                   <input
                     type="checkbox"
                     checked={showOnlyChangedParams}
@@ -620,7 +624,9 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
                 </label>
               </div>
               <Card padding="0">
-                <Table columns={paramDiffColumns} rows={filteredParamDiffs} />
+                <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                  <Table columns={paramDiffColumns} rows={filteredParamDiffs} minWidth="650px" />
+                </div>
               </Card>
             </div>
 

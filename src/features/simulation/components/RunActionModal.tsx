@@ -51,8 +51,8 @@ export const RunActionModal: React.FC<RunActionModalProps> = ({ isOpen, onClose 
   };
 
   return (
-    <Modal open={isOpen} onClose={onClose} title="SimulationRun Steuerung">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', minWidth: '480px' }}>
+    <Modal open={isOpen} onClose={onClose} title="SimulationRun Steuerung" maxWidth="600px">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', width: '100%' }}>
         {errorMsg && (
           <Alert variant="error" title="Fehler bei Run-Ausführung">
             {errorMsg}

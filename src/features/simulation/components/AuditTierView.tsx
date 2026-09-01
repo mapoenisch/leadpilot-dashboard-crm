@@ -197,8 +197,9 @@ export const AuditTierView: React.FC = () => {
           open={Boolean(selectedRun)}
           onClose={() => setSelectedRun(null)}
           title={`Audit-Details: ${selectedRun.runId}`}
+          maxWidth="750px"
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', minWidth: '450px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', width: '100%' }}>
             {/* Modal Tabs */}
             <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--color-border)' }}>
               <button
