@@ -1,4 +1,9 @@
 import React from 'react';
+import { CHART_THEME, formatChartMetric } from './chartTheme';
+import { DonutRingChart } from './charts/DonutRingChart';
+import { ChartLegend } from './charts/ChartLegend';
+
+export * from './charts/index';
 
 export interface ChartDataset {
   label?: string;
@@ -14,137 +19,248 @@ export interface ChartConfig {
   datasets: ChartDataset[];
 }
 
-export function SimpleChart({ config, height = 220 }: { config: ChartConfig; height?: number }) {
-  if (!config || !config.labels || !config.datasets) return null;
+export function SimpleChart({
+  config,
+  height = 220,
+}: {
+  config: ChartConfig;
+  height?: number;
+}) {
+  if (!config || !config.labels || !config.datasets || config.datasets.length === 0) {
+    return null;
+  }
 
   const { type, labels, datasets } = config;
 
+  // 1. Doughnut / Ring Chart
   if (type === 'doughnut') {
     const ds = datasets[0];
-    const total = ds.data.reduce((a, b) => a + b, 0);
-    let currentAngle = 0;
-    const colors = ds.colors || ['#00D9C6', '#7CEFE6', '#FF7A3D', '#FF9A66', '#A7B0BA'];
+    const segments = labels.map((label, idx) => ({
+      label,
+      value: ds.data[idx] || 0,
+      color: ds.colors ? ds.colors[idx % ds.colors.length] : undefined,
+    }));
 
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '10px 0' }}>
-        <svg width="140" height="140" viewBox="-1.1 -1.1 2.2 2.2" style={{ transform: 'rotate(-90deg)' }}>
-          {ds.data.map((val, idx) => {
-            const sliceAngle = (val / total) * 2 * Math.PI;
-            const x1 = Math.cos(currentAngle);
-            const y1 = Math.sin(currentAngle);
-            const x2 = Math.cos(currentAngle + sliceAngle);
-            const y2 = Math.sin(currentAngle + sliceAngle);
-            const largeArc = sliceAngle > Math.PI ? 1 : 0;
-            const pathData = `M 0 0 L ${x1} ${y1} A 1 1 0 ${largeArc} 1 ${x2} ${y2} Z`;
-            currentAngle += sliceAngle;
-            return <path key={idx} d={pathData} fill={colors[idx % colors.length]} stroke="var(--color-surface)" strokeWidth="0.04" />;
-          })}
-          <circle cx="0" cy="0" r="0.6" fill="var(--color-surface)" />
-        </svg>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
-          {labels.map((label, idx) => (
-            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: (ds.colors || colors)[idx % colors.length] }} />
-              <span style={{ color: 'var(--color-text-muted)' }}>{label}:</span>
-              <strong style={{ color: 'var(--color-text)' }}>{ds.data[idx]} ({Math.round((ds.data[idx] / total) * 100)}%)</strong>
-            </div>
-          ))}
-        </div>
-      </div>
+      <DonutRingChart
+        segments={segments}
+        totalLabel="Gesamt"
+        size={140}
+        showBars={true}
+      />
     );
   }
 
+  // 2. Bar Chart
   if (type === 'bar') {
     const allVals = datasets.flatMap((d) => d.data);
     const maxVal = Math.max(...allVals, 1);
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 0' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: '16px', height: `${height}px`, paddingBottom: '24px', borderBottom: '1px solid var(--color-border-soft)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '6px 0', width: '100%' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-end',
+            gap: '12px',
+            height: `${height}px`,
+            paddingBottom: '24px',
+            borderBottom: '1px solid var(--color-border)',
+            boxSizing: 'border-box',
+          }}
+        >
           {labels.map((label, lIdx) => (
-            <div key={lIdx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', gap: '4px' }}>
-              <div style={{ display: 'flex', gap: '4px', alignItems: 'flex-end', height: '100%', width: '100%', justifyContent: 'center' }}>
+            <div
+              key={lIdx}
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                height: '100%',
+                justifyContent: 'flex-end',
+                gap: '4px',
+                minWidth: 0,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '4px',
+                  alignItems: 'flex-end',
+                  height: '100%',
+                  width: '100%',
+                  justifyContent: 'center',
+                }}
+              >
                 {datasets.map((ds, dIdx) => {
                   const val = ds.data[lIdx] || 0;
                   const hPct = Math.max(5, (val / maxVal) * 100);
-                  const color = ds.color || (ds.colors ? ds.colors[lIdx] : '#00D9C6');
+                  const color = ds.color || (ds.colors ? ds.colors[lIdx % ds.colors.length] : CHART_THEME.colors.primary);
+
                   return (
                     <div
                       key={dIdx}
-                      title={`${ds.label || ''}: ${val}`}
+                      title={`${ds.label ? `${ds.label}: ` : ''}${formatChartMetric(val)}`}
                       style={{
                         width: datasets.length > 1 ? '16px' : '28px',
+                        maxWidth: '36px',
                         height: `${hPct}%`,
                         background: color,
-                        borderRadius: '4px 4px 0 0',
+                        borderRadius: '3px 3px 0 0',
+                        boxShadow: `0 0 8px ${color}33`,
                         transition: 'height 300ms ease',
                       }}
                     />
                   );
                 })}
               </div>
-              <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '6px', whiteSpace: 'nowrap' }}>{label}</span>
+
+              <span
+                style={{
+                  fontSize: '11px',
+                  color: 'var(--color-text-muted)',
+                  marginTop: '6px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: '100%',
+                  textAlign: 'center',
+                }}
+              >
+                {label}
+              </span>
             </div>
           ))}
         </div>
+
         {datasets.length > 1 && (
-          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', fontSize: '11.5px', marginTop: '4px' }}>
-            {datasets.map((ds, idx) => (
-              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: ds.color || '#00D9C6' }} />
-                <span style={{ color: 'var(--color-text-muted)' }}>{ds.label}</span>
-              </div>
-            ))}
-          </div>
+          <ChartLegend
+            size="sm"
+            items={datasets.map((ds, idx) => ({
+              label: ds.label || `Serie ${idx + 1}`,
+              color: ds.color || (ds.colors ? ds.colors[0] : CHART_THEME.seriesPalette[idx % CHART_THEME.seriesPalette.length]),
+              shape: 'rect',
+            }))}
+          />
         )}
       </div>
     );
   }
 
-  // Line Chart
+  // 3. Line Chart
   const allVals = datasets.flatMap((d) => d.data);
   const maxVal = Math.max(...allVals, 1);
   const minVal = Math.min(...allVals, 0);
   const range = maxVal - minVal || 1;
 
+  const svgWidth = Math.max(labels.length * 60, 300);
+  const padLeft = 40;
+  const padRight = 20;
+  const padTop = 15;
+  const padBottom = 25;
+  const plotWidth = svgWidth - padLeft - padRight;
+  const plotHeight = height - padTop - padBottom;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 0' }}>
-      <svg width="100%" height={height} viewBox={`0 0 ${labels.length * 60} ${height}`}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '6px 0', width: '100%' }}>
+      <svg
+        width="100%"
+        height={height}
+        viewBox={`0 0 ${svgWidth} ${height}`}
+        style={{ overflow: 'visible' }}
+        role="img"
+        aria-label="Verlaufsdiagramm"
+      >
+        {/* Grid lines */}
+        {[0, 0.5, 1].map((ratio, idx) => {
+          const y = padTop + plotHeight * (1 - ratio);
+          return (
+            <line
+              key={idx}
+              x1={padLeft}
+              y1={y}
+              x2={svgWidth - padRight}
+              y2={y}
+              stroke="var(--color-border-soft)"
+              strokeDasharray={idx === 0 ? 'none' : '3 3'}
+              strokeWidth="1"
+            />
+          );
+        })}
+
         {datasets.map((ds, dIdx) => {
+          const dsColor = ds.color || CHART_THEME.seriesPalette[dIdx % CHART_THEME.seriesPalette.length];
           const points = ds.data.map((val, idx) => {
-            const x = (idx / (labels.length - 1 || 1)) * (labels.length * 60 - 40) + 20;
-            const y = height - 30 - ((val - minVal) / range) * (height - 50);
+            const x = padLeft + (idx / Math.max(labels.length - 1, 1)) * plotWidth;
+            const y = padTop + plotHeight - ((val - minVal) / range) * plotHeight;
             return { x, y, val };
           });
 
           const pathD = points.reduce((acc, p, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`, '');
-          const fillD = `${pathD} L ${points[points.length - 1].x} ${height - 20} L ${points[0].x} ${height - 20} Z`;
+          const fillD = `${pathD} L ${points[points.length - 1].x} ${padTop + plotHeight} L ${points[0].x} ${padTop + plotHeight} Z`;
 
           return (
             <g key={dIdx}>
-              {ds.fill && <path d={fillD} fill={ds.color || '#00D9C6'} opacity="0.15" />}
-              <path d={pathD} fill="none" stroke={ds.color || '#00D9C6'} strokeWidth="2.5" />
+              {ds.fill && (
+                <path
+                  d={fillD}
+                  fill={dsColor}
+                  opacity="0.12"
+                />
+              )}
+              <path
+                d={pathD}
+                fill="none"
+                stroke={dsColor}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ filter: `drop-shadow(0 0 6px ${dsColor}44)` }}
+              />
               {points.map((p, i) => (
-                <circle key={i} cx={p.x} cy={p.y} r="4" fill={ds.color || '#00D9C6'} stroke="var(--color-surface)" strokeWidth="2" />
+                <circle
+                  key={i}
+                  cx={p.x}
+                  cy={p.y}
+                  r="4"
+                  fill={dsColor}
+                  stroke="var(--color-surface)"
+                  strokeWidth="2"
+                />
               ))}
             </g>
           );
         })}
+
+        {/* X Axis Labels */}
+        {labels.map((l, i) => {
+          const x = padLeft + (i / Math.max(labels.length - 1, 1)) * plotWidth;
+          return (
+            <text
+              key={i}
+              x={x}
+              y={height - 6}
+              fill="var(--color-text-muted)"
+              fontSize="10.5"
+              fontFamily="var(--font-mono)"
+              textAnchor="middle"
+            >
+              {l}
+            </text>
+          );
+        })}
       </svg>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--color-text-muted)', padding: '0 10px' }}>
-        {labels.map((l, i) => (
-          <span key={i}>{l}</span>
-        ))}
-      </div>
+
       {datasets.length > 1 && (
-        <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', fontSize: '11.5px', marginTop: '4px' }}>
-          {datasets.map((ds, idx) => (
-            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: ds.color || '#00D9C6' }} />
-              <span style={{ color: 'var(--color-text-muted)' }}>{ds.label}</span>
-            </div>
-          ))}
-        </div>
+        <ChartLegend
+          size="sm"
+          items={datasets.map((ds, idx) => ({
+            label: ds.label || `Serie ${idx + 1}`,
+            color: ds.color || CHART_THEME.seriesPalette[idx % CHART_THEME.seriesPalette.length],
+            shape: 'line',
+          }))}
+        />
       )}
     </div>
   );

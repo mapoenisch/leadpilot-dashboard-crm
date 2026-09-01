@@ -2,6 +2,8 @@ import React from 'react';
 import { useSimulation } from '../../../context/SimulationContext';
 import { Card } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
+import { StatusChip } from '../../../components/ui/StatusChip';
+import { Toolbar } from '../../../components/ui/Toolbar';
 import { Button } from '../../../components/ui/Button';
 import { Icon } from '../../../components/ui/Icon';
 import { Alert } from '../../../components/ui/Alert';
@@ -45,68 +47,85 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
   const { baselineARR, baselineMRR, baselineCustomers, arrComp, mrrComp, custComp, arrGoal } =
     ManagementPresenter.getManagementViewData(aggregation, state);
 
+  const goalChipVariant =
+    arrGoal.status === 'ACHIEVED' ? 'mint' : arrGoal.status === 'AT_RISK' ? 'orange' : 'neutral';
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
-      {/* Global Executive Management Banner */}
+      {/* Zone 1 & 2: Executive Management Banner & Command Cockpit */}
       <Card
         style={{
-          background: 'linear-gradient(135deg, rgba(0,229,255,0.06) 0%, rgba(13,17,23,0.95) 100%)',
+          background: 'linear-gradient(135deg, rgba(0,217,198,0.06) 0%, rgba(11,33,31,0.95) 100%)',
           border: '1px solid var(--color-primary-soft)',
         }}
       >
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: 'var(--space-4)',
           }}
         >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: '6px' }}>
-              <Badge variant="cyan">MANAGEMENT-EBENE · FORECAST & CONTROL</Badge>
-              <Badge variant="neutral">
-                SZENARIO: {activeScenario ? activeScenario.name : 'Base 2026'} ({activeVersion ? `v${activeVersion.versionNumber}` : 'v1'})
-              </Badge>
-              <span style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>
-                Fortschritt: {workerProgress.completedRuns} / {workerProgress.totalRuns} Runs ({aggregation.validRunCount} Valide)
-              </span>
+          {/* Zone 1: Leading KPI & Strategic Overview */}
+          <div style={{ flex: '1 1 380px', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: '8px', flexWrap: 'wrap' }}>
+              <StatusChip variant="cyan" label="MANAGEMENT-EBENE" />
+              <StatusChip
+                variant="neutral"
+                label={`SZENARIO: ${activeScenario ? activeScenario.name : 'Base 2026'} (${activeVersion ? `v${activeVersion.versionNumber}` : 'v1'})`}
+              />
+              <StatusChip
+                variant={aggregation.validRunCount > 0 ? 'mint' : 'neutral'}
+                label={`${workerProgress.completedRuns} / ${workerProgress.totalRuns} Runs (${aggregation.validRunCount} Valide)`}
+              />
             </div>
+
             <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '22px', color: 'var(--color-text)' }}>
               Strategische Management-Prognose (P50 Median)
             </h2>
-            <p style={{ margin: '6px 0 0 0', color: 'var(--color-text-muted)', fontSize: '13.5px', maxWidth: '850px' }}>
-              Primäre Führungskennzahlen basieren auf dem <strong>P50-Median aus {aggregation.validRunCount} validen Monte-Carlo-Läufen</strong>.
-              Der Unsicherheitskorridor wird durch das <strong>P10/P90-Quantilsband</strong> aufgespannt. Historische Ebene-A-Baseline-Daten bleiben strikt unveränderlich.
+
+            <p style={{ margin: '6px 0 0 0', color: 'var(--color-text-muted)', fontSize: '13.5px', lineHeight: 1.4 }}>
+              Führungskennzahlen basieren auf dem <strong>P50-Median aus {aggregation.validRunCount} validen Simulationsläufen</strong>.
+              Der Unsicherheitskorridor wird durch das <strong>P10/P90-Quantilsband</strong> aufgespannt.
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-            <Button
-              variant={isRunning ? 'secondary' : 'primary'}
-              onClick={() => (isRunning ? pause() : start())}
-              iconLeft={<Icon name={isRunning ? 'pause' : 'play'} size={16} />}
-            >
-              {isRunning ? 'Simulation Pausieren' : 'Simulation Starten'}
-            </Button>
-            <Button variant="secondary" onClick={onOpenScenarioModal} iconLeft={<Icon name="sliders" size={14} />}>
-              Szenarien & Parameter
-            </Button>
-            <Button variant="secondary" onClick={onOpenMeasureModal} iconLeft={<Icon name="layers" size={14} />}>
-              Maßnahmen ({draftMeasures.length})
-            </Button>
-            {onOpenMultiCompareModal && (
-              <Button variant="secondary" onClick={onOpenMultiCompareModal} iconLeft={<Icon name="gitCompare" size={14} />}>
-                Szenariovergleich (3–4)
+          {/* Zone 2: Action Command Strip & Toolbars */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--space-2)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+              <Button
+                variant="primary"
+                onClick={() => (isRunning ? pause() : start())}
+                iconLeft={<Icon name={isRunning ? 'pause' : 'play'} size={15} />}
+                style={{
+                  boxShadow: isRunning ? 'var(--shadow-glow-cyan)' : 'none',
+                }}
+              >
+                {isRunning ? 'Simulation Pausieren' : 'Simulation Starten'}
               </Button>
-            )}
-            <Button variant="secondary" onClick={onOpenRunModal} iconLeft={<Icon name="playCircle" size={14} />}>
-              Run Ausführen / Re-Run
-            </Button>
-            <Button variant="secondary" onClick={resetSimulation} iconLeft={<Icon name="refreshCw" size={14} />}>
-              Zurücksetzen
-            </Button>
+            </div>
+
+            <Toolbar ariaLabel="Sekundäre Simulations-Aktionen" gap="6px">
+              <Button size="sm" variant="secondary" onClick={onOpenScenarioModal} iconLeft={<Icon name="sliders" size={13} />}>
+                Szenarien & Parameter
+              </Button>
+              <Button size="sm" variant="secondary" onClick={onOpenMeasureModal} iconLeft={<Icon name="layers" size={13} />}>
+                Maßnahmen ({draftMeasures.length})
+              </Button>
+              {onOpenMultiCompareModal && (
+                <Button size="sm" variant="secondary" onClick={onOpenMultiCompareModal} iconLeft={<Icon name="gitCompare" size={13} />}>
+                  Szenariovergleich (3–4)
+                </Button>
+              )}
+              <Button size="sm" variant="secondary" onClick={onOpenRunModal} iconLeft={<Icon name="playCircle" size={13} />}>
+                Run / Re-Run
+              </Button>
+              <Button size="sm" variant="secondary" onClick={resetSimulation} iconLeft={<Icon name="refreshCw" size={13} />}>
+                Zurücksetzen
+              </Button>
+            </Toolbar>
           </div>
         </div>
 
@@ -139,11 +158,9 @@ export const ManagementTierView: React.FC<ManagementTierViewProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Badge variant={arrGoal.status === 'ACHIEVED' ? 'mint' : arrGoal.status === 'AT_RISK' ? 'orange' : 'neutral'}>
-              ZIELSTATUS ARR: {arrGoal.status}
-            </Badge>
-            <span style={{ fontSize: '11.5px', color: 'var(--color-text-muted)' }}>{arrGoal.explanation}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <StatusChip variant={goalChipVariant} label={`ZIELSTATUS ARR: ${arrGoal.status}`} />
+            <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>{arrGoal.explanation}</span>
           </div>
         </div>
       </Card>

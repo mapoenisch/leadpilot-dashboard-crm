@@ -3,6 +3,7 @@ import { simulationService } from '../../simulation/simulationService';
 import { SimulationEvent, SimulationSpeed, SimulationState } from '../../types/simulation';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { StatusChip } from '../ui/StatusChip';
 import { Badge } from '../ui/Badge';
 
 export function SimulationBar() {
@@ -37,68 +38,77 @@ export function SimulationBar() {
 
   return (
     <div
+      role="region"
+      aria-label="Simulation Command Strip"
       style={{
         background: 'var(--color-surface)',
         borderBottom: '1px solid var(--color-border)',
-        padding: '8px var(--space-5)',
+        padding: '8px var(--space-4)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: 'var(--space-4)',
+        flexWrap: 'wrap',
+        gap: 'var(--space-3)',
         fontSize: '13px',
+        boxSizing: 'border-box',
+        width: '100%',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span
-            className={simState.isRunning ? 'pulse-live' : ''}
-            style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '50%',
-              background: simState.isRunning ? 'var(--color-primary)' : '#e5c07b',
-              display: 'inline-block',
-            }}
-          />
-          <span style={{ fontWeight: 600, color: simState.isRunning ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>
-            {simState.isRunning ? 'SIMULATION AKTIV (Ebene B)' : 'SIMULATION PAUSIERT'}
-          </span>
-        </div>
+      {/* 1. Primary Action & State */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+        <StatusChip
+          variant={simState.isRunning ? 'cyan' : 'orange'}
+          label={simState.isRunning ? 'SIMULATION AKTIV' : 'SIMULATION PAUSIERT'}
+          pulse={simState.isRunning}
+          size="sm"
+        />
 
         <Button
           size="sm"
-          variant={simState.isRunning ? 'secondary' : 'primary'}
+          variant="primary"
           onClick={toggleRun}
           iconLeft={<Icon name={simState.isRunning ? 'pause' : 'play'} size={14} />}
+          style={{
+            boxShadow: simState.isRunning ? 'var(--shadow-glow-cyan)' : 'none',
+          }}
         >
           {simState.isRunning ? 'Pausieren' : 'Starten'}
         </Button>
 
+        {/* Speed Selector (Radiogroup) */}
         <div
+          role="radiogroup"
+          aria-label="Simulationsgeschwindigkeit"
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
+            gap: '2px',
             background: 'var(--color-bg-deep)',
             borderRadius: 'var(--radius-full)',
-            padding: '2px 6px',
+            padding: '2px 4px',
             border: '1px solid var(--color-border-soft)',
           }}
         >
-          <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginLeft: '4px', marginRight: '4px' }}>Tempo:</span>
+          <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginLeft: '4px', marginRight: '2px' }}>
+            Tempo:
+          </span>
           {([1, 2, 5, 10] as SimulationSpeed[]).map((s) => (
             <button
               key={s}
+              type="button"
+              role="radio"
+              aria-checked={simState.speed === s}
               onClick={() => handleSpeed(s)}
               style={{
                 background: simState.speed === s ? 'var(--color-primary-soft)' : 'transparent',
                 color: simState.speed === s ? 'var(--color-primary)' : 'var(--color-text-muted)',
                 border: 'none',
                 borderRadius: 'var(--radius-full)',
-                padding: '2px 8px',
+                padding: '2px 7px',
                 fontSize: '11px',
                 fontWeight: 600,
                 cursor: 'pointer',
+                outline: 'none',
               }}
             >
               {s}x
@@ -107,40 +117,68 @@ export function SimulationBar() {
         </div>
       </div>
 
+      {/* 2. Middle Event Info Stream (hidden on very small viewports if necessary or truncated) */}
       <div
         style={{
-          flex: 1,
+          flex: '1 1 200px',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
           color: 'var(--color-text-muted)',
           display: 'flex',
           alignItems: 'center',
-          gap: 'var(--space-3)',
-          justifyContent: 'center',
+          gap: 'var(--space-2)',
+          fontSize: '12px',
+          minWidth: 0,
         }}
       >
-        <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-primary)', background: 'var(--color-primary-soft)', padding: '2px 6px', borderRadius: '4px' }}>
+        <span
+          style={{
+            fontSize: '11px',
+            fontWeight: 700,
+            color: 'var(--color-primary)',
+            background: 'var(--color-primary-soft)',
+            padding: '2px 6px',
+            borderRadius: '4px',
+            flexShrink: 0,
+          }}
+        >
           Tick #{simState.tickCount}
         </span>
         {lastEvent ? (
-          <>
-            <Badge variant={lastEvent.type === 'DEAL_WON' ? 'cyan' : lastEvent.type === 'NEW_LEAD' ? 'orange' : 'neutral'}>
-              {lastEvent.timestamp}
-            </Badge>
-            <span style={{ color: 'var(--color-text)', fontWeight: 500 }}>{lastEvent.title}:</span>
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{lastEvent.details}</span>
-          </>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <strong style={{ color: 'var(--color-text)' }}>{lastEvent.title}:</strong> {lastEvent.details}
+          </span>
         ) : (
-          <span>Klicken Sie auf <strong>Starten</strong>, um die regelbasierte Unternehmenssimulation (Ebene B) auszuführen.</span>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            Unternehmenssimulation bereit (Ebene B).
+          </span>
         )}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', fontSize: '12px', color: 'var(--color-text-muted)' }}>
-        <div>Live Leads: <strong style={{ color: 'var(--color-text)' }}>{metrics.liveLeads}</strong></div>
-        <div>Live Deals Won: <strong style={{ color: 'var(--color-primary)' }}>{metrics.liveWonDeals}</strong></div>
-        <div>Live ARR: <strong style={{ color: 'var(--color-accent)' }}>{metrics.liveARR.toLocaleString('de-DE')} €</strong></div>
+      {/* 3. Live Metrics Summary */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--space-3)',
+          fontSize: '12px',
+          color: 'var(--color-text-muted)',
+          flexShrink: 0,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div>
+          Leads: <strong style={{ color: 'var(--color-text)' }}>{metrics.liveLeads}</strong>
+        </div>
+        <div>
+          Won: <strong style={{ color: 'var(--color-primary)' }}>{metrics.liveWonDeals}</strong>
+        </div>
+        <div>
+          ARR: <strong style={{ color: 'var(--color-accent)' }}>{metrics.liveARR.toLocaleString('de-DE')} €</strong>
+        </div>
       </div>
     </div>
   );
 }
+

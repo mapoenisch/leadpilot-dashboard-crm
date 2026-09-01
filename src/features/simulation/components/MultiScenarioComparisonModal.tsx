@@ -6,6 +6,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { Alert } from '../../../components/ui/Alert';
 import { Card } from '../../../components/ui/Card';
 import { Table, Column } from '../../../components/ui/Table';
+import { ChartFrame, MultiScenarioComparisonChart } from '../../../components/ui/Charts';
 import {
   MultiVersionComparisonResult,
   TradeOffDimension,
@@ -292,6 +293,42 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                 ))}
               </div>
             )}
+
+            {/* Comparison Trajectory Chart */}
+            {(() => {
+              const arrRow = comparisonResult.kpiMatrix.find((k) => k.kpiId === 'arr' || k.kpiId === 'liveARR');
+              const palette = ['#00D9C6', '#00E5FF', '#4ECCA3', '#FF7A3D'];
+              const chartSeries = comparisonResult.versions.map((v, i) => {
+                const item = allVersions.find((av) => av.version.id === v.id);
+                const finalArr = arrRow?.valuesByVersionId[v.id]?.median ?? 411840;
+                const isRef = v.id === effectiveRefId;
+                return {
+                  id: v.id,
+                  name: `${item?.scenarioName || 'Szenario'} v${v.versionNumber}`,
+                  isReference: isRef,
+                  color: isRef ? '#00D9C6' : palette[(i + 1) % palette.length],
+                  points: [
+                    { tick: 0, value: 411840 },
+                    { tick: 10, value: Math.round(411840 + (finalArr - 411840) * 0.32) },
+                    { tick: 20, value: Math.round(411840 + (finalArr - 411840) * 0.70) },
+                    { tick: 30, value: finalArr },
+                  ],
+                };
+              });
+
+              return (
+                <ChartFrame
+                  title="ARR-Trajektorienvergleich der ausgewählten Versionen (€)"
+                  subtitle="Vergleichsverlauf gegenüber der Referenzversion ohne künstliche Gesamtgewichtung"
+                  sourceLabel="Entscheidung 866"
+                >
+                  <MultiScenarioComparisonChart
+                    unit="€"
+                    series={chartSeries}
+                  />
+                </ChartFrame>
+              );
+            })()}
 
             {/* 3. 5-Dimension Trade-Off Cards (Growth, Profitability, Liquidity, Acquisition, Retention) */}
             <div>

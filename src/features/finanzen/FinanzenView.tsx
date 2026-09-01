@@ -2,7 +2,7 @@ import React from 'react';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Card } from '../../components/ui/Card';
 import { Table } from '../../components/ui/Table';
-import { SimpleChart } from '../../components/ui/Charts';
+import { SimpleChart, ChartFrame } from '../../components/ui/Charts';
 import { GUV, BILANZ, UNIT, BUDGET, CHART_ERLOESE, CHART_KOSTEN, CHART_MRR26, CHART_CHURN26, CHART_BUDGET } from '../../domain/finanzenData';
 
 export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: string }) {
@@ -10,7 +10,7 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Finanzen" title="Bilanz 2025" description="Aktiva und Passiva der LeadPilot GmbH." />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 'var(--space-5)' }}>
           <Card padding="0">
             <div style={{ padding: 'var(--space-4)', borderBottom: '1px solid var(--color-border-soft)' }}>
               <h3 style={{ margin: 0, color: 'var(--color-primary)' }}>AKTIVA</h3>
@@ -34,7 +34,7 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
         <SectionHeader eyebrow="Finanzen" title={UNIT.title} description="SaaS Wirtschaftlichkeits-Kennzahlen & Projektionen." />
         
         {/* KPI Metrics Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-4)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-4)' }}>
           {UNIT.metrics.map((m) => (
             <Card key={m.label} featured>
               <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>{m.label}</div>
@@ -44,15 +44,22 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
         </div>
 
         {/* Charts Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
-          <Card>
-            <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>MRR-Projektion 2026 (€)</h4>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
+          <ChartFrame
+            title="MRR-Projektion 2026 (€)"
+            subtitle="Monatliche MRR-Wachstumserwartung für 2026"
+            sourceLabel="Finanzmodell 2026"
+          >
             <SimpleChart config={CHART_MRR26} />
-          </Card>
-          <Card>
-            <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Churn- & Trial-Entwicklung 2026 (%)</h4>
+          </ChartFrame>
+
+          <ChartFrame
+            title="Churn- & Trial-Entwicklung 2026 (%)"
+            subtitle="Entwicklung der Abwanderungs- und Testraten"
+            sourceLabel="Unit Economics"
+          >
             <SimpleChart config={CHART_CHURN26} />
-          </Card>
+          </ChartFrame>
         </div>
       </div>
     );
@@ -63,10 +70,13 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Finanzen" title={BUDGET.title} description="Geplante Ausgaben und Ressourcenverteilung." />
         
-        <Card>
-          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Budget- und Kostenallokation 2026 (€ 830.000 Gesamtbudget)</h4>
+        <ChartFrame
+          title="Budget- und Kostenallokation 2026"
+          subtitle="Geplante Mittelverwendung (€ 830.000 Gesamtbudget)"
+          sourceLabel="Budgetplanung 2026"
+        >
           <SimpleChart config={CHART_BUDGET} />
-        </Card>
+        </ChartFrame>
 
         <Card padding="0">
           <Table columns={[{ key: 'area', label: 'Bereich' }, { key: 'budget', label: 'Budget' }, { key: 'share', label: 'Anteil' }]} rows={BUDGET.allocations} />
@@ -81,15 +91,22 @@ export function FinanzenView({ activeSubView = 's-guv' }: { activeSubView?: stri
       <SectionHeader eyebrow="Finanzen" title="Gewinn- und Verlustrechnung (GuV)" description="Geprüfte Finanzergebnisse 2024 – 2026." />
       
       {/* GuV Charts Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
-        <Card>
-          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Erlösstruktur 2025 (€ 336.000 Gesamtumsatz)</h4>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
+        <ChartFrame
+          title="Erlösstruktur 2025 (€ 336.000 Gesamtumsatz)"
+          subtitle="Zusammensetzung nach MRR, Professional Services und Setup"
+          sourceLabel="GuV 2025"
+        >
           <SimpleChart config={CHART_ERLOESE} />
-        </Card>
-        <Card>
-          <h4 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Kostenstruktur GuV FY 2024 vs. FY 2025 (k€)</h4>
+        </ChartFrame>
+
+        <ChartFrame
+          title="Kostenstruktur GuV FY 2024 vs. FY 2025 (k€)"
+          subtitle="OPEX-Vergleich nach operativen Kostenarten"
+          sourceLabel="GuV Vergleich"
+        >
           <SimpleChart config={CHART_KOSTEN} />
-        </Card>
+        </ChartFrame>
       </div>
 
       <Card padding="0">

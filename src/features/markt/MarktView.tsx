@@ -2,7 +2,7 @@ import React from 'react';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Card } from '../../components/ui/Card';
 import { Table } from '../../components/ui/Table';
-import { SimpleChart } from '../../components/ui/Charts';
+import { SimpleChart, ChartFrame } from '../../components/ui/Charts';
 import { MARKT, WETTBEWERB, SWOT, CHART_WETTBEWERB } from '../../domain/marktData';
 
 export function MarktView({ activeSubView = 's-markt' }: { activeSubView?: string }) {
@@ -12,10 +12,13 @@ export function MarktView({ activeSubView = 's-markt' }: { activeSubView?: strin
         <SectionHeader eyebrow="Markt & Wettbewerb" title={WETTBEWERB.title} description="Vergleich führender B2B CRM & Lead-Systeme." />
         
         {/* Wettbewerb Chart */}
-        <Card>
-          <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Marktanteile Cloud-CRM Europa / DACH (%)</h3>
+        <ChartFrame
+          title="Marktanteile Cloud-CRM Europa / DACH (%)"
+          subtitle="Verteilung der Marktanteile im B2B-Mittelstand"
+          sourceLabel="Marktanalyse 2025"
+        >
           <SimpleChart config={CHART_WETTBEWERB} />
-        </Card>
+        </ChartFrame>
 
         <Card padding="0">
           <Table 

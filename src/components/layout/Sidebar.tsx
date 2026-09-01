@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { NAV_CATEGORIES } from '../../domain/navData';
 import { NavItem } from '../ui/NavItem';
 import { Icon } from '../ui/Icon';
 import { Badge } from '../ui/Badge';
+import { X } from 'lucide-react';
 
 export interface SidebarProps {
   activeView: string;
   onSelectView: (viewId: string) => void;
+  isMobile?: boolean;
+  isMobileDrawerOpen?: boolean;
+  onCloseMobileDrawer?: () => void;
 }
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -24,43 +28,132 @@ const CATEGORY_ICONS: Record<string, string> = {
   recht: 'fileText',
 };
 
-export function Sidebar({ activeView, onSelectView }: SidebarProps) {
+export function Sidebar({
+  activeView,
+  onSelectView,
+  isMobile = false,
+  isMobileDrawerOpen = false,
+  onCloseMobileDrawer,
+}: SidebarProps) {
   const [openCategories, setOpenCategories] = React.useState<Record<string, boolean>>({
     uebersicht: true,
     crm: true,
     vertrieb: true,
   });
 
+  const drawerRef = useRef<HTMLElement>(null);
   const leadCount = 0;
 
   const toggleCategory = (catId: string) => {
     setOpenCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
   };
 
-  return (
-    <aside
-      style={{
-        width: '260px',
-        background: 'var(--color-bg-deep)',
-        borderRight: '1px solid var(--color-border)',
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100vh',
-        overflow: 'hidden',
-      }}
-    >
-      <div style={{ padding: 'var(--space-4) var(--space-4)', borderBottom: '1px solid var(--color-border-soft)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-        <img
-          src="/assets/logo/leadpilot-logo-full.png"
-          alt="LeadPilot Logo"
-          style={{ height: '26px', objectFit: 'contain' }}
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-        />
-        <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '18px', color: 'var(--color-text)' }}>
-          LeadPilot <span style={{ fontSize: '11px', color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Enterprise</span>
+  const handleItemClick = (id: string) => {
+    onSelectView(id);
+    if (isMobile && onCloseMobileDrawer) {
+      onCloseMobileDrawer();
+    }
+  };
+
+  // Keyboard navigation for mobile drawer: Escape to close, Tab focus trap, and Focus return
+  useEffect(() => {
+    if (!isMobile) return;
+
+    if (isMobileDrawerOpen) {
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          onCloseMobileDrawer?.();
+          setTimeout(() => {
+            document.getElementById('mobile-menu-trigger')?.focus();
+          }, 0);
+          return;
+        }
+
+        if (e.key === 'Tab' && drawerRef.current) {
+          const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+            'button, [href], input, [tabindex]:not([tabindex="-1"])'
+          );
+          if (focusable.length === 0) return;
+
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+
+          if (e.shiftKey) {
+            if (document.activeElement === first || document.activeElement === drawerRef.current) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      };
+
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+  }, [isMobile, isMobileDrawerOpen, onCloseMobileDrawer]);
+
+
+  // If mobile and drawer is not open, do not render
+  if (isMobile && !isMobileDrawerOpen) {
+    return null;
+  }
+
+  const content = (
+    <>
+      <div
+        style={{
+          padding: 'var(--space-4) var(--space-4)',
+          borderBottom: '1px solid var(--color-border-soft)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 'var(--space-3)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+          <img
+            src="/assets/logo/leadpilot-logo-full.png"
+            alt="LeadPilot Logo"
+            style={{ height: '26px', objectFit: 'contain' }}
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '18px', color: 'var(--color-text)' }}>
+            LeadPilot <span style={{ fontSize: '11px', color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Enterprise</span>
+          </div>
         </div>
+
+        {isMobile && onCloseMobileDrawer && (
+          <button
+            type="button"
+            onClick={onCloseMobileDrawer}
+            aria-label="Menü schließen"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: 'var(--color-text-muted)',
+              padding: '6px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 'var(--radius-sm)',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--color-primary)')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--color-text-muted)')}
+          >
+            <X size={18} />
+          </button>
+        )}
       </div>
 
       <nav style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-3) var(--space-2)' }}>
@@ -88,8 +181,8 @@ export function Sidebar({ activeView, onSelectView }: SidebarProps) {
                   userSelect: 'none',
                   transition: 'background 150ms ease',
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'var(--color-surface)'}
-                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-surface)')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Icon name={iconName} size={15} color={hasActiveChild ? 'var(--color-primary)' : 'var(--color-text-muted)'} />
@@ -105,7 +198,7 @@ export function Sidebar({ activeView, onSelectView }: SidebarProps) {
                       key={item.id}
                       label={item.label}
                       active={activeView === item.id}
-                      onClick={() => onSelectView(item.id)}
+                      onClick={() => handleItemClick(item.id)}
                       badge={item.id === 's-leads' ? <Badge variant="cyan">{leadCount}</Badge> : null}
                     />
                   ))}
@@ -120,6 +213,72 @@ export function Sidebar({ activeView, onSelectView }: SidebarProps) {
         <div>LeadPilot GmbH © 2026</div>
         <div style={{ color: 'var(--color-primary)' }}>Simulation Engine v1.0</div>
       </div>
+    </>
+  );
+
+  if (isMobile) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 1040,
+          background: 'rgba(6, 22, 19, 0.78)',
+          backdropFilter: 'blur(4px)',
+          animation: 'backdrop-fade-in 150ms ease-out',
+        }}
+        onClick={onCloseMobileDrawer}
+      >
+        <aside
+          ref={drawerRef}
+          id="mobile-sidebar-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hauptnavigation"
+          tabIndex={-1}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            width: 'min(280px, 85vw)',
+            background: 'var(--color-bg-deep)',
+            borderRight: '1px solid var(--color-border)',
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100vh',
+            overflow: 'hidden',
+            zIndex: 1050,
+            boxShadow: 'var(--shadow-modal)',
+            animation: 'drawer-slide-in 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+            outline: 'none',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {content}
+        </aside>
+      </div>
+    );
+  }
+
+  return (
+    <aside
+      style={{
+        width: '260px',
+        background: 'var(--color-bg-deep)',
+        borderRight: '1px solid var(--color-border)',
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100vh',
+        overflow: 'hidden',
+        flexShrink: 0,
+      }}
+    >
+      {content}
     </aside>
   );
 }
+

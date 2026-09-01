@@ -3,7 +3,7 @@ import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Card } from '../../components/ui/Card';
 import { Table } from '../../components/ui/Table';
 import { Badge } from '../../components/ui/Badge';
-import { SimpleChart } from '../../components/ui/Charts';
+import { SimpleChart, ChartFrame } from '../../components/ui/Charts';
 import { BUYER_PERSONA_VOLKER } from '../../domain/personaData';
 import { ICP_SPECS } from '../../domain/icpData';
 import { EMPATHY, SEGMENTE, REGIONEN, TOP10, CS, CHART_SEGMENT } from '../../domain/kundenData';
@@ -65,10 +65,13 @@ export function KundenView({ activeSubView = 's-icp' }: { activeSubView?: string
         <SectionHeader eyebrow="Kunden" title={SEGMENTE.title} description="Branchen und Kundensegmente im Fokus." />
         
         {/* Segment Chart */}
-        <Card>
-          <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>ARR nach Kundensegment (€)</h3>
+        <ChartFrame
+          title="ARR nach Kundensegment"
+          subtitle="Umsatzverteilung nach Industrie- und Dienstleistungssektoren"
+          sourceLabel="Kundenanalyse 2025"
+        >
           <SimpleChart config={CHART_SEGMENT} />
-        </Card>
+        </ChartFrame>
 
         <Card padding="0">
           <Table columns={[{ key: 'branche', label: 'Branche' }, { key: 'anteil', label: 'Anteil' }, { key: 'charakter', label: 'Charakteristik' }]} rows={SEGMENTE.rows} />

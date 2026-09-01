@@ -27,6 +27,7 @@ export function Table<T extends Record<string, any>>({
             {columns.map((col) => (
               <th
                 key={col.key}
+                scope="col"
                 style={{
                   textAlign: 'left',
                   padding: '10px var(--space-4)',

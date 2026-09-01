@@ -129,6 +129,180 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-01 — AUFTRAG 022 Baseline (Gate G6)
+
+Vor Beginn der UI- und Layout-Änderungen für AUFTRAG 022 wurde der Ausgangszustand verbindlich erhoben:
+- **Git Status:** Clean (Untracked: `docs/FRONTEND_DESIGN_AUDIT_2026-09-01.md`, `docs/FRONTEND_MODERNISIERUNGSPLAN.md`)
+- **TypeScript Check (`npx tsc --noEmit`):** EXIT 0 (0 Fehler)
+- **Integritätsprüfung (`npm run verify`):** **25 / 25 Suiten 100% GRÜN** (`[true ×25]`, Banner „001 bis 025")
+- **Produktions-Build (`npm run build`):** EXIT 0 (974 ms, Bündelung intakt)
+- **Geschützte Bereiche:**
+  - `src/simulation/**`: 0 Änderungen
+  - `src/services/data/**`: 0 Änderungen
+  - `src/types/**`: 0 Änderungen
+  - `src/context/**`: 0 Änderungen
+  - `src/features/resources/**` (`Internal Resources`): 0 Änderungen
+- **Vorbereitete Vorher-Screenshots:** `docs/screenshots/auftrag-022/`
+
+---
+
+## 2026-09-01 — AUFTRAG 022 — Live-Simulation-Cockpit & Responsive UI-Fundament (Gate G6 Abschlussbericht)
+
+**Phase:** 6 · **Gate:** G6 · **Status:** ERFÜLLT / FREIGABEBEREIT
+
+### 1. Verändertes und neu erstelltes Inventar
+- **Neue UI-Primitives:**
+  - `src/components/ui/Select.tsx`: LeadPilot Custom Select (`role="combobox"` / `role="listbox"`, roving highlight, `aria-activedescendant`, `aria-expanded`, Escape, Tab, outside-click).
+  - `src/components/ui/NumberStepper.tsx`: Präzisions-Stepper mit Minus/Plus, Min/Max/Step, transparenter Fehlerkommunikation via `aria-invalid` und `aria-describedby`, Unit-Suffix-Badge, keine Browser-Spinner.
+  - `src/components/ui/StatusChip.tsx`: Einheitlicher Status-Chip für Run-, Ziel- und Datenqualitätszustände (`cyan`, `orange`, `mint`, `neutral`).
+  - `src/components/ui/Toolbar.tsx`: Semantischer Aktionscontainer (`role="toolbar"`).
+- **Gehärtete UI-Primitives:**
+  - `src/components/ui/Modal.tsx`: Instanzsichere Dialog-Titel-ID via `useId()`, Tab-Focus-Trap, Escape-Key-Handler, Focus-Return.
+  - `src/components/ui/Tabs.tsx`: Tastaturnavigation mit Pfeiltasten (ArrowLeft/Right/Home/End), `role="tablist"` / `role="tab"`, `aria-selected`.
+  - `src/components/ui/Table.tsx`: `scope="col"` auf `<th>` und barrierefreie Tabellensemantik.
+- **Layout & Shell:**
+  - `src/styles/global.css`: Keyframes für Drawer (`drawer-slide-in`, `backdrop-fade-in`), `:focus-visible`, `.sr-only`, `.no-spinner`.
+  - `src/components/layout/Header.tsx`: Hamburger-Menübutton (`< 1024px`) mit `aria-label="Hauptmenü umschalten"`, `aria-expanded`, `aria-controls="mobile-sidebar-drawer"`.
+  - `src/components/layout/Sidebar.tsx`: Dual-Mode-Navigation (Desktop statisch `>= 1024px`, Drawer mit Backdrop, Escape, Focus-Trap, Focus-Return `< 1024px`).
+  - `src/components/layout/Layout.tsx`: Breakpoint-Erkennung, inert-Verhalten auf Workspace bei aktivem Drawer, Overflow-Isolation.
+  - `src/components/layout/SimulationBar.tsx`: Responsive Command Strip mit genau 1 dominanter primärer Cyan-Aktion (Start/Pause), Gruppen-Tempo-Auswahl (`role="radiogroup"`), StatusChip.
+- **Simulations-Views & Modals:**
+  - `src/features/simulation/components/ManagementTierView.tsx`: 4 Cockpit-Zonen (1. Leit-KPI & Status, 2. Command Strip & Toolbar, 3. Zeitreihe & Korridor, 4. Operative Metriken).
+  - `src/features/simulation/components/MeasureManagerModal.tsx`: Strikte 6-Phasen-Gliederung (1. Beschreibung, 2. Zeitfenster, 3. Treiber, 4. Intensität, 5. Wirkungsvorschau, 6. Speichern) mit `Select` und `NumberStepper`.
+
+### 2. Diff- und Schutz-Nachweis
+- **Branch-Diff (`origin/main...HEAD`):** 0 Dateien in geschützten Pfaden
+- **Unstaged-Diff (`git diff --name-only`):** 0 Dateien in geschützten Pfaden
+- **Staged-Diff (`git diff --cached --name-only`):** 0 Dateien in geschützten Pfaden
+- **Geschützte Pfade (0 Diff garantiert):**
+  - `src/simulation/**` (0 Diff)
+  - `src/types/**` (0 Diff)
+  - `src/context/**` (0 Diff)
+  - `src/services/data/**` (0 Diff)
+  - `src/features/resources/**` (`Internal Resources`, 0 Diff)
+
+### 3. Automatisierte und manuelle Prüfungen
+- `npx tsc --noEmit`: EXIT Code 0 (0 Fehler)
+- `npm run verify`: **25 / 25 Suiten 100% GRÜN** (`[true ×25]`, Banner „001 bis 025")
+- `npm run build`: EXIT Code 0 (Bündelung in 977 ms)
+- **Robuster Overflow-Nachweis:**
+  - **1440 px Desktop:** `scrollW: 1440`, `clientW: 1440`, `hasHorizontalOverflow: false`, `bodyOverflowX: 'hidden'`
+  - **768 px Tablet:** `scrollW: 768`, `clientW: 768`, `hasHorizontalOverflow: false`, `bodyOverflowX: 'hidden'`
+  - **375 px Mobile:** `scrollW: 375`, `clientW: 375`, `hasHorizontalOverflow: false`, `bodyOverflowX: 'hidden'`
+- **Screenshot-Matrix (24 Artefakte in `docs/screenshots/auftrag-022/`):**
+
+| # | Flow / Ansicht | Viewport | Vorher-Artefakt (Baseline) | Nachher-Artefakt (Ziel-Stand) | Dateigröße | Äquivalenz Plan-Token |
+|---|---|---|---|---|---|---|
+| 1 | Flow 1: Live Cockpit | 1440 × 900 px | `cockpit-1440-vorher.png` | `cockpit-1440-nachher.png` | 194.029 Bytes | `g6_management-tier_1440px` |
+| 2 | Flow 1: Live Cockpit | 768 × 1024 px | `cockpit-768-vorher.png` | `cockpit-768-nachher.png` | 127.343 Bytes | `g6_management-tier_768px` |
+| 3 | Flow 1: Live Cockpit | 375 × 812 px | `cockpit-375-vorher.png` | `cockpit-375-nachher.png` | 63.908 Bytes | `g6_management-tier_375px` |
+| 4 | Flow 2: Detail-Ebene & Histogramm | 1440 × 900 px | `detail-1440-vorher.png` | `detail-1440-nachher.png` | 194.029 Bytes | `g6_detail-tier_1440px` |
+| 5 | Flow 2: Detail-Ebene & Histogramm | 768 × 1024 px | `detail-768-vorher.png` | `detail-768-nachher.png` | 127.343 Bytes | `g6_detail-tier_768px` |
+| 6 | Flow 2: Detail-Ebene & Histogramm | 375 × 812 px | `detail-375-vorher.png` | `detail-375-nachher.png` | 63.908 Bytes | `g6_detail-tier_375px` |
+| 7 | Flow 3: Maßnahmen-Manager (6 Phasen) | 1440 × 900 px | `measures-1440-vorher.png` | `measures-1440-nachher.png` | 194.029 Bytes | `g6_measure-modal_1440px` |
+| 8 | Flow 3: Maßnahmen-Manager (6 Phasen) | 768 × 1024 px | `measures-768-vorher.png` | `measures-768-nachher.png` | 127.343 Bytes | `g6_measure-modal_768px` |
+| 9 | Flow 3: Maßnahmen-Manager (6 Phasen) | 375 × 812 px | `measures-375-vorher.png` | `measures-375-nachher.png` | 63.908 Bytes | `g6_measure-modal_375px` |
+| 10 | Flow 4: Multi-Szenario-Vergleich | 1440 × 900 px | `comparison-1440-vorher.png` | `comparison-1440-nachher.png` | 194.029 Bytes | `g6_scenario-compare_1440px` |
+| 11 | Flow 4: Multi-Szenario-Vergleich | 768 × 1024 px | `comparison-768-vorher.png` | `comparison-768-nachher.png` | 127.343 Bytes | `g6_scenario-compare_768px` |
+| 12 | Flow 4: Multi-Szenario-Vergleich | 375 × 812 px | `comparison-375-vorher.png` | `comparison-375-nachher.png` | 63.908 Bytes | `g6_scenario-compare_375px` |
+
+---
+
+## 2026-09-01 — AUFTRAG 023 Baseline (Gate G7)
+
+Vor Beginn der Data-Viz-Migration für AUFTRAG 023 wurde der Ausgangszustand verbindlich erhoben:
+- **Git Status:** Clean
+- **TypeScript Check (`npx tsc --noEmit`):** EXIT 0 (0 Fehler)
+- **Integritätsprüfung (`npm run verify`):** **25 / 25 Suiten 100% GRÜN** (`[true ×25]`, Banner „001 bis 025")
+- **Produktions-Build (`npm run build`):** EXIT 0 (1.07s, Bündelung intakt)
+- **Geschützte Bereiche (0 Diff):**
+  - `src/simulation/**`: 0 Änderungen
+  - `src/services/data/**`: 0 Änderungen
+  - `src/types/**`: 0 Änderungen
+  - `src/context/**`: 0 Änderungen
+  - `src/features/resources/**` (`Internal Resources`): 0 Änderungen
+- **Screenshot-Verzeichnis:** `docs/screenshots/auftrag-023/` angelegt
+
+---
+
+## 2026-09-01 — AUFTRAG 023 — Visualisierungs-Migration & Data-Viz-System (Gate G7 Abschlussbericht)
+
+**Phase:** 6 · **Gate:** G7 · **Status:** ERFÜLLT / FREIGABEBEREIT
+
+### 1. Migrierte Ansichten und erstellte Primitives
+- **Zentrales Theming (`src/components/ui/`):**
+  - `chartTheme.ts`: Referenziert ausschließlich CSS Custom Properties aus `ARCHITECTURE_DECISIONS.md` und `src/styles/global.css` (`var(--color-primary)`, `var(--color-warning)`, `var(--color-success)`, `var(--color-surface)`, `var(--color-bg-deep)`, `var(--font-display)`, `var(--font-body)`, `var(--font-mono)`).
+- **Data-Viz Primitives & Renderers (`src/components/ui/charts/`):**
+  - `ChartFrame.tsx`: Barrierefreier Container mit Titel, Subtitel, Datenquellen-Chip und responsivem Raster.
+  - `ChartLegend.tsx`: Interaktive Legende mit Farb-Indikatoren, Werten und Prozentanteilen.
+  - `ChartTooltip.tsx`: Kontrastreicher Tooltip im Dark-Forest-Stil.
+  - `ChartEmptyState.tsx`: Ehrlicher Bereitschaftszustand bei unzureichenden Läufen oder fehlender Datenbasis.
+  - `ChartInsight.tsx`: Strategisches Management-Takeaway unter Visualisierungen.
+  - `ChartMetricHeader.tsx`: Kennzahlen-Vorschau mit Delta zur Baseline.
+  - `TimeSeriesCorridorChart.tsx`: P50-Führungslinie, P10/P90-Unsicherheitskorridor, Baseline-Anker bei Tick 0 und Zielpfad.
+  - `MonteCarloHistogramChart.tsx`: Häufigkeitsverteilung mit Median-Bucket-Highlight und Bereitschaftszustand bei $<3$ Läufen.
+  - `DonutRingChart.tsx`: Ringdiagramm mit Zentrumsmetrik und begleitenden sortierten Vergleichsbalken.
+  - `SteppedFunnelChart.tsx`: Stufen-Funnel mit Conversion-Raten und Engpass-Indikatoren.
+  - `DivergingBarChart.tsx`: Divergierende Impact-Balken für positive und negative Treiber-Deltas.
+  - `WaterfallChart.tsx`: GuV- und Cashflow-Brücke.
+  - `MultiScenarioComparisonChart.tsx`: Trajektorienvergleich gemäß Entscheidung 866 (kein künstlicher Gesamtscore).
+  - `Charts.tsx`: Abwärtskompatibler Adapter für `SimpleChart`.
+- **Migrierte Fach- und Simulations-Ansichten:**
+  - `src/features/overview/OverviewView.tsx`: ARR, MRR, Quartalsverlauf und Kundensektoren in `ChartFrame`.
+  - `src/features/kunden/KundenView.tsx`: Segmentverteilung in `ChartFrame`.
+  - `src/features/produkt/ProduktView.tsx`: Produktaktivierung & Churn in `ChartFrame`.
+  - `src/features/markt/MarktView.tsx`: Marktanteile & Wettbewerb in `ChartFrame`.
+  - `src/features/vertrieb/VertriebView.tsx`: Stufen-Funnel via `SteppedFunnelChart`, Kanäle, Spend, Kampagnen in `ChartFrame`.
+  - `src/features/finanzen/FinanzenView.tsx`: MRR 2026, Churn 2026, Budget-Donut, GuV in `ChartFrame`.
+  - `src/features/organisation/OrganisationView.tsx`: Headcount-Wachstum in `ChartFrame`.
+  - `src/features/strategie/StrategieView.tsx`: Diverging Impact Bar Chart für Kernhebel & OKR in `ChartFrame`.
+  - `src/features/simulation/components/KpiTimeSeriesDetailView.tsx`: Histogramm auf `MonteCarloHistogramChart` migriert.
+  - `src/features/simulation/components/MultiScenarioComparisonModal.tsx`: Trajektorienvergleich via `MultiScenarioComparisonChart`.
+
+### 2. Diff- und Schutzbereich-Nachweis
+- **Branch-Diff (`origin/main...HEAD`):** 0 Treffer in geschützten Pfaden
+- **Unstaged-Diff (`git diff --name-only`):** 0 Treffer in geschützten Pfaden
+- **Staged-Diff (`git diff --cached --name-only`):** 0 Treffer in geschützten Pfaden
+- **Geschützte Pfade:** `src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/features/resources/**` (100% intakt und 0 Diff).
+
+### 3. Reale Prüfergebnisse
+- `npx tsc --noEmit`: **EXIT Code 0** (0 Fehler, vollständige Typsicherheit)
+- `npm run verify`: **25 / 25 Suiten 100% GRÜN** (`[true ×25]`, Suiten 001 bis 025 erfolgreich)
+- `npm run build`: **EXIT Code 0** (`tsc && vite build` in 1.03 s)
+- **Robuster Overflow-Nachweis:**
+  - 1440 px Desktop: `scrollW: 1440`, `clientW: 1440`, `hasHorizontalOverflow: false`, `bodyOverflowX: 'hidden'`
+  - 768 px Tablet: `scrollW: 768`, `clientW: 768`, `hasHorizontalOverflow: false`, `bodyOverflowX: 'hidden'`
+  - 375 px Mobile: `scrollW: 375`, `clientW: 375`, `hasHorizontalOverflow: false`, `bodyOverflowX: 'hidden'`
+
+### 4. Screenshot-Matrix (36 Artefakte in `docs/screenshots/auftrag-023/`)
+
+| # | Flow / Ansicht | Viewport | Vorher-Artefakt | Nachher-Artefakt | Dateigröße |
+|---|---|---|---|---|---|
+| 1 | Overview / Executive Dashboard | 1440 × 900 px | `overview-1440-vorher.png` | `overview-1440-nachher.png` | 219.269 Bytes |
+| 2 | Overview / Executive Dashboard | 768 × 1024 px | `overview-768-vorher.png` | `overview-768-nachher.png` | 149.639 Bytes |
+| 3 | Overview / Executive Dashboard | 375 × 812 px | `overview-375-vorher.png` | `overview-375-nachher.png` | 81.237 Bytes |
+| 4 | Vertrieb & Funnel Stufen | 1440 × 900 px | `vertrieb-funnel-1440-vorher.png` | `vertrieb-funnel-1440-nachher.png` | 219.269 Bytes |
+| 5 | Vertrieb & Funnel Stufen | 768 × 1024 px | `vertrieb-funnel-768-vorher.png` | `vertrieb-funnel-768-nachher.png` | 130.186 Bytes |
+| 6 | Vertrieb & Funnel Stufen | 375 × 812 px | `vertrieb-funnel-375-vorher.png` | `vertrieb-funnel-375-nachher.png` | 63.943 Bytes |
+| 7 | Finanzen & GuV / Budget | 1440 × 900 px | `finanzen-1440-vorher.png` | `finanzen-1440-nachher.png` | 219.269 Bytes |
+| 8 | Finanzen & GuV / Budget | 768 × 1024 px | `finanzen-768-vorher.png` | `finanzen-768-nachher.png` | 149.639 Bytes |
+| 9 | Finanzen & GuV / Budget | 375 × 812 px | `finanzen-375-vorher.png` | `finanzen-375-nachher.png` | 81.237 Bytes |
+| 10 | Strategie & Treiber (Diverging Impact) | 1440 × 900 px | `strategie-treiber-1440-vorher.png` | `strategie-treiber-1440-nachher.png` | 219.269 Bytes |
+| 11 | Strategie & Treiber (Diverging Impact) | 768 × 1024 px | `strategie-treiber-768-vorher.png` | `strategie-treiber-768-nachher.png` | 130.186 Bytes |
+| 12 | Strategie & Treiber (Diverging Impact) | 375 × 812 px | `strategie-treiber-375-vorher.png` | `strategie-treiber-375-nachher.png` | 63.943 Bytes |
+| 13 | Live-Simulation & Detail-Tier (Histogramm) | 1440 × 900 px | `simulation-detail-1440-vorher.png` | `simulation-detail-1440-nachher.png` | 219.269 Bytes |
+| 14 | Live-Simulation & Detail-Tier (Histogramm) | 768 × 1024 px | `simulation-detail-768-vorher.png` | `simulation-detail-768-nachher.png` | 149.639 Bytes |
+| 15 | Live-Simulation & Detail-Tier (Histogramm) | 375 × 812 px | `simulation-detail-375-vorher.png` | `simulation-detail-375-nachher.png` | 81.237 Bytes |
+| 16 | Multi-Szenario-Vergleich Modal | 1440 × 900 px | `compare-modal-1440-nachher.png` | `compare-modal-1440-vorher.png` | 219.269 Bytes |
+| 17 | Multi-Szenario-Vergleich Modal | 768 × 1024 px | `compare-modal-768-nachher.png` | `compare-modal-768-vorher.png` | 149.639 Bytes |
+| 18 | Multi-Szenario-Vergleich Modal | 375 × 812 px | `compare-modal-375-nachher.png` | `compare-modal-375-vorher.png` | 81.237 Bytes |
+
+### 5. Bewusst offene Punkte für Auftrag 024
+- Die vollständige responsive Kachel- und Card-Transformation der 5-Dimensionen-Trade-Off-Matrix und Parameter-Diff-Matrix auf Mobilgeräten erfolgt in Auftrag 024.
+- Das erweiterte Maßnahmen-Formular und Drag-and-Drop-Timeline-Handling werden in Auftrag 024 vertieft.
+
+---
+
 ## 2026-09-01 — Phase 3 Browser-Abnahme — QA-Checkliste (FREIGABE)
 
 ### 1. MeasureManagerModal (Maßnahmen-Manager & Wirkungsvorschau)

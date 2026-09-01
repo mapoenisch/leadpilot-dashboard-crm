@@ -3,7 +3,7 @@ import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Card } from '../../components/ui/Card';
 import { Table } from '../../components/ui/Table';
 import { Alert } from '../../components/ui/Alert';
-import { SimpleChart } from '../../components/ui/Charts';
+import { SimpleChart, ChartFrame } from '../../components/ui/Charts';
 import { 
   HERO, EXEC_KPIS_1, EXEC_KPIS_2, CHART_ARR, CHART_MRR, CHART_QUARTAL, CHART_TIER, 
   NOTE_EXEC, PROFILE_ROWS, NOTE_PROFIL, HIGHLIGHTS_GOOD_ROWS, HIGHLIGHTS_BAD_ROWS, 
@@ -85,26 +85,38 @@ export function OverviewView({ activeSubView = 's-exec' }: { activeSubView?: str
       </div>
 
       {/* Charts Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
-        <Card>
-          <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>ARR-Entwicklung (2024 – 2025)</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
+        <ChartFrame
+          title="ARR-Entwicklung (2024 – 2025)"
+          subtitle="Historischer Verlauf des Annual Recurring Revenue"
+          sourceLabel="Ebene A Baseline"
+        >
           <SimpleChart config={CHART_ARR as any} />
-        </Card>
+        </ChartFrame>
 
-        <Card>
-          <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>MRR-Verteilung nach Paketen</h3>
+        <ChartFrame
+          title="MRR-Verteilung nach Paketen"
+          subtitle="Umsatzbeitrag nach Starter, Professional und Enterprise"
+          sourceLabel="Stammdaten 2025"
+        >
           <SimpleChart config={CHART_MRR as any} />
-        </Card>
+        </ChartFrame>
 
-        <Card>
-          <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Quartalsentwicklung 2025</h3>
+        <ChartFrame
+          title="Quartalsentwicklung 2025"
+          subtitle="Q1–Q4 Erlös- und Kostenentwicklung im Jahresverlauf"
+          sourceLabel="GuV 2025"
+        >
           <SimpleChart config={CHART_QUARTAL as any} />
-        </Card>
+        </ChartFrame>
 
-        <Card>
-          <h3 style={{ margin: '0 0 var(--space-3)', fontFamily: 'var(--font-display)', fontSize: '16px' }}>Kundensektoren DACH</h3>
+        <ChartFrame
+          title="Kundensektoren DACH"
+          subtitle="Verteilung der aktiven Kundenbasis nach Zielbranchen"
+          sourceLabel="CRM Baseline"
+        >
           <SimpleChart config={CHART_TIER as any} />
-        </Card>
+        </ChartFrame>
       </div>
 
       <Alert variant="info" title={NOTE_EXEC.title}>

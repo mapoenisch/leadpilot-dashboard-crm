@@ -3,6 +3,7 @@ import { useSimulation } from '../../../context/SimulationContext';
 import { Card } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { ChartFrame, MonteCarloHistogramChart } from '../../../components/ui/Charts';
 import { KPIRegistry } from '../../../simulation/kpiRegistry';
 import { GoalTargetEvaluator } from '../../../simulation/goalTargetEvaluator';
 import { BaselineComparisonMode, GoalTarget } from '../../../types/kpi';
@@ -768,86 +769,28 @@ export const KpiTimeSeriesDetailView: React.FC = () => {
       </Card>
 
       {/* 5. Monte-Carlo Run Distribution Histogram */}
-      <Card padding="var(--space-5)">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
-          <div>
-            <h4 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text)' }}>
-              Monte-Carlo Häufigkeitsverteilung (Histogramm)
-            </h4>
-            <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-              Statistische Verteilung der Endergebnisse aus {histogramData?.totalRuns ?? 0} validen Simulationsläufen.
-            </span>
-          </div>
+      <ChartFrame
+        title="Monte-Carlo Häufigkeitsverteilung (Histogramm)"
+        subtitle={`Statistische Verteilung der Endergebnisse aus ${histogramData?.totalRuns ?? 0} validen Simulationsläufen.`}
+        sourceLabel="Monte-Carlo Engine"
+        headerAction={
           <div style={{ display: 'flex', gap: '8px' }}>
             <Badge variant="cyan">Median: {stats.median.toLocaleString('de-DE')} {activeKpiConfig.unit}</Badge>
             <Badge variant="neutral">Mean: {stats.mean.toLocaleString('de-DE')} {activeKpiConfig.unit}</Badge>
           </div>
-        </div>
-
-        {histogramData && histogramData.buckets.length > 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-end', height: '180px', gap: '8px', paddingBottom: '20px', borderBottom: '1px solid var(--color-border)' }}>
-              {histogramData.buckets.map((b, i) => {
-                const heightPct = Math.max(6, (b.count / histogramData.maxCount) * 100);
-                const isMedianBucket = stats.median >= b.min && stats.median <= b.max;
-                return (
-                  <div
-                    key={i}
-                    style={{
-                      flex: 1,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      height: '100%',
-                      justifyContent: 'flex-end',
-                      gap: '4px',
-                    }}
-                  >
-                    <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontWeight: 600 }}>
-                      {b.count > 0 ? b.count : ''}
-                    </span>
-                    <div
-                      title={`${b.label}: ${b.count} Läufe`}
-                      style={{
-                        width: '100%',
-                        height: `${heightPct}%`,
-                        background: isMedianBucket
-                          ? 'var(--color-accent)'
-                          : 'linear-gradient(180deg, var(--color-primary) 0%, rgba(0, 229, 255, 0.4) 100%)',
-                        borderRadius: '4px 4px 0 0',
-                        transition: 'height 250ms ease',
-                      }}
-                    />
-                    <span
-                      style={{
-                        fontSize: '9.5px',
-                        color: isMedianBucket ? 'var(--color-accent)' : 'var(--color-text-muted)',
-                        fontWeight: isMedianBucket ? 700 : 400,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        maxWidth: '70px',
-                        textAlign: 'center',
-                      }}
-                    >
-                      {Math.round(b.min).toLocaleString('de-DE')}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '4px' }}>
-              <span>Worst Case: {histogramData.minVal.toLocaleString('de-DE')} {activeKpiConfig.unit}</span>
-              <span style={{ color: 'var(--color-accent)', fontWeight: 600 }}>P50 Median: {stats.median.toLocaleString('de-DE')} {activeKpiConfig.unit}</span>
-              <span>Best Case: {histogramData.maxVal.toLocaleString('de-DE')} {activeKpiConfig.unit}</span>
-            </div>
-          </div>
-        ) : (
-          <div style={{ padding: '20px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-            Noch keine Simulationsläufe für das Histogramm vorhanden.
-          </div>
-        )}
-      </Card>
+        }
+      >
+        <MonteCarloHistogramChart
+          buckets={histogramData?.buckets || []}
+          totalRuns={histogramData?.totalRuns ?? 0}
+          median={stats.median}
+          mean={stats.mean}
+          p10={stats.p10}
+          p90={stats.p90}
+          unit={activeKpiConfig.unit}
+          minRequiredRuns={3}
+        />
+      </ChartFrame>
 
       {/* 6. Top 3 Growth Drivers & Event Drilldown */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
