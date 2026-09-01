@@ -5,6 +5,32 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-01 — Phase 3 Browser-Abnahme — QA-Checkliste (Vorlage)
+
+### 1. MeasureManagerModal (Maßnahmen-Manager & Wirkungsvorschau)
+- [ ] **Maßnahme anlegen:** Formular öffnet sich, Parameterhebel (z. B. Sales-Kapazität, Marketingbudget) wählbar, Start-Tick und optionale Dauer/Ramp-up einstellbar.
+- [ ] **Timeline-Badges:** Aktive Maßnahmen werden mit Startzeitpunkt, Dauer und Status in der Timeline visualisiert.
+- [ ] **Konfliktwarnung:** Bei gleichzeitigem Setzen zweier Maßnahmen mit Modus `SET` auf denselben Parameterhebel erscheint eine explizite Konfliktwarnung (`MULTIPLE_SET`).
+- [ ] **Wirkungsvorschau simulieren:** Klick auf „Wirkungsvorschau simulieren" führt einen side-effect-freien Vergleichslauf durch (`persist: false`).
+- [ ] **KPI-Delta-Tabelle:** Die Vorschau zeigt eine Delta-Tabelle (ARR, MRR, Cash, EBITDA etc.) mit Richtungspfeilen; im Repository werden **0 Runs** und **0 Versionen** persistiert.
+
+### 2. KpiTimeSeriesDetailView (KPI-Detailanalyse & Monte-Carlo-Verteilung)
+- [ ] **KPI-Auswahl:** Dropdown/Switcher schaltet sauber zwischen allen 7 Kernmetriken (ARR, MRR, Kunden, Deals, EBITDA, Net Revenue, Net Cashflow) um.
+- [ ] **P10/P90-Unsicherheitsband & Median:** Interaktiver Chart zeigt P50-Medianlinie (`#00e5ff`) und schattiertes P10/P90-Unsicherheitspolygon; Tick 0 dockt an die Ebene-A-Baseline an.
+- [ ] **Zielpfad / Ziellinie:** Zielpfad (`GoalTarget`) wird gestrichelt eingeblendet; Status-Badge klassifiziert korrekt (`ACHIEVED`, `AT_RISK`, `MISSED`, `NO_TARGET`).
+- [ ] **Monte-Carlo-Histogramm:** Verteilungsdiagramm der Endergebnisse mit statistischen Markern für P10, Median, P90 und Mean.
+- [ ] **Einzel-Run-Overlays & Vergleichsmodi:** Bis zu 5 Einzel-Runs können überlagert werden (striktes Max-5-Limit); Umschaltung zwischen **Absolutwerten**, **Delta zur Baseline (Δ)** und **Prozentualer Abweichung (%)**.
+
+### 3. MultiScenarioComparisonModal (Multi-Szenariovergleich & Trade-Offs)
+- [ ] **3–4 Szenarien auswählen:** Parallele Auswahl von 2 bis 4 Szenarioversionen; Schranke verhindert $<2$ oder $>4$ Versionen.
+- [ ] **Referenzversion umstellen:** Dynamische Umschaltung der Referenzbasis berechnet Parameter-Diffs und KPI-Abweichungen relativ zum gewählten Anker neu.
+- [ ] **5-Dimensionen-Trade-Off-Profile:** Klare Strukturierung nach **Growth**, **Profitability**, **Liquidity**, **Acquisition** und **Retention** mit jeweiligem Spitzenreiter.
+- [ ] **Kein künstlicher Gesamt-Score:** Explizite Transparenz, dass kein automatisches/synthetisches Ranking errechnet wird (Entscheidung 866).
+- [ ] **INDETERMINATE-Markierung:** Komplexe Wechselwirkungen werden transparent als „Ursache: Nicht eindeutig bestimmbar" (`INDETERMINATE`) ausgewiesen.
+- [ ] **Konfiguration übernehmen:** Klick auf „Konfiguration übernehmen" erzeugt eine neue, unveränderliche `ScenarioVersion` im Zielszenario.
+
+---
+
 ## 2026-09-01 — v1.1.0 released + Doku-Hygiene (Block A1–A3)
 
 Reiner Doku-/Ablage-Vorgang, kein Code-Eingriff.
