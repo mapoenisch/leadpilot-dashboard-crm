@@ -16,8 +16,8 @@ Referenz für alle Befund-Nummern: `ARCHITECTURE_DECISIONS.md` → Teil C.4.
 | **1** | `AUFTRAG_015_REPRODUCIBILITY` | `systemContext` (Clock/IDs) injiziert, `simulationStartDate` explizit, `correlationId`, deterministische errorIds, Golden-Run-Test, Queue-Historie-Test (C4-2/3/4/5/6) | ~2–3 Tage | ✅ Gate G1 (unabh. verifiziert 01.09.) |
 | **2** | `AUFTRAG_016_DATA_SOURCES` | Datenquellen-Abstraktion (`DataSource`/`DataSourceRegistry`/`BaselineSnapshotService`) + n8n-Offline-Fabrik + Schreib-Stubs entfernt (C4-1) | ~3–5 Tage | ✅ Gate G2 (unabh. verifiziert 01.09.) |
 | **3a** | `AUFTRAG_017_MASSNAHMEN` | Maßnahmen als Objekte + `EffectiveParameterResolver` + Wirkungsvorschau + Katalog-Parameter in die Engine verdrahten (419–468, 1474–1573) | groß | ✅ Gate G3 erfüllt |
-| **3b** | `AUFTRAG_018_KPI_ZEITREIHEN_UI` | KPI-Detailseite: Zeitreihe + P10/P90-Band + Zielpfad + Monte-Carlo-Histogramm + Treiber-Drill-down (1274–1323) | mittel–groß | geplant — **als Nächstes** |
-| **3c** | `AUFTRAG_019_SZENARIOVERGLEICH_TIEFE` | über A/B hinaus: 3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung (849–873, 1637–1648) | mittel | geplant — nach 018 |
+| **3b** | `AUFTRAG_018_KPI_ZEITREIHEN_UI` | KPI-Detailseite: Zeitreihe + P10/P90-Band + Zielpfad + Monte-Carlo-Histogramm + Treiber-Drill-down (1274–1323) | mittel–groß | ✅ Gate G3b erfüllt |
+| **3c** | `AUFTRAG_019_SZENARIOVERGLEICH_TIEFE` | über A/B hinaus: 3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung (849–873, 1637–1648) | mittel | ✅ Gate G3c erfüllt |
 
 **Reihenfolge ist bindend:** 0 → 1 → 2 → 3a → 3b → 3c. Begründung 3a zuerst:
 ohne Maßnahmen bleibt der Decision-Support-Kreislauf offen (`Beobachten → verstehen
@@ -158,7 +158,7 @@ Vergleich übernehmen". Kein künstlicher Gesamt-Score. Neue Suite
 | **G0** | Phase 0 committet; Teil B enthält B20–B22; Parameter-Surface eingefroren. | ✅ |
 | **G3** (AUFTRAG 017) | `tsc`/`verify` (inkl. Suite 022)/`build` grün · Golden-Run **ohne** Maßnahmen byte-gleich · Reproduzierbarkeit **mit** Maßnahmen · `previewMeasures` persistiert nichts · Resolver-Tests (Ramp-up, Ende, Clamp, Mehrfach) · Konfliktwarnung · **jeder verdrahtete Katalog-Parameter verändert nachweislich eine Kern-KPI** · Teil C: 419–468 → IMPLEMENTIERT. | ✅ (01.09. freigegeben) |
 | **G3b** (AUFTRAG 018) | `tsc`/`verify` (inkl. Suite 023)/`build` grün · KPI-Zeitreihen-Detailseite (`KpiTimeSeriesDetailView.tsx`) · P10/P90-Unsicherheitskorridor · Zielpfad & deterministische Zielbewertung · Histogramm-Verteilung · Max. 5 Einzel-Runs Overlay · 1274–1323 → IMPLEMENTIERT. | ✅ (01.09. umgesetzt) |
-| **G3c** (AUFTRAG 019) | Szenariovergleich-Tiefe (3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung) · Suite 024 · 849–873, 1637–1648 → IMPLEMENTIERT. | als Nächstes |
+| **G3c** (AUFTRAG 019) | Szenariovergleich-Tiefe (2–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung, `adoptConfiguration`) · Suite 024 · 849–873, 1637–1648 → IMPLEMENTIERT. | ✅ (01.09. umgesetzt, Commit ausstehend — s. §6) |
 
 ---
 
@@ -176,18 +176,59 @@ Vergleich übernehmen". Kein künstlicher Gesamt-Score. Neue Suite
 
 ## 6. Status & nächste Schritte (Stand 01.09.2026)
 
-**Erledigt:** Phase 0, AUFTRAG 015 (G1), AUFTRAG 016 (G2) — alle nach `main`
-gemergt (FF, HEAD `e516d0c`), unabhängig verifiziert (`docs/BUILD_LOG.md`).
+### Phase 3 inhaltlich abgeschlossen
 
-**Offen — klein:**
-1. `main` nach `origin/main` pushen.
-2. `scripts/verifyIntegrity.ts`: Suite-Label `018-A` (Suite #17) → `017`.
-3. Feature-Branches `feat/auftrag-015-…` / `feat/auftrag-016-…` löschen (`git branch -d`).
+Alle drei Aufträge sind gebaut, verdrahtet und lokal grün:
 
-**Offen — nächster Auftrag:**
-4. `git switch -c feat/auftrag-017-massnahmen` → `ANTIGRAVITY_AUFTRAG_017_MASSNAHMEN.md` abarbeiten, Gate **G3**.
-   Erster Schritt im Auftrag ist ein Audit (welche Katalog-Parameter wirken heute überhaupt) — davon hängt ab, ob 017 in einem Durchgang läuft oder in 017a/017b splittet (Entscheidungspunkt D8 in der Auftragsdatei).
+| Auftrag | Commit | verify | Stand |
+|---|---|---|---|
+| 015 Reproducibility | `99181ba` | — | committet + gepusht wäre offen (s. u.) |
+| 016 Data Sources | `74d068f` … `e516d0c` | — | committet |
+| 017 Maßnahmen | `7a14f8b` | Suite 022 grün | committet |
+| 018 KPI-Zeitreihen-UI | `6d01a60` | Suite 023 grün | committet |
+| 019 Szenariovergleich-Tiefe | **— fehlt —** | Suite 024 grün (lokal) | **nicht committet** |
 
-**Konventionen:**
+Gesamtlauf lokal: `tsc` EXIT 0 · `npm run build` EXIT 0 · `npm run verify` **24/24**
+(„001 bis 024"). Details je Gate in `docs/BUILD_LOG.md`.
+
+### Blocker vor einem v1.1.0-Release
+
+1. **AUFTRAG 019 committen.** Zwei Dateien sind noch nicht mal `git add`-et —
+   ein frischer Clone bricht, weil `verifyIntegrity.ts` sie importiert:
+   - `src/features/simulation/components/MultiScenarioComparisonModal.tsx`
+   - `src/simulation/__tests__/multiScenarioComparisonIntegrity.test.ts`
+
+   Dazu die uncommitteten Änderungen an `scenarioService.ts` (+382),
+   `scenario.ts` (+81), `SimulationContext.tsx`, `LiveDashboardView.tsx`,
+   `ManagementTierView.tsx`, `scripts/verifyIntegrity.ts`.
+   → **Ein** Commit `feat(auftrag-019): multi-scenario comparison & trade-offs`.
+2. **Doku-Commit** separat: `ARCHITECTURE_DECISIONS.md`, `BUILD_PLAN.md`,
+   `docs/BUILD_LOG.md`, `ANTIGRAVITY_AUFTRAG_017/018/019_*.md`,
+   `docs/ABLAUFPROTOKOLL_2026-09-01_AUFTRAEGE_015_BIS_019.md`.
+3. **Fresh-Clone-Test:** Repo nach `/tmp` clonen, `npm ci && npm run verify` →
+   muss 24/24 **ohne** die lokalen Arbeitskopien schaffen.
+4. **`git push origin main`** — `origin/main` ist 12 Commits im Rückstand
+   (`git describe` = `v1.0.0-11-g6d01a60`, plus 019). Die ganze Post-V1.0-Arbeit
+   liegt bisher nur lokal.
+5. **`V1.1_RELEASE.md`** (analog `V1.0_RELEASE.md`): Scope = Phase 3, 24 Suiten,
+   Abnahme-Checkliste, Baseline-Schutz.
+6. **`git tag v1.1.0 && git push origin v1.1.0`** — Minor-Release (drei neue
+   Nutzer-Features: Maßnahmen-Simulation, KPI-Zeitreihen-Detailseite,
+   Multi-Szenario-Vergleich).
+
+### Optional vor dem Tag (nicht blockierend)
+
+- `ARCHITECTURE_DECISIONS.md` D5 MASTERSTATUS: „nicht committet" ist überholt
+  (Basis = `d9c7ee5`).
+- `V1.0_RELEASE.md` → nach `docs/releases/V1.0.md` verschieben, damit die
+  „14/14 Suiten"-Zahl nicht neben den aktuellen 24 verwirrt.
+- `vite.config.ts`: `build.rollupOptions.output.manualChunks` gegen die 736-kB-Warnung.
+- `src/simulation/__tests__/dataSourceIntegrity.test.ts:56`: redundantes `throw` vor dem Stub-Aufruf.
+- Feature-Branches `feat/auftrag-015-…` / `feat/auftrag-016-…` löschen (`git branch -d`).
+
+### Konventionen
+
 - QA-/Bau-Protokolle → `docs/BUILD_LOG.md` (neueste oben), nicht als lose Dateien im Root.
-- Integrity-Suiten fortlaufend nummeriert (Suite ≠ Auftrag): nächste freie ist `022`.
+- Integrity-Suiten fortlaufend nummeriert (Suite ≠ Auftrag): nächste freie ist `025`.
+- Suite-Label `017` (`scripts/verifyIntegrity.ts` Z. 157) ist korrigiert — die
+  frühere `018-A`-Notiz ist erledigt.

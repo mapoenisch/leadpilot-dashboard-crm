@@ -5,6 +5,44 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-01 — Doku-Konsolidierung & Release-Bereitschaft V1.1
+
+Reiner Doku-Vorgang, kein Code-Eingriff.
+
+| Vorgang | Ergebnis |
+|---|---|
+| Unabhängiger Gesamt-Check | `tsc` EXIT 0 · `npm run build` EXIT 0 · `npm run verify` **24/24** („001 bis 024"). 017/018 committet (`7a14f8b`, `6d01a60`), 019 gebaut + lokal grün, **noch nicht committet**. |
+| Git-Rückstand festgestellt | `origin/main` liegt seit `v1.0.0` zurück (`git describe` = `v1.0.0-11-g6d01a60`); AUFTRAG 019 uncommittet, 2 Dateien nicht `git add`-et (`MultiScenarioComparisonModal.tsx`, `multiScenarioComparisonIntegrity.test.ts`) → frischer Clone bricht bis zum Commit. |
+| `BUILD_PLAN.md` §6 | neu geschrieben: Phase-3-Statusmatrix, Release-Blocker-Liste (Commit 019 → Doku-Commit → Fresh-Clone-Test → Push → `V1.1_RELEASE.md` → Tag `v1.1.0`), Optional-Liste. §4 G3c auf ✅ (Commit ausstehend). |
+| `ARCHITECTURE_DECISIONS.md` | D5 MASTERSTATUS: „nicht committet" → Basis `d9c7ee5`; Build-Zeile + „Nächster Schritt" auf die Release-Kette gesetzt. D3: C4-1/C4-3/C4-4 als erledigt markiert, Release-v1.1.0-Punkt ergänzt. |
+| `V1.1_RELEASE.md` | neu angelegt (analog `V1.0_RELEASE.md`): Scope Phase 3, Abnahmetabelle 24/24, Baseline-Schutz, Future Scope, „Offene Release-Schritte". Status: INHALTLICH FERTIG · Release-Commit/Push/Tag ausstehend. |
+| Suite-Label `017` | in `scripts/verifyIntegrity.ts` Z. 157 korrekt (`'017 - Faktenblatt v1.1 Region Split Integrity'`) — frühere `018-A`-Notiz erledigt. |
+
+**Bewertung:** V1.1 inhaltlich abnahmebereit. Vor dem Tag `v1.1.0`: AUFTRAG 019
+committen (inkl. `git add` der 2 untracked Dateien), Doku-Commit, Fresh-Clone-Test,
+`git push origin main`.
+
+---
+
+## 2026-09-01 — AUFTRAG 019: Szenariovergleich-Tiefe & 5-Dimensionen-Trade-Offs (Gate G3c)
+
+| Check | Ergebnis |
+|---|---|
+| `npx tsc --noEmit` | **EXIT 0** |
+| `npm run verify` | **24/24 Integrity-Suiten grün** (`[true ×24]`) |
+| `npm run build` | **erfolgreich**, 1614 Module, 1.07s (Exit 0) |
+| Multi-Szenario-Vergleich (`MultiScenarioComparisonModal.tsx`) | Paralleler Vergleich von 2 bis 4 Szenarioversionen (Entscheidungen 849–851) mit dynamischer Referenzversionsauswahl |
+| 5-Dimensionen-Trade-Offs | Strukturierung nach **Growth**, **Profitability**, **Liquidity**, **Acquisition**, **Retention** (Entscheidungen 864–868) |
+| Kein künstlicher Composite-Score | Striktes Verbot eines synthetischen Gesamt-Scores; Vor- und Nachteile werden objektiv dargestellt (Entscheidung 866) |
+| Automatische Ursachenerkennung | Ursachenanalyse annotiert Treiberunterschiede und markiert unklare Effekte transparent als `INDETERMINATE` (Entscheidungen 869–871) |
+| Vergleichsbasis-Validierung | Überprüfung gleicher Run-Anzahl und Dauer mit strukturierten Hinweisen (Entscheidungen 854, 855) |
+| Konfigurationsübernahme (`adoptConfiguration`) | Kopiert Parameter einer verglichenen Version in eine neue, unveränderliche `ScenarioVersion` des Zielszenarios (Entscheidung 872) |
+| Integrity-Suite 024 (`multiScenarioComparisonIntegrity.test.ts`) | 7 Testfälle (3–4 Matrix, 5 Trade-Off-Dimensionen, Root-Cause-Diffs, Config-Adoption, Boundary-Checks 2<=n<=4, Baseline-Delta, Determinismus) 100% grün |
+
+**Bewertung:** Gate G3c vollständig erfüllt. Phase 3 (Maßnahmen, KPI-Zeitreihen, Szenariovergleich-Tiefe) ist komplett abgeschlossen.
+
+---
+
 ## 2026-09-01 — AUFTRAG 018: KPI-Zeitreihen-Detailseite & Monte-Carlo-Verteilung (Gate G3b)
 
 | Check | Ergebnis |

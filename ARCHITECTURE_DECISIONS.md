@@ -440,7 +440,7 @@ Alle folgenden Entscheidungen wurden im Entscheidungsprozess explizit bestätigt
 - **847:** Parent-Szenario wird gespeichert.
 - **848:** Szenario-/Versionshistorie wird visualisiert.
 
-### 849–873 — Szenariovergleich
+### 849–873 — Szenariovergleich [IMPLEMENTIERT (AUFTRAG 019)]
 - **849:** Direkter Vergleich zweier Szenarien.
 - **850:** Vergleich von drei oder mehr Szenarien möglich.
 - **851:** V1 maximal vier Szenarien gleichzeitig.
@@ -1395,7 +1395,7 @@ Storage: `Storage Abstraction → IndexedDB V1 → später optional Backend / Cl
 - Physisches Löschen von Szenarien wird in V1 vermieden.
 - Szenario, Szenarioversion und Run sind eigenständige Objekte; jeder Run referenziert exakt eine Szenarioversion.
 
-### 1637–1648 — Szenarioversionen / Diff
+### 1637–1648 — Szenarioversionen / Diff [IMPLEMENTIERT (AUFTRAG 019)]
 - Szenarioversionen können verglichen werden; Parameteränderungen werden als Diff dargestellt; der Diff kann zu betroffenen KPIs und Treibern führen.
 - Versionen sind nach Run-Start unveränderlich; Änderungen erzeugen neue Versionen; frühere Versionen können als Ausgangspunkt kopiert werden.
 
@@ -1745,6 +1745,32 @@ Die analytische Detail-Ebene (Tier 2) stellt für alle wesentlichen operativen u
 - **Statistische Aussagekraft:**
   - Transparente Kennzeichnung bei geringer Stichprobengröße (< 3 Runs).
 
+## B25. Multi-Szenario-Vergleich, 5-Dimensionen-Trade-Offs & Konfigurations-Übernahme (beschlossen, implementiert ab AUFTRAG 019)
+
+Der Multi-Szenario-Vergleich ermöglicht die parallele, strukturierte Gegenüberstellung von 2 bis max. 4 Szenarioversionen (Entscheidungen 849–873, 1637–1648):
+
+**Verbindliche Regeln:**
+
+- **Multi-Versionen-Matrix (2–4 Szenarien):**
+  - Paralleler Parameter- und KPI-Vergleich (P50 Median + P10/P90 Quantilskorridor).
+  - Harte Begrenzung auf maximal 4 Szenarien gleichzeitig (Entscheidung 851).
+- **Trade-Off-Analyse in 5 Dimensionen (Entscheidungen 864–868):**
+  - **Growth** (ARR, MRR)
+  - **Profitability** (EBITDA, Net Revenue, OPEX)
+  - **Liquidity** (Net Cashflow)
+  - **Acquisition** (CAC, Won Deals)
+  - **Retention** (Kundenbestand, Churn Loss)
+- **Striktes Verbot eines künstlichen Gesamt-Scores (Entscheidung 866):**
+  - Kein synthetischer Composite-Score oder automatisches Management-Ranking („Szenario A ist Gesamtsieger“).
+  - Das System erklärt Stärken und Schwächen objektiv, die Management-Entscheidung verbleibt beim Nutzer (Entscheidung 873).
+- **Automatische Ursachenidentifikation & Transparenz unklarer Ursachen (Entscheidungen 869–871):**
+  - Primäre Treiberunterschiede werden mit betroffenen KPIs und Wirkungszusammenhängen annotiert.
+  - Komplexe oder nicht eindeutig ableitbare Effekte werden transparent als `INDETERMINATE` („Ursache nicht eindeutig bestimmbar“) ausgewiesen.
+- **Vergleichsbasis-Validierung (Entscheidungen 854, 855):**
+  - Prüfung auf gleiche Simulationsdauer und gleiche Run-Anzahl mit strukturierten Hinweisen bei Abweichungen.
+- **Konfigurations-Übernahme (`adoptConfiguration`, Entscheidung 872):**
+  - Übernahme der Parameter einer verglichenen Version erzeugt eine neue, unveränderliche `ScenarioVersion` im Zielszenario.
+
 ---
 ---
 
@@ -1972,9 +1998,10 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 1. **Widerspruch C2 ↔ C3 auflösen** (Artefakt-/Versionsabgleich), dann Teil C aktualisieren.
 2. **1674–1873**: prüfen, ob irgendwo ein belastbares Originalprotokoll existiert; sonst dauerhaft als Quellenlücke führen.
 3. **1–108 / 309–328 / 339–358 / 524–773 / 1399–1448**: dito.
-4. **Auftrags-Nummerierung** vereinheitlichen: `ANTIGRAVITY_AUFTRAG_001…006`, Git-Log „007/009", `V1.0_RELEASE.md` „001–014", Doku-Text „023A" — Git-Commit-Labels 007/009 waren Zwischenbezeichnungen; verbindlich ist die Zählung aus `V1.0_RELEASE.md`
-5. **C4-3** umsetzen (Clock/ID-Factory in `ScenarioService` injizieren) und **C4-4** in Teil B als bewusste Live-/Reproduzierbar-Grenze festhalten.
-6. **C4-1** entscheiden: operativen CRM-Schreibpfad umsetzen oder als Nicht-V1-Scope dokumentieren.
+4. **Auftrags-Nummerierung** vereinheitlichen: `ANTIGRAVITY_AUFTRAG_001…006`, Git-Log „007/009", `V1.0_RELEASE.md` „001–014", Doku-Text „023A" — Git-Commit-Labels 007/009 waren Zwischenbezeichnungen; verbindlich ist die Zählung aus `V1.0_RELEASE.md`. Integrity-Suiten sind seit `f956f4b` fortlaufend (001–024, Suite ≠ Auftrag).
+5. ~~**C4-3** umsetzen (Clock/ID-Factory in `ScenarioService` injizieren)~~ — erledigt AUFTRAG 015 (`systemContext`). ~~**C4-4** in Teil B als bewusste Live-/Reproduzierbar-Grenze festhalten~~ — erledigt (B20).
+6. ~~**C4-1** entscheiden~~ — entschieden: kein operativer Schreibpfad, `DataSource`-Abstraktion (B22), Stubs `throw`. Erledigt AUFTRAG 016.
+7. **Release v1.1.0** durchziehen — siehe D5 „Nächster Schritt" bzw. `BUILD_PLAN.md` §6.
 
 ## D4. Änderungsprotokoll
 
@@ -1992,10 +2019,11 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | 2026-08-31 | AUFTRAG 016 — Datenquellen-Abstraktion & n8n-Offline-Fabrik (CrmReadModel, DataSource, DataSourceRegistry, BaselineSnapshotService, n8n Generator Workflow, Test-Suite 016). Gate G2 erfüllt. |
 | 2026-09-01 | AUFTRAG 017 — Maßnahmen-Schicht, EffectiveParameterResolver, V1-Kataloghebel-Verdrahtung in Engine (D8 Option A), side-effect-free Wirkungsvorschau (`previewMeasures`), Test-Suite 022 (`measureIntegrity.test.ts`). Gate G3 erfüllt. |
 | 2026-09-01 | AUFTRAG 018 — KPI-Zeitreihen-Detailseite, Unsicherheitsbänder (P10/P90), Zielpfad & Zielerreichung, Monte-Carlo-Histogramm, Einzel-Run-Overlay (max. 5), Test-Suite 023 (`kpiTimeSeriesIntegrity.test.ts`). Gate G3b erfüllt. |
+| 2026-09-01 | AUFTRAG 019 — Multi-Szenario-Vergleich (2–4 Versionen), 5-Dimensionen-Trade-Offs (ohne Composite Score), automatische Treiber-Diff-Ursachenerkennung (`INDETERMINATE`-Transparenz), Konfigurationsübernahme (`adoptConfiguration`), Test-Suite 024 (`multiScenarioComparisonIntegrity.test.ts`). Gate G3c erfüllt. |
 
 ## D5. MASTERSTATUS
 
-**Datei:** `ARCHITECTURE_DECISIONS.md` (aus `…_KANON.md` promotet; Review durch Marc noch offen; nicht committet)
+**Datei:** `ARCHITECTURE_DECISIONS.md` (aus `…_KANON.md` promotet; Basis committet als `d9c7ee5`; laufende Ergänzungen 017–019 noch uncommittet)
 
 | Feld | Wert |
 |---|---|
@@ -2005,6 +2033,6 @@ Fassungen mit widersprüchlicher „Nächste Entscheidungsnummer“ — **1224, 
 | Konsolidiert (ohne Einzelnummern) | 774–1223-Eckpunkte, 1474–1573, 1574–1673 |
 | Quellenlücken (nicht rekonstruiert) | 1–108, 309–328, 339–358, 524–773, 1399–1448, 1674–1873 |
 | CRM-Routing | ABGENOMMEN (Linie A/C); dedizierte CompaniesView/DealsView/ActivitiesView im Live-Code bestätigt |
-| Build / Regression | GRÜN; 23 Integrity-Suiten im Live-Code vorhanden und vollständig bestanden (001 bis 023) |
-| Audit-Status | **C4 aufgelöst**: C4-1…C4-7 bearbeitet; Gate G1, G2, G3 + G3b abgenommen (`docs/BUILD_LOG.md`). |
-| Nächster Schritt | AUFTRAG 019 (Szenariovergleich-Tiefe: 3–4 Szenarien, Treiber-Diff, Trade-off-Hervorhebung). |
+| Build / Regression | GRÜN (lokal); `tsc` EXIT 0, `build` EXIT 0, 24 Integrity-Suiten vollständig bestanden (001 bis 024). AUFTRAG 019 nur lokal — 2 Dateien noch nicht `git add`-et (`MultiScenarioComparisonModal.tsx`, `multiScenarioComparisonIntegrity.test.ts`); frischer Clone bricht bis zum Commit. |
+| Audit-Status | **C4 aufgelöst**: C4-1…C4-7 bearbeitet; Gate G1, G2, G3, G3b + G3c abgenommen (`docs/BUILD_LOG.md`). Phase 3 inhaltlich komplett. |
+| Nächster Schritt | Release-Kette zu **v1.1.0** (`BUILD_PLAN.md` §6): (1) AUFTRAG 019 committen inkl. `git add` der 2 untracked Dateien, (2) Doku-Commit, (3) Fresh-Clone-Test `npm ci && npm run verify`, (4) `git push origin main` — `origin/main` liegt 12 Commits zurück, (5) `V1.1_RELEASE.md`, (6) Tag `v1.1.0`. |
