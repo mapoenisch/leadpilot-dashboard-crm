@@ -31,6 +31,20 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+### QA-Befunde & Layout-Fixes: Phase-3 Modals (Overflow, Table Scroll, Button Clipping)
+
+| Bereich / Komponente | Befund vor Fix | Durchgeführter Fix & Absicherung |
+|---|---|---|
+| **Modal-Container** (`Modal.tsx`) | Modal war bei breiten Inhalten starr, schnitt links/rechts am Viewport-Rand ab und hatte feste Pixelbreiten. | `maxWidth` Prop implementiert (`min(maxWidth, calc(100vw - 2rem))`), `maxHeight: calc(100dvh - 2rem)`, Backdrop mit `padding: 1rem` und zentrierter Flexbox; Body mit `overflow-y: auto`, `minHeight: 0`, `flex: 1 1 auto`. |
+| **Buttons global** (`Button.tsx`) | Button-Labels konnten bei Platzmangel umbrechen oder clippen (z. B. „Als Ver übern…"). | `whiteSpace: nowrap` und `flexShrink: 0` standardmäßig im Basis-Button-Style verankert. |
+| **Tabellen global** (`Table.tsx`) | Tabellenspalten wurden auf schmalen Displays gequetscht oder abgeschnitten. | Optionales `minWidth` Prop ergänzt, Standard-Wrapper mit `overflow-x: auto` und `-webkit-overflow-scrolling: touch`, Tabellenzellen mit `whiteSpace: nowrap`. |
+| **MeasureManagerModal** (`MeasureManagerModal.tsx`) | Inneres `minWidth: 780px` erzwang Horizontalschnitt; Vorschau-Delta-Tabelle ohne horizontalen Scroll. | Hartes inneres `minWidth` entfernt, `Modal maxWidth="880px"`, Vorschau-Delta-Tabelle mit `<div overflowX: auto>` + `minWidth: 600px`, Formular- und Parameterzeilen responsiv (`repeat(auto-fit, minmax(...))`). |
+| **MultiScenarioComparisonModal** (`MultiScenarioComparisonModal.tsx`) | 4-Szenarien-Vergleichstabellen (Parameter- & KPI-Matrix) clippten bei langen Strings (`channelMix`); Footer-Buttons stauchten. | `Modal maxWidth="1100px"`, Parameter- & KPI-Matrix in `<div overflowX: auto>` mit `minWidth: 680px` und zellweisem `whiteSpace: nowrap` gekapselt, Footer mit `flexWrap: wrap` und unzerstörbaren Action-Buttons. |
+| **KpiTimeSeriesDetailView** (`KpiTimeSeriesDetailView.tsx`) | Statistik-Leiste und Chart-Legende konnten bei reduzierter Fensterbreite horizontal überlappen. | Statistik-Metrikenleiste und Chart-Legende mit `flexWrap: wrap` und `gap` responsiv abgesichert. |
+| **Integrität & Engine** | Keine Logikänderungen. | `npm run verify` **24/24** Suiten grün (`[true ×24]`), `npx tsc --noEmit` fehlerfrei, `npm run build` erfolgreich in 1.18s. |
+
+---
+
 ## 2026-09-01 — v1.1.0 released + Doku-Hygiene (Block A1–A3)
 
 Reiner Doku-/Ablage-Vorgang, kein Code-Eingriff.

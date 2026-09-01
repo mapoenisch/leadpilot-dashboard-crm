@@ -10,12 +10,18 @@ export interface TableProps<T = any> {
   columns: Column<T>[];
   rows: T[];
   emptyText?: string;
+  minWidth?: string;
 }
 
-export function Table<T extends Record<string, any>>({ columns = [], rows = [], emptyText = 'Keine Einträge vorhanden' }: TableProps<T>) {
+export function Table<T extends Record<string, any>>({
+  columns = [],
+  rows = [],
+  emptyText = 'Keine Einträge vorhanden',
+  minWidth,
+}: TableProps<T>) {
   return (
-    <div style={{ width: '100%', overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--font-body)', fontSize: '13px' }}>
+    <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+      <table style={{ width: '100%', minWidth: minWidth || '500px', borderCollapse: 'collapse', fontFamily: 'var(--font-body)', fontSize: '13px' }}>
         <thead>
           <tr>
             {columns.map((col) => (
@@ -30,6 +36,7 @@ export function Table<T extends Record<string, any>>({ columns = [], rows = [], 
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   borderBottom: '1px solid var(--color-border)',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {col.label}
@@ -56,7 +63,7 @@ export function Table<T extends Record<string, any>>({ columns = [], rows = [], 
                 onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
               >
                 {columns.map((col) => (
-                  <td key={col.key} style={{ padding: 'var(--space-3) var(--space-4)', color: 'var(--color-text)' }}>
+                  <td key={col.key} style={{ padding: 'var(--space-3) var(--space-4)', color: 'var(--color-text)', whiteSpace: 'nowrap' }}>
                     {col.render ? col.render(row) : row[col.key]}
                   </td>
                 ))}

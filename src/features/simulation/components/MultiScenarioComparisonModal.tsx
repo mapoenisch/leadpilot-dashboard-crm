@@ -122,10 +122,11 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
       open={isOpen}
       onClose={onClose}
       title="Multi-Szenario-Vergleich & Trade-Off-Analyse"
+      maxWidth="1100px"
       footer={
-        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-            <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', flexShrink: 0 }}>
               Konfiguration übernehmen:
             </span>
             <select
@@ -138,6 +139,7 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                 border: '1px solid var(--color-border)',
                 borderRadius: 'var(--radius-sm)',
                 fontSize: 'var(--font-size-sm)',
+                maxWidth: '300px',
               }}
             >
               {selectedVersionIds.map((vid) => {
@@ -149,17 +151,17 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                 );
               })}
             </select>
-            <Button variant="secondary" onClick={handleAdopt}>
+            <Button variant="secondary" onClick={handleAdopt} style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
               Als neue Version übernehmen
             </Button>
           </div>
-          <Button variant="primary" onClick={onClose}>
+          <Button variant="primary" onClick={onClose} style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
             Schließen
           </Button>
         </div>
       }
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)', width: '100%' }}>
         {adoptMessage && (
           <Alert variant="info" title="Konfigurations-Übernahme">
             {adoptMessage}
@@ -369,64 +371,68 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                 Treiber- und Parameter-Matrix (Vergleich zur Referenz)
               </h4>
               <Card padding="0">
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
-                  <thead>
-                    <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid var(--color-border)' }}>
-                      <th style={{ textAlign: 'left', padding: 'var(--space-3)' }}>Treiber / Parameter</th>
-                      <th style={{ textAlign: 'left', padding: 'var(--space-3)' }}>Einheit</th>
-                      {comparisonResult.versions.map((v) => (
-                        <th
-                          key={v.id}
-                          style={{
-                            textAlign: 'right',
-                            padding: 'var(--space-3)',
-                            background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.05)' : 'transparent',
-                          }}
-                        >
-                          v{v.versionNumber} {v.id === effectiveRefId && '(Ref)'}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {comparisonResult.parameterMatrix.map((pRow) => {
-                      const hasAnyChange = Object.values(pRow.hasChangedAgainstRef).some(Boolean);
-                      return (
-                        <tr
-                          key={pRow.key}
-                          style={{
-                            borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
-                            background: hasAnyChange ? 'rgba(234, 179, 8, 0.03)' : 'transparent',
-                          }}
-                        >
-                          <td style={{ padding: 'var(--space-3)', fontWeight: hasAnyChange ? 'bold' : 'normal' }}>
-                            {pRow.label} {hasAnyChange && '⚡'}
-                          </td>
-                          <td style={{ padding: 'var(--space-3)', color: 'var(--color-text-secondary)' }}>
-                            {pRow.unit}
-                          </td>
-                          {comparisonResult.versions.map((v) => {
-                            const isChanged = pRow.hasChangedAgainstRef[v.id];
-                            return (
-                              <td
-                                key={v.id}
-                                style={{
-                                  textAlign: 'right',
-                                  padding: 'var(--space-3)',
-                                  color: isChanged ? '#eab308' : 'inherit',
-                                  fontWeight: isChanged ? 'bold' : 'normal',
-                                  background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.03)' : 'transparent',
-                                }}
-                              >
-                                {pRow.formattedValuesByVersionId[v.id]}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                  <table style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
+                    <thead>
+                      <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid var(--color-border)' }}>
+                        <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Treiber / Parameter</th>
+                        <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Einheit</th>
+                        {comparisonResult.versions.map((v) => (
+                          <th
+                            key={v.id}
+                            style={{
+                              textAlign: 'right',
+                              padding: 'var(--space-3)',
+                              whiteSpace: 'nowrap',
+                              background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.05)' : 'transparent',
+                            }}
+                          >
+                            v{v.versionNumber} {v.id === effectiveRefId && '(Ref)'}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {comparisonResult.parameterMatrix.map((pRow) => {
+                        const hasAnyChange = Object.values(pRow.hasChangedAgainstRef).some(Boolean);
+                        return (
+                          <tr
+                            key={pRow.key}
+                            style={{
+                              borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+                              background: hasAnyChange ? 'rgba(234, 179, 8, 0.03)' : 'transparent',
+                            }}
+                          >
+                            <td style={{ padding: 'var(--space-3)', fontWeight: hasAnyChange ? 'bold' : 'normal', whiteSpace: 'nowrap' }}>
+                              {pRow.label} {hasAnyChange && '⚡'}
+                            </td>
+                            <td style={{ padding: 'var(--space-3)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                              {pRow.unit}
+                            </td>
+                            {comparisonResult.versions.map((v) => {
+                              const isChanged = pRow.hasChangedAgainstRef[v.id];
+                              return (
+                                <td
+                                  key={v.id}
+                                  style={{
+                                    textAlign: 'right',
+                                    padding: 'var(--space-3)',
+                                    whiteSpace: 'nowrap',
+                                    color: isChanged ? '#eab308' : 'inherit',
+                                    fontWeight: isChanged ? 'bold' : 'normal',
+                                    background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.03)' : 'transparent',
+                                  }}
+                                >
+                                  {pRow.formattedValuesByVersionId[v.id]}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </Card>
             </div>
 
@@ -436,81 +442,85 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                 KPI-Ergebnismatrix (P50 Median & Korridor)
               </h4>
               <Card padding="0">
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
-                  <thead>
-                    <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid var(--color-border)' }}>
-                      <th style={{ textAlign: 'left', padding: 'var(--space-3)' }}>Kennzahl (KPI)</th>
-                      <th style={{ textAlign: 'right', padding: 'var(--space-3)' }}>Ebene A Baseline</th>
-                      {comparisonResult.versions.map((v) => (
-                        <th
-                          key={v.id}
-                          style={{
-                            textAlign: 'right',
-                            padding: 'var(--space-3)',
-                            background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.05)' : 'transparent',
-                          }}
-                        >
-                          v{v.versionNumber} {v.id === effectiveRefId && '(Ref)'}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {comparisonResult.kpiMatrix.map((kRow) => (
-                      <tr key={kRow.kpiId} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
-                        <td style={{ padding: 'var(--space-3)', fontWeight: 'bold' }}>
-                          {kRow.label}
-                        </td>
-                        <td style={{ textAlign: 'right', padding: 'var(--space-3)', color: 'var(--color-text-secondary)' }}>
-                          {kRow.baselineValue.toLocaleString('de-DE')} {kRow.unit}
-                        </td>
-                        {comparisonResult.versions.map((v) => {
-                          const valObj = kRow.valuesByVersionId[v.id];
-                          const delta = kRow.deltasAgainstRef[v.id];
-                          const isFav = kRow.isFavorableAgainstRef[v.id];
-                          const isRef = v.id === effectiveRefId;
-
-                          return (
-                            <td
-                              key={v.id}
-                              style={{
-                                textAlign: 'right',
-                                padding: 'var(--space-3)',
-                                background: isRef ? 'rgba(0, 229, 255, 0.03)' : 'transparent',
-                              }}
-                            >
-                              {valObj ? (
-                                <div>
-                                  <div style={{ fontWeight: 'bold' }}>
-                                    {valObj.median.toLocaleString('de-DE')} {kRow.unit}
-                                  </div>
-                                  <div style={{ fontSize: '10px', color: 'var(--color-text-secondary)' }}>
-                                    P10: {valObj.p10.toLocaleString('de-DE')} | P90: {valObj.p90.toLocaleString('de-DE')}
-                                  </div>
-                                  {!isRef && delta !== undefined && delta !== 0 && (
-                                    <div
-                                      style={{
-                                        fontSize: '11px',
-                                        color: isFav ? '#22c55e' : '#ef4444',
-                                        fontWeight: 'bold',
-                                        marginTop: '2px',
-                                      }}
-                                    >
-                                      {delta > 0 ? '+' : ''}
-                                      {delta.toLocaleString('de-DE')} {kRow.unit}
-                                    </div>
-                                  )}
-                                </div>
-                              ) : (
-                                <span style={{ color: 'var(--color-text-secondary)' }}>Ausstehend</span>
-                              )}
-                            </td>
-                          );
-                        })}
+                <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                  <table style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
+                    <thead>
+                      <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid var(--color-border)' }}>
+                        <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Kennzahl (KPI)</th>
+                        <th style={{ textAlign: 'right', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Ebene A Baseline</th>
+                        {comparisonResult.versions.map((v) => (
+                          <th
+                            key={v.id}
+                            style={{
+                              textAlign: 'right',
+                              padding: 'var(--space-3)',
+                              whiteSpace: 'nowrap',
+                              background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.05)' : 'transparent',
+                            }}
+                          >
+                            v{v.versionNumber} {v.id === effectiveRefId && '(Ref)'}
+                          </th>
+                        ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {comparisonResult.kpiMatrix.map((kRow) => (
+                        <tr key={kRow.kpiId} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
+                          <td style={{ padding: 'var(--space-3)', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                            {kRow.label}
+                          </td>
+                          <td style={{ textAlign: 'right', padding: 'var(--space-3)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                            {kRow.baselineValue.toLocaleString('de-DE')} {kRow.unit}
+                          </td>
+                          {comparisonResult.versions.map((v) => {
+                            const valObj = kRow.valuesByVersionId[v.id];
+                            const delta = kRow.deltasAgainstRef[v.id];
+                            const isFav = kRow.isFavorableAgainstRef[v.id];
+                            const isRef = v.id === effectiveRefId;
+
+                            return (
+                              <td
+                                key={v.id}
+                                style={{
+                                  textAlign: 'right',
+                                  padding: 'var(--space-3)',
+                                  whiteSpace: 'nowrap',
+                                  background: isRef ? 'rgba(0, 229, 255, 0.03)' : 'transparent',
+                                }}
+                              >
+                                {valObj ? (
+                                  <div>
+                                    <div style={{ fontWeight: 'bold' }}>
+                                      {valObj.median.toLocaleString('de-DE')} {kRow.unit}
+                                    </div>
+                                    <div style={{ fontSize: '10px', color: 'var(--color-text-secondary)' }}>
+                                      P10: {valObj.p10.toLocaleString('de-DE')} | P90: {valObj.p90.toLocaleString('de-DE')}
+                                    </div>
+                                    {!isRef && delta !== undefined && delta !== 0 && (
+                                      <div
+                                        style={{
+                                          fontSize: '11px',
+                                          color: isFav ? '#22c55e' : '#ef4444',
+                                          fontWeight: 'bold',
+                                          marginTop: '2px',
+                                        }}
+                                      >
+                                        {delta > 0 ? '+' : ''}
+                                        {delta.toLocaleString('de-DE')} {kRow.unit}
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span style={{ color: 'var(--color-text-secondary)' }}>Ausstehend</span>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </Card>
             </div>
 

@@ -154,8 +154,8 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
   ];
 
   return (
-    <Modal open={isOpen} onClose={onClose} title="Maßnahmen & Wirkungsvorschau">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', minWidth: '780px', maxWidth: '900px' }}>
+    <Modal open={isOpen} onClose={onClose} title="Maßnahmen & Wirkungsvorschau" maxWidth="880px">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)', width: '100%' }}>
         
         {/* Info Banner */}
         <div style={{ background: 'var(--color-bg-secondary)', padding: 'var(--space-4)', borderRadius: 'var(--radius-md)' }}>
@@ -236,8 +236,8 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
 
         {/* Action Button: Simulate Preview */}
         {draftMeasures.length > 0 && (
-          <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center' }}>
-            <Button variant="primary" onClick={handleSimulatePreview} disabled={isPreviewing}>
+          <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
+            <Button variant="primary" onClick={handleSimulatePreview} disabled={isPreviewing} style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
               {isPreviewing ? 'Simuliere Wirkungsvorschau...' : '⚡ Wirkungsvorschau simulieren'}
             </Button>
             <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
@@ -270,7 +270,9 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
             <h4 style={{ margin: '0 0 var(--space-3) 0', fontSize: 'var(--font-size-base)', fontWeight: 600 }}>
               Ergebnis der Wirkungsvorschau (50 Ticks)
             </h4>
-            <Table columns={previewColumns} rows={previewDeltas} />
+            <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <Table columns={previewColumns} rows={previewDeltas} minWidth="600px" />
+            </div>
           </div>
         )}
 
@@ -291,7 +293,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
           )}
 
           <form onSubmit={handleSaveMeasure} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-3)' }}>
               <div>
                 <label style={{ display: 'block', fontSize: 'var(--font-size-xs)', fontWeight: 600, marginBottom: 4 }}>
                   Name der Maßnahme *
@@ -306,6 +308,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                     padding: '8px 12px',
                     borderRadius: 'var(--radius-md)',
                     border: '1px solid var(--color-border)',
+                    boxSizing: 'border-box',
                   }}
                 />
               </div>
@@ -323,12 +326,13 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                     padding: '8px 12px',
                     borderRadius: 'var(--radius-md)',
                     border: '1px solid var(--color-border)',
+                    boxSizing: 'border-box',
                   }}
                 />
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-3)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 'var(--space-3)' }}>
               <div>
                 <label style={{ display: 'block', fontSize: 'var(--font-size-xs)', fontWeight: 600, marginBottom: 4 }}>
                   Start (Tick #)
@@ -343,6 +347,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                     padding: '8px 12px',
                     borderRadius: 'var(--radius-md)',
                     border: '1px solid var(--color-border)',
+                    boxSizing: 'border-box',
                   }}
                 />
               </div>
@@ -379,6 +384,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                     padding: '8px 12px',
                     borderRadius: 'var(--radius-md)',
                     border: '1px solid var(--color-border)',
+                    boxSizing: 'border-box',
                   }}
                 />
               </div>
@@ -388,7 +394,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
                 <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 600 }}>Parameter-Änderungen</span>
-                <Button type="button" variant="secondary" size="sm" onClick={handleAddChange}>
+                <Button type="button" variant="secondary" size="sm" onClick={handleAddChange} style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
                   + Parameter hinzufügen
                 </Button>
               </div>
@@ -401,7 +407,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                       key={idx}
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: '2fr 1fr 1.5fr auto',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr)) auto',
                         gap: 'var(--space-2)',
                         alignItems: 'center',
                       }}
@@ -415,6 +421,8 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                           padding: '8px 12px',
                           borderRadius: 'var(--radius-md)',
                           border: '1px solid var(--color-border)',
+                          boxSizing: 'border-box',
+                          width: '100%',
                         }}
                       >
                         {MEASURE_PARAMETER_KEYS.map((k) => (
@@ -433,6 +441,8 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                           padding: '8px 12px',
                           borderRadius: 'var(--radius-md)',
                           border: '1px solid var(--color-border)',
+                          boxSizing: 'border-box',
+                          width: '100%',
                         }}
                       >
                         <option value="set">Set (Zielwert)</option>
@@ -453,9 +463,10 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                             padding: '8px 12px',
                             borderRadius: 'var(--radius-md)',
                             border: '1px solid var(--color-border)',
+                            boxSizing: 'border-box',
                           }}
                         />
-                        <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', flexShrink: 0 }}>
                           {c.mode === 'multiply' ? 'x' : def?.unit}
                         </span>
                       </div>
@@ -466,6 +477,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                           variant="danger"
                           size="sm"
                           onClick={() => handleRemoveChange(idx)}
+                          style={{ padding: '8px 12px', flexShrink: 0 }}
                         >
                           ✕
                         </Button>
@@ -477,7 +489,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--space-2)' }}>
-              <Button type="submit" variant="primary">
+              <Button type="submit" variant="primary" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
                 Maßnahme speichern
               </Button>
             </div>

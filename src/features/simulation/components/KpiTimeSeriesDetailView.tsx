@@ -531,7 +531,7 @@ export const KpiTimeSeriesDetailView: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '12px', fontSize: '12px' }}>
+          <div style={{ display: 'flex', gap: '12px', fontSize: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
             <span><strong>Min:</strong> {stats.min.toLocaleString('de-DE')} {activeKpiConfig.unit}</span>
             <span style={{ color: '#fb923c' }}><strong>P10:</strong> {stats.p10.toLocaleString('de-DE')} {activeKpiConfig.unit}</span>
             <span style={{ color: 'var(--color-accent)' }}><strong>P50 (Median):</strong> {stats.median.toLocaleString('de-DE')} {activeKpiConfig.unit}</span>
@@ -544,7 +544,7 @@ export const KpiTimeSeriesDetailView: React.FC = () => {
 
       {/* 3. Interactive SVG Time Series Chart with P10/P90 Uncertainty Band */}
       <Card padding="var(--space-5)">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
           <div>
             <h4 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text)' }}>
               Zeitreihen-Verlauf & Unsicherheitsband (P10 · P50 Median · P90)
@@ -553,7 +553,7 @@ export const KpiTimeSeriesDetailView: React.FC = () => {
               Visualisiert die zeitliche Entwicklung über alle Ticks. Ebene A (31.12.2025) ist als unveränderlicher Startpunkt bei Tick 0 fixiert.
             </span>
           </div>
-          <div style={{ display: 'flex', gap: '12px', fontSize: '12px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '12px', fontSize: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <span style={{ width: '12px', height: '12px', background: 'rgba(0, 229, 255, 0.15)', border: '1px solid rgba(0, 229, 255, 0.4)', borderRadius: '2px' }} />
               P10–P90 Band

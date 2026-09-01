@@ -78,6 +78,8 @@ export function Button({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
         gap: sizeStyle.gap,
         width: fullWidth ? '100%' : 'auto',
         padding: sizeStyle.padding,
