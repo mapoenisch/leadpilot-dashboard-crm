@@ -541,11 +541,9 @@ async function run() {
       console.log(`\n--- [${vp.name}px] Flow 3: Activities View Filter ---`);
       await navigateToView('s-activities', 'Aktivitäten');
 
-      const initialActivityCount = await client.eval(`
-        return document.querySelectorAll('[data-activity-id], .activity-item, tbody tr').length || 
-               Array.from(document.querySelectorAll('div')).filter(d => d.textContent && d.textContent.includes('Pönisch')).length;
-      `);
-      console.log(`[${vp.name}px] Initial Activities detected: ${initialActivityCount}`);
+      const initialActivityRows = await client.eval(`return document.querySelectorAll('tbody tr').length;`);
+      console.log(`[${vp.name}px] Initial Activities rows: ${initialActivityRows}`);
+      if (initialActivityRows !== 10) throw new Error(`Expected 10 initial activity rows, got ${initialActivityRows}`);
 
       if (stage === 'nachher') {
         const clickedTrigger = await client.eval(`
@@ -608,11 +606,11 @@ async function run() {
         `);
         await new Promise((r) => setTimeout(r, 200));
 
-        const filteredActivityCount = await client.eval(`
-          return document.querySelectorAll('[data-activity-id], .activity-item, tbody tr').length || 
-                 Array.from(document.querySelectorAll('div')).filter(d => d.textContent && d.textContent.includes('Pönisch')).length;
-        `);
-        console.log(`[${vp.name}px] Filtered Activities: ${filteredActivityCount}`);
+        const filteredActivityRows = await client.eval(`return document.querySelectorAll('tbody tr').length;`);
+        console.log(`[${vp.name}px] Filtered Activities rows: ${filteredActivityRows} (Initial was ${initialActivityRows})`);
+        if (filteredActivityRows >= initialActivityRows || filteredActivityRows === 0) {
+          throw new Error(`Filter effect failure in ActivitiesView: expected rows < ${initialActivityRows} and > 0, got ${filteredActivityRows}`);
+        }
         console.log(`✅ [${vp.name}px] ActivitiesView filter effect & aria-selected verified successfully!`);
       } else {
         await client.eval(`
@@ -632,6 +630,11 @@ async function run() {
           }
         `);
         await new Promise((r) => setTimeout(r, 400));
+        const filteredActivityRows = await client.eval(`return document.querySelectorAll('tbody tr').length;`);
+        console.log(`[${vp.name}px] (Vorher) Filtered Activities rows: ${filteredActivityRows}`);
+        if (filteredActivityRows >= initialActivityRows || filteredActivityRows === 0) {
+          throw new Error(`(Vorher) Filter effect failure in ActivitiesView: expected rows < ${initialActivityRows} and > 0, got ${filteredActivityRows}`);
+        }
       }
 
       // -------------------------------------------------------------

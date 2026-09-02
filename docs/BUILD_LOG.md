@@ -680,10 +680,10 @@ Alle **21 Paare sind 100% byte-verschieden** (0 identische Dateien). Nach jedem 
 - **Nachher-Zustand (`4487543`)**: Vollständige Ablösung durch die Design-System-Komponente `<Select>`. Das Dropdown-Menü wird als barrierefreies WAI-ARIA Listenfeld (`role="listbox"`, `role="option"`, `aria-selected="true"`) direkt im DOM mit den LeadPilot Dark-Theme Design-Tokens gerendert und ist im Screenshot vollständig geöffnet sichtbar.
 
 ### 4. Nachgewiesene funktionale Prüfungen im Testlauf
-1. **Filterwirkung & `aria-selected`**:
-   - In `CompaniesView`: Auswahl einer Branche (z. B. "Maschinenbau") reduziert die angezeigten Accounts von 20 auf 1; `aria-selected="true"` auf der gewählten Option verifiziert.
-   - In `DealsView`: Auswahl einer Stage (z. B. "Für Kauf qualifiziert") reduziert die angezeigten Deals von 40 auf 8; `aria-selected="true"` verifiziert.
-   - In `ActivitiesView`: Auswahl eines Typs (z. B. "Meeting Booked") reduziert die Aktivitäten von 10 auf 2; `aria-selected="true"` verifiziert.
+1. **Filterwirkung & `aria-selected` (mit harter Zeilenreduktions-Assertion)**:
+   - In `CompaniesView`: Auswahl einer Branche ("Maschinenbau") reduziert die angezeigten Accounts von 20 auf 1; `aria-selected="true"` auf der gewählten Option verifiziert.
+   - In `DealsView`: Auswahl einer Stage ("Für Kauf qualifiziert") reduziert die angezeigten Deals von 40 auf 8; `aria-selected="true"` verifiziert.
+   - In `ActivitiesView`: Auswahl eines Typs ("Meeting Booked") reduziert die Aktivitäten von 10 auf 2; `aria-selected="true"` verifiziert (harte Reduktionsprüfung).
 2. **Reproduce-Guard im RunActionModal**:
    - Bei leerer Auswahl (`-- Run Auswählen --`) wird beim Klick auf "Reproduzieren" nachweislich kein Simulationslauf gestartet.
    - Es erscheint der Validierungs-Alert: *"Bitte wählen Sie einen Run zum Reproduzieren aus."*.
@@ -707,13 +707,13 @@ Alle **12 Paare sind 100% byte-verschieden** (0 identische Dateien). Horizontale
 | # | Flow / Zustand | Viewport | Vorher (`a331e39`) | Nachher (`4487543`) | SHA256 Vorher | SHA256 Nachher | Overflow | Status |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Activities View Filter Open | 1440px | 228.089 B | 233.657 B | `bac610178b8a` | `2f5fe44df7b1` | 0 px | ✅ DISTINCT |
-| 2 | Activities View Filter Open | 768px | 155.776 B | 159.818 B | `56e23ce86f81` | `9a93893839be` | 0 px | ✅ DISTINCT |
+| 2 | Activities View Filter Open | 768px | 155.776 B | 159.829 B | `56e23ce86f81` | `e5f725944f9d` | 0 px | ✅ DISTINCT |
 | 3 | Activities View Filter Open | 375px | 72.468 B | 71.097 B | `5a2e48df7bd6` | `939930e72561` | 0 px | ✅ DISTINCT |
 | 4 | Companies View Filter Open | 1440px | 209.951 B | 212.244 B | `7ccbcdb011e4` | `15b1436d761a` | 0 px | ✅ DISTINCT |
-| 5 | Companies View Filter Open | 768px | 141.028 B | 149.579 B | `346be2b3d82d` | `04b3c38ef54b` | 0 px | ✅ DISTINCT |
+| 5 | Companies View Filter Open | 768px | 141.028 B | 149.590 B | `346be2b3d82d` | `bb0dffaef3d5` | 0 px | ✅ DISTINCT |
 | 6 | Companies View Filter Open | 375px | 73.924 B | 72.769 B | `6160273428ac` | `5cd75042d769` | 0 px | ✅ DISTINCT |
 | 7 | Deals View Filter Open | 1440px | 208.722 B | 216.432 B | `be4ac0adbdce` | `bfad26ff2baa` | 0 px | ✅ DISTINCT |
-| 8 | Deals View Filter Open | 768px | 141.123 B | 147.797 B | `d7c9bf5edda9` | `38819f992a91` | 0 px | ✅ DISTINCT |
+| 8 | Deals View Filter Open | 768px | 141.112 B | 147.799 B | `5391e982628d` | `9178d0ffa3d8` | 0 px | ✅ DISTINCT |
 | 9 | Deals View Filter Open | 375px | 61.154 B | 59.756 B | `47a0541dc164` | `e6fd8d3d404f` | 0 px | ✅ DISTINCT |
 | 10 | Run Reproduce Select Open & Guard | 1440px | 210.850 B | 215.310 B | `11ddaade6721` | `5351ec1e1ad2` | 0 px | ✅ DISTINCT |
 | 11 | Run Reproduce Select Open & Guard | 768px | 137.874 B | 142.712 B | `2bbe1f9a8b30` | `044d24b9ba77` | 0 px | ✅ DISTINCT |
