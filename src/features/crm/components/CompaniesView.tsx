@@ -1,9 +1,11 @@
 import React, { useState, useMemo } from 'react';
+import { Search } from 'lucide-react';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Card } from '@/components/ui/Card';
 import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
 import { Select, SelectOption } from '@/components/ui/Select';
+import { Input } from '@/components/ui/Input';
 import { Company } from '@/types/crm';
 
 export interface CompaniesViewProps {
@@ -125,22 +127,14 @@ export function CompaniesView({ companies, loading }: CompaniesViewProps) {
         }}
       >
         <div style={{ flex: '1 1 280px', maxWidth: '100%' }}>
-          <input
-            type="text"
+          <Input
+            type="search"
+            aria-label="Unternehmen suchen"
             placeholder="🔍 Unternehmen, Domain oder Stadt suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '9px 14px',
-              borderRadius: 'var(--radius-md)',
-              background: 'var(--color-surface)',
-              border: '1px solid var(--color-border)',
-              color: 'var(--color-text)',
-              fontSize: '13.5px',
-              outline: 'none',
-              boxSizing: 'border-box',
-            }}
+            leadingIcon={<Search size={16} />}
+            sizeVariant="sm"
           />
         </div>
 

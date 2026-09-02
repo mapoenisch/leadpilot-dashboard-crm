@@ -7,6 +7,7 @@ import { StatusChip } from '../../../components/ui/StatusChip';
 import { Alert } from '../../../components/ui/Alert';
 import { Card } from '../../../components/ui/Card';
 import { Select } from '../../../components/ui/Select';
+import { Checkbox } from '../../../components/ui/Checkbox';
 import { Table, Column } from '../../../components/ui/Table';
 import { ChartFrame, MultiScenarioComparisonChart } from '../../../components/ui/Charts';
 import {
@@ -225,20 +226,18 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                           : '1px solid var(--color-primary-hover)'
                         : '1px solid var(--color-border)',
                       borderRadius: 'var(--radius-sm)',
-                      cursor: 'pointer',
                     }}
-                    onClick={() => handleToggleVersion(item.version.id)}
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       data-testid={`checkbox-scenario-${item.version.id}`}
                       checked={isSelected}
-                      readOnly
-                      style={{ cursor: 'pointer' }}
+                      onChange={() => handleToggleVersion(item.version.id)}
+                      label={(
+                        <span style={{ fontSize: '13px', fontWeight: isSelected ? 700 : 400, color: isSelected ? 'var(--color-text)' : 'var(--color-text-muted)' }}>
+                          {item.scenarioName} (v{item.version.versionNumber})
+                        </span>
+                      )}
                     />
-                    <span style={{ fontSize: '13px', fontWeight: isSelected ? 700 : 400, color: isSelected ? 'var(--color-text)' : 'var(--color-text-muted)' }}>
-                      {item.scenarioName} (v{item.version.versionNumber})
-                    </span>
                     {isRef && isSelected && (
                       <StatusChip variant="cyan" label="Referenz" size="sm" />
                     )}

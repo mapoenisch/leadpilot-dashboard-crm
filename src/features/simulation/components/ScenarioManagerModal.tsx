@@ -8,6 +8,7 @@ import { Alert } from '../../../components/ui/Alert';
 import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
+import { Checkbox } from '../../../components/ui/Checkbox';
 import { NumberStepper } from '../../../components/ui/NumberStepper';
 import { Table } from '../../../components/ui/Table';
 import { parameterRegistry } from '../../../simulation/parameterRegistry';
@@ -736,14 +737,11 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
                 <h4 style={{ margin: 0, fontSize: '14px', color: 'var(--color-text)' }}>
                   ⚙️ Parameter-Gegenüberstellung (Side-by-Side)
                 </h4>
-                <label style={{ fontSize: '12px', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                  <input
-                    type="checkbox"
-                    checked={showOnlyChangedParams}
-                    onChange={(e) => setShowOnlyChangedParams(e.target.checked)}
-                  />
-                  Nur geänderte Parameter ({changedParamCount}) anzeigen
-                </label>
+                <Checkbox
+                  label={`Nur geänderte Parameter (${changedParamCount}) anzeigen`}
+                  checked={showOnlyChangedParams}
+                  onChange={setShowOnlyChangedParams}
+                />
               </div>
 
               {/* Desktop Table */}
