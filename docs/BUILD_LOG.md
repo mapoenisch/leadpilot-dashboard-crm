@@ -652,3 +652,61 @@ Alle **21 Paare sind 100% byte-verschieden** (0 identische Dateien). Nach jedem 
 ### 7. Ergebnis & Freigabestatus
 - **Gate G8 Status:** BEREIT ZUR FREIGABE (vollständig verifiziert und gehärtet).
 
+---
+
+## 2026-09-02 — ANTIGRAVITY AUFTRAG 025: Einheitliche Auswahlfelder & responsive CRM-Filter (Gate G9)
+
+### 1. Kontext & Zielsetzung
+- **Gate:** G9 (Einheitliche Auswahlfelder & responsive CRM-Filter)
+- **Implementierungs-Commit:** `4487543` (`feat(crm): unify native selects with design system Select component (Gate G9)`)
+- **Baseline-Commit (Vorher):** `a331e39` (Gate G8 Abschluss auf `main`)
+- **Schutzbereich-Vorgabe:** 0 Diff in `src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/features/resources/**`.
+
+### 2. Wesentliche funktionale & visuelle Änderungen
+1. **Ablösung nativer `<select>`-Elemente durch Design System `Select` (`src/components/ui/Select.tsx`)**:
+   - `CompaniesView.tsx`: Branchen-Filter mit `Select` (`sizeVariant="sm"`, `industryOptions` mit Option `{ value: 'ALL', label: 'Alle Branchen' }`).
+   - `DealsView.tsx`: Stage-Filter mit `Select` (`sizeVariant="sm"`, `stageOptions` mit Option `{ value: 'ALL', label: 'Alle Stages' }`).
+   - `ActivitiesView.tsx`: Aktivitäts-Filter mit `Select` (`sizeVariant="sm"`, `typeOptions` mit Option `{ value: 'ALL', label: 'Alle Aktivitäten' }`).
+   - `RunActionModal.tsx`: Run-Reproduce-Auswahl mit `Select` (`sizeVariant="sm"`, Option `-- Run Auswählen --` und dynamische Runs).
+2. **Responsive Filterleisten & Wrapping**:
+   - Filter-Container in allen drei CRM-Views mit `flexWrap: 'wrap'` und `gap: 'var(--space-3)'` versehen.
+   - 0 horizontales Clipping bei Viewport-Breiten von 1440px, 768px und 375px.
+3. **Barrierefreiheit & Keyboard-Navigation**:
+   - WAI-ARIA konformes Combobox- und Listbox-Muster (`role="combobox"`, `aria-expanded`, `aria-haspopup="listbox"`, `role="listbox"`, `role="option"`, `aria-selected`).
+   - Tastaturbedienung mit `ArrowUp`, `ArrowDown`, `Enter`, `Space`, `Escape`, `Tab`.
+
+### 3. Schutzbereichs-Prüfung (0 Diff)
+- `git diff a331e39..4487543 -- src/simulation src/types src/context src/services/data src/features/resources` ➔ **0 Treffer (Exit 0)**
+- Keine Eingriffe in Simulationslogik, Typdefinitionen, Context oder statische Factsheet-Ressourcen.
+
+### 4. Codebase-Audit auf native Selects
+- `grep -rn "<select" src/` ➔ **0 Treffer (Vollständige Eliminierung aller nativen Selects im gesamten Quellcode)**
+
+### 5. Automatisierte Verifikation & Tests
+- `npx tsc --noEmit` ➔ **0 Fehler (Exit 0)**
+- `npm run verify` ➔ **25/25 Suites bestanden (100% grün)**
+- `npm run build` ➔ **Produktions-Build erfolgreich (dist/ generiert)**
+
+### 6. Gehärtete Screenshot-Matrix (24 Artefakte, 12 Vorher/Nachher-Paare)
+Die Vorher-Screenshots wurden in einem isolierten Baseline-Worktree auf Commit `a331e39` generiert. Die Nachher-Screenshots wurden auf Implementierungs-Commit `4487543` generiert.
+Alle **12 Paare sind 100% byte-verschieden** (0 identische Dateien). Horizontales Clipping/Overflow wurde automatisiert mit Hard-Exit überwacht (**0 Overflow auf allen 24 Screenshots**).
+
+| # | Flow / Zustand | Viewport | Vorher (`a331e39`) | Nachher (`4487543`) | SHA256 Vorher | SHA256 Nachher | Overflow | Status |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Activities View Filter Open | 1440px | 228.089 B | 233.657 B | `bac610178b8a` | `2f5fe44df7b1` | 0 px | ✅ DISTINCT |
+| 2 | Activities View Filter Open | 768px | 155.776 B | 159.818 B | `56e23ce86f81` | `9a93893839be` | 0 px | ✅ DISTINCT |
+| 3 | Activities View Filter Open | 375px | 72.468 B | 70.141 B | `5a2e48df7bd6` | `b412449c2984` | 0 px | ✅ DISTINCT |
+| 4 | Companies View Filter Open | 1440px | 209.951 B | 212.243 B | `7ccbcdb011e4` | `3f33f2a572f6` | 0 px | ✅ DISTINCT |
+| 5 | Companies View Filter Open | 768px | 141.028 B | 149.579 B | `346be2b3d82d` | `04b3c38ef54b` | 0 px | ✅ DISTINCT |
+| 6 | Companies View Filter Open | 375px | 73.924 B | 72.769 B | `6160273428ac` | `5cd75042d769` | 0 px | ✅ DISTINCT |
+| 7 | Deals View Filter Open | 1440px | 208.722 B | 216.432 B | `be4ac0adbdce` | `bfad26ff2baa` | 0 px | ✅ DISTINCT |
+| 8 | Deals View Filter Open | 768px | 141.123 B | 147.799 B | `d7c9bf5edda9` | `9178d0ffa3d8` | 0 px | ✅ DISTINCT |
+| 9 | Deals View Filter Open | 375px | 61.154 B | 59.756 B | `47a0541dc164` | `e6fd8d3d404f` | 0 px | ✅ DISTINCT |
+| 10 | Run Reproduce Select Open | 1440px | 206.997 B | 211.560 B | `87d7d211b965` | `57cdd870755c` | 0 px | ✅ DISTINCT |
+| 11 | Run Reproduce Select Open | 768px | 138.473 B | 143.053 B | `51606cf56621` | `4436ac4d798c` | 0 px | ✅ DISTINCT |
+| 12 | Run Reproduce Select Open | 375px | 73.306 B | 75.985 B | `30661f9d033e` | `33004c8dabe1` | 0 px | ✅ DISTINCT |
+
+### 7. Ergebnis & Freigabestatus
+- **Gate G9 Status:** BEREIT ZUR FREIGABE (vollständig implementiert, verifiziert und dokumentiert).
+
+

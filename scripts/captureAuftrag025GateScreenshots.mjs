@@ -96,86 +96,59 @@ class CdpClient {
   }
 
   async assert(conditionExpr, errorMsg) {
-    const res = await this.eval(conditionExpr);
+    const res = await this.eval(`return Boolean(${conditionExpr});`);
     if (!res) {
       throw new Error(`❌ ASSERTION FAILED: ${errorMsg}`);
     }
   }
 
-  async clickByText(selector, textSubstring) {
-    return this.eval(`
-      const els = Array.from(document.querySelectorAll('${selector}'));
-      const target = els.find(el => (el.textContent || '').includes('${textSubstring}'));
-      if (target) {
-        target.scrollIntoView({ block: 'center', inline: 'center' });
-        target.click();
-        return true;
-      }
-      return false;
-    `);
-  }
-
-  async clickSelector(selector) {
-    return this.eval(`
-      const el = document.querySelector('${selector}');
-      if (el) {
-        el.scrollIntoView({ block: 'center', inline: 'center' });
-        el.click();
-        return true;
-      }
-      return false;
-    `);
-  }
-
-  async waitForSelector(selector, timeoutMs = 5000) {
+  async waitForSelector(selector, timeoutMs = 6000) {
     const start = Date.now();
     while (Date.now() - start < timeoutMs) {
-      const found = await this.eval(`!!document.querySelector('${selector}')`);
+      const found = await this.eval(`return !!document.querySelector('${selector}');`);
       if (found) return true;
-      await new Promise((r) => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 150));
     }
     throw new Error(`Timeout waiting for selector: ${selector}`);
   }
 
   async checkOverflow(contextName) {
     const overflowReport = await this.eval(`
-      (() => {
-        const docEl = document.documentElement;
-        const body = document.body;
-        const docOverflowX = Math.max(0, docEl.scrollWidth - docEl.clientWidth);
-        const bodyOverflowX = Math.max(0, body.scrollWidth - body.clientWidth);
+      const docEl = document.documentElement;
+      const body = document.body;
+      const docOverflowX = Math.max(0, docEl.scrollWidth - docEl.clientWidth);
+      const bodyOverflowX = Math.max(0, body.scrollWidth - body.clientWidth);
 
-        const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .modal-content, [data-modal]'));
-        const modalOverflows = dialogs.map((d, i) => {
-          const overX = Math.max(0, d.scrollWidth - d.clientWidth);
-          return { index: i, overX };
-        });
+      const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .modal-content, [data-modal]'));
+      const modalOverflows = dialogs.map((d, i) => {
+        const overX = Math.max(0, d.scrollWidth - d.clientWidth);
+        return { index: i, overX };
+      });
 
-        const listboxes = Array.from(document.querySelectorAll('[role="listbox"]'));
-        const listboxOverflows = listboxes.map((l, i) => {
-          const overX = Math.max(0, l.scrollWidth - l.clientWidth);
-          return { index: i, overX };
-        });
+      const listboxes = Array.from(document.querySelectorAll('[role="listbox"]'));
+      const listboxOverflows = listboxes.map((l, i) => {
+        const overX = Math.max(0, l.scrollWidth - l.clientWidth);
+        return { index: i, overX };
+      });
 
-        const hasAnyOverflow = docOverflowX > 1 || bodyOverflowX > 1 || 
-          modalOverflows.some(m => m.overX > 1) || 
-          listboxOverflows.some(l => l.overX > 1);
+      const hasAnyOverflow = docOverflowX > 1 || bodyOverflowX > 1 || 
+        modalOverflows.some(m => m.overX > 1) || 
+        listboxOverflows.some(l => l.overX > 1);
 
-        return {
-          docOverflowX,
-          bodyOverflowX,
-          modalOverflows,
-          listboxOverflows,
-          hasAnyOverflow
-        };
-      })()
+      return {
+        docOverflowX,
+        bodyOverflowX,
+        modalOverflows,
+        listboxOverflows,
+        hasAnyOverflow
+      };
     `);
 
-    if (overflowReport.hasAnyOverflow) {
+    if (!overflowReport || overflowReport.hasAnyOverflow) {
       const err = `❌ HARD OVERFLOW DETECTED in [${contextName}]: ` +
-        `Doc: ${overflowReport.docOverflowX}px, Body: ${overflowReport.bodyOverflowX}px, ` +
-        `Modals: ${JSON.stringify(overflowReport.modalOverflows)}, ` +
-        `Listboxes: ${JSON.stringify(overflowReport.listboxOverflows)}`;
+        `Doc: ${overflowReport?.docOverflowX}px, Body: ${overflowReport?.bodyOverflowX}px, ` +
+        `Modals: ${JSON.stringify(overflowReport?.modalOverflows)}, ` +
+        `Listboxes: ${JSON.stringify(overflowReport?.listboxOverflows)}`;
       console.error(err);
       throw new Error(err);
     }
@@ -297,7 +270,7 @@ async function run() {
 
   const viewports = [
     { name: '1440', width: 1440, height: 900, isMobile: false },
-    { name: '768', width: 768, height: 1024, isMobile: false },
+    { name: '768', width: 768, height: 1024, isMobile: true },
     { name: '375', width: 375, height: 812, isMobile: true },
   ];
 
@@ -310,50 +283,58 @@ async function run() {
       await client.send('Emulation.setDeviceMetricsOverride', {
         width: vp.width,
         height: vp.height,
-        deviceScaleFactor: 2,
+        deviceScaleFactor: 1,
         mobile: vp.isMobile,
       });
 
-      // Clear storage before viewport run
+      // Navigate to root, clear storage, reload
+      await client.send('Page.navigate', { url: `http://localhost:${PREVIEW_PORT}` });
+      await new Promise((r) => setTimeout(r, 1000));
+
       await client.eval(`
         localStorage.clear();
         sessionStorage.clear();
-        window.location.reload();
       `);
-      await new Promise((r) => setTimeout(r, 600));
+
+      await client.send('Page.navigate', { url: `http://localhost:${PREVIEW_PORT}` });
+      await new Promise((r) => setTimeout(r, 1200));
 
       // Helper for navigation
-      const navigateToView = async (viewLabelSubstring) => {
+      const navigateToView = async (navId, labelSubstring) => {
         if (vp.isMobile) {
-          // Open mobile drawer
           await client.eval(`
-            const menuBtn = document.querySelector('#mobile-menu-trigger') || 
-                            document.querySelector('button[aria-label="Menü"]') ||
-                            document.querySelector('button[aria-label="Navigation öffnen"]') ||
-                            Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('☰') || b.textContent.includes('Menü'));
-            if (menuBtn) menuBtn.click();
+            const trigger = document.getElementById('mobile-menu-trigger') ||
+              Array.from(document.querySelectorAll('button')).find(b => b.getAttribute('aria-label') && b.getAttribute('aria-label').includes('Menü'));
+            if (trigger) trigger.click();
           `);
-          await new Promise((r) => setTimeout(r, 300));
+          await new Promise((r) => setTimeout(r, 500));
         }
 
-        // Click nav item
-        await client.eval(`
-          const buttons = Array.from(document.querySelectorAll('button, nav a, nav [role="button"]'));
-          const target = buttons.find(b => (b.textContent || '').includes('${viewLabelSubstring}'));
-          if (target) target.click();
+        const navSuccess = await client.eval(`
+          const catHeaders = Array.from(document.querySelectorAll('nav div, aside div')).filter(d => d.textContent && (d.textContent.includes('CRM') || d.textContent.includes('Pipeline') || d.textContent.includes('Simulation')));
+          catHeaders.forEach(h => {
+            if (h.children && h.children.length > 0) h.click();
+          });
+
+          const navItem = document.querySelector('[data-testid="nav-item-${navId}"]') ||
+            Array.from(document.querySelectorAll('aside button, aside div, nav div, nav button')).find(el => el.textContent && (el.textContent.includes('${labelSubstring}') || el.textContent.includes('${navId}')));
+          if (navItem) {
+            navItem.click();
+            return true;
+          }
+          return false;
         `);
-        await new Promise((r) => setTimeout(r, 400));
+        console.log(`[${vp.name}px] Navigated to ${navId} (${labelSubstring}): ${navSuccess}`);
+        await new Promise((r) => setTimeout(r, 1200));
       };
 
       // -------------------------------------------------------------
       // Flow 1: Companies View Filter Open
       // -------------------------------------------------------------
       console.log(`\n--- [${vp.name}px] Flow 1: Companies View Filter ---`);
-      await navigateToView('Unternehmen (Accounts)');
-      await new Promise((r) => setTimeout(r, 400));
+      await navigateToView('s-companies', 'Unternehmen');
 
       if (stage === 'nachher') {
-        // Find combobox trigger and click it
         const clickedTrigger = await client.eval(`
           const triggers = Array.from(document.querySelectorAll('button[role="combobox"]'));
           if (triggers.length > 0) {
@@ -363,9 +344,8 @@ async function run() {
           return false;
         `);
         if (!clickedTrigger) throw new Error('Could not find combobox trigger in CompaniesView');
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => setTimeout(r, 300));
 
-        // State assertions
         await client.assert(
           `document.querySelector('button[role="combobox"]').getAttribute('aria-expanded') === 'true'`,
           'Combobox aria-expanded must be true'
@@ -379,12 +359,11 @@ async function run() {
           'Listbox must contain at least 2 options'
         );
       } else {
-        // Vorher: native select
         await client.eval(`
           const sel = document.querySelector('select');
           if (sel) { sel.focus(); }
         `);
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => setTimeout(r, 300));
       }
 
       await client.checkOverflow(`Flow 1: companies-filter-open-${vp.name}`);
@@ -394,8 +373,7 @@ async function run() {
       // Flow 2: Deals View Filter Open
       // -------------------------------------------------------------
       console.log(`\n--- [${vp.name}px] Flow 2: Deals View Filter ---`);
-      await navigateToView('Deal Pipeline');
-      await new Promise((r) => setTimeout(r, 400));
+      await navigateToView('s-deals', 'Deal Pipeline');
 
       if (stage === 'nachher') {
         const clickedTrigger = await client.eval(`
@@ -407,7 +385,7 @@ async function run() {
           return false;
         `);
         if (!clickedTrigger) throw new Error('Could not find combobox trigger in DealsView');
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => setTimeout(r, 300));
 
         await client.assert(
           `document.querySelector('button[role="combobox"]').getAttribute('aria-expanded') === 'true'`,
@@ -426,7 +404,7 @@ async function run() {
           const sel = document.querySelector('select');
           if (sel) { sel.focus(); }
         `);
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => setTimeout(r, 300));
       }
 
       await client.checkOverflow(`Flow 2: deals-filter-open-${vp.name}`);
@@ -436,8 +414,7 @@ async function run() {
       // Flow 3: Activities View Filter Open
       // -------------------------------------------------------------
       console.log(`\n--- [${vp.name}px] Flow 3: Activities View Filter ---`);
-      await navigateToView('Aktivitäten');
-      await new Promise((r) => setTimeout(r, 400));
+      await navigateToView('s-activities', 'Aktivitäten');
 
       if (stage === 'nachher') {
         const clickedTrigger = await client.eval(`
@@ -449,7 +426,7 @@ async function run() {
           return false;
         `);
         if (!clickedTrigger) throw new Error('Could not find combobox trigger in ActivitiesView');
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => setTimeout(r, 300));
 
         await client.assert(
           `document.querySelector('button[role="combobox"]').getAttribute('aria-expanded') === 'true'`,
@@ -468,7 +445,7 @@ async function run() {
           const sel = document.querySelector('select');
           if (sel) { sel.focus(); }
         `);
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => setTimeout(r, 300));
       }
 
       await client.checkOverflow(`Flow 3: activities-filter-open-${vp.name}`);
@@ -478,11 +455,10 @@ async function run() {
       // Flow 4: Run Reproduce Select Open
       // -------------------------------------------------------------
       console.log(`\n--- [${vp.name}px] Flow 4: Run Reproduce Select ---`);
-      await navigateToView('Live-Simulation');
-      await new Promise((r) => setTimeout(r, 500));
+      await navigateToView('s-live-simulation', 'Live-Simulation');
 
-      // Click "Run / Re-Run" or "Run Steuerung"
-      const openedModal = await client.eval(`
+      // Click "Run / Re-Run" button
+      const clickedRunBtn = await client.eval(`
         const btns = Array.from(document.querySelectorAll('button'));
         const runBtn = btns.find(b => (b.textContent || '').includes('Run / Re-Run') || (b.textContent || '').includes('Run Steuerung'));
         if (runBtn) {
@@ -491,8 +467,8 @@ async function run() {
         }
         return false;
       `);
-      if (!openedModal) throw new Error('Could not find Run / Re-Run button');
-      await new Promise((r) => setTimeout(r, 400));
+      if (!clickedRunBtn) throw new Error('Could not click Run / Re-Run button in LiveDashboardView');
+      await new Promise((r) => setTimeout(r, 800));
 
       // Wait for modal
       await client.waitForSelector('[role="dialog"]');
@@ -510,7 +486,7 @@ async function run() {
           return false;
         `);
         if (!clickedModalCombobox) throw new Error('Could not find combobox in RunActionModal');
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => setTimeout(r, 300));
 
         await client.assert(
           `document.querySelector('[role="dialog"] button[role="combobox"]').getAttribute('aria-expanded') === 'true'`,
@@ -528,7 +504,7 @@ async function run() {
             if (sel) sel.focus();
           }
         `);
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => setTimeout(r, 300));
       }
 
       await client.checkOverflow(`Flow 4: run-reproduce-select-${vp.name}`);
@@ -539,9 +515,11 @@ async function run() {
         const closeBtn = document.querySelector('button[aria-label="Dialog schließen"]') ||
                          document.querySelector('[role="dialog"] button:first-of-type') ||
                          document.querySelector('[role="dialog"] button');
-        if (closeBtn) closeBtn.click();
+        if (closeBtn) {
+          closeBtn.click();
+        }
       `);
-      await new Promise((r) => setTimeout(r, 300));
+      await new Promise((r) => setTimeout(r, 400));
     }
 
     console.log(`\n=======================================================`);
@@ -551,7 +529,10 @@ async function run() {
     await client.close();
     chromeProcess.kill();
     previewProcess.kill();
-    fs.rmSync(USER_DATA_DIR, { recursive: true, force: true });
+    await new Promise((r) => setTimeout(r, 500));
+    try {
+      fs.rmSync(USER_DATA_DIR, { recursive: true, force: true });
+    } catch {}
   }
 }
 
