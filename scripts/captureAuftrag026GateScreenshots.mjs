@@ -7,8 +7,8 @@
  * 1. companies-search-<vp>-<stage>.png (search focused, typed term, row reduction, reset)
  * 2. deals-search-<vp>-<stage>.png (search focused, typed term, row reduction, reset)
  * 3. activities-search-<vp>-<stage>.png (search focused, typed term, row reduction, reset)
- * 4. scenario-diff-checkbox-<vp>-<stage>.png (keyboard Space toggle, hard row reduction assertion, untoggle)
- * 5. comparison-checkbox-<vp>-<stage>.png (keyboard Space toggle, single-toggle delta=1 assertion, 2-4 boundary assertion)
+ * 4. scenario-diff-checkbox-<vp>-<stage>.png (keyboard Space toggle, hard row reduction assertion, keyboard untoggle)
+ * 5. comparison-checkbox-<vp>-<stage>.png (keyboard Space toggle, strict single-toggle delta=1 assertion, 2-4 boundary assertion)
  */
 
 import { spawn } from 'child_process';
@@ -120,6 +120,11 @@ class CdpClient {
       key: ' ',
       unmodifiedText: ' ',
       text: ' ',
+    });
+    await this.send('Input.dispatchKeyEvent', {
+      type: 'char',
+      text: ' ',
+      unmodifiedText: ' ',
     });
     await new Promise((r) => setTimeout(r, 50));
     await this.send('Input.dispatchKeyEvent', {
@@ -542,30 +547,34 @@ async function run() {
       `);
       console.log(`[${vp.name}px] Initial parameter diff rows: ${initialDiffRows}`);
 
-      // Focus checkbox
-      await client.eval(`
+      // Focus checkbox & assert activeElement and initial checked state
+      const focusDiffResult = await client.eval(`
         const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
-        if (cb) {
-          cb.focus();
-        }
+        if (!cb) return { found: false };
+        cb.focus();
+        return {
+          found: true,
+          isActive: document.activeElement === cb,
+          beforeChecked: cb.checked
+        };
       `);
-      await new Promise((r) => setTimeout(r, 200));
+      if (!focusDiffResult.found) throw new Error('Scenario diff checkbox not found');
+      if (!focusDiffResult.isActive) throw new Error('Scenario diff checkbox must be activeElement after focus()');
+      if (focusDiffResult.beforeChecked !== false) throw new Error('Scenario diff checkbox should initially be unchecked');
 
-      // Toggle checkbox via Space key
+      // Toggle checkbox strictly via Space key
       await client.pressSpace();
       await new Promise((r) => setTimeout(r, 400));
 
-      // Ensure checked state (fallback click if space didn't bubble on hidden input in headless)
+      // Hard assertion: cb.checked must have changed to true strictly by Space key (NO mouse fallback)
       const isDiffCbChecked = await client.eval(`
         const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
-        if (cb && !cb.checked) {
-          const lbl = cb.closest('label') || cb;
-          lbl.click();
-        }
         return cb ? cb.checked : false;
       `);
-      console.log(`[${vp.name}px] Parameter diff checkbox checked: ${isDiffCbChecked}`);
-      if (!isDiffCbChecked) throw new Error('Scenario diff checkbox must be checked after Space key toggle');
+      console.log(`[${vp.name}px] Parameter diff checkbox checked via Space: ${isDiffCbChecked}`);
+      if (!isDiffCbChecked) {
+        throw new Error('❌ KEYBOARD ASSERTION FAILED: Scenario diff checkbox was not toggled by Space key!');
+      }
 
       // Hard assertion: filtered diff rows must be strictly < initialDiffRows and > 0
       const filteredDiffRows = await client.eval(`
@@ -579,24 +588,31 @@ async function run() {
       await client.checkOverflow(`Flow 4: scenario-diff-checkbox-${vp.name}`);
       await client.captureScreenshot(`scenario-diff-checkbox-${vp.name}-${stage}.png`);
 
-      // Reset checkbox via Space key / toggle back
-      await client.eval(`
+      // Reset checkbox strictly via Space key / untoggle
+      const focusUntoggleResult = await client.eval(`
         const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
-        if (cb) {
-          cb.focus();
-        }
+        if (!cb) return { found: false };
+        cb.focus();
+        return {
+          found: true,
+          isActive: document.activeElement === cb,
+          beforeChecked: cb.checked
+        };
       `);
-      await new Promise((r) => setTimeout(r, 200));
+      if (!focusUntoggleResult.isActive) throw new Error('Scenario diff checkbox must be activeElement before untoggle');
+      if (focusUntoggleResult.beforeChecked !== true) throw new Error('Scenario diff checkbox must be checked before untoggle');
+
       await client.pressSpace();
       await new Promise((r) => setTimeout(r, 400));
-      await client.eval(`
+
+      const isUntoggledChecked = await client.eval(`
         const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
-        if (cb && cb.checked) {
-          const lbl = cb.closest('label') || cb;
-          lbl.click();
-        }
+        return cb ? cb.checked : true;
       `);
-      await new Promise((r) => setTimeout(r, 300));
+      console.log(`[${vp.name}px] Parameter diff checkbox untoggled via Space: ${!isUntoggledChecked}`);
+      if (isUntoggledChecked !== false) {
+        throw new Error('❌ KEYBOARD ASSERTION FAILED: Scenario diff checkbox was not untoggled by Space key!');
+      }
 
       const restoredDiffRows = await client.eval(`
         return document.querySelectorAll('[role="dialog"] tbody tr').length;
@@ -612,7 +628,7 @@ async function run() {
         if (closeBtn) closeBtn.click();
       `);
       await new Promise((r) => setTimeout(r, 500));
-      console.log(`✅ [${vp.name}px] Scenario diff checkbox keyboard toggle & row reduction verified successfully!`);
+      console.log(`✅ [${vp.name}px] Scenario diff checkbox keyboard Space toggle, untoggle & row reduction verified successfully!`);
 
       // -------------------------------------------------------------
       // Flow 5: Multi-Scenario Comparison Checkbox & Single-Toggle Assertion
@@ -641,33 +657,35 @@ async function run() {
         throw new Error(`Expected at least 2 selected versions for comparison, got ${initialSelectedCount}`);
       }
 
-      // Focus first scenario checkbox
-      await client.eval(`
+      // Focus first scenario checkbox & assert activeElement and initial checked state
+      const focusCompareResult = await client.eval(`
         const cards = document.querySelectorAll('[data-testid="compare-scenario-card"]');
-        if (cards.length > 0) {
-          const cb = cards[0].querySelector('input[type="checkbox"]');
-          if (cb) cb.focus();
-        }
+        if (cards.length === 0) return { found: false };
+        const cb = cards[0].querySelector('input[type="checkbox"]');
+        if (!cb) return { found: false };
+        cb.focus();
+        return {
+          found: true,
+          isActive: document.activeElement === cb,
+          beforeChecked: cb.checked
+        };
       `);
-      await new Promise((r) => setTimeout(r, 200));
+      if (!focusCompareResult.found) throw new Error('First scenario compare card checkbox not found');
+      if (!focusCompareResult.isActive) throw new Error('First scenario checkbox must be activeElement after focus()');
 
-      // Toggle first scenario checkbox via Space key
+      // Toggle first scenario checkbox strictly via Space key (NO mouse fallback)
       await client.pressSpace();
-      await new Promise((r) => setTimeout(r, 400));
-
-      // Fallback: If Space on hidden input didn't toggle in headless, click
-      await client.eval(`
-        const cards = document.querySelectorAll('[data-testid="compare-scenario-card"]');
-        const afterCount = Array.from(document.querySelectorAll('[role="dialog"] [data-testid="compare-scenario-card"] input[type="checkbox"]')).filter(cb => cb.checked).length;
-        if (afterCount === ${initialSelectedCount} && cards.length > 0) {
-          const cb = cards[0].querySelector('input[type="checkbox"]');
-          const lbl = cards[0].querySelector('label');
-          if (lbl) lbl.click();
-          else if (cb) cb.click();
-          else cards[0].click();
-        }
-      `);
       await new Promise((r) => setTimeout(r, 500));
+
+      const afterToggleChecked = await client.eval(`
+        const cards = document.querySelectorAll('[data-testid="compare-scenario-card"]');
+        const cb = cards[0]?.querySelector('input[type="checkbox"]');
+        return cb ? cb.checked : null;
+      `);
+      console.log(`[${vp.name}px] First scenario checkbox checked state changed: from ${focusCompareResult.beforeChecked} to ${afterToggleChecked}`);
+      if (afterToggleChecked === focusCompareResult.beforeChecked) {
+        throw new Error('❌ KEYBOARD ASSERTION FAILED: Scenario checkbox state did not change upon Space key press!');
+      }
 
       const afterToggleCount = await client.eval(`
         return Array.from(document.querySelectorAll('[role="dialog"] [data-testid="compare-scenario-card"] input[type="checkbox"]')).filter(cb => cb.checked).length;
@@ -695,7 +713,7 @@ async function run() {
         if (closeBtn) closeBtn.click();
       `);
       await new Promise((r) => setTimeout(r, 400));
-      console.log(`✅ [${vp.name}px] Multi-scenario comparison checkbox & single-toggle verified successfully!`);
+      console.log(`✅ [${vp.name}px] Multi-scenario comparison checkbox & single-toggle verified strictly via Space key!`);
     }
 
     console.log(`\n=======================================================`);

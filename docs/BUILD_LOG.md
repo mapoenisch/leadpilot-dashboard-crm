@@ -765,13 +765,13 @@ Alle **15 Paare sind 100% byte-verschieden (unterschiedliche SHA-256 Hashes)**. 
 
 | # | Flow / Zustand | Viewport | Vorher (`45b9f7e`) | Nachher | SHA256 Vorher | SHA256 Nachher | Overflow | Status |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Companies Search Input | 1440px | 145.916 B | 147.073 B | `944d2d7119be` | `53fd27ae8de1` | 0 px | ✅ DISTINCT |
+| 1 | Companies Search Input | 1440px | 145.916 B | 147.072 B | `944d2d7119be` | `511beedb0911` | 0 px | ✅ DISTINCT |
 | 2 | Companies Search Input | 768px | 89.054 B | 90.030 B | `bd0922feb1e9` | `7979255a42b2` | 0 px | ✅ DISTINCT |
 | 3 | Companies Search Input | 375px | 67.034 B | 67.934 B | `2b0c10759907` | `65538248944d` | 0 px | ✅ DISTINCT |
 | 4 | Deals Search Input | 1440px | 140.657 B | 141.805 B | `7aa640fd2470` | `74f7b734991c` | 0 px | ✅ DISTINCT |
 | 5 | Deals Search Input | 768px | 85.181 B | 86.203 B | `80e1e2da60b4` | `b1d0d981c80a` | 0 px | ✅ DISTINCT |
 | 6 | Deals Search Input | 375px | 57.323 B | 58.261 B | `f21e072ab9b5` | `67958eb4e201` | 0 px | ✅ DISTINCT |
-| 7 | Activities Search Input | 1440px | 146.833 B | 148.124 B | `4d5809588da0` | `22c5a5192469` | 0 px | ✅ DISTINCT |
+| 7 | Activities Search Input | 1440px | 146.833 B | 148.123 B | `4d5809588da0` | `88af70a66684` | 0 px | ✅ DISTINCT |
 | 8 | Activities Search Input | 768px | 88.827 B | 89.939 B | `0a6d3004e97a` | `1dff39a105b0` | 0 px | ✅ DISTINCT |
 | 9 | Activities Search Input | 375px | 64.568 B | 65.561 B | `a53c3f4f4daa` | `390665580cf4` | 0 px | ✅ DISTINCT |
 | 10 | Scenario Diff Checkbox | 1440px | 224.845 B | 225.169 B | `fd2cf16bc46d` | `a51d22e8d1d8` | 0 px | ✅ DISTINCT |
