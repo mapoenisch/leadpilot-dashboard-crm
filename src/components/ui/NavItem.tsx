@@ -6,11 +6,13 @@ export interface NavItemProps {
   active?: boolean;
   badge?: React.ReactNode;
   onClick?: () => void;
+  dataTestId?: string;
 }
 
-export function NavItem({ icon, label, active = false, badge, onClick }: NavItemProps) {
+export function NavItem({ icon, label, active = false, badge, onClick, dataTestId }: NavItemProps) {
   return (
     <div
+      data-testid={dataTestId}
       onClick={onClick}
       style={{
         display: 'flex',

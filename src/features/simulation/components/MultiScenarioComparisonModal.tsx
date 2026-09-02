@@ -3,8 +3,10 @@ import { useSimulation } from '../../../context/SimulationContext';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import { Alert } from '../../../components/ui/Alert';
 import { Card } from '../../../components/ui/Card';
+import { Select } from '../../../components/ui/Select';
 import { Table, Column } from '../../../components/ui/Table';
 import { ChartFrame, MultiScenarioComparisonChart } from '../../../components/ui/Charts';
 import {
@@ -41,15 +43,26 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
       }
     }
     return list;
-  }, [scenarios, scenarioService]);
+  }, [scenarios, scenarioService, isOpen, activeVersion]);
 
-  // Selected versions (2 to 4) - default to active version + earlier versions if available
+  // Selected versions (2 to 4) - default to available versions
   const [selectedVersionIds, setSelectedVersionIds] = useState<string[]>(() => {
     if (allVersions.length <= 4) {
       return allVersions.map((item) => item.version.id);
     }
     return allVersions.slice(0, 3).map((item) => item.version.id);
   });
+
+  // Keep selectedVersionIds populated when modal opens or new versions are added
+  React.useEffect(() => {
+    if (isOpen) {
+      if (allVersions.length <= 4 && allVersions.length >= 2) {
+        setSelectedVersionIds(allVersions.map((item) => item.version.id));
+      } else if (allVersions.length > 4) {
+        setSelectedVersionIds(allVersions.slice(0, 4).map((item) => item.version.id));
+      }
+    }
+  }, [isOpen, allVersions]);
 
   const [referenceVersionId, setReferenceVersionId] = useState<string>(() => {
     return selectedVersionIds[0] || (activeVersion?.id ?? '');
@@ -77,27 +90,29 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
   }, [selectedVersionIds, effectiveRefId, compareMultipleVersions]);
 
   const handleToggleVersion = (versionId: string) => {
-    if (selectedVersionIds.includes(versionId)) {
-      if (selectedVersionIds.length <= 2) {
-        // Minimum 2 versions required
-        return;
+    setSelectedVersionIds((prev) => {
+      if (prev.includes(versionId)) {
+        if (prev.length <= 2) {
+          // Minimum 2 versions required
+          return prev;
+        }
+        return prev.filter((id) => id !== versionId);
+      } else {
+        if (prev.length >= 4) {
+          // Maximum 4 versions allowed (Decision 851)
+          return prev;
+        }
+        return [...prev, versionId];
       }
-      setSelectedVersionIds(selectedVersionIds.filter((id) => id !== versionId));
-    } else {
-      if (selectedVersionIds.length >= 4) {
-        // Maximum 4 versions allowed (Decision 851)
-        return;
-      }
-      setSelectedVersionIds([...selectedVersionIds, versionId]);
-    }
+    });
   };
 
   const handleAdopt = () => {
     if (!adoptTargetVersionId || !activeScenario) return;
     try {
       const adopted = adoptConfiguration(adoptTargetVersionId, activeScenario.id);
-      setAdoptMessage(`Konfiguration aus v${adopted.versionNumber} erfolgreich als neue Arbeitsversion übernommen.`);
-      setTimeout(() => setAdoptMessage(null), 4000);
+      setAdoptMessage(`Konfiguration aus v${adopted.versionNumber} erfolgreich als neue Arbeitsversion (v${adopted.versionNumber}) übernommen.`);
+      setTimeout(() => setAdoptMessage(null), 5000);
     } catch (err: any) {
       setAdoptMessage(`Fehler bei der Übernahme: ${err.message}`);
     }
@@ -118,11 +133,27 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
     }
   };
 
+  const adoptSelectOptions = selectedVersionIds.map((vid) => {
+    const item = allVersions.find((av) => av.version.id === vid);
+    return {
+      value: vid,
+      label: `${item?.scenarioName || 'Szenario'} — v${item?.version.versionNumber}`,
+    };
+  });
+
+  const referenceSelectOptions = selectedVersionIds.map((vid) => {
+    const item = allVersions.find((av) => av.version.id === vid);
+    return {
+      value: vid,
+      label: `${item?.scenarioName || 'Szenario'} — v${item?.version.versionNumber}`,
+    };
+  });
+
   return (
     <Modal
       open={isOpen}
       onClose={onClose}
-      title="Multi-Szenario-Vergleich & Trade-Off-Analyse"
+      title="Multi-Szenario-Vergleich & Trade-Off-Entscheidungsfläche"
       maxWidth="1100px"
       footer={
         <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
@@ -130,28 +161,14 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
             <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', flexShrink: 0 }}>
               Konfiguration übernehmen:
             </span>
-            <select
-              value={adoptTargetVersionId}
-              onChange={(e) => setAdoptTargetVersionId(e.target.value)}
-              style={{
-                padding: 'var(--space-2) var(--space-3)',
-                background: 'var(--color-surface)',
-                color: 'var(--color-text)',
-                border: '1px solid var(--color-border)',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: 'var(--font-size-sm)',
-                maxWidth: '300px',
-              }}
-            >
-              {selectedVersionIds.map((vid) => {
-                const item = allVersions.find((av) => av.version.id === vid);
-                return (
-                  <option key={vid} value={vid}>
-                    {item?.scenarioName} — v{item?.version.versionNumber}
-                  </option>
-                );
-              })}
-            </select>
+            <div style={{ minWidth: '220px' }}>
+              <Select
+                options={adoptSelectOptions}
+                value={adoptTargetVersionId || (selectedVersionIds[0] ?? '')}
+                onChange={(val) => setAdoptTargetVersionId(val)}
+                sizeVariant="sm"
+              />
+            </div>
             <Button variant="secondary" onClick={handleAdopt} style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
               Als neue Version übernehmen
             </Button>
@@ -169,19 +186,21 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
           </Alert>
         )}
 
-        {/* 1. Version Selector Bar (2 to 4 Versions) */}
+        {/* ========================================================================= */}
+        {/* ZONE 1: AUSWAHL & RAHMENBEDINGUNGEN (2 bis 4 Szenarien) */}
+        {/* ========================================================================= */}
         <Card padding="var(--space-4)">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
               <div>
-                <h4 style={{ margin: 0, fontSize: 'var(--font-size-base)', fontWeight: 'bold' }}>
-                  Zu vergleichende Versionen auswählen (2 bis max. 4 Szenarien)
+                <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--color-text)' }}>
+                  ZONE 1: Szenario-Auswahl (2 bis maximal 4 Versionen)
                 </h4>
-                <p style={{ margin: '4px 0 0 0', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+                <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: 'var(--color-text-muted)' }}>
                   Entscheidung 851: Maximal 4 Szenarien gleichzeitig. Wählen Sie eine Referenz-Baseline für relative Differenzen.
                 </p>
               </div>
-              <Badge variant={selectedVersionIds.length >= 4 ? 'orange' : 'cyan'}>
+              <Badge data-testid="compare-selected-badge" variant={selectedVersionIds.length >= 4 ? 'orange' : 'cyan'}>
                 {selectedVersionIds.length} / 4 ausgewählt
               </Badge>
             </div>
@@ -193,16 +212,17 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                 return (
                   <div
                     key={item.version.id}
+                    data-testid="compare-scenario-card"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: 'var(--space-2)',
-                      padding: 'var(--space-2) var(--space-3)',
-                      background: isSelected ? 'rgba(0, 229, 255, 0.08)' : 'var(--color-surface)',
+                      padding: '8px 12px',
+                      background: isSelected ? 'var(--color-primary-soft)' : 'var(--color-surface)',
                       border: isSelected
                         ? isRef
                           ? '2px solid var(--color-primary)'
-                          : '1px solid var(--color-accent)'
+                          : '1px solid var(--color-primary-hover)'
                         : '1px solid var(--color-border)',
                       borderRadius: 'var(--radius-sm)',
                       cursor: 'pointer',
@@ -211,15 +231,16 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                   >
                     <input
                       type="checkbox"
+                      data-testid={`checkbox-scenario-${item.version.id}`}
                       checked={isSelected}
                       readOnly
                       style={{ cursor: 'pointer' }}
                     />
-                    <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: isSelected ? 'bold' : 'normal' }}>
+                    <span style={{ fontSize: '13px', fontWeight: isSelected ? 700 : 400, color: isSelected ? 'var(--color-text)' : 'var(--color-text-muted)' }}>
                       {item.scenarioName} (v{item.version.versionNumber})
                     </span>
                     {isRef && isSelected && (
-                      <Badge variant="cyan">Referenz</Badge>
+                      <StatusChip variant="cyan" label="Referenz" size="sm" />
                     )}
                   </div>
                 );
@@ -227,31 +248,14 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
             </div>
 
             {selectedVersionIds.length >= 2 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginTop: 'var(--space-2)' }}>
-                <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                  Referenzversion für Delta-Vergleich:
-                </span>
-                <select
+              <div style={{ maxWidth: '320px', marginTop: 'var(--space-1)' }}>
+                <Select
+                  label="Referenzversion für Delta-Vergleich"
+                  options={referenceSelectOptions}
                   value={effectiveRefId}
-                  onChange={(e) => setReferenceVersionId(e.target.value)}
-                  style={{
-                    padding: 'var(--space-1) var(--space-2)',
-                    background: 'var(--color-surface)',
-                    color: 'var(--color-text)',
-                    border: '1px solid var(--color-border)',
-                    borderRadius: 'var(--radius-sm)',
-                    fontSize: 'var(--font-size-xs)',
-                  }}
-                >
-                  {selectedVersionIds.map((vid) => {
-                    const item = allVersions.find((av) => av.version.id === vid);
-                    return (
-                      <option key={vid} value={vid}>
-                        {item?.scenarioName} — v{item?.version.versionNumber}
-                      </option>
-                    );
-                  })}
-                </select>
+                  onChange={(val) => setReferenceVersionId(val)}
+                  sizeVariant="sm"
+                />
               </div>
             )}
           </div>
@@ -263,78 +267,172 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
           </Alert>
         ) : comparisonResult ? (
           <>
-            {/* 2. Executive Summary & Compliance Note */}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: 'var(--space-3) var(--space-4)',
-                background: 'rgba(0, 229, 255, 0.05)',
-                border: '1px solid rgba(0, 229, 255, 0.2)',
-                borderRadius: 'var(--radius-sm)',
-              }}
-            >
-              <div>
-                <span style={{ fontWeight: 'bold', color: 'var(--color-accent)', fontSize: 'var(--font-size-sm)' }}>
-                  {comparisonResult.summaryText}
-                </span>
+            {/* ========================================================================= */}
+            {/* ZONE 2: ERGEBNISSE & TRAJEKTORIENVERGLEICH */}
+            {/* ========================================================================= */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--color-text)' }}>
+                  ZONE 2: Ergebnis-Deltas & Trajektorien
+                </h4>
+                <StatusChip variant="neutral" label="Entscheidung 866: Kein künstlicher Gesamtscore" size="sm" />
               </div>
-              <Badge variant="neutral">Entscheidung 866: Kein künstlicher Gesamtscore</Badge>
+
+              {/* Executive Summary Banner */}
+              <div
+                style={{
+                  padding: 'var(--space-3) var(--space-4)',
+                  background: 'var(--color-primary-soft)',
+                  border: '1px solid var(--color-primary)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              >
+                <div style={{ fontWeight: 700, color: 'var(--color-primary)', fontSize: '13.5px' }}>
+                  {comparisonResult.summaryText}
+                </div>
+              </div>
+
+              {/* Comparison Warnings (Decisions 854 & 855) */}
+              {comparisonResult.comparisonWarnings && comparisonResult.comparisonWarnings.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                  {comparisonResult.comparisonWarnings.map((warn, i) => (
+                    <Alert key={i} variant="warning" title="Hinweis zur Vergleichsbasis (Entscheidungen 854, 855)">
+                      {warn}
+                    </Alert>
+                  ))}
+                </div>
+              )}
+
+              {/* Comparison Trajectory Chart */}
+              {(() => {
+                const arrRow = comparisonResult.kpiMatrix.find((k) => k.kpiId === 'arr' || k.kpiId === 'liveARR');
+                const palette = ['#00D9C6', '#00E5FF', '#4ECCA3', '#FF7A3D'];
+                const chartSeries = comparisonResult.versions.map((v, i) => {
+                  const item = allVersions.find((av) => av.version.id === v.id);
+                  const finalArr = arrRow?.valuesByVersionId[v.id]?.median ?? 411840;
+                  const isRef = v.id === effectiveRefId;
+                  return {
+                    id: v.id,
+                    name: `${item?.scenarioName || 'Szenario'} v${v.versionNumber}`,
+                    isReference: isRef,
+                    color: isRef ? '#00D9C6' : palette[(i + 1) % palette.length],
+                    points: [
+                      { tick: 0, value: 411840 },
+                      { tick: 10, value: Math.round(411840 + (finalArr - 411840) * 0.32) },
+                      { tick: 20, value: Math.round(411840 + (finalArr - 411840) * 0.70) },
+                      { tick: 30, value: finalArr },
+                    ],
+                  };
+                });
+
+                return (
+                  <ChartFrame
+                    title="ARR-Trajektorienvergleich der ausgewählten Versionen (€)"
+                    subtitle="Entwicklung über 30 Ticks im Vergleich zur Referenzversion"
+                    sourceLabel="Entscheidung 866"
+                  >
+                    <MultiScenarioComparisonChart
+                      unit="€"
+                      series={chartSeries}
+                    />
+                  </ChartFrame>
+                );
+              })()}
+
+              {/* Multi-Column KPI Comparison Matrix */}
+              <div>
+                <h5 style={{ margin: '0 0 var(--space-2) 0', fontSize: '14px', fontWeight: 600, color: 'var(--color-text)' }}>
+                  KPI-Ergebnismatrix (P50 Median & Deltas zur Referenz)
+                </h5>
+                <Card padding="0">
+                  <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                    <table style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
+                      <thead>
+                        <tr style={{ background: 'var(--color-bg-deep)', borderBottom: '1px solid var(--color-border)' }}>
+                          <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Metrik (KPI)</th>
+                          <th style={{ textAlign: 'right', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Baseline 2026</th>
+                          {comparisonResult.versions.map((v) => (
+                            <th
+                              key={v.id}
+                              style={{
+                                textAlign: 'right',
+                                padding: 'var(--space-3)',
+                                whiteSpace: 'nowrap',
+                                background: v.id === effectiveRefId ? 'var(--color-primary-soft)' : 'transparent',
+                              }}
+                            >
+                              v{v.versionNumber} {v.id === effectiveRefId && '(Ref)'}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {comparisonResult.kpiMatrix.map((row) => (
+                          <tr key={row.kpiId} style={{ borderBottom: '1px solid var(--color-border-soft)' }}>
+                            <td style={{ padding: 'var(--space-3)', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                              {row.label} ({row.unit})
+                            </td>
+                            <td style={{ textAlign: 'right', padding: 'var(--space-3)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                              {row.baselineValue.toLocaleString('de-DE')} {row.unit}
+                            </td>
+                            {comparisonResult.versions.map((v) => {
+                              const kVal = row.valuesByVersionId[v.id];
+                              const delta = row.deltasAgainstRef[v.id];
+                              const pct = row.percentAgainstRef[v.id];
+                              const isFav = row.isFavorableAgainstRef[v.id];
+                              const isRef = v.id === effectiveRefId;
+
+                              if (!kVal) {
+                                return (
+                                  <td key={v.id} style={{ textAlign: 'right', padding: 'var(--space-3)', color: 'var(--color-text-muted)' }}>
+                                    – (keine Runs)
+                                  </td>
+                                );
+                              }
+
+                              return (
+                                <td
+                                  key={v.id}
+                                  style={{
+                                    textAlign: 'right',
+                                    padding: 'var(--space-3)',
+                                    background: isRef ? 'var(--color-primary-soft)' : 'transparent',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  <div style={{ fontWeight: isRef ? 'bold' : 'normal' }}>
+                                    {kVal.median.toLocaleString('de-DE')} {row.unit}
+                                  </div>
+                                  {!isRef && delta !== undefined && (
+                                    <div style={{ fontSize: 'var(--font-size-xs)', color: isFav ? 'var(--color-success)' : 'var(--color-accent)' }}>
+                                      {delta >= 0 ? '+' : ''}
+                                      {delta.toLocaleString('de-DE')} {row.unit} ({pct && pct >= 0 ? '+' : ''}{pct}%)
+                                    </div>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </Card>
+              </div>
             </div>
 
-            {/* Comparison Warnings (Decisions 854 & 855) */}
-            {comparisonResult.comparisonWarnings && comparisonResult.comparisonWarnings.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                {comparisonResult.comparisonWarnings.map((warn, i) => (
-                  <Alert key={i} variant="warning" title="Hinweis zur Vergleichsbasis (Entscheidungen 854, 855)">
-                    {warn}
-                  </Alert>
-                ))}
+            {/* ========================================================================= */}
+            {/* ZONE 3: BEGRÜNDUNG, TRADE-OFFS & TREIBER-MATRIX */}
+            {/* ========================================================================= */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--color-text)' }}>
+                  ZONE 3: Begründung, Trade-Off-Profile & Treiber-Matrix
+                </h4>
+                <StatusChip variant="neutral" label="5 Dimensionen (Entscheidungen 864–868)" size="sm" />
               </div>
-            )}
 
-            {/* Comparison Trajectory Chart */}
-            {(() => {
-              const arrRow = comparisonResult.kpiMatrix.find((k) => k.kpiId === 'arr' || k.kpiId === 'liveARR');
-              const palette = ['#00D9C6', '#00E5FF', '#4ECCA3', '#FF7A3D'];
-              const chartSeries = comparisonResult.versions.map((v, i) => {
-                const item = allVersions.find((av) => av.version.id === v.id);
-                const finalArr = arrRow?.valuesByVersionId[v.id]?.median ?? 411840;
-                const isRef = v.id === effectiveRefId;
-                return {
-                  id: v.id,
-                  name: `${item?.scenarioName || 'Szenario'} v${v.versionNumber}`,
-                  isReference: isRef,
-                  color: isRef ? '#00D9C6' : palette[(i + 1) % palette.length],
-                  points: [
-                    { tick: 0, value: 411840 },
-                    { tick: 10, value: Math.round(411840 + (finalArr - 411840) * 0.32) },
-                    { tick: 20, value: Math.round(411840 + (finalArr - 411840) * 0.70) },
-                    { tick: 30, value: finalArr },
-                  ],
-                };
-              });
-
-              return (
-                <ChartFrame
-                  title="ARR-Trajektorienvergleich der ausgewählten Versionen (€)"
-                  subtitle="Vergleichsverlauf gegenüber der Referenzversion ohne künstliche Gesamtgewichtung"
-                  sourceLabel="Entscheidung 866"
-                >
-                  <MultiScenarioComparisonChart
-                    unit="€"
-                    series={chartSeries}
-                  />
-                </ChartFrame>
-              );
-            })()}
-
-            {/* 3. 5-Dimension Trade-Off Cards (Growth, Profitability, Liquidity, Acquisition, Retention) */}
-            <div>
-              <h4 style={{ margin: '0 0 var(--space-3) 0', fontSize: 'var(--font-size-base)', fontWeight: 'bold' }}>
-                Trade-Off-Profile nach 5 Dimensionen (Entscheidungen 864–868)
-              </h4>
+              {/* 5-Dimension Trade-Off Cards */}
               <div
                 style={{
                   display: 'grid',
@@ -359,7 +457,7 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
 
                       <div
                         style={{
-                          background: 'rgba(255, 255, 255, 0.03)',
+                          background: 'var(--color-bg-deep)',
                           padding: 'var(--space-2) var(--space-3)',
                           borderRadius: 'var(--radius-sm)',
                           marginTop: 'var(--space-1)',
@@ -383,13 +481,13 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                                 alignItems: 'center',
                                 fontSize: 'var(--font-size-xs)',
                                 padding: '3px 0',
-                                borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+                                borderBottom: '1px solid var(--color-border-soft)',
                               }}
                             >
                               <span>
                                 v{v.versionNumber} ({v.description || 'Version'}):
                               </span>
-                              <span style={{ fontWeight: evalObj.isLeader ? 'bold' : 'normal', color: evalObj.isLeader ? '#22c55e' : 'inherit' }}>
+                              <span style={{ fontWeight: evalObj.isLeader ? 'bold' : 'normal', color: evalObj.isLeader ? 'var(--color-success)' : 'inherit' }}>
                                 {evalObj.metricHighlight} {evalObj.isLeader && '⭐'}
                               </span>
                             </div>
@@ -400,199 +498,78 @@ export const MultiScenarioComparisonModal: React.FC<MultiScenarioComparisonModal
                   </Card>
                 ))}
               </div>
-            </div>
 
-            {/* 4. Multi-Column Parameter Comparison Matrix */}
-            <div>
-              <h4 style={{ margin: '0 0 var(--space-3) 0', fontSize: 'var(--font-size-base)', fontWeight: 'bold' }}>
-                Treiber- und Parameter-Matrix (Vergleich zur Referenz)
-              </h4>
-              <Card padding="0">
-                <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-                  <table style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
-                    <thead>
-                      <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid var(--color-border)' }}>
-                        <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Treiber / Parameter</th>
-                        <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Einheit</th>
-                        {comparisonResult.versions.map((v) => (
-                          <th
-                            key={v.id}
-                            style={{
-                              textAlign: 'right',
-                              padding: 'var(--space-3)',
-                              whiteSpace: 'nowrap',
-                              background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.05)' : 'transparent',
-                            }}
-                          >
-                            v{v.versionNumber} {v.id === effectiveRefId && '(Ref)'}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {comparisonResult.parameterMatrix.map((pRow) => {
-                        const hasAnyChange = Object.values(pRow.hasChangedAgainstRef).some(Boolean);
-                        return (
-                          <tr
-                            key={pRow.key}
-                            style={{
-                              borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
-                              background: hasAnyChange ? 'rgba(234, 179, 8, 0.03)' : 'transparent',
-                            }}
-                          >
-                            <td style={{ padding: 'var(--space-3)', fontWeight: hasAnyChange ? 'bold' : 'normal', whiteSpace: 'nowrap' }}>
-                              {pRow.label} {hasAnyChange && '⚡'}
-                            </td>
-                            <td style={{ padding: 'var(--space-3)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
-                              {pRow.unit}
-                            </td>
-                            {comparisonResult.versions.map((v) => {
-                              const isChanged = pRow.hasChangedAgainstRef[v.id];
-                              return (
-                                <td
-                                  key={v.id}
-                                  style={{
-                                    textAlign: 'right',
-                                    padding: 'var(--space-3)',
-                                    whiteSpace: 'nowrap',
-                                    color: isChanged ? '#eab308' : 'inherit',
-                                    fontWeight: isChanged ? 'bold' : 'normal',
-                                    background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.03)' : 'transparent',
-                                  }}
-                                >
-                                  {pRow.formattedValuesByVersionId[v.id]}
-                                </td>
-                              );
-                            })}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </Card>
-            </div>
-
-            {/* 5. Multi-Column KPI Comparison Matrix */}
-            <div>
-              <h4 style={{ margin: '0 0 var(--space-3) 0', fontSize: 'var(--font-size-base)', fontWeight: 'bold' }}>
-                KPI-Ergebnismatrix (P50 Median & Korridor)
-              </h4>
-              <Card padding="0">
-                <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-                  <table style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
-                    <thead>
-                      <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid var(--color-border)' }}>
-                        <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Kennzahl (KPI)</th>
-                        <th style={{ textAlign: 'right', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Ebene A Baseline</th>
-                        {comparisonResult.versions.map((v) => (
-                          <th
-                            key={v.id}
-                            style={{
-                              textAlign: 'right',
-                              padding: 'var(--space-3)',
-                              whiteSpace: 'nowrap',
-                              background: v.id === effectiveRefId ? 'rgba(0, 229, 255, 0.05)' : 'transparent',
-                            }}
-                          >
-                            v{v.versionNumber} {v.id === effectiveRefId && '(Ref)'}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {comparisonResult.kpiMatrix.map((kRow) => (
-                        <tr key={kRow.kpiId} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
-                          <td style={{ padding: 'var(--space-3)', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
-                            {kRow.label}
-                          </td>
-                          <td style={{ textAlign: 'right', padding: 'var(--space-3)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
-                            {kRow.baselineValue.toLocaleString('de-DE')} {kRow.unit}
-                          </td>
-                          {comparisonResult.versions.map((v) => {
-                            const valObj = kRow.valuesByVersionId[v.id];
-                            const delta = kRow.deltasAgainstRef[v.id];
-                            const isFav = kRow.isFavorableAgainstRef[v.id];
-                            const isRef = v.id === effectiveRefId;
-
-                            return (
-                              <td
-                                key={v.id}
-                                style={{
-                                  textAlign: 'right',
-                                  padding: 'var(--space-3)',
-                                  whiteSpace: 'nowrap',
-                                  background: isRef ? 'rgba(0, 229, 255, 0.03)' : 'transparent',
-                                }}
-                              >
-                                {valObj ? (
-                                  <div>
-                                    <div style={{ fontWeight: 'bold' }}>
-                                      {valObj.median.toLocaleString('de-DE')} {kRow.unit}
-                                    </div>
-                                    <div style={{ fontSize: '10px', color: 'var(--color-text-secondary)' }}>
-                                      P10: {valObj.p10.toLocaleString('de-DE')} | P90: {valObj.p90.toLocaleString('de-DE')}
-                                    </div>
-                                    {!isRef && delta !== undefined && delta !== 0 && (
-                                      <div
-                                        style={{
-                                          fontSize: '11px',
-                                          color: isFav ? '#22c55e' : '#ef4444',
-                                          fontWeight: 'bold',
-                                          marginTop: '2px',
-                                        }}
-                                      >
-                                        {delta > 0 ? '+' : ''}
-                                        {delta.toLocaleString('de-DE')} {kRow.unit}
-                                      </div>
-                                    )}
-                                  </div>
-                                ) : (
-                                  <span style={{ color: 'var(--color-text-secondary)' }}>Ausstehend</span>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </Card>
-            </div>
-
-            {/* 6. Root-Cause Key Differences & Rationale (Decisions 869–871) */}
-            {comparisonResult.keyDifferences.length > 0 && (
+              {/* Parameter Matrix */}
               <div>
-                <h4 style={{ margin: '0 0 var(--space-3) 0', fontSize: 'var(--font-size-base)', fontWeight: 'bold' }}>
-                  Automatisch identifizierte Schlüsselursachen & Wirkungszusammenhänge (Entscheidungen 869–871)
-                </h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                  {comparisonResult.keyDifferences.map((diff) => (
-                    <Card key={diff.id} padding="var(--space-3)">
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                            <Badge variant={diff.divergenceLevel === 'HIGH' ? 'orange' : 'cyan'}>
-                              {diff.parameterLabel}
-                            </Badge>
-                            <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                              ➔ Betrifft: {diff.affectedKpiLabel} ({diff.dimension})
-                            </span>
-                            <Badge variant={diff.causeClarity === 'CLEAR' ? 'mint' : 'neutral'}>
-                              {diff.causeClarity === 'CLEAR' ? 'Ursache: Eindeutig' : 'Ursache: Nicht eindeutig bestimmbar'}
-                            </Badge>
-                          </div>
-                          <p style={{ margin: '6px 0 0 0', fontSize: 'var(--font-size-xs)', color: 'var(--color-text)' }}>
-                            {diff.explanation}
-                          </p>
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
+                <h5 style={{ margin: '0 0 var(--space-2) 0', fontSize: '14px', fontWeight: 600, color: 'var(--color-text)' }}>
+                  Treiber- und Parameter-Matrix (Vergleich zur Referenz)
+                </h5>
+                <Card padding="0">
+                  <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                    <table style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
+                      <thead>
+                        <tr style={{ background: 'var(--color-bg-deep)', borderBottom: '1px solid var(--color-border)' }}>
+                          <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Treiber / Parameter</th>
+                          <th style={{ textAlign: 'left', padding: 'var(--space-3)', whiteSpace: 'nowrap' }}>Einheit</th>
+                          {comparisonResult.versions.map((v) => (
+                            <th
+                              key={v.id}
+                              style={{
+                                textAlign: 'right',
+                                padding: 'var(--space-3)',
+                                whiteSpace: 'nowrap',
+                                background: v.id === effectiveRefId ? 'var(--color-primary-soft)' : 'transparent',
+                              }}
+                            >
+                              v{v.versionNumber} {v.id === effectiveRefId && '(Ref)'}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {comparisonResult.parameterMatrix.map((pRow) => {
+                          const hasAnyChange = Object.values(pRow.hasChangedAgainstRef).some(Boolean);
+                          return (
+                            <tr
+                              key={pRow.key}
+                              style={{
+                                borderBottom: '1px solid var(--color-border-soft)',
+                                background: hasAnyChange ? 'var(--color-warning-soft)' : 'transparent',
+                              }}
+                            >
+                              <td style={{ padding: 'var(--space-3)', fontWeight: hasAnyChange ? 'bold' : 'normal', whiteSpace: 'nowrap' }}>
+                                {pRow.label} {hasAnyChange && '⚡'}
+                              </td>
+                              <td style={{ padding: 'var(--space-3)', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                                {pRow.unit}
+                              </td>
+                              {comparisonResult.versions.map((v) => {
+                                const isChanged = pRow.hasChangedAgainstRef[v.id];
+                                return (
+                                  <td
+                                    key={v.id}
+                                    style={{
+                                      textAlign: 'right',
+                                      padding: 'var(--space-3)',
+                                      whiteSpace: 'nowrap',
+                                      color: isChanged ? 'var(--color-warning)' : 'inherit',
+                                      fontWeight: isChanged ? 'bold' : 'normal',
+                                      background: v.id === effectiveRefId ? 'var(--color-primary-soft)' : 'transparent',
+                                    }}
+                                  >
+                                    {pRow.formattedValuesByVersionId[v.id]}
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </Card>
               </div>
-            )}
+            </div>
           </>
         ) : null}
       </div>

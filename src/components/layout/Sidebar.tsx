@@ -196,6 +196,7 @@ export function Sidebar({
                   {cat.items.map((item) => (
                     <NavItem
                       key={item.id}
+                      dataTestId={`nav-item-${item.id}`}
                       label={item.label}
                       active={activeView === item.id}
                       onClick={() => handleItemClick(item.id)}

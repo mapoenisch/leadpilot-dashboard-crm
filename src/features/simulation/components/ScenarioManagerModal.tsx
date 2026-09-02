@@ -3,12 +3,16 @@ import { useSimulation } from '../../../context/SimulationContext';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import { Alert } from '../../../components/ui/Alert';
 import { Card } from '../../../components/ui/Card';
+import { Input } from '../../../components/ui/Input';
+import { Select } from '../../../components/ui/Select';
+import { NumberStepper } from '../../../components/ui/NumberStepper';
 import { Table } from '../../../components/ui/Table';
 import { parameterRegistry } from '../../../simulation/parameterRegistry';
 import { DEFAULT_BASE_2026_VERSION_ID } from '../../../simulation/scenarioRepository';
-import { ScenarioParameters, VersionComparisonResult } from '../../../types/scenario';
+import { ScenarioParameters, VersionComparisonResult, ScenarioVersion } from '../../../types/scenario';
 
 interface ScenarioManagerModalProps {
   isOpen: boolean;
@@ -61,13 +65,7 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
     salesRepCount: activeVersion?.parameters.salesRepCount ?? 2,
     csRepCount: activeVersion?.parameters.csRepCount ?? 2,
     salesCycleDays: activeVersion?.parameters.salesCycleDays ?? 38,
-    channelMix: activeVersion?.parameters.channelMix ?? {
-      linkedIn: 38,
-      seo: 22,
-      partner: 18,
-      webinar: 12,
-      outbound: 10,
-    },
+    discountPercent: activeVersion?.parameters.discountPercent ?? 12,
   });
 
   const handleParamChange = (field: keyof ScenarioParameters, val: any) => {
@@ -97,6 +95,7 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
       setValidationError(null);
       // Auto-set version B to the newly created version and switch to diff
       setDiffVersionIdB(newVer.id);
+      setActiveTab('diff');
     } catch (err: any) {
       setValidationError(err.message || 'Fehler beim Erstellen der Version.');
     }
@@ -119,11 +118,20 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
     return comparisonResult.parameterDiffs.filter((p) => p.hasChanged);
   }, [comparisonResult, showOnlyChangedParams]);
 
+  const changedParamCount = useMemo(() => {
+    return comparisonResult?.parameterDiffs.filter((p) => p.hasChanged).length || 0;
+  }, [comparisonResult]);
+
   const handleSwapVersions = () => {
     const temp = diffVersionIdA;
     setDiffVersionIdA(diffVersionIdB);
     setDiffVersionIdB(temp);
   };
+
+  const scenarioSelectOptions = scenarios.map((s) => ({
+    value: s.id,
+    label: `${s.name} ${s.isProtected ? '(Geschützt - Base 2026)' : ''}`,
+  }));
 
   const paramDiffColumns = [
     {
@@ -300,12 +308,51 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
   ];
 
   return (
-    <Modal open={isOpen} onClose={onClose} title="Szenario- & Versions-Manager" maxWidth="960px">
+    <Modal open={isOpen} onClose={onClose} title="Szenario- & Versions-Entscheidungswerkbank" maxWidth="1000px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', width: '100%' }}>
         
+        {/* Executive Header Bar */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: 'var(--space-3) var(--space-4)',
+            background: 'var(--color-bg-deep)',
+            border: '1px solid var(--color-border)',
+            borderRadius: 'var(--radius-md)',
+            flexWrap: 'wrap',
+            gap: 'var(--space-3)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+            <div>
+              <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-muted)' }}>
+                Aktives Szenario
+              </span>
+              <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-text)' }}>
+                {activeScenario?.name || 'Unbenanntes Szenario'}
+              </div>
+            </div>
+            {activeScenario?.isProtected && <StatusChip variant="neutral" label="Geschützt (Base 2026)" size="sm" />}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <StatusChip
+              variant="cyan"
+              label={`Aktive Version: v${activeVersion?.versionNumber ?? 1}`}
+              size="sm"
+            />
+            <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+              ({versions.length} Version{versions.length === 1 ? '' : 'en'} verfügbar)
+            </span>
+          </div>
+        </div>
+
         {/* Navigation Tabs */}
         <div style={{ display: 'flex', borderBottom: '1px solid var(--color-border)', gap: '8px', paddingBottom: '8px' }}>
           <button
+            data-testid="scenario-manage-tab"
             onClick={() => setActiveTab('manage')}
             style={{
               background: activeTab === 'manage' ? 'var(--color-primary-soft)' : 'transparent',
@@ -321,6 +368,7 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
             ⚙️ Szenario & Versionen verwalten
           </button>
           <button
+            data-testid="scenario-diff-tab"
             onClick={() => setActiveTab('diff')}
             style={{
               background: activeTab === 'diff' ? 'var(--color-primary-soft)' : 'transparent',
@@ -345,65 +393,111 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
         {activeTab === 'manage' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
             {/* Active Scenario Selector */}
-            <div>
-              <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-text-muted)', display: 'block', marginBottom: '4px' }}>
-                Aktives Szenario wählen:
-              </label>
-              <select
-                value={activeScenario?.id || ''}
-                onChange={(e) => selectScenario(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: 'var(--radius-sm)',
-                  background: 'var(--color-bg-deep)',
-                  color: 'var(--color-text)',
-                  border: '1px solid var(--color-border)',
-                  fontSize: '13.5px',
-                }}
-              >
-                {scenarios.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} {s.isProtected ? '(Geschützt - Base 2026)' : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label="Szenario wechseln"
+              options={scenarioSelectOptions}
+              value={activeScenario?.id || ''}
+              onChange={(val) => selectScenario(val)}
+            />
 
-            {/* Version History Selector */}
+            {/* Version Selection Cards */}
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-text-muted)' }}>Versionshistorie:</span>
-                {activeScenario?.isProtected && <Badge variant="neutral">Basis-Szenario ist geschützt</Badge>}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-text)' }}>
+                  Vorhandene Szenario-Versionen:
+                </span>
+                <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                  Klicken zum Aktivieren
+                </span>
               </div>
 
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                {versions.map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={() => selectVersion(v.id)}
-                    style={{
-                      background: activeVersion?.id === v.id ? 'var(--color-primary)' : 'var(--color-bg-deep)',
-                      color: activeVersion?.id === v.id ? '#000' : 'var(--color-text)',
-                      border: '1px solid var(--color-border)',
-                      borderRadius: 'var(--radius-sm)',
-                      padding: '6px 12px',
-                      fontSize: '12.5px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    v{v.versionNumber} ({v.description || 'Version'})
-                  </button>
-                ))}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                  gap: 'var(--space-3)',
+                }}
+              >
+                {versions.map((v) => {
+                  const isActive = activeVersion?.id === v.id;
+                  const isBase = v.id === DEFAULT_BASE_2026_VERSION_ID;
+                  return (
+                    <Card
+                      key={v.id}
+                      padding="var(--space-3)"
+                      featured={isActive}
+                      style={{
+                        cursor: 'pointer',
+                        borderColor: isActive ? 'var(--color-primary)' : undefined,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                      }}
+                      onClick={() => selectVersion(v.id)}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                          <span style={{ fontWeight: 700, fontSize: '14px', color: isActive ? 'var(--color-primary)' : 'var(--color-text)' }}>
+                            Version {v.versionNumber}
+                          </span>
+                          <div style={{ display: 'flex', gap: '4px' }}>
+                            {isActive && <StatusChip variant="cyan" label="Aktiv" size="sm" />}
+                            {isBase && <StatusChip variant="neutral" label="★ Base 2026" size="sm" />}
+                          </div>
+                        </div>
+
+                        <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                          {v.description || 'Keine Beschreibung angegeben.'}
+                        </p>
+
+                        <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', gap: '2px', background: 'var(--color-bg-deep)', padding: '6px 8px', borderRadius: 'var(--radius-sm)' }}>
+                          <div>Sales Reps: <strong>{v.parameters.salesRepCount ?? 2}</strong> · CS Reps: <strong>{v.parameters.csRepCount ?? 2}</strong></div>
+                          <div>Marketing: <strong>{(v.parameters.marketingBudgetYearly ?? 65000).toLocaleString('de-DE')} €</strong></div>
+                          <div>Conversion: <strong>{v.parameters.trialToPaidConversion ?? 18} %</strong> · Churn: <strong>{v.parameters.churnRateMonthly ?? 2.8} %</strong></div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--color-border-soft)' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                          Erstellt: {new Date(v.createdAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          {!isActive && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                selectVersion(v.id);
+                              }}
+                            >
+                              Aktivieren
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDiffVersionIdB(v.id);
+                              setActiveTab('diff');
+                            }}
+                          >
+                            Diff ➔
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  );
+                })}
               </div>
             </div>
 
             {/* Action Toggle to Create New Version */}
             {!isCreatingVersion ? (
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                <Button variant="secondary" onClick={() => setIsCreatingVersion(true)}>
-                  + Neue ScenarioVersion (v{versions.length + 1}) aus Parameter-Set erstellen
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <Button variant="primary" onClick={() => setIsCreatingVersion(true)}>
+                  + Neue Version (v{versions.length + 1}) aus Parameter-Set erstellen
                 </Button>
                 {versions.length > 1 && (
                   <Button variant="secondary" onClick={() => setActiveTab('diff')}>
@@ -413,9 +507,14 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
               </div>
             ) : (
               <form onSubmit={handleCreateVersion} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginTop: '8px' }}>
-                <h4 style={{ margin: 0, fontSize: '14px', color: 'var(--color-primary)' }}>
-                  Neue Version (v{versions.length + 1}) definieren
-                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h4 style={{ margin: 0, fontSize: '14px', color: 'var(--color-primary)' }}>
+                    Neue Version (v{versions.length + 1}) konfigurieren
+                  </h4>
+                  <Button type="button" variant="secondary" size="sm" onClick={() => setIsCreatingVersion(false)}>
+                    Abbrechen
+                  </Button>
+                </div>
 
                 {validationError && (
                   <Alert variant="error" title="Validierungsfehler">
@@ -423,77 +522,85 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
                   </Alert>
                 )}
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '12.5px' }}>
-                  <div>
-                    <label style={{ display: 'block', color: 'var(--color-text-muted)', marginBottom: '2px' }}>
-                      Marketing-Budget (€/Jahr, 30.000 - 150.000):
-                    </label>
-                    <input
-                      type="number"
-                      value={formParams.marketingBudgetYearly || 65000}
-                      onChange={(e) => handleParamChange('marketingBudgetYearly', Number(e.target.value))}
-                      style={{ width: '100%', padding: '6px', borderRadius: '4px', background: 'var(--color-bg-deep)', color: '#fff', border: '1px solid var(--color-border)' }}
-                    />
-                  </div>
+                <Input
+                  label="Versionsbeschreibung (optional)"
+                  placeholder="z. B. Erhöhte Marketing-Ausgaben Q3"
+                  value={descriptionInput}
+                  onChange={(e) => setDescriptionInput(e.target.value)}
+                  sizeVariant="sm"
+                />
 
-                  <div>
-                    <label style={{ display: 'block', color: 'var(--color-text-muted)', marginBottom: '2px' }}>
-                      Trial-to-Paid Conversion (% , 10 - 40):
-                    </label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      value={formParams.trialToPaidConversion || 18}
-                      onChange={(e) => handleParamChange('trialToPaidConversion', Number(e.target.value))}
-                      style={{ width: '100%', padding: '6px', borderRadius: '4px', background: 'var(--color-bg-deep)', color: '#fff', border: '1px solid var(--color-border)' }}
-                    />
-                  </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-3)' }}>
+                  <NumberStepper
+                    label="Marketing-Budget (€/Jahr)"
+                    value={formParams.marketingBudgetYearly || 65000}
+                    min={30000}
+                    max={150000}
+                    step={5000}
+                    unit="€"
+                    onChange={(val) => handleParamChange('marketingBudgetYearly', val)}
+                    sizeVariant="sm"
+                  />
 
-                  <div>
-                    <label style={{ display: 'block', color: 'var(--color-text-muted)', marginBottom: '2px' }}>
-                      Ziel-Churn (%/Monat, 0,5 - 5,0):
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={formParams.churnRateMonthly || 2.8}
-                      onChange={(e) => handleParamChange('churnRateMonthly', Number(e.target.value))}
-                      style={{ width: '100%', padding: '6px', borderRadius: '4px', background: 'var(--color-bg-deep)', color: '#fff', border: '1px solid var(--color-border)' }}
-                    />
-                  </div>
+                  <NumberStepper
+                    label="Trial-to-Paid Conversion (%)"
+                    value={formParams.trialToPaidConversion || 18}
+                    min={10}
+                    max={40}
+                    step={0.5}
+                    unit="%"
+                    onChange={(val) => handleParamChange('trialToPaidConversion', val)}
+                    sizeVariant="sm"
+                  />
 
-                  <div>
-                    <label style={{ display: 'block', color: 'var(--color-text-muted)', marginBottom: '2px' }}>
-                      Sales Kapazität (FTE, 2 - 10):
-                    </label>
-                    <input
-                      type="number"
-                      value={formParams.salesRepCount || 2}
-                      onChange={(e) => handleParamChange('salesRepCount', Number(e.target.value))}
-                      style={{ width: '100%', padding: '6px', borderRadius: '4px', background: 'var(--color-bg-deep)', color: '#fff', border: '1px solid var(--color-border)' }}
-                    />
-                  </div>
-                </div>
+                  <NumberStepper
+                    label="Monatliche Churn-Rate (%)"
+                    value={formParams.churnRateMonthly || 2.8}
+                    min={0.5}
+                    max={10.0}
+                    step={0.1}
+                    unit="%"
+                    onChange={(val) => handleParamChange('churnRateMonthly', val)}
+                    sizeVariant="sm"
+                  />
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '12.5px', color: 'var(--color-text-muted)', marginBottom: '2px' }}>
-                    Versionsbeschreibung:
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="z.B. Erhöhtes Marketing-Budget auf 100k"
-                    value={descriptionInput}
-                    onChange={(e) => setDescriptionInput(e.target.value)}
-                    style={{ width: '100%', padding: '6px', borderRadius: '4px', background: 'var(--color-bg-deep)', color: '#fff', border: '1px solid var(--color-border)', fontSize: '12.5px' }}
+                  <NumberStepper
+                    label="Sales Reps (Headcount)"
+                    value={formParams.salesRepCount || 2}
+                    min={1}
+                    max={10}
+                    unit="Reps"
+                    onChange={(val) => handleParamChange('salesRepCount', val)}
+                    sizeVariant="sm"
+                  />
+
+                  <NumberStepper
+                    label="CS Reps (Headcount)"
+                    value={formParams.csRepCount || 2}
+                    min={1}
+                    max={10}
+                    unit="Reps"
+                    onChange={(val) => handleParamChange('csRepCount', val)}
+                    sizeVariant="sm"
+                  />
+
+                  <NumberStepper
+                    label="Sales Cycle (Tage)"
+                    value={formParams.salesCycleDays || 38}
+                    min={15}
+                    max={90}
+                    unit="Tage"
+                    onChange={(val) => handleParamChange('salesCycleDays', val)}
+                    sizeVariant="sm"
                   />
                 </div>
 
-                <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
                   <Button type="button" variant="secondary" onClick={() => setIsCreatingVersion(false)}>
                     Abbrechen
                   </Button>
                   <Button type="submit" variant="primary">
-                    Version Speichern & Preflight Prüfen
+                    Version v{versions.length + 1} anlegen & speichern
                   </Button>
                 </div>
               </form>
@@ -501,82 +608,97 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
           </div>
         )}
 
-        {/* TAB 2: SIDE-BY-SIDE VERSION DIFF */}
+        {/* TAB 2: SIDE-BY-SIDE DIFF */}
         {activeTab === 'diff' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-            
-            {/* Version Selectors & Controls */}
+            {/* Version Selectors Bar */}
             <div
               style={{
                 display: 'flex',
-                flexWrap: 'wrap',
                 gap: 'var(--space-3)',
                 alignItems: 'center',
+                flexWrap: 'wrap',
                 background: 'var(--color-bg-deep)',
-                padding: '14px 16px',
-                borderRadius: 'var(--radius-md)',
+                padding: 'var(--space-3)',
+                borderRadius: 'var(--radius-sm)',
                 border: '1px solid var(--color-border)',
               }}
             >
               <div style={{ flex: '1 1 200px', minWidth: '180px' }}>
-                <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-text-muted)', display: 'block', marginBottom: '4px', whiteSpace: 'nowrap' }}>
-                  Referenz-Version (Version A):
-                </label>
-                <select
+                <Select
+                  label="Referenz-Version (Version A)"
+                  options={versions.map((v) => ({
+                    value: v.id,
+                    label: `v${v.versionNumber} (${v.description || 'Version'}) ${v.id === DEFAULT_BASE_2026_VERSION_ID ? '★ Base' : ''}`,
+                  }))}
                   value={diffVersionIdA}
-                  onChange={(e) => setDiffVersionIdA(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '7px 10px',
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--color-surface)',
-                    color: 'var(--color-text)',
-                    border: '1px solid var(--color-border)',
-                    fontSize: '13px',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {versions.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      v{v.versionNumber} ({v.description || 'Version'}) {v.id === DEFAULT_BASE_2026_VERSION_ID ? '★ Base' : ''}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setDiffVersionIdA(val)}
+                  sizeVariant="sm"
+                />
               </div>
 
-              <div style={{ alignSelf: 'center', flexShrink: 0, padding: '0 4px' }}>
-                <Button variant="secondary" size="sm" onClick={handleSwapVersions} title="Versionen tauschen" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <div style={{ alignSelf: 'flex-end', paddingBottom: '4px' }}>
+                <Button variant="secondary" size="sm" onClick={handleSwapVersions} title="Versionen tauschen">
                   ⇄ Tauschen
                 </Button>
               </div>
 
               <div style={{ flex: '1 1 200px', minWidth: '180px' }}>
-                <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-primary)', display: 'block', marginBottom: '4px', whiteSpace: 'nowrap' }}>
-                  Vergleichs-Version (Version B):
-                </label>
-                <select
+                <Select
+                  label="Vergleichs-Version (Version B)"
+                  options={versions.map((v) => ({
+                    value: v.id,
+                    label: `v${v.versionNumber} (${v.description || 'Version'}) ${v.id === activeVersion?.id ? '● Aktiv' : ''}`,
+                  }))}
                   value={diffVersionIdB}
-                  onChange={(e) => setDiffVersionIdB(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '7px 10px',
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--color-surface)',
-                    color: 'var(--color-primary)',
-                    border: '1px solid var(--color-primary)',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {versions.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      v{v.versionNumber} ({v.description || 'Version'}) {v.id === activeVersion?.id ? '● Aktiv' : ''}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setDiffVersionIdB(val)}
+                  sizeVariant="sm"
+                />
               </div>
             </div>
+
+            {/* Changed Parameters Summary Chip Bar */}
+            {changedParamCount > 0 ? (
+              <div
+                data-testid="changed-params-bar"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--space-2)',
+                  padding: '8px 12px',
+                  background: 'rgba(0, 217, 198, 0.08)',
+                  border: '1px solid var(--color-primary-soft)',
+                  borderRadius: 'var(--radius-sm)',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-primary)' }}>
+                  {changedParamCount} geänderte{changedParamCount === 1 ? 'r' : ''} Parameter:
+                </span>
+                {comparisonResult?.parameterDiffs
+                  .filter((p) => p.hasChanged)
+                  .map((p) => (
+                    <StatusChip
+                      key={p.key}
+                      variant="cyan"
+                      label={`${p.label}: ${p.formattedValueA} ➔ ${p.formattedValueB}`}
+                      size="sm"
+                    />
+                  ))}
+              </div>
+            ) : (
+              <div
+                style={{
+                  padding: '8px 12px',
+                  background: 'var(--color-bg-deep)',
+                  borderRadius: 'var(--radius-sm)',
+                  fontSize: '12px',
+                  color: 'var(--color-text-muted)',
+                }}
+              >
+                Keine Parameterunterschiede zwischen Version A und Version B.
+              </div>
+            )}
 
             {/* Summary Explanation Banner */}
             {comparisonResult && (
@@ -620,14 +742,36 @@ export const ScenarioManagerModal: React.FC<ScenarioManagerModalProps> = ({ isOp
                     checked={showOnlyChangedParams}
                     onChange={(e) => setShowOnlyChangedParams(e.target.checked)}
                   />
-                  Nur geänderte Parameter ({comparisonResult?.parameterDiffs.filter((p) => p.hasChanged).length || 0}) anzeigen
+                  Nur geänderte Parameter ({changedParamCount}) anzeigen
                 </label>
               </div>
+
+              {/* Desktop Table */}
               <Card padding="0">
                 <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
                   <Table columns={paramDiffColumns} rows={filteredParamDiffs} minWidth="650px" />
                 </div>
               </Card>
+
+              {/* Mobile Parameter Cards for small screens */}
+              <div className="mobile-only-diff-cards" style={{ display: 'none', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                {filteredParamDiffs.map((p) => (
+                  <Card key={p.key} padding="var(--space-3)">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                      <strong style={{ fontSize: '13px', color: p.hasChanged ? 'var(--color-primary)' : 'var(--color-text)' }}>
+                        {p.label}
+                      </strong>
+                      <Badge variant={p.hasChanged ? 'orange' : 'neutral'}>
+                        {p.hasChanged ? 'Geändert' : 'Unverändert'}
+                      </Badge>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                      <span>vA: <strong style={{ color: 'var(--color-text)' }}>{p.formattedValueA}</strong></span>
+                      <span>vB: <strong style={{ color: 'var(--color-primary)' }}>{p.formattedValueB}</strong></span>
+                    </div>
+                  </Card>
+                ))}
+              </div>
             </div>
 
             {/* Explanations Section */}

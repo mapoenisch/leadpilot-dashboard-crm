@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useSimulation } from '../../../context/SimulationContext';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
@@ -51,6 +51,32 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
   const [previewConflicts, setPreviewConflicts] = useState<MeasureConflict[]>([]);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
+  // Check real-time conflicts among draft measures
+  const detectedConflicts = useMemo(() => {
+    const conflicts: { parameter: string; message: string }[] = [];
+    const setMeasuresByParam: Record<string, Measure[]> = {};
+    for (const m of draftMeasures) {
+      for (const ch of m.changes) {
+        if (ch.mode === 'set') {
+          if (!setMeasuresByParam[ch.parameter]) {
+            setMeasuresByParam[ch.parameter] = [];
+          }
+          setMeasuresByParam[ch.parameter].push(m);
+        }
+      }
+    }
+    for (const [param, mList] of Object.entries(setMeasuresByParam)) {
+      if (mList.length > 1) {
+        const def = V1_PARAMETER_DEFINITIONS[param as MeasureParameterKey];
+        conflicts.push({
+          parameter: param,
+          message: `Konflikt erkannt: Mehrere Maßnahmen setzen den Parameter „${def?.label || param}" absolut (Modus SET).`,
+        });
+      }
+    }
+    return conflicts;
+  }, [draftMeasures]);
+
   const handleAddChange = () => {
     setChanges([...changes, { parameter: 'marketingBudgetYearly', mode: 'delta', value: 10000 }]);
   };
@@ -98,18 +124,18 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
     }
 
     if (changes.length === 0) {
-      setFormError('Mindestens eine Parameteränderung ist erforderlich.');
+      setFormError('Bitte fügen Sie mindestens eine Parameteränderung hinzu.');
       return;
     }
 
-    const durationNum = durationTicks ? parseInt(durationTicks, 10) : undefined;
+    const durationNum = durationTicks.trim() !== '' ? parseInt(durationTicks, 10) : undefined;
     if (durationNum !== undefined && (isNaN(durationNum) || durationNum <= 0)) {
-      setFormError('Dauer in Ticks muss eine positive Zahl sein.');
+      setFormError('Die Dauer muss eine positive Zahl von Ticks sein.');
       return;
     }
 
     const newMeasure: Measure = {
-      id: `measure-${systemContext.now().replace(/[:.]/g, '-')}-${Math.random().toString(36).substr(2, 4)}`,
+      id: `measure-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
       name: name.trim(),
       description: description.trim() || undefined,
       startTick,
@@ -121,6 +147,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
 
     addDraftMeasure(newMeasure);
 
+    // Reset Form
     setName('');
     setDescription('');
     setStartTick(0);
@@ -129,71 +156,74 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
     setChanges([{ parameter: 'salesRepCount', mode: 'set', value: 4 }]);
     setFormError(null);
     setPreviewDeltas(null);
-    setPreviewConflicts([]);
   };
 
+  const parameterSelectOptions = MEASURE_PARAMETER_KEYS.map((k) => {
+    const def = V1_PARAMETER_DEFINITIONS[k];
+    return {
+      value: k,
+      label: `${def?.label || k} (${def?.unit || ''})`,
+    };
+  });
+
+  const modeSelectOptions = [
+    { value: 'set', label: 'Festsetzen (= Wert)' },
+    { value: 'delta', label: 'Delta / Erhöhen (+/-)' },
+    { value: 'multiply', label: 'Multiplizieren (x Faktor)' },
+  ];
+
   const previewColumns: Column<MeasureKpiDelta>[] = [
-    { key: 'label', label: 'Kennzahl' },
+    {
+      key: 'kpiId',
+      label: 'KPI (Kennzahl)',
+      render: (row) => <strong>{row.label}</strong>,
+    },
     {
       key: 'baseValue',
-      label: 'Basis (ohne Maßnahmen)',
-      render: (row) =>
-        `${row.baseValue.toLocaleString('de-DE')} ${row.unit || ''}`,
+      label: 'Ohne Maßnahmen',
+      render: (row) => (
+        <span style={{ fontFamily: 'var(--font-mono)' }}>
+          {row.baseValue.toLocaleString('de-DE')} {row.unit}
+        </span>
+      ),
     },
     {
       key: 'withMeasuresValue',
       label: 'Mit Maßnahmen',
-      render: (row) =>
-        `${row.withMeasuresValue.toLocaleString('de-DE')} ${row.unit || ''}`,
+      render: (row) => (
+        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--color-primary)' }}>
+          {row.withMeasuresValue.toLocaleString('de-DE')} {row.unit}
+        </span>
+      ),
     },
     {
       key: 'delta',
-      label: 'Delta (Δ)',
+      label: 'Delta (Wirkung)',
       render: (row) => {
+        const isPos = row.delta >= 0;
         const sign = row.delta > 0 ? '+' : '';
-        const color = row.delta >= 0 ? 'var(--color-primary)' : 'var(--color-warning)';
         return (
-          <span style={{ color, fontWeight: 600 }}>
-            {sign}
-            {row.delta.toLocaleString('de-DE')} {row.unit || ''}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Badge variant={isPos ? 'cyan' : 'orange'}>
+              {sign}
+              {row.delta.toLocaleString('de-DE')} {row.unit}
+            </Badge>
+            <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)' }}>
+              ({sign}
+              {row.deltaPercent}%)
+            </span>
+          </div>
         );
       },
     },
-    {
-      key: 'deltaPercent',
-      label: 'Delta (%)',
-      render: (row) => {
-        const sign = row.deltaPercent > 0 ? '+' : '';
-        const color = row.deltaPercent >= 0 ? 'var(--color-primary)' : 'var(--color-warning)';
-        return (
-          <span style={{ color, fontWeight: 600 }}>
-            {sign}
-            {row.deltaPercent.toFixed(1)} %
-          </span>
-        );
-      },
-    },
-  ];
-
-  const parameterSelectOptions = MEASURE_PARAMETER_KEYS.map((k) => ({
-    value: k,
-    label: V1_PARAMETER_DEFINITIONS[k]?.label || k,
-    description: `Einheit: ${V1_PARAMETER_DEFINITIONS[k]?.unit || '–'} (Min: ${V1_PARAMETER_DEFINITIONS[k]?.min}, Max: ${V1_PARAMETER_DEFINITIONS[k]?.max})`,
-  }));
-
-  const modeSelectOptions = [
-    { value: 'set', label: 'Set (Absoluter Zielwert)' },
-    { value: 'delta', label: 'Delta (+/- Veränderung)' },
-    { value: 'multiply', label: 'Multiply (Faktor ×)' },
   ];
 
   return (
     <Modal
       open={isOpen}
       onClose={onClose}
-      title="Maßnahmen-Manager & Hebel-Vorschau"
-      maxWidth="880px"
+      title="Maßnahmenmanager & Geführte Wirkungskette"
+      maxWidth="960px"
       footer={
         <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
           <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
@@ -206,6 +236,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
       }
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        {/* Active Draft Measures List */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
             <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--color-text)' }}>
@@ -213,6 +244,20 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
             </h4>
             <StatusChip variant="neutral" label={`${draftMeasures.length} Maßnahmen`} size="sm" />
           </div>
+
+          {detectedConflicts.length > 0 && (
+            <div data-testid="measure-conflict-alert" style={{ marginBottom: 'var(--space-3)' }}>
+              <Alert variant="warning" title="Konfliktwarnung (MULTIPLE_SET)">
+                <ul style={{ margin: 0, paddingLeft: 'var(--space-4)' }}>
+                  {detectedConflicts.map((c, i) => (
+                    <li key={i} style={{ fontSize: '12px' }}>
+                      {c.message}
+                    </li>
+                  ))}
+                </ul>
+              </Alert>
+            </div>
+          )}
 
           {draftMeasures.length === 0 ? (
             <Card padding="var(--space-3)">
@@ -278,9 +323,10 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
 
         <hr style={{ border: 'none', borderTop: '1px solid var(--color-border)', margin: 'var(--space-2) 0' }} />
 
+        {/* 6-Phase Measure Configuration Form */}
         <div>
           <h4 style={{ margin: '0 0 var(--space-3) 0', fontSize: '15px', fontWeight: 600, color: 'var(--color-text)' }}>
-            Neue Maßnahme konfigurieren
+            Geführte 6-Phasen Maßnahmenkonfiguration
           </h4>
 
           {formError && (
@@ -292,9 +338,10 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
           )}
 
           <form onSubmit={handleSaveMeasure} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+            {/* Phase 1: Beschreibung */}
             <Card padding="var(--space-3)">
               <div style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600, textTransform: 'uppercase', marginBottom: '8px' }}>
-                1. Beschreibung
+                1. Beschreibung & Zielkontext
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--space-3)' }}>
                 <Input
@@ -303,6 +350,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   sizeVariant="sm"
+                  helperText="Eindeutige Bezeichnung der Steuerungsmaßnahme."
                 />
                 <Input
                   label="Beschreibung (optional)"
@@ -310,13 +358,15 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   sizeVariant="sm"
+                  helperText="Strategische Begründung oder Kontext."
                 />
               </div>
             </Card>
 
+            {/* Phase 2: Zeitfenster & Visuelle Timeline */}
             <Card padding="var(--space-3)">
               <div style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600, textTransform: 'uppercase', marginBottom: '8px' }}>
-                2. Zeitfenster
+                2. Zeitfenster & Wirkungsverlauf
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-3)' }}>
                 <NumberStepper
@@ -327,6 +377,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                   unit="Ticks"
                   onChange={setStartTick}
                   sizeVariant="sm"
+                  helperText="Zeitpunkt der Maßnahmenaktivierung."
                 />
                 <NumberStepper
                   label="Ramp-up (Ticks)"
@@ -336,7 +387,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                   unit="Ticks"
                   onChange={setRampUpTicks}
                   sizeVariant="sm"
-                  helperText="0 = sofortige volle Wirkung"
+                  helperText="0 = sofortige volle Wirkung."
                 />
                 <Input
                   label="Dauer (Ticks, leer = dauerhaft)"
@@ -345,14 +396,40 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                   value={durationTicks}
                   onChange={(e) => setDurationTicks(e.target.value)}
                   sizeVariant="sm"
+                  helperText="Laufzeit in Ticks oder dauerhaft wirksam."
                 />
+              </div>
+
+              {/* Visual Timeline Bar Preview */}
+              <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--color-border-soft)' }}>
+                <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginBottom: '4px', display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Timeline-Vorschau:</span>
+                  <span>
+                    Start: Tick {startTick} · Ramp-up: {rampUpTicks} Ticks · Dauer: {durationTicks ? `${durationTicks} Ticks` : 'Dauerhaft'}
+                  </span>
+                </div>
+                <div style={{ width: '100%', height: '14px', background: 'var(--color-bg-deep)', borderRadius: '4px', position: 'relative', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `${Math.min(100, (startTick / 30) * 100)}%`,
+                      width: durationTicks ? `${Math.min(100, (parseInt(durationTicks, 10) / 30) * 100)}%` : '100%',
+                      height: '100%',
+                      background: rampUpTicks > 0
+                        ? 'linear-gradient(90deg, var(--color-warning) 0%, var(--color-primary) 50%, var(--color-primary) 100%)'
+                        : 'var(--color-primary)',
+                      borderRadius: '2px',
+                    }}
+                  />
+                </div>
               </div>
             </Card>
 
+            {/* Phase 3 & 4: Treiber & Intensität */}
             <Card padding="var(--space-3)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <div style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600, textTransform: 'uppercase' }}>
-                  3. Treiber & 4. Intensität
+                  3. Zielparameter (Treiber) & 4. Intensität
                 </div>
                 <Button type="button" variant="secondary" size="sm" onClick={handleAddChange}>
                   + Parameter hinzufügen
@@ -422,9 +499,10 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
               </div>
             </Card>
 
+            {/* Phase 5: Wirkungsvorschau */}
             <Card padding="var(--space-3)">
               <div style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600, textTransform: 'uppercase', marginBottom: '8px' }}>
-                5. Wirkungsvorschau
+                5. Side-Effect-Freie Wirkungsvorschau
               </div>
               <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
                 <Button
@@ -437,7 +515,7 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
                   {isPreviewing ? 'Simuliere Wirkungsvorschau...' : '⚡ Wirkungsvorschau simulieren'}
                 </Button>
                 <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                  (Führt 2 identische Seed-Läufe aus, vergleicht KPI-Deltas, speichert keine Daten)
+                  (Führt 2 identische Seed-Läufe aus, vergleicht KPI-Deltas, speichert 0 Runs/Versionen)
                 </span>
               </div>
 
@@ -464,14 +542,15 @@ export const MeasureManagerModal: React.FC<MeasureManagerModalProps> = ({ isOpen
               )}
 
               {previewDeltas && (
-                <div style={{ marginTop: 'var(--space-3)' }}>
+                <div data-testid="measure-preview-delta-table" style={{ marginTop: 'var(--space-3)' }}>
                   <Table columns={previewColumns} rows={previewDeltas} minWidth="550px" />
                 </div>
               )}
             </Card>
 
+            {/* Phase 6: Speichern */}
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--space-2)' }}>
-              <Button type="submit" variant="primary" style={{ minWidth: '180px' }}>
+              <Button type="submit" variant="primary" style={{ minWidth: '200px' }}>
                 6. Maßnahme speichern
               </Button>
             </div>
