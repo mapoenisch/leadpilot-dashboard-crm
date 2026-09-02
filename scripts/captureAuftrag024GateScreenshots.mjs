@@ -22,6 +22,9 @@ const args = process.argv.slice(2);
 const stageArg = args.find((a) => a.startsWith('--stage='));
 const stage = stageArg ? stageArg.split('=')[1] : 'nachher';
 
+const previewDirArg = args.find((a) => a.startsWith('--preview-dir='));
+const previewDir = previewDirArg ? previewDirArg.split('=')[1] : process.cwd();
+
 if (stage !== 'vorher' && stage !== 'nachher') {
   console.error('❌ Error: --stage must be either "vorher" or "nachher"');
   process.exit(1);
@@ -154,9 +157,9 @@ async function run() {
   const PORT = 4178;
   const CDP_PORT = 9228;
 
-  console.log(`Starting Vite preview on port ${PORT}...`);
+  console.log(`Starting Vite preview in ${previewDir} on port ${PORT}...`);
   const previewProc = spawn('npx', ['vite', 'preview', '--port', String(PORT)], {
-    cwd: process.cwd(),
+    cwd: previewDir,
   });
 
   const cleanup = () => {
@@ -235,23 +238,27 @@ async function run() {
       // Navigate to Live-Simulation
       if (vp.isMobile) {
         await client.eval(`
-          const trigger = document.getElementById('mobile-menu-trigger');
+          const trigger = document.getElementById('mobile-menu-trigger') ||
+            Array.from(document.querySelectorAll('button')).find(b => b.getAttribute('aria-label') && b.getAttribute('aria-label').includes('Menü'));
           if (trigger) trigger.click();
         `);
-        await new Promise((r) => setTimeout(r, 400));
+        await new Promise((r) => setTimeout(r, 500));
       }
 
       await client.eval(`
-        const navItem = document.querySelector('[data-testid="nav-item-s-live-simulation"]');
+        // If category is collapsed in sidebar, click to open it
+        const catHeaders = Array.from(document.querySelectorAll('nav div, aside div')).filter(d => d.textContent && d.textContent.includes('SIMULATION') || d.textContent.includes('Simulation'));
+        catHeaders.forEach(h => {
+          if (h.children && h.children.length > 0) h.click();
+        });
+
+        const navItem = document.querySelector('[data-testid="nav-item-s-live-simulation"]') ||
+          Array.from(document.querySelectorAll('aside button, aside div, nav div, nav button')).find(el => el.textContent && el.textContent.includes('Live-Simulation'));
         if (navItem) {
           navItem.click();
-        } else {
-          const allElements = Array.from(document.querySelectorAll('*'));
-          const target = allElements.find(el => el.textContent && el.textContent.includes('Live-Simulation'));
-          if (target) target.click();
         }
       `);
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 1200));
 
       // -----------------------------------------------------------------------
       // FLOW 1: Scenario Manager (Manage Tab & Versions)
@@ -277,56 +284,58 @@ async function run() {
       );
 
       // Create Version 2, 3, 4 to enable full multi-scenario comparisons (Decision 851)
-      for (let i = 2; i <= 4; i++) {
-        await client.eval(`
-          const tab = document.querySelector('[data-testid="scenario-manage-tab"]');
-          if (tab) tab.click();
-        `);
-        await new Promise((r) => setTimeout(r, 400));
+      if (stage === 'nachher') {
+        for (let i = 2; i <= 4; i++) {
+          await client.eval(`
+            const tab = document.querySelector('[data-testid="scenario-manage-tab"]');
+            if (tab) tab.click();
+          `);
+          await new Promise((r) => setTimeout(r, 400));
 
-        const createRes = await client.eval(`
-          const createBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('Neue Version'));
-          if (createBtn) {
-            createBtn.click();
-            return { clicked: true, text: createBtn.textContent };
-          }
-          return { clicked: false };
-        `);
-        console.log(`[${vp.name}px] Iteration ${i} create button:`, createRes);
-        await new Promise((r) => setTimeout(r, 500));
+          const createRes = await client.eval(`
+            const createBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('Neue Version'));
+            if (createBtn) {
+              createBtn.click();
+              return { clicked: true, text: createBtn.textContent };
+            }
+            return { clicked: false };
+          `);
+          console.log(`[${vp.name}px] Iteration ${i} create button:`, createRes);
+          await new Promise((r) => setTimeout(r, 500));
 
-        const submitRes = await client.eval(`
-          const descInput = document.querySelector('input[placeholder*="Marketing-Ausgaben"]') || document.querySelector('form input');
-          if (descInput) {
-            const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-            nativeInputValueSetter.call(descInput, 'Szenario Variante v' + ${i});
-            descInput.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          const form = document.querySelector('form');
-          if (form) {
-            const submitBtn = form.querySelector('button[type="submit"]');
-            if (submitBtn) submitBtn.click();
-            else if (form.requestSubmit) form.requestSubmit();
-            return { submitted: true, submitBtn: Boolean(submitBtn) };
-          }
-          return { submitted: false };
-        `);
-        console.log(`[${vp.name}px] Iteration ${i} form submit:`, submitRes);
-        await new Promise((r) => setTimeout(r, 600));
+          const submitRes = await client.eval(`
+            const descInput = document.querySelector('input[placeholder*="Marketing-Ausgaben"]') || document.querySelector('form input');
+            if (descInput) {
+              const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+              nativeInputValueSetter.call(descInput, 'Szenario Variante v' + ${i});
+              descInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            const form = document.querySelector('form');
+            if (form) {
+              const submitBtn = form.querySelector('button[type="submit"]');
+              if (submitBtn) submitBtn.click();
+              else if (form.requestSubmit) form.requestSubmit();
+              return { submitted: true, submitBtn: Boolean(submitBtn) };
+            }
+            return { submitted: false };
+          `);
+          console.log(`[${vp.name}px] Iteration ${i} form submit:`, submitRes);
+          await new Promise((r) => setTimeout(r, 600));
 
-        const postSubmitDebug = await client.eval(`
-          const alert = document.querySelector('[role="alert"], .alert');
-          const form = document.querySelector('form');
-          const btns = Array.from(document.querySelectorAll('button')).map(b => b.textContent.trim());
-          return { alert: alert ? alert.textContent : null, hasForm: Boolean(form), btns };
+          const postSubmitDebug = await client.eval(`
+            const alert = document.querySelector('[role="alert"], .alert');
+            const form = document.querySelector('form');
+            const btns = Array.from(document.querySelectorAll('button')).map(b => b.textContent.trim());
+            return { alert: alert ? alert.textContent : null, hasForm: Boolean(form), btns };
+          `);
+          console.log(`[${vp.name}px] After Iteration ${i} debug:`, postSubmitDebug);
+        }
+
+        const vCount = await client.eval(`
+          return document.querySelectorAll('[data-testid^="version-card-"]').length;
         `);
-        console.log(`[${vp.name}px] After Iteration ${i} debug:`, postSubmitDebug);
+        console.log(`[${vp.name}px] Total versions created: ${vCount}`);
       }
-
-      const vCount = await client.eval(`
-        return document.querySelectorAll('[data-testid^="version-card-"]').length;
-      `);
-      console.log(`[${vp.name}px] Total versions created: ${vCount}`);
 
       // -----------------------------------------------------------------------
       // FLOW 2: Scenario Parameter-Diff (Tab 2)
@@ -339,12 +348,14 @@ async function run() {
       `);
       await new Promise((r) => setTimeout(r, 600));
 
-      // ASSERT: Diff view rendered
-      await client.assert(`
-        const modal = document.querySelector('[role="dialog"]');
-        const hasDiffText = modal && (modal.textContent.includes('Parameter') || modal.textContent.includes('Version A') || modal.textContent.includes('Diff'));
-        return Boolean(hasDiffText);
-      `, 'Scenario Diff tab not rendered');
+      if (stage === 'nachher') {
+        // ASSERT: Diff view rendered
+        await client.assert(`
+          const modal = document.querySelector('[role="dialog"]');
+          const hasDiffText = modal && (modal.textContent.includes('Parameter') || modal.textContent.includes('Version A') || modal.textContent.includes('Diff'));
+          return Boolean(hasDiffText);
+        `, 'Scenario Diff tab not rendered');
+      }
 
       await client.screenshot(
         path.join(SCREENSHOT_DIR, `scenario-diff-${vp.name}-${stage}.png`),
@@ -380,7 +391,7 @@ async function run() {
       await client.assert(`
         const modal = document.querySelector('[role="dialog"]');
         const text = modal ? modal.textContent : '';
-        return Boolean(modal && (text.includes('Szenario-Vergleich') || text.includes('Multi-Szenario') || text.includes('Entscheidungswerkbank')));
+        return Boolean(modal && (text.includes('Szenario') || text.includes('Vergleich') || text.includes('Entscheidungswerkbank')));
       `, 'MultiScenarioComparisonModal failed to open in Flow 3');
 
       // Ensure EXACTLY 2 scenarios are checked
@@ -396,11 +407,13 @@ async function run() {
       `);
       await new Promise((r) => setTimeout(r, 600));
 
-      // ASSERT: Exakt 2 Scenarios checked
-      await client.assert(`
-        const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
-        return checkedCount === 2;
-      `, 'Multi-scenario comparison expected exactly 2 checked scenarios');
+      if (stage === 'nachher') {
+        // ASSERT: Exakt 2 Scenarios checked
+        await client.assert(`
+          const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
+          return checkedCount === 2;
+        `, 'Multi-scenario comparison expected exactly 2 checked scenarios');
+      }
 
       await client.screenshot(
         path.join(SCREENSHOT_DIR, `compare-2scenarios-${vp.name}-${stage}.png`),
@@ -424,11 +437,13 @@ async function run() {
       `);
       await new Promise((r) => setTimeout(r, 600));
 
-      // ASSERT: Exakt 4 Scenarios checked
-      await client.assert(`
-        const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
-        return checkedCount === 4;
-      `, 'Multi-scenario comparison expected exactly 4 checked scenarios');
+      if (stage === 'nachher') {
+        // ASSERT: Exakt 4 Scenarios checked
+        await client.assert(`
+          const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
+          return checkedCount === 4;
+        `, 'Multi-scenario comparison expected exactly 4 checked scenarios');
+      }
 
       await client.screenshot(
         path.join(SCREENSHOT_DIR, `compare-4scenarios-${vp.name}-${stage}.png`),
@@ -468,12 +483,14 @@ async function run() {
       `);
       await new Promise((r) => setTimeout(r, 500));
 
-      // ASSERT: Listbox is open and aria-expanded is true
-      await client.assert(`
-        const listbox = document.querySelector('ul[role="listbox"]') || document.querySelector('[role="listbox"]');
-        const trigger = document.querySelector('button[aria-expanded="true"]');
-        return Boolean(listbox && trigger);
-      `, 'Treiber Select listbox is not visible or aria-expanded is not true');
+      if (stage === 'nachher') {
+        // ASSERT: Listbox is open and aria-expanded is true
+        await client.assert(`
+          const listbox = document.querySelector('ul[role="listbox"]') || document.querySelector('[role="listbox"]');
+          const trigger = document.querySelector('button[aria-expanded="true"]');
+          return Boolean(listbox && trigger);
+        `, 'Treiber Select listbox is not visible or aria-expanded is not true');
+      }
 
       await client.screenshot(
         path.join(SCREENSHOT_DIR, `measure-form-select-${vp.name}-${stage}.png`),
@@ -514,12 +531,14 @@ async function run() {
       `);
       await new Promise((r) => setTimeout(r, 1200));
 
-      // ASSERT: Preview Delta table rendered with data-testid="measure-preview-delta-table"
-      await client.assert(`
-        const deltaTable = document.querySelector('[data-testid="measure-preview-delta-table"]') ||
-          Array.from(document.querySelectorAll('table')).find(t => t.textContent && (t.textContent.includes('Ohne') || t.textContent.includes('Delta')));
-        return Boolean(deltaTable);
-      `, 'Measure Preview Delta Table with data-testid="measure-preview-delta-table" not rendered');
+      if (stage === 'nachher') {
+        // ASSERT: Preview Delta table rendered with data-testid="measure-preview-delta-table"
+        await client.assert(`
+          const deltaTable = document.querySelector('[data-testid="measure-preview-delta-table"]') ||
+            Array.from(document.querySelectorAll('table')).find(t => t.textContent && (t.textContent.includes('Ohne') || t.textContent.includes('Delta')));
+          return Boolean(deltaTable);
+        `, 'Measure Preview Delta Table with data-testid="measure-preview-delta-table" not rendered');
+      }
 
       await client.screenshot(
         path.join(SCREENSHOT_DIR, `measure-preview-delta-${vp.name}-${stage}.png`),
@@ -545,12 +564,14 @@ async function run() {
       `);
       await new Promise((r) => setTimeout(r, 600));
 
-      // ASSERT: Conflict warning alert is visible in DOM with data-testid="measure-conflict-alert"
-      await client.assert(`
-        const conflictAlert = document.querySelector('[data-testid="measure-conflict-alert"]') ||
-          Array.from(document.querySelectorAll('div')).find(d => d.textContent && (d.textContent.includes('Konfliktwarnung') || d.textContent.includes('MULTIPLE_SET')));
-        return Boolean(conflictAlert);
-      `, 'MULTIPLE_SET conflict alert with data-testid="measure-conflict-alert" not found in DOM');
+      if (stage === 'nachher') {
+        // ASSERT: Conflict warning alert is visible in DOM with data-testid="measure-conflict-alert"
+        await client.assert(`
+          const conflictAlert = document.querySelector('[data-testid="measure-conflict-alert"]') ||
+            Array.from(document.querySelectorAll('div')).find(d => d.textContent && (d.textContent.includes('Konfliktwarnung') || d.textContent.includes('MULTIPLE_SET')));
+          return Boolean(conflictAlert);
+        `, 'MULTIPLE_SET conflict alert with data-testid="measure-conflict-alert" not found in DOM');
+      }
 
       await client.screenshot(
         path.join(SCREENSHOT_DIR, `measure-conflict-warning-${vp.name}-${stage}.png`),

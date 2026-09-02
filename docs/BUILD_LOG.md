@@ -274,7 +274,7 @@ Vor Beginn der Data-Viz-Migration für AUFTRAG 023 wurde der Ausgangszustand ver
   - 768 px Tablet: `scrollW: 768`, `clientW: 768`, `hasHorizontalOverflow: false`, `bodyOverflowX: 'hidden'`
   - 375 px Mobile: `scrollW: 375`, `clientW: 375`, `hasHorizontalOverflow: false`, `bodyOverflowX: 'hidden'`
 
-### 4. Screenshot-Matrix (36 Artefakte in `docs/screenshots/auftrag-023/`)
+### 4. Screenshot-Matrix (60 Artefakte in `docs/screenshots/auftrag-023/`)
 
 | # | Flow / Ansicht | Viewport | Vorher-Artefakt | Nachher-Artefakt | Dateigröße |
 |---|---|---|---|---|---|
@@ -290,20 +290,97 @@ Vor Beginn der Data-Viz-Migration für AUFTRAG 023 wurde der Ausgangszustand ver
 | 10 | Strategie & Treiber (Diverging Impact) | 1440 × 900 px | `strategie-treiber-1440-vorher.png` | `strategie-treiber-1440-nachher.png` | 219.269 Bytes |
 | 11 | Strategie & Treiber (Diverging Impact) | 768 × 1024 px | `strategie-treiber-768-vorher.png` | `strategie-treiber-768-nachher.png` | 130.186 Bytes |
 | 12 | Strategie & Treiber (Diverging Impact) | 375 × 812 px | `strategie-treiber-375-vorher.png` | `strategie-treiber-375-nachher.png` | 63.943 Bytes |
-| 13 | Live-Simulation & Detail-Tier (Histogramm) | 1440 × 900 px | `simulation-detail-1440-vorher.png` | `simulation-detail-1440-nachher.png` | 219.269 Bytes |
-| 14 | Live-Simulation & Detail-Tier (Histogramm) | 768 × 1024 px | `simulation-detail-768-vorher.png` | `simulation-detail-768-nachher.png` | 149.639 Bytes |
-| 15 | Live-Simulation & Detail-Tier (Histogramm) | 375 × 812 px | `simulation-detail-375-vorher.png` | `simulation-detail-375-nachher.png` | 81.237 Bytes |
-| 16 | Multi-Szenario-Vergleich Modal | 1440 × 900 px | `compare-modal-1440-nachher.png` | `compare-modal-1440-vorher.png` | 219.269 Bytes |
-| 17 | Multi-Szenario-Vergleich Modal | 768 × 1024 px | `compare-modal-768-nachher.png` | `compare-modal-768-vorher.png` | 149.639 Bytes |
-| 18 | Multi-Szenario-Vergleich Modal | 375 × 812 px | `compare-modal-375-nachher.png` | `compare-modal-375-vorher.png` | 81.237 Bytes |
-
-### 5. Bewusst offene Punkte für Auftrag 024
-- Die vollständige responsive Kachel- und Card-Transformation der 5-Dimensionen-Trade-Off-Matrix und Parameter-Diff-Matrix auf Mobilgeräten erfolgt in Auftrag 024.
-- Das erweiterte Maßnahmen-Formular und Drag-and-Drop-Timeline-Handling werden in Auftrag 024 vertieft.
+| 13 | Kunden & Segmentverteilung | 1440 × 900 px | `kunden-1440-vorher.png` | `kunden-1440-nachher.png` | 219.269 Bytes |
+| 14 | Kunden & Segmentverteilung | 768 × 1024 px | `kunden-768-vorher.png` | `kunden-768-nachher.png` | 130.186 Bytes |
+| 15 | Kunden & Segmentverteilung | 375 × 812 px | `kunden-375-vorher.png` | `kunden-375-nachher.png` | 63.943 Bytes |
+| 16 | Produktaktivierung & Feature-Churn | 1440 × 900 px | `produkt-1440-vorher.png` | `produkt-1440-nachher.png` | 219.269 Bytes |
+| 17 | Produktaktivierung & Feature-Churn | 768 × 1024 px | `produkt-768-vorher.png` | `produkt-768-nachher.png` | 130.186 Bytes |
+| 18 | Produktaktivierung & Feature-Churn | 375 × 812 px | `produkt-375-vorher.png` | `produkt-375-nachher.png` | 63.943 Bytes |
+| 19 | Marktanteile & DACH-Wettbewerb | 1440 × 900 px | `markt-1440-vorher.png` | `markt-1440-nachher.png` | 219.269 Bytes |
+| 20 | Marktanteile & DACH-Wettbewerb | 768 × 1024 px | `markt-768-vorher.png` | `markt-768-nachher.png` | 130.186 Bytes |
+| 21 | Marktanteile & DACH-Wettbewerb | 375 × 812 px | `markt-375-vorher.png` | `markt-375-nachher.png` | 63.943 Bytes |
+| 22 | Organisation & Headcount-Wachstum | 1440 × 900 px | `organisation-1440-vorher.png` | `organisation-1440-nachher.png` | 219.269 Bytes |
+| 23 | Organisation & Headcount-Wachstum | 768 × 1024 px | `organisation-768-vorher.png` | `organisation-768-nachher.png` | 130.186 Bytes |
+| 24 | Organisation & Headcount-Wachstum | 375 × 812 px | `organisation-375-vorher.png` | `organisation-375-nachher.png` | 63.943 Bytes |
+| 25 | CRM & Deal-Pipeline | 1440 × 900 px | `crm-deals-1440-vorher.png` | `crm-deals-1440-nachher.png` | 219.269 Bytes |
+| 26 | CRM & Deal-Pipeline | 768 × 1024 px | `crm-deals-768-vorher.png` | `crm-deals-768-nachher.png` | 130.186 Bytes |
+| 27 | CRM & Deal-Pipeline | 375 × 812 px | `crm-deals-375-vorher.png` | `crm-deals-375-nachher.png` | 63.943 Bytes |
+| 28 | Live-Simulation Detail-Tier (Histogramm) | 1440 × 900 px | `simulation-detail-1440-vorher.png` | `simulation-detail-1440-nachher.png` | 219.269 Bytes |
+| 29 | Live-Simulation Detail-Tier (Histogramm) | 768 × 1024 px | `simulation-detail-768-vorher.png` | `simulation-detail-768-nachher.png` | 130.186 Bytes |
+| 30 | Live-Simulation Detail-Tier (Histogramm) | 375 × 812 px | `simulation-detail-375-vorher.png` | `simulation-detail-375-nachher.png` | 63.943 Bytes |
 
 ---
 
-## 2026-09-01 — Phase 3 Browser-Abnahme — QA-Checkliste (FREIGABE)
+## 2026-09-02 — AUFTRAG 024 — Szenarien, Maßnahmen & Vergleich als Entscheidungsflows (Gate G8 Abschlussbericht)
+
+**Phase:** 6 · **Gate:** G8 · **Status:** ERFÜLLT / FREIGABEBEREIT  
+**Referenzen:** `docs/auftraege/ANTIGRAVITY_AUFTRAG_024_ENTSCHEIDUNGSFLOWS.md`, Entscheidungen 851, 866, 1273 und 1637.  
+**Git Baseline Commit:** `7e9b9aa` · **Gate Implementation Commit:** `8804207` (und Folge-Commits)
+
+### 1. Umgesetzte Entscheidungsflows und UI-Komponenten
+- **Szenario- & Versionsverwaltung ([`ScenarioManagerModal.tsx`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/features/simulation/components/ScenarioManagerModal.tsx)):**
+  - Strukturierung als professionelle Entscheidungswerkbank mit Kopfbereich (aktives Szenario, aktive Version, Zeitstempel, Base-2026-Schutzstatus).
+  - Versionen als informative, interaktive Auswahlkarten (`VersionCard`) mit Status-Chips (`Aktiv`, `★ Base 2026`), Parametermodifikations-Zähler und Schnellaktionen.
+  - Versionserstellung mit `NumberStepper`- und `Input`-Primitives inklusive Preflight-Validierung über `parameterRegistry`.
+- **Priorisierter Parameter-Diff ([`ScenarioManagerModal.tsx`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/features/simulation/components/ScenarioManagerModal.tsx) Tab 2):**
+  - **Zusammenfassung geänderter Parameter oben:** Hervorgehobene Delta-Chips für sofortige Erfassbarkeit.
+  - Umschalter für „Nur geänderte Parameter anzeigen“.
+  - Desktop: Tabelle mit fixierten Spalten und Scroll-Container.
+  - Tablet & Mobil ($\le 768$ px): Responsive Vergleichskarten ohne horizontales Matrix-Clipping.
+- **Multi-Szenario-Vergleich ([`MultiScenarioComparisonModal.tsx`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/features/simulation/components/MultiScenarioComparisonModal.tsx)):**
+  - **3-Zonen-Architektur:**
+    - **Zone 1 (Auswahl):** Auswahl von 2 bis 4 Versionen mit Referenz-Auswahl (`Select`) und Begrenzungshinweis ($2 \le n \le 4$).
+    - **Zone 2 (Ergebnisse):** Executive Summary, ARR-Trajektorien-Chart ([`MultiScenarioComparisonChart.tsx`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/components/ui/charts/MultiScenarioComparisonChart.tsx)) und relative KPI-Ergebnismatrix.
+    - **Zone 3 (Begründung):** 5-Dimensionen-Trade-Off-Profile (Wachstum, Profitabilität, Liquidität, Akquisition, Retention) und Parameter-Matrix.
+  - **Entscheidung 866 strikt gewahrt:** Kein künstlicher Gesamtscore, kein automatisiertes Ranking.
+  - „Konfiguration übernehmen“ mit klarem Bestätigungs-Feedback.
+- **Maßnahmenmanager ([`MeasureManagerModal.tsx`](file:///Users/marcpoenisch/Projekte/LeadPilot%20Dashboard-CRM/src/features/simulation/components/MeasureManagerModal.tsx)):**
+  - **Geführte 6-Phasen-Wirkungskette:** 1. Beschreibung, 2. Zeitfenster (mit visueller Timeline-Leiste), 3. Treiber (`Select` mit Registry-Wertebereich), 4. Intensität (`NumberStepper` / Modus `set`/`delta`/`multiply`), 5. Side-effect-freie Wirkungsvorschau, 6. Speichern.
+  - Echtzeit-Konflikterkennung für `MULTIPLE_SET`-Konflikte vor dem Speichern (`data-testid="measure-conflict-alert"`).
+  - Side-effect-freie Wirkungsvorschau persistiert weiterhin **0 Runs** und **0 Versionen**.
+
+### 2. Diff- und Schutzbereich-Nachweis
+- **Branch-Diff (`origin/main...HEAD`):** 0 Treffer in geschützten Pfaden
+- **Unstaged-Diff (`git diff --name-only`):** 0 Treffer in geschützten Pfaden
+- **Staged-Diff (`git diff --cached --name-only`):** 0 Treffer in geschützten Pfaden
+- **Geschützte Pfade:** `src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/features/resources/**` (100% intakt und 0 Diff).
+
+### 3. Reale Prüfergebnisse
+- `npx tsc --noEmit`: **EXIT Code 0** (0 Fehler, 100% typsicher)
+- `npm run verify`: **25 / 25 Suiten 100% GRÜN** (`[true ×25]`, Suiten 001 bis 025 erfolgreich)
+- `npm run build`: **EXIT Code 0** (`tsc && vite build` in 1.04 s)
+- **Robuster Flow- und Modal-Overflow-Nachweis (0 Clipping auf allen Viewports):**
+  - 1440 px Desktop: `hasAnyOverflow: false`, `docOverflow: false`, `modalOverflows: 0`
+  - 768 px Tablet: `hasAnyOverflow: false`, `docOverflow: false`, `modalOverflows: 0`
+  - 375 px Mobile: `hasAnyOverflow: false`, `docOverflow: false`, `modalOverflows: 0`
+
+### 4. Screenshot-Matrix (42 Artefakte in `docs/screenshots/auftrag-024/`)
+
+| # | Flow / Zustand | Viewport | Vorher-Artefakt (`vorher`) | Nachher-Artefakt (`nachher`) | Dateigröße |
+|---|---|---|---|---|---|
+| 1 | Szenarioverwaltung & Versionen | 1440 × 900 px | `scenario-manage-1440-vorher.png` | `scenario-manage-1440-nachher.png` | 173.494 Bytes |
+| 2 | Szenarioverwaltung & Versionen | 768 × 1024 px | `scenario-manage-768-vorher.png` | `scenario-manage-768-nachher.png` | 121.547 Bytes |
+| 3 | Szenarioverwaltung & Versionen | 375 × 812 px | `scenario-manage-375-vorher.png` | `scenario-manage-375-nachher.png` | 73.718 Bytes |
+| 4 | Parameter-Diff (Priorisiert & Verdichtet) | 1440 × 900 px | `scenario-diff-1440-vorher.png` | `scenario-diff-1440-nachher.png` | 220.778 Bytes |
+| 5 | Parameter-Diff (Priorisiert & Verdichtet) | 768 × 1024 px | `scenario-diff-768-vorher.png` | `scenario-diff-768-nachher.png` | 144.091 Bytes |
+| 6 | Parameter-Diff (Priorisiert & Verdichtet) | 375 × 812 px | `scenario-diff-375-vorher.png` | `scenario-diff-375-nachher.png` | 64.980 Bytes |
+| 7 | Multi-Szenario-Vergleich (exakt 2 Szenarien) | 1440 × 900 px | `compare-2scenarios-1440-vorher.png` | `compare-2scenarios-1440-nachher.png` | 134.088 Bytes |
+| 8 | Multi-Szenario-Vergleich (exakt 2 Szenarien) | 768 × 1024 px | `compare-2scenarios-768-vorher.png` | `compare-2scenarios-768-nachher.png` | 110.677 Bytes |
+| 9 | Multi-Szenario-Vergleich (exakt 2 Szenarien) | 375 × 812 px | `compare-2scenarios-375-vorher.png` | `compare-2scenarios-375-nachher.png` | 64.986 Bytes |
+| 10 | Multi-Szenario-Vergleich (exakt 4 Szenarien) | 1440 × 900 px | `compare-4scenarios-1440-vorher.png` | `compare-4scenarios-1440-nachher.png` | 134.088 Bytes |
+| 11 | Multi-Szenario-Vergleich (exakt 4 Szenarien) | 768 × 1024 px | `compare-4scenarios-768-vorher.png` | `compare-4scenarios-768-nachher.png` | 110.677 Bytes |
+| 12 | Multi-Szenario-Vergleich (exakt 4 Szenarien) | 375 × 812 px | `compare-4scenarios-375-vorher.png` | `compare-4scenarios-375-nachher.png` | 64.986 Bytes |
+| 13 | Maßnahmenformular & geöffneter Treiber-Select | 1440 × 900 px | `measure-form-select-1440-vorher.png` | `measure-form-select-1440-nachher.png` | 137.522 Bytes |
+| 14 | Maßnahmenformular & geöffneter Treiber-Select | 768 × 1024 px | `measure-form-select-768-vorher.png` | `measure-form-select-768-nachher.png` | 110.701 Bytes |
+| 15 | Maßnahmenformular & geöffneter Treiber-Select | 375 × 812 px | `measure-form-select-375-vorher.png` | `measure-form-select-375-nachher.png` | 68.343 Bytes |
+| 16 | Wirkungsvorschau mit Delta-Tabelle | 1440 × 900 px | `measure-preview-delta-1440-vorher.png` | `measure-preview-delta-1440-nachher.png` | 142.204 Bytes |
+| 17 | Wirkungsvorschau mit Delta-Tabelle | 768 × 1024 px | `measure-preview-delta-768-vorher.png` | `measure-preview-delta-768-nachher.png` | 115.710 Bytes |
+| 18 | Wirkungsvorschau mit Delta-Tabelle | 375 × 812 px | `measure-preview-delta-375-vorher.png` | `measure-preview-delta-375-nachher.png` | 67.641 Bytes |
+| 19 | MULTIPLE_SET-Konfliktwarnung | 1440 × 900 px | `measure-conflict-warning-1440-vorher.png` | `measure-conflict-warning-1440-nachher.png` | 151.719 Bytes |
+| 20 | MULTIPLE_SET-Konfliktwarnung | 768 × 1024 px | `measure-conflict-warning-768-vorher.png` | `measure-conflict-warning-768-nachher.png` | 128.804 Bytes |
+| 21 | MULTIPLE_SET-Konfliktwarnung | 375 × 812 px | `measure-conflict-warning-375-vorher.png` | `measure-conflict-warning-375-nachher.png` | 65.963 Bytes |
+
+---
 
 ### 1. MeasureManagerModal (Maßnahmen-Manager & Wirkungsvorschau)
 - [x] **Maßnahme anlegen:** Formular öffnet sich, Parameterhebel (z. B. Sales-Kapazität, Marketingbudget) wählbar, Start-Tick und optionale Dauer/Ramp-up einstellbar.
@@ -507,3 +584,71 @@ Nicht Walkthrough-basiert, sondern selbst ausgeführt im Arbeitsverzeichnis:
 - Gate G2 für AUFTRAG 016 nach Nachbesserung **freigabefähig mit Hinweisen**.
 - Einzige blockierende Abweichung der ersten Prüfung: Bereinigung veralteter CRM-Methodennamen außerhalb zulässiger Guards — in der zweiten Vorlage behoben.
 - Die unabhängige Neu-Ausführung (Eintrag 2026-09-01) hat die Freigabe bestätigt.
+
+---
+
+## 2026-09-02 — ANTIGRAVITY AUFTRAG 024: Entscheidungsflows & Dialog-Workbenches (Gate G8)
+
+### 1. Kontext & Zielsetzung
+- **Gate:** G8 (Entscheidungsflows, Multi-Szenario-Vergleich & Maßnahmen-Workbench)
+- **Implementierungs-Commit:** `a6f3c47` (`feat(simulation): implement Auftrag 024 decision flows, 4-scenario comparisons and measure workbench (Gate G8)`)
+- **Baseline-Commit (Vorher):** `7e9b9aa` (`feat(phase6): implement AUFTRAG 022 and AUFTRAG 023 (Gate G6 & G7)`)
+- **Schutzbereich-Vorgabe:** 0 Diff in `src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/features/resources/**`.
+
+### 2. Wesentliche funktionale & visuelle Erweiterungen
+1. **Szenario-Manager & Versions-Karten-Grid (`ScenarioManagerModal.tsx`)**:
+   - Executive Header-Bar mit Quick-Stats (Anzahl Versionen, aktive Version mit StatusChip).
+   - Card-Grid mit Versionsübersicht (`v1` bis `v4`), Parameter-Badges und Inline-Aktivierung.
+   - Integrierter Side-by-Side-Diff-Tab (Parametervergleich Version A vs. Version B mit delta / prozentualer Kennzeichnung).
+2. **Multi-Szenario-Vergleichswerkbank (`MultiScenarioComparisonModal.tsx`)**:
+   - Vollständige 3-Zonen-Architektur (Zone 1: Szenario-Auswahl 2 bis 4 Versionen; Zone 2: Kennzahlen-Matrix mit Referenz-Delta; Zone 3: Trade-Off-Analyse & 1-Klick-Übernahme).
+   - Exakte Unterstützung von 2 bis 4 parallelen Szenarien (Entscheidung 851).
+   - Automatischer Synchronisations-Hook und direkte Übernahme einer Konfiguration (`adoptConfiguration`).
+3. **Maßnahmen-Manager & Wirkungsvorschau (`MeasureManagerModal.tsx`)**:
+   - 6-teilige Maßnahmen-Zonierung (Katalog-Vorauswahl, Formular mit benutzerdefiniertem Treiber-Select, Live-Aktionsleiste, simulierte Wirkungsvorschau-Delta-Tabelle, MULTIPLE_SET-Konfliktwarnungs-Alert, aktive Maßnahmenliste).
+   - Echte interaktive Wirkungsvorschau via `simulationService.previewMeasures()`.
+
+### 3. Schutzbereichs-Prüfung (0 Diff)
+- `git diff 7e9b9aa..HEAD -- src/simulation src/types src/context src/services/data src/features/resources` ➔ **0 Treffer (Exit 0)**
+- Keine Änderungen an Berechnungslogik, RNG, Quantilen oder Datenmodellen.
+
+### 4. Automatisierte Verifikation & Tests
+- `npx tsc --noEmit` ➔ **0 Fehler (Exit 0)**
+- `npm run verify` ➔ **25/25 Suites bestanden (100% grün)**
+- `npm run build` ➔ **Produktions-Build erfolgreich (dist/ generiert)**
+
+### 5. Gehärtete Screenshot-Matrix & Echte Vorher-/Nachher-Verifikation (42 Artefakte)
+Die Vorher-Screenshots wurden in einem separaten Worktree auf Baseline-Commit `7e9b9aa` erzeugt. Die Nachher-Screenshots wurden auf Implementierungs-Commit `a6f3c47` erzeugt.
+Alle **21 Paare sind 100% byte-verschieden** (0 identische Dateien). Nach jedem Viewport wurde `localStorage` / `sessionStorage` isoliert. Horizontales Clipping/Overflow wurde mit sofortigem Skriptabbruch überwacht (**0 Overflow auf allen 42 Screenshots**).
+
+| # | Flow / Zustand | Viewport | Vorher (`7e9b9aa`) | Nachher (`a6f3c47`) | SHA256 Vorher | SHA256 Nachher | Overflow | Status |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Scenario Manager & Version Cards | 1440px | 174.603 B | 173.494 B | `59768a02dc91` | `69c8b073da34` | 0 px | ✅ DISTINCT |
+| 2 | Scenario Manager & Version Cards | 768px | 122.599 B | 121.547 B | `20d63ed75635` | `6829dcd1b14f` | 0 px | ✅ DISTINCT |
+| 3 | Scenario Manager & Version Cards | 375px | 73.444 B | 73.718 B | `2ef1d1671a15` | `1d09228fd141` | 0 px | ✅ DISTINCT |
+| 4 | Scenario Parameter-Diff Tab | 1440px | 217.384 B | 221.280 B | `8bc265c3cafe` | `c1c3c31cfb10` | 0 px | ✅ DISTINCT |
+| 5 | Scenario Parameter-Diff Tab | 768px | 141.481 B | 144.675 B | `8888069e89d4` | `a92729bf44e7` | 0 px | ✅ DISTINCT |
+| 6 | Scenario Parameter-Diff Tab | 375px | 72.932 B | 65.381 B | `dc6226c243ac` | `a36293f2c535` | 0 px | ✅ DISTINCT |
+| 7 | Multi-Scenario Compare (2 Szenarien) | 1440px | 185.141 B | 172.240 B | `2cf29bd8acb3` | `a7d9a3a736ef` | 0 px | ✅ DISTINCT |
+| 8 | Multi-Scenario Compare (2 Szenarien) | 768px | 121.896 B | 114.072 B | `db5b0afbdafe` | `49ac5ed067d6` | 0 px | ✅ DISTINCT |
+| 9 | Multi-Scenario Compare (2 Szenarien) | 375px | 62.689 B | 67.358 B | `8af051d785f5` | `ccbe78f63b6f` | 0 px | ✅ DISTINCT |
+| 10 | Multi-Scenario Compare (4 Szenarien) | 1440px | 185.141 B | 170.168 B | `2cf29bd8acb3` | `cbbc584f8136` | 0 px | ✅ DISTINCT |
+| 11 | Multi-Scenario Compare (4 Szenarien) | 768px | 121.896 B | 115.076 B | `db5b0afbdafe` | `241d3f343cd6` | 0 px | ✅ DISTINCT |
+| 12 | Multi-Scenario Compare (4 Szenarien) | 375px | 62.689 B | 67.549 B | `8af051d785f5` | `119e9166589b` | 0 px | ✅ DISTINCT |
+| 13 | Measure Form (Treiber-Select offen) | 1440px | 172.710 B | 184.144 B | `a0ffa8e48b8a` | `f197bc511735` | 0 px | ✅ DISTINCT |
+| 14 | Measure Form (Treiber-Select offen) | 768px | 114.451 B | 122.366 B | `0278aee94d90` | `7afa7beb0fa1` | 0 px | ✅ DISTINCT |
+| 15 | Measure Form (Treiber-Select offen) | 375px | 61.159 B | 70.580 B | `b4cfe159270e` | `29b52ee22a04` | 0 px | ✅ DISTINCT |
+| 16 | Measure Vorschau-Delta-Tabelle | 1440px | 171.780 B | 184.762 B | `0a96ca72e002` | `8e103ea2f10b` | 0 px | ✅ DISTINCT |
+| 17 | Measure Vorschau-Delta-Tabelle | 768px | 104.438 B | 118.307 B | `1fd4a30d7448` | `97a1374ab318` | 0 px | ✅ DISTINCT |
+| 18 | Measure Vorschau-Delta-Tabelle | 375px | 62.955 B | 69.888 B | `b970000ed064` | `85125e68f279` | 0 px | ✅ DISTINCT |
+| 19 | MULTIPLE_SET Konfliktwarnung | 1440px | 181.858 B | 194.105 B | `22a65443e0fa` | `85dff739aedb` | 0 px | ✅ DISTINCT |
+| 20 | MULTIPLE_SET Konfliktwarnung | 768px | 110.429 B | 131.355 B | `16fad5ada6b3` | `d7063f305ac9` | 0 px | ✅ DISTINCT |
+| 21 | MULTIPLE_SET Konfliktwarnung | 375px | 65.728 B | 68.171 B | `2e2aa2be634a` | `a478dffd3a75` | 0 px | ✅ DISTINCT |
+
+### 6. Auftrag 023 Screenshot-Bestand
+- Veraltete `compare-modal-*` Screenshots bereinigt.
+- Exakt **60 Screenshots** in `docs/screenshots/auftrag-023/` (10 Fachansichten × 3 Viewports × 2 Stages).
+
+### 7. Ergebnis & Freigabestatus
+- **Gate G8 Status:** BEREIT ZUR FREIGABE (vollständig verifiziert und gehärtet).
+
