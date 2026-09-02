@@ -3,6 +3,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Card } from '@/components/ui/Card';
 import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
+import { Select, SelectOption } from '@/components/ui/Select';
 import { ImportedFunnelDeal } from '@/types/crm';
 
 export interface DealsViewProps {
@@ -14,9 +15,12 @@ export function DealsView({ deals, loading }: DealsViewProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [stageFilter, setStageFilter] = useState<string>('ALL');
 
-  const stages = useMemo(() => {
+  const stageOptions: SelectOption[] = useMemo(() => {
     const set = new Set(deals.map((d) => d.stage).filter(Boolean));
-    return ['ALL', ...Array.from(set)];
+    return [
+      { value: 'ALL', label: 'Alle Stages' },
+      ...Array.from(set).map((st) => ({ value: st, label: st })),
+    ];
   }, [deals]);
 
   const filteredDeals = useMemo(() => {
@@ -154,46 +158,44 @@ export function DealsView({ deals, loading }: DealsViewProps) {
       </div>
 
       {/* Filter & Search Bar */}
-      <div style={{ display: 'flex', gap: 'var(--space-4)', alignItems: 'center', justifyContent: 'space-between' }}>
-        <input
-          type="text"
-          placeholder="🔍 Deal Name oder Pipeline suchen..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            flex: 1,
-            maxWidth: '380px',
-            padding: '8px 14px',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--color-surface)',
-            border: '1px solid var(--color-border)',
-            color: 'var(--color-text)',
-            fontSize: '13.5px',
-            outline: 'none',
-          }}
-        />
-
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span style={{ fontSize: '12.5px', color: 'var(--color-text-muted)' }}>Stage:</span>
-          <select
-            value={stageFilter}
-            onChange={(e) => setStageFilter(e.target.value)}
+      <div
+        style={{
+          display: 'flex',
+          gap: 'var(--space-4)',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ flex: '1 1 280px', maxWidth: '100%' }}>
+          <input
+            type="text"
+            placeholder="🔍 Deal Name oder Pipeline suchen..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             style={{
-              padding: '6px 12px',
+              width: '100%',
+              padding: '9px 14px',
               borderRadius: 'var(--radius-md)',
               background: 'var(--color-surface)',
               border: '1px solid var(--color-border)',
               color: 'var(--color-text)',
-              fontSize: '13px',
-              cursor: 'pointer',
+              fontSize: '13.5px',
+              outline: 'none',
+              boxSizing: 'border-box',
             }}
-          >
-            {stages.map((st) => (
-              <option key={st} value={st}>
-                {st === 'ALL' ? 'Alle Stages' : st}
-              </option>
-            ))}
-          </select>
+          />
+        </div>
+
+        <div style={{ flex: '0 1 240px', minWidth: '200px', width: '100%' }}>
+          <Select
+            label="Stage:"
+            options={stageOptions}
+            value={stageFilter}
+            onChange={setStageFilter}
+            sizeVariant="sm"
+            fullWidth
+          />
         </div>
       </div>
 

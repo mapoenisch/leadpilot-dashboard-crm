@@ -3,6 +3,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Card } from '@/components/ui/Card';
 import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
+import { Select, SelectOption } from '@/components/ui/Select';
 import { useSimulation } from '@/context/SimulationContext';
 
 interface ActivityItem {
@@ -156,9 +157,12 @@ export function ActivitiesView() {
     return [...list, ...INITIAL_ACTIVITIES];
   }, [simActivities, events]);
 
-  const activityTypes = useMemo(() => {
+  const typeOptions: SelectOption[] = useMemo(() => {
     const set = new Set(combinedActivities.map((a) => a.type));
-    return ['ALL', ...Array.from(set)];
+    return [
+      { value: 'ALL', label: 'Alle Aktivitäten' },
+      ...Array.from(set).map((t) => ({ value: t, label: t })),
+    ];
   }, [combinedActivities]);
 
   const filteredActivities = useMemo(() => {
@@ -254,7 +258,7 @@ export function ActivitiesView() {
         <Card>
           <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Aktivitätstypen</div>
           <div style={{ color: 'var(--color-text)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 600, margin: '4px 0' }}>
-            {activityTypes.length - 1} Typen
+            {typeOptions.length - 1} Typen
           </div>
           <div style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>Demos, Calls, Mails, Deals</div>
         </Card>
@@ -269,46 +273,44 @@ export function ActivitiesView() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div style={{ display: 'flex', gap: 'var(--space-4)', alignItems: 'center', justifyContent: 'space-between' }}>
-        <input
-          type="text"
-          placeholder="🔍 Projekt, Aktivität oder Bearbeiter suchen..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            flex: 1,
-            maxWidth: '380px',
-            padding: '8px 14px',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--color-surface)',
-            border: '1px solid var(--color-border)',
-            color: 'var(--color-text)',
-            fontSize: '13.5px',
-            outline: 'none',
-          }}
-        />
-
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span style={{ fontSize: '12.5px', color: 'var(--color-text-muted)' }}>Typ:</span>
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
+      <div
+        style={{
+          display: 'flex',
+          gap: 'var(--space-4)',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ flex: '1 1 280px', maxWidth: '100%' }}>
+          <input
+            type="text"
+            placeholder="🔍 Projekt, Aktivität oder Bearbeiter suchen..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             style={{
-              padding: '6px 12px',
+              width: '100%',
+              padding: '9px 14px',
               borderRadius: 'var(--radius-md)',
               background: 'var(--color-surface)',
               border: '1px solid var(--color-border)',
               color: 'var(--color-text)',
-              fontSize: '13px',
-              cursor: 'pointer',
+              fontSize: '13.5px',
+              outline: 'none',
+              boxSizing: 'border-box',
             }}
-          >
-            {activityTypes.map((t) => (
-              <option key={t} value={t}>
-                {t === 'ALL' ? 'Alle Aktivitäten' : t}
-              </option>
-            ))}
-          </select>
+          />
+        </div>
+
+        <div style={{ flex: '0 1 240px', minWidth: '200px', width: '100%' }}>
+          <Select
+            label="Typ:"
+            options={typeOptions}
+            value={typeFilter}
+            onChange={setTypeFilter}
+            sizeVariant="sm"
+            fullWidth
+          />
         </div>
       </div>
 

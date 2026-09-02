@@ -3,6 +3,7 @@ import { useSimulation } from '../../../context/SimulationContext';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 import { Alert } from '../../../components/ui/Alert';
+import { Select, SelectOption } from '../../../components/ui/Select';
 import { dataSourceRegistry } from '../../../services/data';
 
 interface RunActionModalProps {
@@ -102,27 +103,23 @@ export const RunActionModal: React.FC<RunActionModalProps> = ({ isOpen, onClose 
             Nutzt exakt den ursprünglichen Seed und das ursprüngliche Manifest eines bisherigen Runs zur 100% deterministischen Wiederholung.
           </p>
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <select
-              value={selectedRunId}
-              onChange={(e) => setSelectedRunId(e.target.value)}
-              style={{
-                flex: 1,
-                padding: '6px 10px',
-                borderRadius: '4px',
-                background: 'var(--color-surface)',
-                color: '#fff',
-                border: '1px solid var(--color-border)',
-                fontSize: '12.5px',
-              }}
-            >
-              <option value="">-- Run Auswählen --</option>
-              {runs.map((r) => (
-                <option key={r.runId} value={r.runId}>
-                  {r.runId} (Seed: {r.seed})
-                </option>
-              ))}
-            </select>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '4px' }}>
+            <div style={{ flex: 1 }}>
+              <Select
+                options={[
+                  { value: '', label: '-- Run Auswählen --' },
+                  ...runs.map((r) => ({
+                    value: r.runId,
+                    label: `${r.runId} (Seed: ${r.seed})`,
+                  })),
+                ]}
+                value={selectedRunId}
+                onChange={setSelectedRunId}
+                placeholder="-- Run Auswählen --"
+                sizeVariant="sm"
+                fullWidth
+              />
+            </div>
             <Button variant="secondary" onClick={handleReproduce}>
               Reproduzieren
             </Button>

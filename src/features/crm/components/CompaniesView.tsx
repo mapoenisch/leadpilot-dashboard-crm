@@ -3,6 +3,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Card } from '@/components/ui/Card';
 import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
+import { Select, SelectOption } from '@/components/ui/Select';
 import { Company } from '@/types/crm';
 
 export interface CompaniesViewProps {
@@ -14,9 +15,12 @@ export function CompaniesView({ companies, loading }: CompaniesViewProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [industryFilter, setIndustryFilter] = useState<string>('ALL');
 
-  const industries = useMemo(() => {
+  const industryOptions: SelectOption[] = useMemo(() => {
     const set = new Set(companies.map((c) => c.industry).filter(Boolean));
-    return ['ALL', ...Array.from(set)];
+    return [
+      { value: 'ALL', label: 'Alle Branchen' },
+      ...Array.from(set).map((ind) => ({ value: ind, label: ind })),
+    ];
   }, [companies]);
 
   const filteredCompanies = useMemo(() => {
@@ -96,7 +100,7 @@ export function CompaniesView({ companies, loading }: CompaniesViewProps) {
         <Card>
           <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Branchenvielfalt</div>
           <div style={{ color: 'var(--color-text)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 600, margin: '4px 0' }}>
-            {industries.length - 1}
+            {industryOptions.length - 1}
           </div>
           <div style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>Schwerpunkt: Maschinenbau & IT</div>
         </Card>
@@ -111,46 +115,44 @@ export function CompaniesView({ companies, loading }: CompaniesViewProps) {
       </div>
 
       {/* Filter & Search Bar */}
-      <div style={{ display: 'flex', gap: 'var(--space-4)', alignItems: 'center', justifyContent: 'space-between' }}>
-        <input
-          type="text"
-          placeholder="🔍 Unternehmen, Domain oder Stadt suchen..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            flex: 1,
-            maxWidth: '380px',
-            padding: '8px 14px',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--color-surface)',
-            border: '1px solid var(--color-border)',
-            color: 'var(--color-text)',
-            fontSize: '13.5px',
-            outline: 'none',
-          }}
-        />
-
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span style={{ fontSize: '12.5px', color: 'var(--color-text-muted)' }}>Branche:</span>
-          <select
-            value={industryFilter}
-            onChange={(e) => setIndustryFilter(e.target.value)}
+      <div
+        style={{
+          display: 'flex',
+          gap: 'var(--space-4)',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ flex: '1 1 280px', maxWidth: '100%' }}>
+          <input
+            type="text"
+            placeholder="🔍 Unternehmen, Domain oder Stadt suchen..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             style={{
-              padding: '6px 12px',
+              width: '100%',
+              padding: '9px 14px',
               borderRadius: 'var(--radius-md)',
               background: 'var(--color-surface)',
               border: '1px solid var(--color-border)',
               color: 'var(--color-text)',
-              fontSize: '13px',
-              cursor: 'pointer',
+              fontSize: '13.5px',
+              outline: 'none',
+              boxSizing: 'border-box',
             }}
-          >
-            {industries.map((ind) => (
-              <option key={ind} value={ind}>
-                {ind === 'ALL' ? 'Alle Branchen' : ind}
-              </option>
-            ))}
-          </select>
+          />
+        </div>
+
+        <div style={{ flex: '0 1 240px', minWidth: '200px', width: '100%' }}>
+          <Select
+            label="Branche:"
+            options={industryOptions}
+            value={industryFilter}
+            onChange={setIndustryFilter}
+            sizeVariant="sm"
+            fullWidth
+          />
         </div>
       </div>
 
