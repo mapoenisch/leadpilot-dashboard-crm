@@ -173,7 +173,7 @@ export function DealsView({ deals, loading }: DealsViewProps) {
           <Input
             type="search"
             aria-label="Deals suchen"
-            placeholder="🔍 Deal Name oder Pipeline suchen..."
+            placeholder="Deal Name oder Pipeline suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             leadingIcon={<Search size={16} />}

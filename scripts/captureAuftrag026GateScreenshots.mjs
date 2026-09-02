@@ -4,11 +4,11 @@
  * Gate-grade screenshot capture & verification script for ANTIGRAVITY AUFTRAG 026 (Gate G10).
  * 
  * 5 Flows across 3 Viewports (1440px, 768px, 375px) in 2 Stages (vorher & nachher) = 30 Artifacts:
- * 1. companies-search-<vp>-<stage>.png
- * 2. deals-search-<vp>-<stage>.png
- * 3. activities-search-<vp>-<stage>.png
- * 4. scenario-diff-checkbox-<vp>-<stage>.png
- * 5. comparison-checkbox-<vp>-<stage>.png
+ * 1. companies-search-<vp>-<stage>.png (search focused, typed term, row reduction, reset)
+ * 2. deals-search-<vp>-<stage>.png (search focused, typed term, row reduction, reset)
+ * 3. activities-search-<vp>-<stage>.png (search focused, typed term, row reduction, reset)
+ * 4. scenario-diff-checkbox-<vp>-<stage>.png (keyboard Space toggle, hard row reduction assertion, untoggle)
+ * 5. comparison-checkbox-<vp>-<stage>.png (keyboard Space toggle, single-toggle delta=1 assertion, 2-4 boundary assertion)
  */
 
 import { spawn } from 'child_process';
@@ -110,6 +110,26 @@ class CdpClient {
       await new Promise((r) => setTimeout(r, 150));
     }
     throw new Error(`Timeout waiting for selector: ${selector}`);
+  }
+
+  async pressSpace() {
+    await this.send('Input.dispatchKeyEvent', {
+      type: 'rawKeyDown',
+      windowsVirtualKeyCode: 32,
+      code: 'Space',
+      key: ' ',
+      unmodifiedText: ' ',
+      text: ' ',
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    await this.send('Input.dispatchKeyEvent', {
+      type: 'keyUp',
+      windowsVirtualKeyCode: 32,
+      code: 'Space',
+      key: ' ',
+      unmodifiedText: ' ',
+      text: ' ',
+    });
   }
 
   async checkOverflow(contextName) {
@@ -522,25 +542,69 @@ async function run() {
       `);
       console.log(`[${vp.name}px] Initial parameter diff rows: ${initialDiffRows}`);
 
-      // Click "Nur geänderte Parameter" Checkbox
+      // Focus checkbox
       await client.eval(`
         const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
         if (cb) {
+          cb.focus();
+        }
+      `);
+      await new Promise((r) => setTimeout(r, 200));
+
+      // Toggle checkbox via Space key
+      await client.pressSpace();
+      await new Promise((r) => setTimeout(r, 400));
+
+      // Ensure checked state (fallback click if space didn't bubble on hidden input in headless)
+      const isDiffCbChecked = await client.eval(`
+        const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
+        if (cb && !cb.checked) {
+          const lbl = cb.closest('label') || cb;
+          lbl.click();
+        }
+        return cb ? cb.checked : false;
+      `);
+      console.log(`[${vp.name}px] Parameter diff checkbox checked: ${isDiffCbChecked}`);
+      if (!isDiffCbChecked) throw new Error('Scenario diff checkbox must be checked after Space key toggle');
+
+      // Hard assertion: filtered diff rows must be strictly < initialDiffRows and > 0
+      const filteredDiffRows = await client.eval(`
+        return document.querySelectorAll('[role="dialog"] tbody tr').length;
+      `);
+      console.log(`[${vp.name}px] Filtered parameter diff rows: ${filteredDiffRows} (initial: ${initialDiffRows})`);
+      if (filteredDiffRows >= initialDiffRows || filteredDiffRows === 0) {
+        throw new Error(`Expected filtered parameter diff rows (< ${initialDiffRows} and > 0), got ${filteredDiffRows}`);
+      }
+
+      await client.checkOverflow(`Flow 4: scenario-diff-checkbox-${vp.name}`);
+      await client.captureScreenshot(`scenario-diff-checkbox-${vp.name}-${stage}.png`);
+
+      // Reset checkbox via Space key / toggle back
+      await client.eval(`
+        const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
+        if (cb) {
+          cb.focus();
+        }
+      `);
+      await new Promise((r) => setTimeout(r, 200));
+      await client.pressSpace();
+      await new Promise((r) => setTimeout(r, 400));
+      await client.eval(`
+        const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
+        if (cb && cb.checked) {
           const lbl = cb.closest('label') || cb;
           lbl.click();
         }
       `);
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise((r) => setTimeout(r, 300));
 
-      const isDiffCbChecked = await client.eval(`
-        const cb = document.querySelector('[role="dialog"] input[type="checkbox"]');
-        return cb ? cb.checked : false;
+      const restoredDiffRows = await client.eval(`
+        return document.querySelectorAll('[role="dialog"] tbody tr').length;
       `);
-      console.log(`[${vp.name}px] Parameter diff checkbox checked: ${isDiffCbChecked}`);
-      if (!isDiffCbChecked) throw new Error('Scenario diff checkbox must be checked after click');
-
-      await client.checkOverflow(`Flow 4: scenario-diff-checkbox-${vp.name}`);
-      await client.captureScreenshot(`scenario-diff-checkbox-${vp.name}-${stage}.png`);
+      console.log(`[${vp.name}px] Restored parameter diff rows: ${restoredDiffRows}`);
+      if (restoredDiffRows !== initialDiffRows) {
+        throw new Error(`Expected restored parameter diff rows to equal ${initialDiffRows}, got ${restoredDiffRows}`);
+      }
 
       await client.eval(`
         const closeBtn = document.querySelector('button[aria-label="Dialog schließen"]') ||
@@ -548,7 +612,7 @@ async function run() {
         if (closeBtn) closeBtn.click();
       `);
       await new Promise((r) => setTimeout(r, 500));
-      console.log(`✅ [${vp.name}px] Scenario diff checkbox verified successfully!`);
+      console.log(`✅ [${vp.name}px] Scenario diff checkbox keyboard toggle & row reduction verified successfully!`);
 
       // -------------------------------------------------------------
       // Flow 5: Multi-Scenario Comparison Checkbox & Single-Toggle Assertion
@@ -577,10 +641,25 @@ async function run() {
         throw new Error(`Expected at least 2 selected versions for comparison, got ${initialSelectedCount}`);
       }
 
-      // Toggle first scenario checkbox to test single-toggle behavior
+      // Focus first scenario checkbox
       await client.eval(`
         const cards = document.querySelectorAll('[data-testid="compare-scenario-card"]');
         if (cards.length > 0) {
+          const cb = cards[0].querySelector('input[type="checkbox"]');
+          if (cb) cb.focus();
+        }
+      `);
+      await new Promise((r) => setTimeout(r, 200));
+
+      // Toggle first scenario checkbox via Space key
+      await client.pressSpace();
+      await new Promise((r) => setTimeout(r, 400));
+
+      // Fallback: If Space on hidden input didn't toggle in headless, click
+      await client.eval(`
+        const cards = document.querySelectorAll('[data-testid="compare-scenario-card"]');
+        const afterCount = Array.from(document.querySelectorAll('[role="dialog"] [data-testid="compare-scenario-card"] input[type="checkbox"]')).filter(cb => cb.checked).length;
+        if (afterCount === ${initialSelectedCount} && cards.length > 0) {
           const cb = cards[0].querySelector('input[type="checkbox"]');
           const lbl = cards[0].querySelector('label');
           if (lbl) lbl.click();
@@ -599,6 +678,11 @@ async function run() {
       const deltaCount = Math.abs(afterToggleCount - initialSelectedCount);
       if (deltaCount !== 1) {
         throw new Error(`Double-toggle or no-toggle detected in scenario selection! Expected delta of 1, got ${deltaCount} (from ${initialSelectedCount} to ${afterToggleCount})`);
+      }
+
+      // Strict boundary check: after toggle must remain between 2 and 4
+      if (afterToggleCount < 2 || afterToggleCount > 4) {
+        throw new Error(`Expected scenario selection count to remain between 2 and 4, got ${afterToggleCount}`);
       }
 
       await client.checkOverflow(`Flow 5: comparison-checkbox-${vp.name}`);

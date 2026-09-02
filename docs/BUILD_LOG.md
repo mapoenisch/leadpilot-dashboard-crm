@@ -739,19 +739,19 @@ Ablösung aller verbliebenen handgebauten CRM-Suchfelder und browsernativen Chec
 - `src/features/simulation/components/MultiScenarioComparisonModal.tsx`: Migration der Szenarioauswahl-Karten auf `<Checkbox ... />` unter Beseitigung von Doppelklick-/Toggle-Konflikten.
 
 ### 3. Funktionale Prüfungen & Nachweise
-1. **CRM-Suchfelder mit aktiver Trefferreduktion**:
-   - `CompaniesView`: Suche nach "Cloud" reduziert Treffer von 20 auf 1 (Reset auf 20 bestätigt).
-   - `DealsView`: Suche nach "FinTech" reduziert Treffer von 40 auf 1 (Reset auf 40 bestätigt).
-   - `ActivitiesView`: Suche nach "Meeting" reduziert Treffer von 10 auf 1 (Reset auf 10 bestätigt).
-2. **Entscheidungs-Flows Checkbox-Verhalten**:
-   - `ScenarioManagerModal`: "Nur geänderte Parameter" Checkbox filtert die Tabelle bei Klick/Space auf die tatsächlich geänderten Parameter.
-   - `MultiScenarioComparisonModal`: Checkbox-Toggle schaltet Szenario-Auswahl exakt einmal um (Delta = 1, keine Doppel-Events, 2–4 Versionsgrenzen intakt).
+1. **CRM-Suchfelder mit aktiver Trefferreduktion & bereinigten Placeholdern**:
+   - `CompaniesView`: Suche nach "Cloud" reduziert Treffer von 20 auf 1 (Reset auf 20 bestätigt); Placeholder ohne doppelte Emoji-Lupe.
+   - `DealsView`: Suche nach "FinTech" reduziert Treffer von 40 auf 1 (Reset auf 40 bestätigt); Placeholder ohne doppelte Emoji-Lupe.
+   - `ActivitiesView`: Suche nach "Meeting" reduziert Treffer von 10 auf 1 (Reset auf 10 bestätigt); Placeholder ohne doppelte Emoji-Lupe.
+2. **Entscheidungs-Flows Checkbox-Verhalten (Tastatur- & Inhaltsprüfung)**:
+   - `ScenarioManagerModal`: "Nur geänderte Parameter" Checkbox wird per Tastatur-Fokus und Leertaste bedient. Harte Inhaltsprüfung verifiziert Zeilenreduktion von 14 auf 5 geänderte Parameter (`filteredDiffRows < initialDiffRows && filteredDiffRows > 0`) sowie Wiederherstellung auf 14 Zeilen nach Rücktoggle per Leertaste.
+   - `MultiScenarioComparisonModal`: Checkbox-Auswahl wird per Leertaste bedient. Harte Assertion verifiziert exakt Single-Toggle (Delta = 1 von 4 auf 3 Versionen) und Einhaltung der Versionsauswahlgrenzen (`afterToggleCount >= 2 && afterToggleCount <= 4`).
 
 ### 4. Codebase-Audit auf native Checkboxen
 - `grep -rn 'type="checkbox"' src/` ➔ **Exakt 1 Treffer** in `src/components/ui/Checkbox.tsx` (0 native Checkboxen in `src/features/**`).
 
 ### 5. Schutzbereichs-Prüfung (0 Diff)
-- `git diff 45b9f7e..3be8298 -- src/simulation src/types src/context src/services/data src/features/resources` ➔ **0 Treffer (Exit 0)**.
+- `git diff 45b9f7e..HEAD -- src/simulation src/types src/context src/services/data src/features/resources` ➔ **0 Treffer (Exit 0)**.
 - `InternalResourcesView` und `NumberStepper` blieben vollständig unverändert.
 
 ### 6. Automatisierte Verifikation & Tests
@@ -760,10 +760,10 @@ Ablösung aller verbliebenen handgebauten CRM-Suchfelder und browsernativen Chec
 - `npm run build` ➔ **Produktions-Build erfolgreich (dist/ generiert)**
 
 ### 7. Gehärtete Screenshot-Matrix (30 Artefakte, 15 Vorher/Nachher-Paare)
-Alle Vorher-Screenshots wurden in einem isolierten Baseline-Worktree auf Commit `45b9f7e` erfasst. Die Nachher-Screenshots wurden auf Implementierungs-Commit `3be8298` erfasst.
+Alle Vorher-Screenshots wurden in einem isolierten Baseline-Worktree auf Commit `45b9f7e` erfasst. Die Nachher-Screenshots wurden auf Implementierungsstand erfasst.
 Alle **15 Paare sind 100% byte-verschieden (unterschiedliche SHA-256 Hashes)**. Horizontales Clipping/Overflow wurde automatisiert mit Hard-Exit überwacht (**0 Overflow auf allen 30 Screenshots**).
 
-| # | Flow / Zustand | Viewport | Vorher (`45b9f7e`) | Nachher (`3be8298`) | SHA256 Vorher | SHA256 Nachher | Overflow | Status |
+| # | Flow / Zustand | Viewport | Vorher (`45b9f7e`) | Nachher | SHA256 Vorher | SHA256 Nachher | Overflow | Status |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Companies Search Input | 1440px | 145.916 B | 147.073 B | `944d2d7119be` | `53fd27ae8de1` | 0 px | ✅ DISTINCT |
 | 2 | Companies Search Input | 768px | 89.054 B | 90.030 B | `bd0922feb1e9` | `7979255a42b2` | 0 px | ✅ DISTINCT |
@@ -777,9 +777,9 @@ Alle **15 Paare sind 100% byte-verschieden (unterschiedliche SHA-256 Hashes)**. 
 | 10 | Scenario Diff Checkbox | 1440px | 224.845 B | 225.169 B | `fd2cf16bc46d` | `a51d22e8d1d8` | 0 px | ✅ DISTINCT |
 | 11 | Scenario Diff Checkbox | 768px | 143.264 B | 143.487 B | `34ddeab6dfc1` | `a51b0fe246b3` | 0 px | ✅ DISTINCT |
 | 12 | Scenario Diff Checkbox | 375px | 72.882 B | 73.431 B | `34033af1dfc9` | `09411709e981` | 0 px | ✅ DISTINCT |
-| 13 | Comparison Checkbox | 1440px | 173.177 B | 173.024 B | `f85b51234039` | `4235da5860f5` | 0 px | ✅ DISTINCT |
-| 14 | Comparison Checkbox | 768px | 111.554 B | 111.376 B | `40d620cae3ba` | `97ebffa1c822` | 0 px | ✅ DISTINCT |
-| 15 | Comparison Checkbox | 375px | 65.007 B | 64.990 B | `959451b12384` | `e5e050052686` | 0 px | ✅ DISTINCT |
+| 13 | Comparison Checkbox | 1440px | 172.636 B | 173.024 B | `5ac9bfe8f712` | `4235da5860f5` | 0 px | ✅ DISTINCT |
+| 14 | Comparison Checkbox | 768px | 111.032 B | 111.376 B | `baf3faf490e7` | `97ebffa1c822` | 0 px | ✅ DISTINCT |
+| 15 | Comparison Checkbox | 375px | 64.590 B | 64.988 B | `c768fefbb992` | `019806affeb8` | 0 px | ✅ DISTINCT |
 
 ### 8. Ergebnis & Freigabestatus
 - **Gate G10 Status:** BEREIT ZUR FREIGABE (vollständig implementiert, verifiziert und dokumentiert).

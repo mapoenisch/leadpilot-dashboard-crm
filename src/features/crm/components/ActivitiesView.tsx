@@ -288,7 +288,7 @@ export function ActivitiesView() {
           <Input
             type="search"
             aria-label="Aktivitäten suchen"
-            placeholder="🔍 Projekt, Aktivität oder Bearbeiter suchen..."
+            placeholder="Projekt, Aktivität oder Bearbeiter suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             leadingIcon={<Search size={16} />}

@@ -130,7 +130,7 @@ export function CompaniesView({ companies, loading }: CompaniesViewProps) {
           <Input
             type="search"
             aria-label="Unternehmen suchen"
-            placeholder="🔍 Unternehmen, Domain oder Stadt suchen..."
+            placeholder="Unternehmen, Domain oder Stadt suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             leadingIcon={<Search size={16} />}
