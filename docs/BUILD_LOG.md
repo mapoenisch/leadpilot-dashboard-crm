@@ -722,4 +722,67 @@ Alle **12 Paare sind 100% byte-verschieden** (0 identische Dateien). Horizontale
 ### 9. Ergebnis & Freigabestatus
 - **Gate G9 Status:** BEREIT ZUR FREIGABE (vollständig implementiert, verifiziert und dokumentiert).
 
+---
+
+## [2026-09-02] Gate G10: Design-System-Eingaben und Checkboxen (Auftrag 026)
+
+### 1. Ziel & Kontext
+Ablösung aller verbliebenen handgebauten CRM-Suchfelder und browsernativen Checkboxen durch einheitliche, barrierefreie LeadPilot Design-System-Controls (`Input` mit `leadingIcon`, neue `Checkbox`-Komponente).
+
+### 2. Geänderte & neue Komponenten
+- `src/components/ui/Input.tsx`: Erweitert um `leadingIcon?: React.ReactNode`, `useId()` für accessible Label-Mapping und zentrierte Icon-Positionierung (`pointerEvents: 'none'`, `aria-hidden="true"`).
+- `src/components/ui/Checkbox.tsx`: Neue barrierefreie Checkbox-Komponente mit semantischem `<input type="checkbox">` (screenreader- und tastaturzugänglich), individuellem Kontrollkasten im LeadPilot Dark-Theme (`var(--color-primary)`), `Check`-Icon aus `lucide-react`, `:focus-visible`-Ring und Leertastenbedienung.
+- `src/features/crm/components/CompaniesView.tsx`: Ersetzung des nativen Sucheingabefelds durch `<Input type="search" aria-label="Unternehmen suchen" leadingIcon={<Search size={16} />} sizeVariant="sm" ... />`.
+- `src/features/crm/components/DealsView.tsx`: Ersetzung des nativen Sucheingabefelds durch `<Input type="search" aria-label="Deals suchen" leadingIcon={<Search size={16} />} sizeVariant="sm" ... />`.
+- `src/features/crm/components/ActivitiesView.tsx`: Ersetzung des nativen Sucheingabefelds durch `<Input type="search" aria-label="Aktivitäten suchen" leadingIcon={<Search size={16} />} sizeVariant="sm" ... />`.
+- `src/features/simulation/components/ScenarioManagerModal.tsx`: Ersetzung der nativen Checkbox für Parameter-Diffs durch `<Checkbox label={...} checked={showOnlyChangedParams} onChange={setShowOnlyChangedParams} />`.
+- `src/features/simulation/components/MultiScenarioComparisonModal.tsx`: Migration der Szenarioauswahl-Karten auf `<Checkbox ... />` unter Beseitigung von Doppelklick-/Toggle-Konflikten.
+
+### 3. Funktionale Prüfungen & Nachweise
+1. **CRM-Suchfelder mit aktiver Trefferreduktion**:
+   - `CompaniesView`: Suche nach "Cloud" reduziert Treffer von 20 auf 1 (Reset auf 20 bestätigt).
+   - `DealsView`: Suche nach "FinTech" reduziert Treffer von 40 auf 1 (Reset auf 40 bestätigt).
+   - `ActivitiesView`: Suche nach "Meeting" reduziert Treffer von 10 auf 1 (Reset auf 10 bestätigt).
+2. **Entscheidungs-Flows Checkbox-Verhalten**:
+   - `ScenarioManagerModal`: "Nur geänderte Parameter" Checkbox filtert die Tabelle bei Klick/Space auf die tatsächlich geänderten Parameter.
+   - `MultiScenarioComparisonModal`: Checkbox-Toggle schaltet Szenario-Auswahl exakt einmal um (Delta = 1, keine Doppel-Events, 2–4 Versionsgrenzen intakt).
+
+### 4. Codebase-Audit auf native Checkboxen
+- `grep -rn 'type="checkbox"' src/` ➔ **Exakt 1 Treffer** in `src/components/ui/Checkbox.tsx` (0 native Checkboxen in `src/features/**`).
+
+### 5. Schutzbereichs-Prüfung (0 Diff)
+- `git diff 45b9f7e..3be8298 -- src/simulation src/types src/context src/services/data src/features/resources` ➔ **0 Treffer (Exit 0)**.
+- `InternalResourcesView` und `NumberStepper` blieben vollständig unverändert.
+
+### 6. Automatisierte Verifikation & Tests
+- `npx tsc --noEmit` ➔ **0 Fehler (Exit 0)**
+- `npm run verify` ➔ **25/25 Suites bestanden (100% grün)**
+- `npm run build` ➔ **Produktions-Build erfolgreich (dist/ generiert)**
+
+### 7. Gehärtete Screenshot-Matrix (30 Artefakte, 15 Vorher/Nachher-Paare)
+Alle Vorher-Screenshots wurden in einem isolierten Baseline-Worktree auf Commit `45b9f7e` erfasst. Die Nachher-Screenshots wurden auf Implementierungs-Commit `3be8298` erfasst.
+Alle **15 Paare sind 100% byte-verschieden (unterschiedliche SHA-256 Hashes)**. Horizontales Clipping/Overflow wurde automatisiert mit Hard-Exit überwacht (**0 Overflow auf allen 30 Screenshots**).
+
+| # | Flow / Zustand | Viewport | Vorher (`45b9f7e`) | Nachher (`3be8298`) | SHA256 Vorher | SHA256 Nachher | Overflow | Status |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Companies Search Input | 1440px | 145.916 B | 147.073 B | `944d2d7119be` | `53fd27ae8de1` | 0 px | ✅ DISTINCT |
+| 2 | Companies Search Input | 768px | 89.054 B | 90.030 B | `bd0922feb1e9` | `7979255a42b2` | 0 px | ✅ DISTINCT |
+| 3 | Companies Search Input | 375px | 67.034 B | 67.934 B | `2b0c10759907` | `65538248944d` | 0 px | ✅ DISTINCT |
+| 4 | Deals Search Input | 1440px | 140.657 B | 141.805 B | `7aa640fd2470` | `74f7b734991c` | 0 px | ✅ DISTINCT |
+| 5 | Deals Search Input | 768px | 85.181 B | 86.203 B | `80e1e2da60b4` | `b1d0d981c80a` | 0 px | ✅ DISTINCT |
+| 6 | Deals Search Input | 375px | 57.323 B | 58.261 B | `f21e072ab9b5` | `67958eb4e201` | 0 px | ✅ DISTINCT |
+| 7 | Activities Search Input | 1440px | 146.833 B | 148.124 B | `4d5809588da0` | `22c5a5192469` | 0 px | ✅ DISTINCT |
+| 8 | Activities Search Input | 768px | 88.827 B | 89.939 B | `0a6d3004e97a` | `1dff39a105b0` | 0 px | ✅ DISTINCT |
+| 9 | Activities Search Input | 375px | 64.568 B | 65.561 B | `a53c3f4f4daa` | `390665580cf4` | 0 px | ✅ DISTINCT |
+| 10 | Scenario Diff Checkbox | 1440px | 224.845 B | 225.169 B | `fd2cf16bc46d` | `a51d22e8d1d8` | 0 px | ✅ DISTINCT |
+| 11 | Scenario Diff Checkbox | 768px | 143.264 B | 143.487 B | `34ddeab6dfc1` | `a51b0fe246b3` | 0 px | ✅ DISTINCT |
+| 12 | Scenario Diff Checkbox | 375px | 72.882 B | 73.431 B | `34033af1dfc9` | `09411709e981` | 0 px | ✅ DISTINCT |
+| 13 | Comparison Checkbox | 1440px | 173.177 B | 173.024 B | `f85b51234039` | `4235da5860f5` | 0 px | ✅ DISTINCT |
+| 14 | Comparison Checkbox | 768px | 111.554 B | 111.376 B | `40d620cae3ba` | `97ebffa1c822` | 0 px | ✅ DISTINCT |
+| 15 | Comparison Checkbox | 375px | 65.007 B | 64.990 B | `959451b12384` | `e5e050052686` | 0 px | ✅ DISTINCT |
+
+### 8. Ergebnis & Freigabestatus
+- **Gate G10 Status:** BEREIT ZUR FREIGABE (vollständig implementiert, verifiziert und dokumentiert).
+
+
 
