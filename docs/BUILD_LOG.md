@@ -5,6 +5,19 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-03 — RELEASE v1.2.0 — Automation & Experience Release
+
+| Bereich | Inhalt |
+|---|---|
+| Release-Basis | `v1.1.0` bleibt unverändert. Der neue Minor-Release bündelt die nachfolgenden, rückwärtskompatiblen Erweiterungen. |
+| Datenintegration | Offline-HubSpot-Baseline über n8n in Docker: versionierter Snapshot, Mapping der Deal-Stages und keine HubSpot-/n8n-Runtime-Aufrufe im Frontend. |
+| Frontend | Gates G6–G10: Live-Cockpit, Visualisierungen, Entscheidungsdialoge, einheitliche Selects, Inputs und Checkboxen sowie responsive CRM-Filter. |
+| Sichtprüfung | Desktop, Tablet und Mobil geprüft; keine globalen horizontalen Overflows in den geprüften Kernansichten. |
+| Release-Prüfung | `npx tsc --noEmit` · `npm run verify` (**25/25**) · `npm run build` — alle erfolgreich am 03.09.2026. |
+| Tag | `v1.2.0` zeigt auf den verifizierten Release-Commit. |
+
+---
+
 ## 2026-09-01 — AUFTRAG 020 — echter HubSpot-Pull ersetzt synthetische Baseline
 
 | Vorgang | Ergebnis |
@@ -783,6 +796,4 @@ Alle **15 Paare sind 100% byte-verschieden (unterschiedliche SHA-256 Hashes)**. 
 
 ### 8. Ergebnis & Freigabestatus
 - **Gate G10 Status:** BEREIT ZUR FREIGABE (vollständig implementiert, verifiziert und dokumentiert).
-
-
 
