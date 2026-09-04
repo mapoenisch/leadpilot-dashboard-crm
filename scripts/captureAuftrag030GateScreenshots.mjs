@@ -1,5 +1,6 @@
 import { spawn } from 'child_process';
 import http from 'http';
+import net from 'net';
 import fs from 'fs';
 import path from 'path';
 
@@ -61,6 +62,78 @@ function findChromePath() {
   }
   throw new Error('No Google Chrome / Chromium found on system.');
 }
+
+function isPortFree(port) {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.unref();
+    server.once('error', () => resolve(false));
+    server.once('listening', () => {
+      server.close(() => resolve(true));
+    });
+    server.listen(port, '127.0.0.1');
+  });
+}
+
+async function findAvailablePort(startPort) {
+  let port = startPort;
+  while (!(await isPortFree(port))) {
+    port++;
+  }
+  return port;
+}
+
+async function stopProcess(proc, name = 'Process') {
+  if (!proc || proc.killed || proc.exitCode !== null) return;
+  return new Promise((resolve) => {
+    let finished = false;
+    const finish = () => {
+      if (!finished) {
+        finished = true;
+        resolve();
+      }
+    };
+
+    proc.once('exit', finish);
+
+    try {
+      proc.kill('SIGTERM');
+    } catch {
+      finish();
+      return;
+    }
+
+    const forceTimer = setTimeout(() => {
+      try {
+        if (!proc.killed && proc.exitCode === null) {
+          proc.kill('SIGKILL');
+        }
+      } catch {}
+    }, 1500);
+
+    setTimeout(() => {
+      clearTimeout(forceTimer);
+      finish();
+    }, 3000);
+  });
+}
+
+async function removeDirectorySafely(dirPath, maxAttempts = 15, delayMs = 250) {
+  if (!dirPath || !fs.existsSync(dirPath)) return;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      fs.rmSync(dirPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      return;
+    } catch (err) {
+      if (attempt === maxAttempts) {
+        console.warn(`[Cleanup Warning] Could not remove temp dir ${dirPath}: ${err.message}`);
+      } else {
+        await sleep(delayMs);
+      }
+    }
+  }
+}
+
 
 async function waitForHttp(url, timeoutMs = 15000) {
   const start = Date.now();
@@ -156,46 +229,57 @@ async function main() {
     buildProc.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Build failed with code ${code}`))));
   });
 
-  // 2. Start Preview Server
-  const previewPort = 4182;
-  console.log(`[Preview] Starting vite preview on port ${previewPort}...`);
+  // 2. Start Preview Server on verified free port
+  const previewPort = await findAvailablePort(4182);
+  console.log(`[Preview] Starting vite preview on verified free port ${previewPort}...`);
   const previewProc = spawn('npx', ['vite', 'preview', '--port', String(previewPort), '--strictPort'], {
     cwd: process.cwd(),
     stdio: 'pipe',
+  });
+
+  let previewEarlyExit = null;
+  previewProc.on('exit', (code) => {
+    if (code !== null && code !== 0) {
+      previewEarlyExit = new Error(`Preview process exited unexpectedly with code ${code}`);
+    }
   });
 
   previewProc.stderr.on('data', (d) => console.error(`[Preview Err] ${d}`));
 
   let serverReady = false;
   for (let i = 0; i < 40; i++) {
+    if (previewEarlyExit) {
+      throw previewEarlyExit;
+    }
     try {
       await new Promise((resolve, reject) => {
         const req = http.get(`http://localhost:${previewPort}`, (res) => {
           if (res.statusCode === 200) resolve();
-          else reject();
+          else reject(new Error(`Status ${res.statusCode}`));
         });
         req.on('error', reject);
       });
       serverReady = true;
       break;
     } catch {
-      await new Promise((r) => setTimeout(r, 250));
+      await sleep(250);
     }
   }
 
   if (!serverReady) {
+    if (previewEarlyExit) throw previewEarlyExit;
     throw new Error(`Timeout waiting for http://localhost:${previewPort}`);
   }
   console.log(`✅ Preview server running on http://localhost:${previewPort}`);
 
 
-  // 3. Launch Chrome
-  const chromePort = 9242;
+  // 3. Launch Chrome on verified free port
+  const chromePort = await findAvailablePort(9242);
   const chromePath = findChromePath();
-  const userDataDir = path.resolve(process.cwd(), `.chrome-cdp-profile-g14-${stage}`);
+  const userDataDir = path.resolve(process.cwd(), `.chrome-cdp-profile-g14-${stage}-${Date.now()}`);
   fs.mkdirSync(userDataDir, { recursive: true });
 
-  console.log(`[Chrome] Launching Headless Chrome on port ${chromePort}...`);
+  console.log(`[Chrome] Launching Headless Chrome on verified free port ${chromePort}...`);
   const chromeProc = spawn(chromePath, [
     `--remote-debugging-port=${chromePort}`,
     '--headless=new',
@@ -209,9 +293,10 @@ async function main() {
     `--user-data-dir=${userDataDir}`,
   ]);
 
+  let cdp = null;
   try {
     const wsUrl = await getWsDebugUrl(chromePort);
-    const cdp = new CdpSession(wsUrl);
+    cdp = new CdpSession(wsUrl);
     await cdp.connect();
     console.log('✅ Chrome CDP connected.');
 
@@ -328,12 +413,24 @@ async function main() {
     }
     console.log(`\n✅ Deep-link & title check: ${passCount}/${APP_ROUTES.length} routes successfully verified!`);
 
-    await cdp.close();
   } finally {
-    chromeProc.kill('SIGKILL');
-    previewProc.kill('SIGKILL');
-    fs.rmSync(userDataDir, { recursive: true, force: true });
+    if (cdp) {
+      try {
+        await cdp.send('Browser.close');
+      } catch {}
+      try {
+        await cdp.close();
+      } catch {}
+    }
+
+    console.log('[Cleanup] Stopping Chrome and Preview processes...');
+    await stopProcess(chromeProc, 'Chrome');
+    await stopProcess(previewProc, 'Preview');
+    console.log('[Cleanup] Removing temporary profile directory...');
+    await removeDirectorySafely(userDataDir);
+    console.log('✅ Cleanup completed cleanly.');
   }
+
 
 
   console.log(`\n=======================================================`);

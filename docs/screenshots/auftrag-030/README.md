@@ -11,7 +11,7 @@
 
 | Seite / Route | Viewport | Vorher (V1) | Nachher (V2) | Status | Diff-Nachweis |
 |---|---|---|---|---|---|
-| Executive Dashboard (/dashboard) | 1440px Desktop | 308.9 kB | 326.2 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](dashboard-1440-vorher.png) / [Nachher](dashboard-1440-nachher.png) |
+| Executive Dashboard (/dashboard) | 1440px Desktop | 308.9 kB | 326.5 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](dashboard-1440-vorher.png) / [Nachher](dashboard-1440-nachher.png) |
 | Unternehmenssteckbrief (/company/profile) | 1440px Desktop | 249.2 kB | 283.2 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](company-profile-1440-vorher.png) / [Nachher](company-profile-1440-nachher.png) |
 | Jahres-Highlights 2025 (/company/highlights) | 1440px Desktop | 264.0 kB | 296.7 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](year-highlights-1440-vorher.png) / [Nachher](year-highlights-1440-nachher.png) |
 | Datenbasis & Konsistenz (/company/data-basis) | 1440px Desktop | 242.8 kB | 241.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](data-basis-1440-vorher.png) / [Nachher](data-basis-1440-nachher.png) |

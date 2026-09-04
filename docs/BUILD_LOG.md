@@ -84,6 +84,29 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `src/styles/global.css`: Überflüssige Leerzeilen am Dateiende entfernt; `git diff --check 067ff0e` ist absolut sauber.
   - Alle Gates (TypeScript, 25/25 Integrity-Suiten, Button-SSR/A11y, No-Cascade-Gate, Build, Schutzbereichs-Diff) erneut erfolgreich durchlaufen.
 
+### 8. Unabhängiger Codex-Review — Harness-Nacharbeit erforderlich
+- **Review-Stand:** Commit `c21dfb2`, geprüft am 2026-09-05.
+- **Produktcode & Datenwahrheit:** Die drei P1-Befunde sind im Code behoben: `BRIDGES_ROWS.length` liefert die sichtbaren drei Schnittstellen; die vier Overview-Seiten brechen ihre Inhalte bei 375px lesbar um; der Harness prüft Dokument- und internen Tabellenüberlauf sowie 41 Routentitel nun als harte Assertions.
+- **Grüne technische Gates:** `npx tsc --noEmit`, `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run verify` (25/25 Suiten), `npx tsx scripts/testButtonLoading.ts`, `npm run build`, Whitespace-Check und Schutzbereichs-Diff gegen `067ff0e` sind unabhängig mit Exit 0 gelaufen.
+- **Visueller Nachweis:** Alle 12 Overview-Viewport-Prüfungen meldeten 0px Dokumenten- und internen Tabellenüberlauf. Der Deep-Link- und Titelabgleich absolvierte 41/41 Routen erfolgreich.
+- **P1 — Harness beendet nicht erfolgreich:** Trotz aller inhaltlichen Assertions endet `node scripts/captureAuftrag030GateScreenshots.mjs --stage=nachher` mit Exit 1. In `finally` beendet der Harness Chrome per `SIGKILL` und löscht den Profilordner unverzüglich via `fs.rmSync`; der Browser hält dabei noch Dateien offen (`ENOTEMPTY` im Unterordner `Default`). Außerdem wird bei einem bereits belegten Preview-Port dessen Prozess unbemerkt wiederverwendet. Der Harness muss auf den Chrome-/Preview-Prozessabschluss warten und den Portzustand eindeutig behandeln, bevor die temporären Ordner gelöscht werden.
+- **Status Gate G14:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Die nächste Wiedervorlage benötigt einen vollständig erfolgreichen Screenshot-Harness-Lauf mit Exit 0; Anwendungscode und Datendarstellung sind nicht Gegenstand der Nacharbeit.
+
+### 9. Nacharbeit Harness-Exit & Portzustand (Antigravity)
+- **Portverifikation & Isolation (`captureAuftrag030GateScreenshots.mjs`)**:
+  - `isPortFree()` und `findAvailablePort()` prüfen die Verfügbarkeit von Preview- und Chrome-Ports (ab 4182 bzw. 9242) vor dem Start.
+  - `previewProc` wird auf vorzeitigen Exit überwacht (`previewEarlyExit`); falls der Port belegt wäre oder der Server abbricht, bricht der Harness sofort mit klarer Fehlermeldung ab, anstatt fremde Prozesse unbemerkt wiederzuverwenden.
+  - Temporäre Chrome-Profile erhalten einen zeitgestempelten, isolierten Ordnernamen (`.chrome-cdp-profile-g14-${stage}-${Date.now()}`).
+- **Prozessabschluss & Bereinigung (`finally`-Block)**:
+  - CDP schließt geordnet via `Browser.close` und WebSocket-Termination.
+  - `stopProcess()` beendet Chrome und Vite Preview und wartet explizit auf das `exit`-Event der Child-Prozesse, bevor die Dateibereinigung startet.
+  - `removeDirectorySafely()` räumt das Profilverzeichnis nach bestätigtem Prozessende sicher mit Retry-Schleife ab.
+- **Verifikations-Ergebnis**:
+  - `node scripts/captureAuftrag030GateScreenshots.mjs --stage=nachher` endet vollständig und reproduzierbar mit **Exit 0**.
+  - Alle 12 Screenshots (3 Viewports × 4 Seiten) und 41 Deep Links inkl. Titelabgleich erfolgreich.
+  - `node scripts/generateAuftrag030ScreenshotMatrix.mjs` generiert die Matrix (12/12 DISTINCT, 0px Overflow) mit Exit 0.
+- **Status Gate G14:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
+
 ---
 
 ## 2026-09-04 — AUFTRAG 029 — Seiten- und Navigationsmodulierung (Gate G13)
