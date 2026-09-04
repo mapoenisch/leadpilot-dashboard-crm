@@ -91,3 +91,28 @@ dispatch_to_antigravity() {  # runde
   esac
   return 0
 }
+
+file_mtime() {  # pfad
+  [[ -f "$1" ]] && stat -f %m "$1" || print -- 0
+}
+
+wait_for_outbox() {  # last_mtime runde
+  local last="$1" runde="$2"
+  local waited=0 warned=0 loops=0
+  local max_loops="${ORCH_WAIT_MAX_LOOPS:-100000}"
+  while (( loops < max_loops )); do
+    local m; m="$(file_mtime "${ORCH_HANDOFF}/outbox.md")"
+    if (( m > last )) && outbox_complete; then
+      print -- "$m"
+      return 0
+    fi
+    if (( warned == 0 && waited >= ORCH_TIMEOUT_SECS )); then
+      notify "Runde ${runde} hängt" "Antigravity hat seit ${ORCH_TIMEOUT_SECS}s nicht geliefert."
+      warned=1
+    fi
+    sleep "$ORCH_POLL_SECS"
+    (( waited += ORCH_POLL_SECS ))
+    (( loops += 1 ))
+  done
+  return 2
+}

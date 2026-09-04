@@ -83,3 +83,21 @@ test_dispatch_stage1_writes_inbox_and_notifies() {
   assert_file_contains "$ORCH_STUB_OSA_LOG" "Antigravity ist dran" "Notification hat Titel"
   assert_file_contains "$ORCH_STUB_OSA_LOG" "Runde 2" "Notification hat Runde 2"
 }
+test_wait_for_outbox_returns_when_complete() {
+  printf 'Bericht\n--- ENDE BERICHT ---\n' > "$ORCH_HANDOFF/outbox.md"
+  # mtime in die Zukunft schieben, damit > last_mtime sicher gilt
+  touch -t 203001010000 "$ORCH_HANDOFF/outbox.md"
+  local newm
+  newm="$(wait_for_outbox 0 9)"
+  assert_eq "$?" "0" "wait_for_outbox: Rückgabe 0 bei fertigem Bericht"
+  [[ "$newm" -gt 0 ]] && assert_eq "ja" "ja" "wait_for_outbox gibt mtime aus" \
+    || assert_eq "nein" "ja" "wait_for_outbox gibt mtime aus"
+}
+test_wait_for_outbox_ignores_incomplete() {
+  printf 'nur Anfang\n' > "$ORCH_HANDOFF/outbox.md"
+  touch -t 203001010000 "$ORCH_HANDOFF/outbox.md"
+  export ORCH_WAIT_MAX_LOOPS=2
+  wait_for_outbox 0 9 >/dev/null
+  assert_eq "$?" "2" "wait_for_outbox bricht bei dauerhaft unvollständigem Bericht ab (Testlimit)"
+  unset ORCH_WAIT_MAX_LOOPS
+}
