@@ -135,3 +135,20 @@ release_lock() {
   [[ -f "$f" ]] || return 0
   [[ "$(sed -n 's/^pid=//p' "$f")" == "$$" ]] && rm -f "$f"
 }
+
+dispatch_stage2() {  # runde
+  local runde="$1"
+  osascript \
+    -e 'tell application "Antigravity" to activate' \
+    -e 'delay 0.4' \
+    -e "tell application \"System Events\" to keystroke ${ORCH_AG_FOCUS_KEYSTROKE}" \
+    -e 'delay 0.2' \
+    -e 'tell application "System Events" to keystroke "weiter"' \
+    -e 'tell application "System Events" to key code 36' \
+    >/dev/null 2>&1
+  if [[ $? -ne 0 ]]; then
+    notify "Antigravity-Trigger fehlgeschlagen" "Runde ${runde}: bitte »weiter« von Hand senden."
+    return 1
+  fi
+  return 0
+}

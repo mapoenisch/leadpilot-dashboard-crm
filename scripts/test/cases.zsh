@@ -161,3 +161,12 @@ SCRIPT
   assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 1 — Antigravity" "Transcript Runde 1 Antigravity"
   assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 2 — Codex" "Transcript Runde 2 Codex"
 }
+
+test_dispatch_stage2_invokes_osascript_with_keystroke() {
+  export ORCH_STAGE=2
+  export ORCH_STUB_OSA_LOG="$ORCH_HANDOFF/.osa2.log"; : > "$ORCH_STUB_OSA_LOG"
+  print -r -- "irgendein Auftrag" > "$ORCH_HANDOFF/.codex_out"
+  dispatch_to_antigravity 5
+  assert_file_contains "$ORCH_STUB_OSA_LOG" "Antigravity" "Stufe 2: AppleScript spricht Antigravity an"
+  assert_file_contains "$ORCH_STUB_OSA_LOG" "weiter" "Stufe 2: AppleScript tippt »weiter«"
+}
