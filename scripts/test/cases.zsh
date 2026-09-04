@@ -101,3 +101,24 @@ test_wait_for_outbox_ignores_incomplete() {
   assert_eq "$?" "2" "wait_for_outbox bricht bei dauerhaft unvollständigem Bericht ab (Testlimit)"
   unset ORCH_WAIT_MAX_LOOPS
 }
+test_acquire_lock_first_time() {
+  rm -f "$ORCH_HANDOFF/.lock"
+  acquire_lock; assert_eq "$?" "0" "acquire_lock frisch -> 0"
+  assert_file_contains "$ORCH_HANDOFF/.lock" "pid=$$" "Lock enthält eigene PID"
+  release_lock
+  [[ -f "$ORCH_HANDOFF/.lock" ]] && assert_eq "da" "weg" "release_lock entfernt Lock" \
+    || assert_eq "weg" "weg" "release_lock entfernt Lock"
+}
+test_acquire_lock_blocks_when_alive() {
+  rm -f "$ORCH_HANDOFF/.lock"
+  printf 'pid=%s\nsince=x\n' "$$" > "$ORCH_HANDOFF/.lock"   # lebende PID (wir selbst)
+  acquire_lock 2>/dev/null; assert_eq "$?" "1" "acquire_lock blockiert bei lebendem Lock"
+  rm -f "$ORCH_HANDOFF/.lock"
+}
+test_acquire_lock_overrides_stale() {
+  rm -f "$ORCH_HANDOFF/.lock"
+  printf 'pid=999999\nsince=x\n' > "$ORCH_HANDOFF/.lock"    # PID existiert nicht
+  acquire_lock; assert_eq "$?" "0" "acquire_lock überschreibt stale Lock"
+  assert_file_contains "$ORCH_HANDOFF/.lock" "pid=$$" "Lock jetzt mit eigener PID"
+  release_lock
+}

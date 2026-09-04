@@ -116,3 +116,22 @@ wait_for_outbox() {  # last_mtime runde
   done
   return 2
 }
+
+acquire_lock() {
+  local f="${ORCH_HANDOFF}/.lock"
+  if [[ -f "$f" ]]; then
+    local oldpid; oldpid="$(sed -n 's/^pid=//p' "$f")"
+    if [[ -n "$oldpid" ]] && kill -0 "$oldpid" 2>/dev/null; then
+      print -u2 -- "Orchestrator läuft bereits (pid=$oldpid). Abbruch."
+      return 1
+    fi
+  fi
+  printf 'pid=%s\nsince=%s\n' "$$" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$f"
+  return 0
+}
+
+release_lock() {
+  local f="${ORCH_HANDOFF}/.lock"
+  [[ -f "$f" ]] || return 0
+  [[ "$(sed -n 's/^pid=//p' "$f")" == "$$" ]] && rm -f "$f"
+}
