@@ -61,7 +61,8 @@ git diff 210fd9a..HEAD -- src/simulation src/types src/context src/services/data
 - **Nacharbeit durch Antigravity:**
   - **Zu P1:** Harness `scripts/captureAuftrag028GateScreenshots.mjs` startet die Simulation via Klick auf „Starten", assertiert vor der Emulation das Vorhandensein des echten `.pulse-live`-Elements inklusive aktiver Animation (`pulse-cyan 2s running`). Nach Emulation von `prefers-reduced-motion: reduce` wird zwingend assertiert, dass das Element durch `useReducedMotion()` aus dem DOM entfernt wurde (`elementRemoved: true`).
   - **Zu P2:** `scripts/generateAuftrag028ScreenshotMatrix.mjs` bereinigt (Markdown `<br>` statt nachgestellter Whitespaces, sauberes EOF ohne Leerzeilen), Matrix `docs/screenshots/auftrag-028/README.md` neu erzeugt. `git diff --check` liefert 0 Fehler. `Badge.tsx` im Log als Audit ohne Änderung ausgewiesen.
-- **Aktueller Status:** **NACHGEARBEITET & BEREIT ZUR FREIGABE**
+- **Unabhängige Codex-Nachprüfung (Commit `fdd798b`):** `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts`, `npm run build`, `git diff --check 210fd9a..fdd798b` und Schutzbereichs-Diff bestanden. Der CDP-Harness lief in einem isolierten temporären Verzeichnis gegen den Produktions-Build: alle 18 Nachher-Screenshots mit 0 px Overflow; `.pulse-live` war vor der Emulation aktiv (`pulse-cyan`, `2s`, `running`) und danach aus dem DOM entfernt.
+- **Aktueller Status:** **FREIGEGEBEN**
 
 ---
 
