@@ -9,9 +9,10 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G11 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_027_UI_INFRASTRUKTUR_ROUTING.md`.
+- **Status**: **FREIGEGEBEN** (unabhängig geprüft auf Commit `79ca55b`).
 - **Baseline-Commit**: `b0042f2` (`Merge pull request #1 from mapoenisch/codex/finde-verifikationsskriptname`).
 - **Branch**: `feat/auftrag-027-routing` (basiert exakt auf `b0042f2`).
-- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npm run build` (Exit 0, 1.31s), Schutzbereichs-Diff (0 Zeilen).
+- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npm run build` (Exit 0, 1.29s), Schutzbereichs-Diff (0 Zeilen).
 
 ### 2. Geänderte & neue Dateien
 - `package.json`, `package-lock.json`: Installation der freigegebenen Abhängigkeiten (`react-router-dom`, `tailwindcss@^3.4.19`, `postcss`, `autoprefixer`, `clsx`, `tailwind-merge`, `class-variance-authority`, `@radix-ui/react-slot`, `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `recharts`, `framer-motion`). `lucide-react` unverändert.
