@@ -15,13 +15,17 @@ Die neue Oberfläche folgt der verbindlichen visuellen Referenzbasis aus den ber
 
 ## Verbindliche visuelle Referenzbasis
 
-Die drei vom Nutzer bereitgestellten Entwurfsbilder – `Entwürfe für Überarbeitung.png`, `Entwürfe für Überarbeitung2.png` und `Entwürfe für Überarbeitung3.png` – definieren die visuelle Sprache für **die gesamte Anwendung**. Sie sind keine Vorgabe für fachliche Inhalte, Datenwerte oder konkrete Seitenlayouts, aber für jede sichtbare V2-Fläche verbindlich: App-Schale, Navigation, Tabellen, Diagramme, Karten, Dialoge, Simulation, Fachseiten und die mobile Ansicht.
+Die drei vom Nutzer bereitgestellten Entwurfsbilder liegen versioniert und für alle Coding-Agenten lesbar im Repository unter [`reference/leadpilot-v2-style/`](../reference/leadpilot-v2-style/README.md). Sie definieren die visuelle Sprache für **die gesamte Anwendung**. Sie sind keine Vorgabe für fachliche Inhalte, Datenwerte oder konkrete Seitenlayouts, aber für jede sichtbare V2-Fläche verbindlich: App-Schale, Navigation, Tabellen, Diagramme, Karten, Dialoge, Simulation, Fachseiten und die mobile Ansicht.
+
+- [`01-executive-organisation-mobile.png`](../reference/leadpilot-v2-style/01-executive-organisation-mobile.png): Executive Dashboard, Teamstruktur und mobile Ansicht.
+- [`02-executive-scenarios-crm.png`](../reference/leadpilot-v2-style/02-executive-scenarios-crm.png): Executive Dashboard, Szenarien und CRM-Ansichten.
+- [`03-simulation-crm.png`](../reference/leadpilot-v2-style/03-simulation-crm.png): SimulationRun-Modal sowie CRM-Tabellenansichten.
 
 - Die Gestaltung übernimmt die erkennbare Bildsprache der Referenzen: tiefes dunkles Grün/Schwarz als Grundfläche, fein gerahmte und leicht leuchtende Flächen, transparente bzw. glasartige Layer, präzise Linien, hohe Informationsdichte sowie klar gegliederte Management-Oberflächen.
 - Cyan, Türkis, Mint, Orange, Weiß und gedämpfte Dunkeltöne werden in der gleichen Gesamtwirkung wie in den Entwürfen eingesetzt. Ihre Verwendung wird nicht auf eine einzelne Interaktions- oder Statusrolle künstlich beschränkt; fachliche Bedeutung bleibt zusätzlich immer über Text, Icons oder Struktur verständlich.
 - Eine Seite gilt nicht allein deshalb als V2-konform, weil sie Tokens oder einzelne GlassCards verwendet. Ihre Informationshierarchie, Karten-, Tabellen- und Diagrammsprache sowie ihre Desktop-/Mobile-Komposition müssen sich erkennbar an der Referenzbasis orientieren.
 - Vor jeder visuellen Umgestaltung in den Aufträgen G14 bis G17 sowie G21 wird die jeweilige Seitenansicht gegen diese Referenzbasis geplant und anhand der Screenshot-Gates geprüft. Generische Standard-Dashboard- oder Komponentenbibliotheksoptik ist kein Ersatz für die Referenzbasis.
-- Die Entwurfsbilder sind Planungsreferenzen; sie werden nicht in das App-Bundle übernommen und nicht als Quelle für Produktdaten verwendet.
+- Die Entwurfsbilder sind versionierte Planungsreferenzen im Repository; sie werden nicht in das App-Bundle übernommen und nicht als Quelle für Produktdaten verwendet.
 - Davon ausgenommen sind die fiktiven, aber fotorealistischen Aufnahmen des Unternehmensstandorts: Außenansichten Leipzig Augustusplatz, Büroansichten und Eingangsbereich bleiben glaubwürdige Standortfotografie. Sie erhalten keinen Neon-, Glow-, Glassmorphism- oder sonstigen UI-Stilfilter; die V2-Bildsprache umrahmt sie lediglich im Interface.
 
 Dieser Plan und die daraus abgeleiteten Aufträge sind für die technische Umsetzung verbindlich.
