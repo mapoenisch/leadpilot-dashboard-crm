@@ -1,6 +1,13 @@
 #!/usr/bin/env zsh
-# Test-Stub für die codex-CLI. Gibt $ORCH_STUB_CODEX_OUT aus (Default: Abnahme-Text).
-# Exit-Code über $ORCH_STUB_CODEX_RC (Default 0). stdin wird verworfen.
 cat > /dev/null
+if [[ -n "${ORCH_STUB_CODEX_SCRIPT:-}" && -f "$ORCH_STUB_CODEX_SCRIPT" ]]; then
+  local cnt="${ORCH_STUB_CODEX_SCRIPT}.cnt"
+  local n; n=$(( $(cat "$cnt" 2>/dev/null || print 0) + 1 )); print -- "$n" > "$cnt"
+  local line; line="$(sed -n "${n}p" "$ORCH_STUB_CODEX_SCRIPT")"
+  print -r -- "${line#*|}"
+  # Signal an den Test, dass Runde n dispatcht wurde:
+  [[ -n "${ORCH_HANDOFF:-}" ]] && touch "${ORCH_HANDOFF}/.round_${n}"
+  exit 0
+fi
 print -r -- "${ORCH_STUB_CODEX_OUT:-ABGENOMMEN - weiter mit Auftrag 2: Testauftrag}"
 exit "${ORCH_STUB_CODEX_RC:-0}"

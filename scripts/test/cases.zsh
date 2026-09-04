@@ -122,3 +122,42 @@ test_acquire_lock_overrides_stale() {
   assert_file_contains "$ORCH_HANDOFF/.lock" "pid=$$" "Lock jetzt mit eigener PID"
   release_lock
 }
+
+test_mainloop_two_rounds_then_done() {
+  # frischer Bus
+  rm -f "$ORCH_HANDOFF"/{state.json,inbox.md,outbox.md,transcript.md,codex_prompt.md,.codex_out,.lock}
+  : > "$ORCH_HANDOFF/transcript.md"
+  printf 'Session-Start.\n--- ENDE BERICHT ---\n' > "$ORCH_HANDOFF/outbox.md"
+  export ORCH_STAGE=1
+  export ORCH_STUB_OSA_LOG="$ORCH_HANDOFF/.osa.log"; : > "$ORCH_STUB_OSA_LOG"
+
+  # Codex: Runde 1 -> Abnahme+nächster Auftrag; Runde 2 -> Fertig-Signal.
+  # Wir steuern das über eine Zählerdatei im Stub.
+  export ORCH_STUB_CODEX_SCRIPT="$ORCH_HANDOFF/.codex_script"
+  cat > "$ORCH_STUB_CODEX_SCRIPT" <<'SCRIPT'
+1|ABGENOMMEN - weiter mit Auftrag 2: mach weiter
+2|ALLE AUFTRÄGE FERTIG
+SCRIPT
+
+  # Antigravity-Simulator läuft parallel: nach jeder inbox.md-Änderung neuen Bericht schreiben.
+  ( for i in 1 2; do
+      while [[ ! -f "$ORCH_HANDOFF/.round_$i" ]]; do sleep 0.3; done
+      sleep 0.5
+      printf 'Runde %s erledigt (sim).\n--- ENDE BERICHT ---\n' "$i" > "$ORCH_HANDOFF/outbox.md"
+      touch "$ORCH_HANDOFF/outbox.md"
+    done ) &
+  local simpid=$!
+
+  # $HERE (nicht ${0:A:h}) — in einer per source() geladenen Funktion setzt
+  # zsh's FUNCTION_ARGZERO $0 auf den Funktionsnamen, nicht auf cases.zsh.
+  ORCH_POLL_SECS=1 ORCH_MAX_ITER=10 \
+    zsh "$HERE/../orchestrator.zsh"
+  local rc=$?
+  kill "$simpid" 2>/dev/null
+
+  assert_eq "$rc" "0" "Hauptschleife endet mit 0"
+  assert_eq "$(state_get status)" "done" "Status am Ende: done"
+  assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 1 — Codex" "Transcript Runde 1 Codex"
+  assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 1 — Antigravity" "Transcript Runde 1 Antigravity"
+  assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 2 — Codex" "Transcript Runde 2 Codex"
+}
