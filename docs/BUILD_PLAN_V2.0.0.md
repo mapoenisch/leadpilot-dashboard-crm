@@ -11,9 +11,20 @@ BrowserRouter → AppLayout → Route-Page → isolierte UI-Komponente → Read-
                                                            └── SimulationContext → Services → Engine
 ```
 
-Die neue Oberfläche folgt dem Dark-Forest-/Cyan-/Orange-Design der bereitgestellten Entwürfe. Sie bleibt ein Management-Dashboard: Daten sind klar lesbar, Interaktionen zugänglich, Simulation und historische Daten fachlich getrennt. Räumliche Wirkung entsteht durch Layering, Glassmorphism und Glow — nicht durch verzerrte, schwer vergleichbare Datenvisualisierungen.
+Die neue Oberfläche folgt der verbindlichen visuellen Referenzbasis aus den bereitgestellten LeadPilot-Entwürfen. Sie bleibt ein Management-Dashboard: Daten sind klar lesbar, Interaktionen zugänglich, Simulation und historische Daten fachlich getrennt. Räumliche Wirkung entsteht durch Layering, Glassmorphism und Glow — nicht durch verzerrte, schwer vergleichbare Datenvisualisierungen.
 
-Die Entwürfe sind ausschließlich visuelle Referenz. Dieser Plan und die daraus abgeleiteten Aufträge sind für die technische Umsetzung verbindlich.
+## Verbindliche visuelle Referenzbasis
+
+Die drei vom Nutzer bereitgestellten Entwurfsbilder – `Entwürfe für Überarbeitung.png`, `Entwürfe für Überarbeitung2.png` und `Entwürfe für Überarbeitung3.png` – definieren die visuelle Sprache für **die gesamte Anwendung**. Sie sind keine Vorgabe für fachliche Inhalte, Datenwerte oder konkrete Seitenlayouts, aber für jede sichtbare V2-Fläche verbindlich: App-Schale, Navigation, Tabellen, Diagramme, Karten, Dialoge, Simulation, Fachseiten und die mobile Ansicht.
+
+- Die Gestaltung übernimmt die erkennbare Bildsprache der Referenzen: tiefes dunkles Grün/Schwarz als Grundfläche, fein gerahmte und leicht leuchtende Flächen, transparente bzw. glasartige Layer, präzise Linien, hohe Informationsdichte sowie klar gegliederte Management-Oberflächen.
+- Cyan, Türkis, Mint, Orange, Weiß und gedämpfte Dunkeltöne werden in der gleichen Gesamtwirkung wie in den Entwürfen eingesetzt. Ihre Verwendung wird nicht auf eine einzelne Interaktions- oder Statusrolle künstlich beschränkt; fachliche Bedeutung bleibt zusätzlich immer über Text, Icons oder Struktur verständlich.
+- Eine Seite gilt nicht allein deshalb als V2-konform, weil sie Tokens oder einzelne GlassCards verwendet. Ihre Informationshierarchie, Karten-, Tabellen- und Diagrammsprache sowie ihre Desktop-/Mobile-Komposition müssen sich erkennbar an der Referenzbasis orientieren.
+- Vor jeder visuellen Umgestaltung in den Aufträgen G14 bis G17 sowie G21 wird die jeweilige Seitenansicht gegen diese Referenzbasis geplant und anhand der Screenshot-Gates geprüft. Generische Standard-Dashboard- oder Komponentenbibliotheksoptik ist kein Ersatz für die Referenzbasis.
+- Die Entwurfsbilder sind Planungsreferenzen; sie werden nicht in das App-Bundle übernommen und nicht als Quelle für Produktdaten verwendet.
+- Davon ausgenommen sind die fiktiven, aber fotorealistischen Aufnahmen des Unternehmensstandorts: Außenansichten Leipzig Augustusplatz, Büroansichten und Eingangsbereich bleiben glaubwürdige Standortfotografie. Sie erhalten keinen Neon-, Glow-, Glassmorphism- oder sonstigen UI-Stilfilter; die V2-Bildsprache umrahmt sie lediglich im Interface.
+
+Dieser Plan und die daraus abgeleiteten Aufträge sind für die technische Umsetzung verbindlich.
 
 ## Warum V2.0.0
 
@@ -42,7 +53,7 @@ Das Routing wechselt von lokalem View-State zu öffentlichen URLs, die Layout- u
 ## Unverrückbare Leitplanken
 
 - Das bestehende LeadPilot-Token-System bleibt visuelle Quelle. Tailwind bildet Tokens ab; es etabliert keine konkurrierende Farb- oder Spacing-Sprache.
-- Cyan ist primäre positive Aktion, Orange signalisiert Warnung/Risiko, Rot Fehler. Farbe ist nie das einzige Bedeutungssignal.
+- Die Farbkomposition folgt der verbindlichen visuellen Referenzbasis. Farbe ist nie das einzige Bedeutungssignal; Status und Bedeutung bleiben zusätzlich über Text, Icons oder Struktur verständlich.
 - `src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/features/resources/**`, Repository-/Persistenzpfade, RNG, Run-/Versionsmodell und Berechnungen bleiben geschützt. Eine Ausnahme braucht einen expliziten Daten-/Realtime-Auftrag mit eigener Prüfung.
 - `Internal Resources` bleibt bis auf eine reine Route-Verkabelung unverändert.
 - Bestehende Datenebenen bleiben sichtbar getrennt: historische Baseline, Simulation und zukünftige Live-Feeds werden nicht vermischt oder gegenseitig als Wahrheit ausgegeben.

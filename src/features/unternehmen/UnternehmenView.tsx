@@ -4,13 +4,18 @@ import { ValuePropositionPage } from './pages/ValuePropositionPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { LocationPage } from './pages/LocationPage';
 
+const SUBVIEW_MAP: Record<string, React.ComponentType> = {
+  's-idee': IdeaPage,
+  's-value': ValuePropositionPage,
+  's-historie': HistoryPage,
+  's-standort': LocationPage,
+};
+
 export interface UnternehmenViewProps {
   activeSubView?: string;
 }
 
 export function UnternehmenView({ activeSubView = 's-idee' }: UnternehmenViewProps) {
-  if (activeSubView === 's-value') return <ValuePropositionPage />;
-  if (activeSubView === 's-historie') return <HistoryPage />;
-  if (activeSubView === 's-standort') return <LocationPage />;
-  return <IdeaPage />;
+  const Component = SUBVIEW_MAP[activeSubView] ?? IdeaPage;
+  return <Component />;
 }

@@ -7,10 +7,10 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G13 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_029_SEITEN_NAV_MODULIERUNG.md`.
-- **Status**: **UMGESETZT / BEREIT FÜR REVIEW & GATES** (Commit auf `feat/auftrag-029-page-modules`).
+- **Status**: **NACHARBEIT ABGESCHLOSSEN / BEREIT FÜR ERNEUTEN REVIEW & GATES** (Nacharbeit zu Codex-Befund P1).
 - **Baseline-Commit**: `4950d16` (`docs(build-log): mark Gate G12 as approved on commit fdd798b`).
 - **Branch**: `feat/auftrag-029-page-modules` (basiert exakt auf `4950d16`).
-- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npm run build` (Exit 0, 1.31s), Schutzbereichs-Diff (0 Zeilen).
+- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Views rein delegierend), `npm run build` (Exit 0, 1.34s), `git diff --check 4950d16` (Exit 0, sauber), Schutzbereichs-Diff (0 Zeilen).
 
 ### 2. Geänderte & neue Dateien
 - `src/components/ui/RouteErrorBoundary.tsx`: Neue React Error-Boundary mit `resetKey`, GlassCard-Fallback, Fehleranzeige, Retry-Button („Erneut versuchen") und Rücksprung zum Dashboard („Zurück zum Dashboard").
@@ -18,30 +18,36 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `src/app/routePages.tsx`: Zentrale typisierte Eintragsliste `ROUTE_PAGE_ENTRIES: readonly { id: AppRouteId; component: React.ComponentType }[]` (41 Einträge) mit Dev-Guard gegen Duplikate/Fehlstellen, Export der typisierten Lookup-Map `ROUTE_PAGES`.
 - `src/app/App.tsx`: Vollständig deklaratives Routing über `APP_ROUTES.map(...)` mit `<RouteErrorBoundary resetKey={route.id}><PageComponent /></RouteErrorBoundary>`. Keine Kaskade mehr in `App.tsx`.
 - `src/app/LegacyRouteView.tsx`: Vollständig entkoppelt; importiert keine Fach-Views mehr, fungiert nur noch als defensiver Fallback über `ROUTE_PAGES`.
-- Standalone Page-Komponenten unter `src/features/<module>/pages/` (29 neue Pages, JSX direkt übernommen, keine Header/Breadcrumb-Hardcodierung):
+- Standalone Page-Komponenten unter `src/features/<module>/pages/` (44 Pages gesamt, JSX direkt übernommen, keine Header/Breadcrumb-Hardcodierung):
   - `src/features/crm/pages/`: `LeadsPage.tsx`, `CompaniesPage.tsx`, `DealsPage.tsx`, `ActivitiesPage.tsx`, `LiveSimulationPage.tsx`.
   - `src/features/unternehmen/pages/`: `IdeaPage.tsx`, `ValuePropositionPage.tsx`, `HistoryPage.tsx`, `LocationPage.tsx`.
-  - `src/features/produkt/pages/`: `FeaturesPage.tsx`, `PricingPage.tsx`, `PerformancePage.tsx`, `RoadmapPage.tsx`.
+  - `src/features/produkt/pages/`: `FeaturesPage.tsx`, `PricingPage.tsx`, `PerformancePage.tsx`, `RoadmapPage.tsx`, `IntegrationPage.tsx` (aus `ProduktView` extrahiert).
   - `src/features/markt/pages/`: `MarketOverviewPage.tsx`, `CompetitionPage.tsx`, `SwotPage.tsx`.
-  - `src/features/kunden/pages/`: `IcpPage.tsx`, `PersonaPage.tsx`, `SegmentsPage.tsx`, `TopCustomersPage.tsx`.
-  - `src/features/vertrieb/pages/`: `FunnelPage.tsx`, `SlaPage.tsx`, `ChannelsPage.tsx`, `PlanningPage.tsx`.
-  - `src/features/finanzen/pages/`: `PnLPage.tsx`, `BalanceSheetPage.tsx`, `UnitEconomicsPage.tsx`.
+  - `src/features/kunden/pages/`: `IcpPage.tsx`, `PersonaPage.tsx`, `SegmentsPage.tsx`, `TopCustomersPage.tsx`, `EmpathyPage.tsx` und `CustomerSuccessPage.tsx` (aus `KundenView` extrahiert).
+  - `src/features/vertrieb/pages/`: `FunnelPage.tsx`, `SlaPage.tsx`, `ChannelsPage.tsx`, `PlanningPage.tsx`, `MarketingBudgetPage.tsx`, `BrandPage.tsx`, `ContentStrategyPage.tsx`, `SalesToolsPage.tsx`, `CampaignPlanningPage.tsx` (aus `VertriebView` extrahiert).
+  - `src/features/finanzen/pages/`: `PnLPage.tsx`, `BalanceSheetPage.tsx`, `UnitEconomicsPage.tsx`, `BudgetPage.tsx` (aus `FinanzenView` extrahiert).
   - `src/features/organisation/pages/`: `HeadcountPage.tsx`, `HrPage.tsx`, `TeamStructurePage.tsx`.
-  - `src/features/strategie/pages/`: `OkrsPage.tsx`, `BalancedScorecardPage.tsx`, `GrowthDriversPage.tsx`.
-  - `src/features/recht/pages/`: `ArticlesPage.tsx`, `ShareholdersPage.tsx`, `CommercialRegisterPage.tsx`.
+  - `src/features/strategie/pages/`: `OkrsPage.tsx`, `BalancedScorecardPage.tsx`, `GrowthDriversPage.tsx`, `MeasuresPage.tsx`, `RiskRegisterPage.tsx` (aus `StrategieView` extrahiert).
+  - `src/features/recht/pages/`: `ArticlesPage.tsx`, `ShareholdersPage.tsx`, `CommercialRegisterPage.tsx`, `ManagingDirectorContractPage.tsx`, `LeaseContractPage.tsx` (aus `RechtView` extrahiert).
+  - `src/features/geschaeftsmodell/pages/`: `BmcPage.tsx`, `BusinessLogicPage.tsx` (aus `GeschaeftsmodellView` extrahiert).
+  - `src/features/projektkontext/pages/`: `ProjectTasksPage.tsx`, `SourcesPage.tsx` (aus `ProjektkontextView` extrahiert).
   - (`src/features/overview/pages/` und `src/features/resources/InternalResourcesView.tsx` unverändert direkt referenziert).
-- Migration der bestehenden Modul-Views (keine doppelten JSX-Zweige, reine Delegation):
-  - `src/features/crm/CRMView.tsx`
-  - `src/features/unternehmen/UnternehmenView.tsx`
-  - `src/features/produkt/ProduktView.tsx`
-  - `src/features/markt/MarktView.tsx`
-  - `src/features/kunden/KundenView.tsx`
-  - `src/features/vertrieb/VertriebView.tsx`
-  - `src/features/finanzen/FinanzenView.tsx`
-  - `src/features/organisation/OrganisationView.tsx`
-  - `src/features/strategie/StrategieView.tsx`
-  - `src/features/recht/RechtView.tsx`
+- Vollständige Entflechtung aller Modul-Views zu reinen `SUBVIEW_MAP`-Kompatibilitätsadaptern (0 Kaskaden, 0 Domain-JSX, <= 33 Zeilen):
+  - `src/features/overview/OverviewView.tsx` (22 Zeilen)
+  - `src/features/crm/CRMView.tsx` (28 Zeilen)
+  - `src/features/unternehmen/UnternehmenView.tsx` (22 Zeilen)
+  - `src/features/produkt/ProduktView.tsx` (27 Zeilen)
+  - `src/features/markt/MarktView.tsx` (20 Zeilen)
+  - `src/features/kunden/KundenView.tsx` (26 Zeilen)
+  - `src/features/vertrieb/VertriebView.tsx` (32 Zeilen)
+  - `src/features/finanzen/FinanzenView.tsx` (22 Zeilen)
+  - `src/features/organisation/OrganisationView.tsx` (20 Zeilen)
+  - `src/features/strategie/StrategieView.tsx` (24 Zeilen)
+  - `src/features/recht/RechtView.tsx` (24 Zeilen)
+  - `src/features/geschaeftsmodell/GeschaeftsmodellView.tsx` (14 Zeilen)
+  - `src/features/projektkontext/ProjektkontextView.tsx` (14 Zeilen)
 - QA & Harness:
+  - `scripts/verifyNoModuleViewCascades.ts`: Neue statische Gate-Assertion; prüft automatisiert alle 13 Modul-Views auf Abwesenheit von `activeSubView`-Kaskaden (`if`/`switch`), inline Domain-JSX (`SectionHeader`, `Card`, `Table`, `SimpleChart`, etc.) und Zeilenlänge <= 45.
   - `scripts/captureAuftrag029GateScreenshots.mjs`: Gate-Harness für 18 Screenshots (6 Flows × 3 Viewports) & automatisierten Deep-Link-Test aller 41 Routen (Titel-Abgleich & 0px Overflow-Check).
   - `scripts/generateAuftrag029ScreenshotMatrix.mjs`: Matrix-Generator mit Prüfung auf byte-identische Hashes (`IDENTICAL`).
   - `docs/screenshots/auftrag-029/README.md`: Screenshot-Matrix (18/18 IDENTICAL, 0px Overflow).
@@ -61,6 +67,15 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 ### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Gates)
 - Keine inhaltliche Neugestaltung einzelner Fachseiten (erfolgt in den Fachmodul-Aufträgen).
 - Keine Änderungen an Simulationslogik oder CRM-Datenmodellen.
+
+### 6. Nacharbeit zu Codex-Review P1 (Vollständige Entflechtung)
+- **Review-Befund P1**: In den bestehenden Fach-Views existierten weiterhin `activeSubView`-Kaskaden und inline Domain-JSX (Produkt, Kunden, Vertrieb, Finanzen, Strategie, Recht).
+- **Nacharbeit umgesetzt**:
+  1. Alle sekundären Zweige wurden in dedizierte Page-Komponenten extrahiert (`IntegrationPage`, `EmpathyPage`, `CustomerSuccessPage`, `MarketingBudgetPage`, `BrandPage`, `ContentStrategyPage`, `SalesToolsPage`, `CampaignPlanningPage`, `BudgetPage`, `MeasuresPage`, `RiskRegisterPage`, `ManagingDirectorContractPage`, `LeaseContractPage`, `BmcPage`, `BusinessLogicPage`, `ProjectTasksPage`, `SourcesPage`).
+  2. Alle 13 Modul-Views wurden auf reine `SUBVIEW_MAP: Record<string, React.ComponentType>`-Lookup-Delegaten ohne jegliche Verzweigungskaskaden und ohne JSX-Tags außer `<Component />` reduziert.
+  3. Statischer Gate-Check `scripts/verifyNoModuleViewCascades.ts` implementiert und ausgeführt: 13/13 bestanden.
+  4. Alle Gates (`tsc`, `verify` 25/25, `testButtonLoading`, `build`, `git diff --check 4950d16`, Schutzbereich-Diff, Screenshot-Matrix 18/18 identisch, Deep-Links 41/41) erfolgreich durchlaufen.
+- **Status Gate G13**: **BEREIT FÜR ERNEUTEN CODEX-REVIEW**.
 
 ---
 

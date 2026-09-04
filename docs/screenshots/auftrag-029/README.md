@@ -3,7 +3,7 @@
 **Auftrag:** ANTIGRAVITY_AUFTRAG_029_SEITEN_NAV_MODULIERUNG<br>
 **Gate:** G13 (Seiten- und Navigationsmodulierung)<br>
 **Baseline-Commit:** `4950d16`<br>
-**Generiert am:** 2026-09-04T21:07:38.686Z
+**Generiert am:** 2026-09-04T21:31:40.785Z
 
 **Ergebnis:** 18/18 Paare identisch (`✅ IDENTICAL`, Zero-Visual-Regression-Nachweis), 0px horizontaler Overflow in allen Ansichten.
 
