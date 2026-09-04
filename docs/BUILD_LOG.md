@@ -7,7 +7,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G14 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_030_EXECUTIVE_DASHBOARD_OVERVIEW.md`.
-- **Status**: **UMGESETZT / BEREIT FÜR REVIEW & GATES** (Commit auf `feat/auftrag-030-executive-overview`).
+- **Status**: **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN** (Codex-Review zu Commit `16c7945`).
 - **Baseline-Commit**: `067ff0e` (`docs(build-log): mark Gate G13 as approved on commit 173ec1e`).
 - **Branch**: `feat/auftrag-030-executive-overview` (basiert exakt auf `067ff0e`).
 - **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Views rein delegierend), `npm run build` (Exit 0, 1.49s), `git diff --check 067ff0e` (Exit 0, sauber), Schutzbereichs-Diff (0 Zeilen).
@@ -54,6 +54,35 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - Organisation und HR (Gate G15 / Auftrag 031).
 - CRM-Listen, Pipeline und Aktivitäten (Gate G16 / Auftrag 032).
 - Restliche Fachbereiche (Gate G17 / Auftrag 033).
+
+### 6. Unabhängiger Codex-Review — Nacharbeit erforderlich
+- **Review-Stand:** Commit `16c7945`, geprüft am 2026-09-04.
+- **Grüne technische Gates:** `npx tsc --noEmit`, `npm run verify` (25/25 Suiten), `npx tsx scripts/testButtonLoading.ts`, `npx tsx scripts/verifyNoModuleViewCascades.ts`, `npm run build`, Whitespace-Check und Schutzbereichs-Diff gegen `067ff0e` sind erfolgreich.
+- **P1 — Datenwahrheit:** `src/domain/execData.ts` enthält in `BRIDGES_ROWS` exakt drei Einträge (Datenbank/CRM, Finanzbuchhaltung, Analytics). `DataBasisPage.tsx` behauptet dagegen „4 Kernschnittstellen“ und beschreibt eine nicht in dieser Datenbasis ausgewiesene Ebene-A/B-Verprobung. Die Anzeige muss aus `BRIDGES_ROWS.length` abgeleitet oder ohne Zahl formuliert werden; unbelegte Zusätze sind zu entfernen.
+- **P1 — Responsive Lesbarkeit:** Die visuellen Gate-Screenshots zeigen auf `Jahres-Highlights` und `Datenbasis` abgeschnittene Tabellenwerte schon bei 1440px und besonders bei 375px. Ursache: `Table.tsx` erzwingt `min-width: 500px` sowie `white-space: nowrap` und kapselt den Überlauf intern per `overflow-x: auto`. Für die vier G14-Seiten müssen die Inhalte ohne notwendiges horizontales Scrollen lesbar werden, etwa durch umbrochene Key-Value-Zeilen bzw. mobile Kartenlisten. Ein 0px-Dokument-Overflow reicht hierfür nicht aus.
+- **P1 — Unwirksamer Harness:** `captureAuftrag030GateScreenshots.mjs` protokolliert beim Overview-Screenshot-Loop Overflow nur als Warnung (Zeilen 273–276), statt mit Fehler abzubrechen. Im 41-Routen-Loop wird der Seitentitel gelesen (Zeilen 304–310), jedoch nie gegen `route.title` geprüft. Beides muss als harte Assertion umgesetzt werden; zusätzlich soll der Harness internen Tabellen-Scroll/Clipping in den vier Overview-Pages erkennen.
+- **P2 — Single Source of Truth:** Die neuen Kurz-Karten in `CompanyProfilePage.tsx` duplizieren Werte aus `PROFILE_ROWS` als Literale. Diese Werte sollen aus dem bestehenden statischen Datensatz abgeleitet werden, damit sie nicht bei künftigen Datenänderungen auseinanderlaufen.
+- **Status Gate G14:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
+
+### 7. Nacharbeit & Fehlerbehebung (Antigravity)
+- **P1 — Datenwahrheit (`DataBasisPage.tsx`)**:
+  - Badge dynamisch an `BRIDGES_ROWS.length` gebunden (`${BRIDGES_ROWS.length} Kernschnittstellen`, aktuell 3).
+  - Unbelegte Behauptungen („Ebene A/B Verprobung“) entfernt; Faktenblatt neutral auf `Faktenblatt v1.1` gesetzt.
+- **P1 — Responsive Lesbarkeit (Kein Clipping, kein horizontaler interner Table-Scroll)**:
+  - `CompanyProfilePage.tsx`: Unflexible Tabelle durch responsive Key-Value-Zeilen (`.responsive-kv-row` in `src/styles/global.css`) ersetzt. Bei schmalen Viewports bricht der Wert natürlich unter das Label um; 0 px internes Scrollen.
+  - `YearHighlightsPage.tsx`: Tabellenstruktur durch responsive Flex-/Grid-Item-Karten mit Umbruch ersetzt.
+  - `DataBasisPage.tsx`: Feste Tabellenspalten durch strukturierte Schnittstellen-Karten ersetzt.
+  - Visuelle Verifikation über alle 12 Screenshots (1440px, 768px, 375px) bestätigt: 0 px Dokumenten-Overflow und 0 px interner Container-/Tabellen-Scroll.
+- **P1 — Gehärteter Harness (`captureAuftrag030GateScreenshots.mjs`)**:
+  - Harte Assertion für horizontalen Dokumentenüberlauf (`overflow > 0` wirft Exception).
+  - Harte Assertion für internen Table-/Container-Überlauf (`scrollWidth > clientWidth + 2` wirft Exception).
+  - Harte Assertion beim 41-Routen-Deep-Link-Lauf (`title !== route.title` wirft Exception).
+  - Dynamisches Laden von `APP_ROUTES` direkt aus `src/app/routes.tsx` via `loadAppRoutes()` (Single Source of Truth).
+- **P2 — Single Source of Truth (`CompanyProfilePage.tsx`)**:
+  - Die Werte der Kurz-Karten (Handelsregister, Stammkapital, Geschäftsführung) werden direkt via `Object.fromEntries(PROFILE_ROWS)` aus den bestehenden Stammdaten bezogen.
+- **Bereinigungen**:
+  - `src/styles/global.css`: Überflüssige Leerzeilen am Dateiende entfernt; `git diff --check 067ff0e` ist absolut sauber.
+  - Alle Gates (TypeScript, 25/25 Integrity-Suiten, Button-SSR/A11y, No-Cascade-Gate, Build, Schutzbereichs-Diff) erneut erfolgreich durchlaufen.
 
 ---
 

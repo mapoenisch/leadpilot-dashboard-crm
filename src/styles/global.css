@@ -216,3 +216,18 @@ input[type="number"].no-spinner {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* Responsive Key-Value Row */
+.responsive-kv-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+@media (max-width: 640px) {
+  .responsive-kv-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

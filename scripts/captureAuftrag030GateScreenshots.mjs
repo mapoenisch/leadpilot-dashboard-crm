@@ -30,49 +30,22 @@ const VIEWPORTS = [
   { name: '375', width: 375, height: 812, isMobile: true },
 ];
 
-const APP_ROUTES = [
-  { id: 's-exec', path: '/dashboard', title: 'Executive Dashboard' },
-  { id: 's-profil', path: '/company/profile', title: 'Unternehmenssteckbrief' },
-  { id: 's-highlights', path: '/company/highlights', title: 'Jahres-Highlights 2025' },
-  { id: 's-daten', path: '/company/data-basis', title: 'Datenbasis & Konsistenz' },
-  { id: 's-live-simulation', path: '/crm/live-simulation', title: 'Live-Simulation' },
-  { id: 's-leads', path: '/crm/leads', title: 'Leads & Kontakte' },
-  { id: 's-companies', path: '/crm/companies', title: 'Unternehmen' },
-  { id: 's-deals', path: '/crm/deals', title: 'Deal Pipeline' },
-  { id: 's-activities', path: '/crm/activities', title: 'Aktivitäten-Historie' },
-  { id: 's-idee', path: '/company/idea', title: 'Geschäftsidee' },
-  { id: 's-value', path: '/company/value-proposition', title: 'Value Proposition' },
-  { id: 's-historie', path: '/company/history', title: 'Gründung & Entwicklung' },
-  { id: 's-standort', path: '/company/location', title: 'Sitz & Räumlichkeiten' },
-  { id: 's-funktion', path: '/product/features', title: 'Produkt & Funktionsweise' },
-  { id: 's-pricing', path: '/product/pricing', title: 'Pakete & Preismodell' },
-  { id: 's-perf', path: '/product/performance', title: 'Produkt-Performance 2025' },
-  { id: 's-roadmap', path: '/product/roadmap', title: 'Releases & Roadmap' },
-  { id: 's-markt', path: '/market/overview', title: 'Marktlage DACH' },
-  { id: 's-wettbewerb', path: '/market/competition', title: 'Wettbewerbsanalyse' },
-  { id: 's-swot', path: '/market/swot', title: 'SWOT-Analyse' },
-  { id: 's-icp', path: '/customers/icp', title: 'Ideal Customer Profile (ICP)' },
-  { id: 's-persona', path: '/customers/persona', title: 'Buyer Persona „Volker"' },
-  { id: 's-segmente', path: '/customers/segments', title: 'Kundensegmente' },
-  { id: 's-top10', path: '/customers/top-customers', title: 'Top-10-Kunden' },
-  { id: 's-funnel', path: '/sales/funnel', title: 'Sales Funnel 2025' },
-  { id: 's-sla', path: '/sales/sla', title: 'SLA Marketing & Sales' },
-  { id: 's-kanaele', path: '/sales/channels', title: 'Kanalperformance & CAC' },
-  { id: 's-planung', path: '/sales/planning', title: 'Marketingplanung H2 2026' },
-  { id: 's-guv', path: '/finance/p-and-l', title: 'Gewinn- und Verlustrechnung' },
-  { id: 's-bilanz', path: '/finance/balance-sheet', title: 'Bilanz & SaaS KPIs' },
-  { id: 's-unit', path: '/finance/unit-economics', title: 'Unit Economics 2026' },
-  { id: 's-headcount', path: '/organisation/headcount', title: 'Headcount-Entwicklung' },
-  { id: 's-hr', path: '/organisation/hr', title: 'HR-Kennzahlen' },
-  { id: 's-team', path: '/organisation/team', title: 'Team-Struktur & Profile' },
-  { id: 's-okr', path: '/strategy/okrs', title: 'OKRs Q1/Q2 2026' },
-  { id: 's-bsc', path: '/strategy/scorecard', title: 'Balanced Scorecard 2026' },
-  { id: 's-treiber', path: '/strategy/growth-drivers', title: 'Wachstumstreiber 2026+' },
-  { id: 's-resources', path: '/resources/internal', title: 'Internal Resources & Knowledge Base' },
-  { id: 's-satzung', path: '/legal/articles', title: 'Gesellschaftsvertrag & Satzung' },
-  { id: 's-gesellschafter', path: '/legal/shareholders', title: 'Gesellschafterliste & Cap Table' },
-  { id: 's-handelsregister', path: '/legal/commercial-register', title: 'Handelsregisterauszug' },
-];
+function loadAppRoutes() {
+  const routesPath = path.resolve(process.cwd(), 'src/app/routes.tsx');
+  const content = fs.readFileSync(routesPath, 'utf8');
+  const match = content.match(/export const APP_ROUTES = \[\s*([\s\S]*?)\n\] as const;/);
+  if (!match) throw new Error('Could not parse APP_ROUTES from routes.tsx');
+  const items = [];
+  const itemRegex = /{\s*id:\s*'([^']+)',\s*path:\s*'([^']+)',\s*title:\s*'([^']+)',\s*categoryLabel:\s*'([^']+)'\s*}/g;
+  let m;
+  while ((m = itemRegex.exec(match[1])) !== null) {
+    items.push({ id: m[1], path: m[2], title: m[3], categoryLabel: m[4] });
+  }
+  return items;
+}
+
+const APP_ROUTES = loadAppRoutes();
+
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -265,16 +238,50 @@ async function main() {
         await cdp.send('Page.navigate', { url: `http://localhost:${previewPort}${page.path}` });
         await sleep(1500);
 
-        // Check horizontal overflow
+        // 1. Check document horizontal overflow (hard assertion)
         const overflowEval = await cdp.send('Runtime.evaluate', {
           expression: 'document.documentElement.scrollWidth - document.documentElement.clientWidth',
         });
         const overflow = overflowEval.result?.value ?? 0;
         if (overflow > 0) {
-          console.warn(`⚠️ Warning: Horizontal overflow on ${page.id} (${vp.name}px): ${overflow}px`);
-        } else {
-          console.log(`✅ 0px horizontal overflow on ${page.id} (${vp.name}px)`);
+          throw new Error(`Document horizontal overflow on ${page.id} (${vp.name}px): ${overflow}px`);
         }
+        console.log(`✅ 0px document horizontal overflow on ${page.id} (${vp.name}px)`);
+
+        // 2. Check internal table scroll / clipping (hard assertion against horizontal table scroll)
+        const internalClippingEval = await cdp.send('Runtime.evaluate', {
+          expression: `
+            (() => {
+              const all = Array.from(document.querySelectorAll('table, [style*="overflow-x"], [style*="overflow: auto"], [style*="overflow:auto"]'));
+              const clipped = [];
+              for (const el of all) {
+                if (el.clientWidth === 0 || el.clientHeight === 0) continue;
+                if (el.scrollWidth > el.clientWidth + 2) {
+                  const style = window.getComputedStyle(el);
+                  const ox = style.overflowX;
+                  if (ox === 'auto' || ox === 'scroll' || el.tagName.toLowerCase() === 'table') {
+                    clipped.push({
+                      tag: el.tagName.toLowerCase(),
+                      class: el.className,
+                      scrollWidth: el.scrollWidth,
+                      clientWidth: el.clientWidth,
+                      delta: el.scrollWidth - el.clientWidth,
+                      textSnippet: (el.textContent || '').slice(0, 50).trim()
+                    });
+                  }
+                }
+              }
+              return clipped;
+            })()
+          `,
+          returnByValue: true,
+        });
+        const clipped = internalClippingEval.result?.value ?? [];
+        if (clipped.length > 0) {
+          throw new Error(`Internal table horizontal scroll/clipping detected on ${page.id} (${vp.name}px): ` + JSON.stringify(clipped));
+        }
+        console.log(`✅ 0px internal table scroll/clipping on ${page.id} (${vp.name}px)`);
+
 
         const screenshot = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
         const filename = `${page.id}-${vp.name}-${stage}.png`;
@@ -302,7 +309,7 @@ async function main() {
       await sleep(350);
 
       const titleEval = await cdp.send('Runtime.evaluate', {
-        expression: 'document.querySelector("header h1")?.textContent?.trim() || document.querySelector("h1, h2")?.textContent?.trim() || ""',
+        expression: 'document.querySelector("header h1")?.textContent?.trim() || ""',
       });
       const overflowEval = await cdp.send('Runtime.evaluate', {
         expression: 'document.documentElement.scrollWidth - document.documentElement.clientWidth',
@@ -313,10 +320,13 @@ async function main() {
       if (overflow > 0) {
         throw new Error(`Route ${route.path} failed with horizontal overflow: ${overflow}px`);
       }
+      if (title !== route.title) {
+        throw new Error(`Route ${route.path} title mismatch: expected "${route.title}", got "${title}"`);
+      }
       process.stdout.write('.');
       passCount++;
     }
-    console.log(`\n✅ Deep-link check: ${passCount}/${APP_ROUTES.length} routes successfully verified!`);
+    console.log(`\n✅ Deep-link & title check: ${passCount}/${APP_ROUTES.length} routes successfully verified!`);
 
     await cdp.close();
   } finally {
@@ -324,6 +334,7 @@ async function main() {
     previewProc.kill('SIGKILL');
     fs.rmSync(userDataDir, { recursive: true, force: true });
   }
+
 
   console.log(`\n=======================================================`);
   console.log(`🎉 ALL 12 SCREENSHOTS & 41 DEEP LINKS SUCCESSFUL FOR STAGE: ${stage.toUpperCase()}`);

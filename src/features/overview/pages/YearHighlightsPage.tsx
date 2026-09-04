@@ -2,7 +2,6 @@ import React from 'react';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Table } from '@/components/ui/Table';
 import { Alert } from '@/components/ui/Alert';
 import { HIGHLIGHTS_GOOD_ROWS, HIGHLIGHTS_BAD_ROWS, NOTE_HIGHLIGHTS } from '@/domain/execData';
 
@@ -21,7 +20,7 @@ export function YearHighlightsPage() {
         }
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-5)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
         {/* Top Erfolge Card */}
         <Card variant="glass" padding="0">
           <div
@@ -41,18 +40,24 @@ export function YearHighlightsPage() {
             </div>
             <Badge variant="mint">Erreicht</Badge>
           </div>
-
-          <Table
-            columns={[
-              {
-                key: '0',
-                label: 'Kategorie',
-                render: (r: any) => <span style={{ fontWeight: 600, color: 'var(--color-text)' }}>{r[0]}</span>,
-              },
-              { key: '1', label: 'Ergebnis' },
-            ]}
-            rows={HIGHLIGHTS_GOOD_ROWS.map((r) => ({ 0: r[0], 1: r[1] }))}
-          />
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {HIGHLIGHTS_GOOD_ROWS.map((r, i) => (
+              <div
+                key={r[0]}
+                style={{
+                  padding: 'var(--space-3) var(--space-5)',
+                  borderBottom: i < HIGHLIGHTS_GOOD_ROWS.length - 1 ? '1px solid var(--color-border-soft)' : 'none',
+                }}
+              >
+                <div style={{ fontWeight: 600, color: 'var(--color-primary)', fontSize: '13px', marginBottom: '3px' }}>
+                  {r[0]}
+                </div>
+                <div style={{ color: 'var(--color-text)', fontSize: '13px', lineHeight: 1.45, wordBreak: 'break-word' }}>
+                  {r[1]}
+                </div>
+              </div>
+            ))}
+          </div>
         </Card>
 
         {/* Herausforderungen Card */}
@@ -74,17 +79,24 @@ export function YearHighlightsPage() {
             </div>
             <Badge variant="orange">Fokus 2026</Badge>
           </div>
-          <Table
-            columns={[
-              {
-                key: '0',
-                label: 'Kategorie',
-                render: (r: any) => <span style={{ fontWeight: 600, color: 'var(--color-text)' }}>{r[0]}</span>,
-              },
-              { key: '1', label: 'Handlungsbedarf' },
-            ]}
-            rows={HIGHLIGHTS_BAD_ROWS.map((r) => ({ 0: r[0], 1: r[1] }))}
-          />
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {HIGHLIGHTS_BAD_ROWS.map((r, i) => (
+              <div
+                key={r[0]}
+                style={{
+                  padding: 'var(--space-3) var(--space-5)',
+                  borderBottom: i < HIGHLIGHTS_BAD_ROWS.length - 1 ? '1px solid var(--color-border-soft)' : 'none',
+                }}
+              >
+                <div style={{ fontWeight: 600, color: 'var(--color-accent)', fontSize: '13px', marginBottom: '3px' }}>
+                  {r[0]}
+                </div>
+                <div style={{ color: 'var(--color-text)', fontSize: '13px', lineHeight: 1.45, wordBreak: 'break-word' }}>
+                  {r[1]}
+                </div>
+              </div>
+            ))}
+          </div>
         </Card>
       </div>
 
