@@ -66,10 +66,11 @@ for (const flow of flows) {
 
 let md = `# Gate G12 – Screenshot-Verifikationsmatrix (Auftrag 028)
 
-**Auftrag:** ANTIGRAVITY_AUFTRAG_028_V2_SCHALE_DESIGN_PRIMITIVES  
-**Gate:** G12 (V2-App-Schale & Design-Primitives)  
-**Baseline-Commit:** \`210fd9a\`  
-**Generiert am:** ${new Date().toISOString()}  
+**Auftrag:** ANTIGRAVITY_AUFTRAG_028_V2_SCHALE_DESIGN_PRIMITIVES<br>
+**Gate:** G12 (V2-App-Schale & Design-Primitives)<br>
+**Baseline-Commit:** \`210fd9a\`<br>
+**Generiert am:** ${new Date().toISOString()}
+
 **Ergebnis:** ${distinctPairs}/${totalPairs} Paare mit unterschiedlichem Hash (\`✅ DISTINCT\`), 0px horizontaler Overflow in allen Ansichten.
 
 ---
@@ -100,7 +101,7 @@ for (const row of tableRows) {
 `;
 }
 
-fs.writeFileSync(path.join(SCREENSHOT_DIR, 'README.md'), md, 'utf8');
+fs.writeFileSync(path.join(SCREENSHOT_DIR, 'README.md'), md.trimEnd() + '\n', 'utf8');
 
 console.log('\n=======================================================');
 console.log(`📊 SCREENSHOT MATRIX GENERATION COMPLETE`);

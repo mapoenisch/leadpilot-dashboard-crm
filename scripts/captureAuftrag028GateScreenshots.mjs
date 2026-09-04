@@ -417,53 +417,93 @@ async function run() {
     await client.waitForSelector('main', 5000);
     await new Promise((r) => setTimeout(r, 600));
 
-    // 1. Emulate prefers-reduced-motion: reduce
-    console.log(`[Motion] Emulating prefers-reduced-motion: reduce via CDP...`);
-    await client.send('Emulation.setEmulatedMedia', {
-      media: 'screen',
-      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-    });
+    // 1. Establish an active pulsing state on the simulation bar
+    console.log(`[Motion] Starting simulation to establish active pulse state...`);
+    await client.eval(`
+      const buttons = Array.from(document.querySelectorAll('button'));
+      const startBtn = buttons.find(b => b.textContent && b.textContent.includes('Starten'));
+      if (startBtn) startBtn.click();
+    `);
     await new Promise((r) => setTimeout(r, 400));
 
-    const mediaReducedMatches = await client.eval(
-      `return window.matchMedia('(prefers-reduced-motion: reduce)').matches;`
-    );
-    console.log(`[Motion] window.matchMedia matches: ${mediaReducedMatches}`);
-    if (!mediaReducedMatches) {
-      throw new Error('❌ prefers-reduced-motion emulation failed to match in page');
-    }
-
-    // Check if pulse animation on status chip is disabled or paused in nachher
     if (stage === 'nachher') {
-      const pulseAnimationStatus = await client.eval(`
+      // Verify .pulse-live is genuinely present and animated under normal motion
+      const pulseBeforeReduce = await client.eval(`
         const pulseEl = document.querySelector('.pulse-live');
-        if (!pulseEl) return 'no-pulse-el';
+        if (!pulseEl) return null;
         const style = window.getComputedStyle(pulseEl);
         return {
+          hasPulseEl: true,
           animationName: style.animationName,
           animationDuration: style.animationDuration,
           animationPlayState: style.animationPlayState
         };
       `);
-      console.log(`[Motion] Pulse animation status under reduce:`, pulseAnimationStatus);
-      if (pulseAnimationStatus !== 'no-pulse-el') {
-        const isPausedOrNone =
-          pulseAnimationStatus.animationName === 'none' ||
-          pulseAnimationStatus.animationDuration === '0s' ||
-          pulseAnimationStatus.animationDuration === '0.00001s' ||
-          pulseAnimationStatus.animationPlayState === 'paused';
-        if (!isPausedOrNone) {
-          throw new Error(`❌ Animation did not pause/stop under prefers-reduced-motion: ${JSON.stringify(pulseAnimationStatus)}`);
-        }
-        console.log(`✅ [Motion] Verified: Animations properly disabled under prefers-reduced-motion: reduce`);
+      console.log(`[Motion] Active pulse state before reduce:`, pulseBeforeReduce);
+      if (!pulseBeforeReduce || !pulseBeforeReduce.hasPulseEl) {
+        throw new Error('❌ FAILED to establish active .pulse-live element on SimulationBar before testing reduced motion');
       }
-    }
+      console.log(`✅ [Motion] Confirmed active .pulse-live animation: ${pulseBeforeReduce.animationName} (${pulseBeforeReduce.animationDuration})`);
 
-    // Reset emulation
-    await client.send('Emulation.setEmulatedMedia', {
-      media: 'screen',
-      features: [],
-    });
+      // 2. Emulate prefers-reduced-motion: reduce
+      console.log(`[Motion] Emulating prefers-reduced-motion: reduce via CDP...`);
+      await client.send('Emulation.setEmulatedMedia', {
+        media: 'screen',
+        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+      });
+      await new Promise((r) => setTimeout(r, 400));
+
+      const mediaReducedMatches = await client.eval(
+        `return window.matchMedia('(prefers-reduced-motion: reduce)').matches;`
+      );
+      console.log(`[Motion] window.matchMedia matches: ${mediaReducedMatches}`);
+      if (!mediaReducedMatches) {
+        throw new Error('❌ prefers-reduced-motion emulation failed to match in page');
+      }
+
+      // 3. Strictly verify that the pulse element is either removed by useReducedMotion or that animation is stopped
+      const pulseAfterReduce = await client.eval(`
+        const pulseEl = document.querySelector('.pulse-live');
+        if (!pulseEl) {
+          return { elementRemoved: true };
+        }
+        const style = window.getComputedStyle(pulseEl);
+        return {
+          elementRemoved: false,
+          animationName: style.animationName,
+          animationDuration: style.animationDuration,
+          animationPlayState: style.animationPlayState
+        };
+      `);
+      console.log(`[Motion] Pulse status under prefers-reduced-motion: reduce:`, pulseAfterReduce);
+
+      if (pulseAfterReduce.elementRemoved) {
+        console.log(`✅ [Motion] Verified: .pulse-live element suppressed from DOM by useReducedMotion hook`);
+      } else {
+        const isStopped =
+          pulseAfterReduce.animationName === 'none' ||
+          pulseAfterReduce.animationDuration === '0s' ||
+          pulseAfterReduce.animationDuration === '0.00001s' ||
+          pulseAfterReduce.animationPlayState === 'paused';
+        if (!isStopped) {
+          throw new Error(`❌ FAILED: .pulse-live animation continued running under prefers-reduced-motion: ${JSON.stringify(pulseAfterReduce)}`);
+        }
+        console.log(`✅ [Motion] Verified: Animation stopped via prefers-reduced-motion CSS rule`);
+      }
+
+      // 4. Clean up: pause simulation and reset emulation
+      await client.eval(`
+        const buttons = Array.from(document.querySelectorAll('button'));
+        const pauseBtn = buttons.find(b => b.textContent && b.textContent.includes('Pausieren'));
+        if (pauseBtn) pauseBtn.click();
+      `);
+      await new Promise((r) => setTimeout(r, 200));
+
+      await client.send('Emulation.setEmulatedMedia', {
+        media: 'screen',
+        features: [],
+      });
+    }
 
     console.log(`\n=======================================================`);
     console.log(`🎉 ALL 18 SCREENSHOTS & CHECKS SUCCESSFUL FOR STAGE: ${stage.toUpperCase()}`);

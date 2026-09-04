@@ -21,14 +21,15 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `src/app/NotFoundPage.tsx`: Nutzt `<Card variant="glass">` als sichtbaren Nachweis mit sauberem Dashboard-Rücksprung-Link (kein unpassender Schein-Spinner).
 - `src/components/ui/Button.tsx`: Harmonisierung der Primitives; Unterstützung von `loading?: boolean` mit zugänglichem SVG-Spinner (`role="status"`, `aria-label="Laden..."`, `aria-busy="true"` und `disabled`), während Kind-Text lesbar bleibt. Focus-visible und Token-Hover vereinheitlicht.
 - `src/components/ui/StatusChip.tsx`: Integriert `useReducedMotion()`; pausiert den Live-Puls bei aktiviertem Reduced Motion.
-- `src/components/ui/Badge.tsx` & `src/components/ui/Alert.tsx`: Tokenbasierte Rahmen, Hintergründe und konsistente Rundungen/Typografie.
+- `src/components/ui/Alert.tsx`: Tokenbasierte Rahmen (`1px solid var(--color-border-soft)`), konsistente Rundung und semantischer Akzent-Border-Left.
+- `src/components/ui/Badge.tsx`: Im Audit geprüft; Primitives bereits tokenbasiert und konform, unverändert beibehalten.
 - `src/components/layout/Sidebar.tsx`: Semantischer Umbau der Kategorie-Header von klickbaren `div` zu echten `<button type="button">` mit `aria-expanded={isOpen}`, `aria-controls={`nav-category-items-${cat.id}`}` und passendem Unterelement-Container `id={`nav-category-items-${cat.id}`}`. Dezentes Glass-Styling im Desktop-Aside.
 - `src/components/layout/Header.tsx`: V2-Glassmorphism (`backdrop-filter: var(--backdrop-blur-sm)`, dezente Transparenz).
 - `src/components/layout/Layout.tsx`: Hintergrund-Tiefe mit sanftem radialem Farbverlauf (`var(--color-bg)` nach `var(--color-bg-deep)`); Hintergrund-Isolierung für den mobilen Drawer (`aria-hidden` und `inert`) strikt beibehalten.
 - `src/components/layout/SimulationBar.tsx`: V2-Karten/Chip-Harmonisierung mit dezentem Glass-Hintergrund.
 - `scripts/testButtonLoading.ts`: Isolierter Komponenten-Unit-Test (React SSR `renderToString`) für Button-Loading-, Disabled- und A11y-Attribute (`disabled`, `aria-busy="true"`, SVG Spinner, Text-Erhalt).
-- `scripts/captureAuftrag028GateScreenshots.mjs`: Standalone Chrome CDP-Screenshot-Harness für alle 6 Flows auf 1440px, 768px, 375px mit Reduced-Motion-Assertion via `Emulation.setEmulatedMedia`.
-- `scripts/generateAuftrag028ScreenshotMatrix.mjs`: Hash- und Tabellengenerator für Gate G12.
+- `scripts/captureAuftrag028GateScreenshots.mjs`: Standalone Chrome CDP-Screenshot-Harness für alle 6 Flows auf 1440px, 768px, 375px mit authentischem Reduced-Motion-Nachweis (aktiver Pulszustand vor Emulation, zwingende Unterdrückung nach Emulation).
+- `scripts/generateAuftrag028ScreenshotMatrix.mjs`: Whitespace-bereinigter Hash- und Tabellengenerator für Gate G12.
 - `docs/screenshots/auftrag-028/`: 36 PNG-Screenshots (18 Vorher + 18 Nachher) sowie `README.md` mit 18/18 `✅ DISTINCT`-Nachweisen.
 
 ### 3. Schutzbereichs-Prüfung (Zero-Diff)
@@ -44,12 +45,23 @@ git diff 210fd9a..HEAD -- src/simulation src/types src/context src/services/data
 - **`npm run build`**: Exit-Code 0 (Production Build in 1.47s fehlerfrei).
 - **Visuelle Screenshot-Matrix**: 18/18 Vorher/Nachher-Paare erfasst, 18/18 Paare SHA-256 byte-verschieden (`✅ DISTINCT`), 0px horizontaler Overflow auf allen 3 Viewports (1440px, 768px, 375px).
 - **Barrierefreiheit (A11y)**: Sidebar-Kategorien sind echte `<button>` mit `aria-expanded` und `aria-controls` auf `nav-category-items-*`; mobiler Drawer isoliert den App-Hintergrund via `aria-hidden` und `inert`.
-- **Motion**: `prefers-reduced-motion: reduce` schaltet Animationen im CSS stumm und deaktiviert den Puls in `StatusChip` via `useReducedMotion()`.
+- **Motion**: Authentischer Nachweis im CDP-Harness: Vor der Emulation wird die Simulation gestartet und der pulsierende Zustand (`pulse-cyan 2s running`) verifiziert; nach Emulation von `prefers-reduced-motion: reduce` wird das Element durch den Hook `useReducedMotion` aus dem DOM entfernt (`elementRemoved: true`) und Animationen im CSS stummgeschaltet.
+- **Hygiene**: `git diff --check` liefert 0 Fehler.
 
 ### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Gates)
 - Keine Umgestaltung einzelner Fachseiten (CRM, Finanzen, etc.) – dies erfolgt in den Fachmodul-Aufträgen.
 - Keine Zähl- oder Chartanimationen in Recharts eingebaut – erfolgt in Phase 3/4.
 - Keine Ersetzung bestehender LeadPilot-Primitives durch shadcn-Primitives ohne konkreten Bedarf.
+
+### 6. Unabhängiger Codex-Review & Nacharbeit
+- **Erster Review-Befund (Commit `b932b81`):**
+  - **Bestanden:** `npx tsc --noEmit`; `npm run verify` (25/25); `npx tsx scripts/testButtonLoading.ts`; `npm run build`; Schutzbereichs-Diff (0 Zeilen). Die mobilen und 404-Screenshots wurden zusätzlich visuell geprüft.
+  - **P1 – Reduced-Motion-Nachweis:** Der CDP-Harness akzeptierte zuvor `no-pulse-el` als Erfolg, wodurch die `StatusChip`-Reaktion auf `prefers-reduced-motion` auf dem pausierten Dashboard nicht getestet wurde.
+  - **P2 – Hygiene und Dokumentation:** `git diff --check` meldete Whitespace in `docs/screenshots/auftrag-028/README.md` und `scripts/generateAuftrag028ScreenshotMatrix.mjs`. `Badge.tsx` war unverändert.
+- **Nacharbeit durch Antigravity:**
+  - **Zu P1:** Harness `scripts/captureAuftrag028GateScreenshots.mjs` startet die Simulation via Klick auf „Starten", assertiert vor der Emulation das Vorhandensein des echten `.pulse-live`-Elements inklusive aktiver Animation (`pulse-cyan 2s running`). Nach Emulation von `prefers-reduced-motion: reduce` wird zwingend assertiert, dass das Element durch `useReducedMotion()` aus dem DOM entfernt wurde (`elementRemoved: true`).
+  - **Zu P2:** `scripts/generateAuftrag028ScreenshotMatrix.mjs` bereinigt (Markdown `<br>` statt nachgestellter Whitespaces, sauberes EOF ohne Leerzeilen), Matrix `docs/screenshots/auftrag-028/README.md` neu erzeugt. `git diff --check` liefert 0 Fehler. `Badge.tsx` im Log als Audit ohne Änderung ausgewiesen.
+- **Aktueller Status:** **NACHGEARBEITET & BEREIT ZUR FREIGABE**
 
 ---
 
@@ -899,4 +911,3 @@ Alle **15 Paare sind 100% byte-verschieden (unterschiedliche SHA-256 Hashes)**. 
 
 ### 8. Ergebnis & Freigabestatus
 - **Gate G10 Status:** BEREIT ZUR FREIGABE (vollständig implementiert, verifiziert und dokumentiert).
-

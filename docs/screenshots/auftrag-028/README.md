@@ -1,9 +1,10 @@
 # Gate G12 – Screenshot-Verifikationsmatrix (Auftrag 028)
 
-**Auftrag:** ANTIGRAVITY_AUFTRAG_028_V2_SCHALE_DESIGN_PRIMITIVES  
-**Gate:** G12 (V2-App-Schale & Design-Primitives)  
-**Baseline-Commit:** `210fd9a`  
-**Generiert am:** 2026-09-04T20:36:32.271Z  
+**Auftrag:** ANTIGRAVITY_AUFTRAG_028_V2_SCHALE_DESIGN_PRIMITIVES<br>
+**Gate:** G12 (V2-App-Schale & Design-Primitives)<br>
+**Baseline-Commit:** `210fd9a`<br>
+**Generiert am:** 2026-09-04T20:43:15.473Z
+
 **Ergebnis:** 18/18 Paare mit unterschiedlichem Hash (`✅ DISTINCT`), 0px horizontaler Overflow in allen Ansichten.
 
 ---
@@ -19,7 +20,7 @@
 | **Company Profile Deep Link (/company/profile)**<br>`768px` | `162620a116b8efec...`<br>(105.839 B) | `2c3237cecb0fa52a...`<br>(162.557 B) | ✅ DISTINCT | 0px ✅ |
 | **Company Profile Deep Link (/company/profile)**<br>`375px` | `a232b5b7f6e83de0...`<br>(64.143 B) | `4efbe098d7ede213...`<br>(89.757 B) | ✅ DISTINCT | 0px ✅ |
 | **CRM Deals Route (/crm/deals)**<br>`1440px` | `06fc45e5efd0e394...`<br>(199.206 B) | `f43356015117fa63...`<br>(273.077 B) | ✅ DISTINCT | 0px ✅ |
-| **CRM Deals Route (/crm/deals)**<br>`768px` | `e4a722997123eb1f...`<br>(134.364 B) | `433ceed5ad8f62db...`<br>(186.452 B) | ✅ DISTINCT | 0px ✅ |
+| **CRM Deals Route (/crm/deals)**<br>`768px` | `e4a722997123eb1f...`<br>(134.364 B) | `aae2da2d924c8c32...`<br>(186.452 B) | ✅ DISTINCT | 0px ✅ |
 | **CRM Deals Route (/crm/deals)**<br>`375px` | `95d77bb5de5f38df...`<br>(59.223 B) | `22576b284d0b5531...`<br>(90.244 B) | ✅ DISTINCT | 0px ✅ |
 | **Organisation Team Route (/organisation/team)**<br>`1440px` | `391329a3f29aced1...`<br>(132.725 B) | `e5196af70a2292be...`<br>(223.806 B) | ✅ DISTINCT | 0px ✅ |
 | **Organisation Team Route (/organisation/team)**<br>`768px` | `5c2a5445ee715dd7...`<br>(74.665 B) | `30a00987d6df9249...`<br>(137.556 B) | ✅ DISTINCT | 0px ✅ |
@@ -142,4 +143,3 @@
 | Vorher (Baseline `210fd9a`) | Nachher (Gate G12) |
 |:---:|:---:|
 | ![](unknown-route-404-375-vorher.png) | ![](unknown-route-404-375-nachher.png) |
-
