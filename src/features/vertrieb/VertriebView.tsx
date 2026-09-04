@@ -1,70 +1,27 @@
 import React from 'react';
-import { SectionHeader } from '../../components/ui/SectionHeader';
-import { Card } from '../../components/ui/Card';
-import { Table } from '../../components/ui/Table';
-import { Alert } from '../../components/ui/Alert';
-import { SimpleChart, ChartFrame, SteppedFunnelChart } from '../../components/ui/Charts';
-import { FUNNEL, SLA, KANAELE, MBUDGET, BRAND, CONTENT, TOOLS, PLANUNG, KAMPAGNE } from '../../domain/vertriebData';
+import { FunnelPage } from './pages/FunnelPage';
+import { SlaPage } from './pages/SlaPage';
+import { ChannelsPage } from './pages/ChannelsPage';
+import { PlanningPage } from './pages/PlanningPage';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Card } from '@/components/ui/Card';
+import { Table } from '@/components/ui/Table';
+import { SimpleChart, ChartFrame } from '@/components/ui/Charts';
+import { MBUDGET, BRAND, CONTENT, TOOLS, KAMPAGNE } from '@/domain/vertriebData';
 
-export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: string }) {
-  if (activeSubView === 's-sla') {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-        <SectionHeader eyebrow="Vertrieb & Marketing" title="SLA Marketing & Sales" description={SLA.handoff.title} />
-        <Card padding="0">
-          <Table columns={SLA.handoff.headers.map((h, i) => ({ key: String(i), label: h }))} rows={SLA.handoff.rows.map(r => ({ 0: r[0], 1: r[1] }))} />
-        </Card>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-5)' }}>
-          <Card style={{ borderLeft: '4px solid var(--color-primary)' }}>
-            <h4 style={{ margin: '0 0 10px', color: 'var(--color-primary)' }}>Marketing Pflichten</h4>
-            <ul style={{ paddingLeft: '18px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {SLA.marketing.map((m, i) => <li key={i}>{m}</li>)}
-            </ul>
-          </Card>
-          <Card style={{ borderLeft: '4px solid var(--color-accent)' }}>
-            <h4 style={{ margin: '0 0 10px', color: 'var(--color-accent)' }}>Sales Pflichten</h4>
-            <ul style={{ paddingLeft: '18px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {SLA.sales.map((s, i) => <li key={i}>{s}</li>)}
-            </ul>
-          </Card>
-        </div>
-      </div>
-    );
-  }
+export interface VertriebViewProps {
+  activeSubView?: string;
+}
 
-  if (activeSubView === 's-kanaele') {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-        <SectionHeader eyebrow="Vertrieb & Marketing" title="Kanalperformance & CAC-Index" description="Analyse aller Akquisitionskanäle." />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
-          <ChartFrame
-            title="Kanalverteilung (% Neukunden)"
-            subtitle="Anteil der Kundenakquise nach Kanal"
-            sourceLabel="Vertriebsanalyse 2025"
-          >
-            <SimpleChart config={KANAELE.chartKanal as any} />
-          </ChartFrame>
-
-          <ChartFrame
-            title="CAC nach Kanal (€)"
-            subtitle="Customer Acquisition Cost je Akquisitionskanal"
-            sourceLabel="Vertriebscontrolling"
-          >
-            <SimpleChart config={KANAELE.chartRoi as any} />
-          </ChartFrame>
-        </div>
-        <Card padding="0">
-          <Table columns={KANAELE.headers.map((h, i) => ({ key: String(i), label: h }))} rows={KANAELE.rows.map(r => ({ 0: r[0], 1: r[1], 2: r[2], 3: r[3], 4: r[4], 5: r[5], 6: r[6] }))} />
-        </Card>
-      </div>
-    );
-  }
+export function VertriebView({ activeSubView = 's-funnel' }: VertriebViewProps) {
+  if (activeSubView === 's-sla') return <SlaPage />;
+  if (activeSubView === 's-kanaele') return <ChannelsPage />;
+  if (activeSubView === 's-planung') return <PlanningPage />;
 
   if (activeSubView === 's-mbudget') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Vertrieb & Marketing" title="Marketing-Budget & ROI" description="Soll/Ist Budget-Vergleich." />
-        
         <ChartFrame
           title="Budget vs. Ist nach Kanal (€)"
           subtitle="Soll-Budget im Vergleich zu den tatsächlichen Ausgaben 2025"
@@ -72,7 +29,6 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
         >
           <SimpleChart config={MBUDGET.chartSpend as any} />
         </ChartFrame>
-
         <Card padding="0">
           <Table columns={MBUDGET.headers.map((h, i) => ({ key: String(i), label: h }))} rows={MBUDGET.rows.map(r => ({ 0: r[0], 1: r[1], 2: r[2], 3: r[3], 4: r[4], 5: r[5], 6: r[6] }))} />
         </Card>
@@ -127,42 +83,10 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
     );
   }
 
-  if (activeSubView === 's-planung') {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-        <SectionHeader eyebrow="Vertrieb & Marketing" title={PLANUNG.title} description="Geplante Kampagnen und Budgetallokation H2 2026." />
-        
-        {/* Charts Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
-          <ChartFrame
-            title="Marketing-Budget 6-Monats-Planung H2 2026 (€)"
-            subtitle="Geplante Mittelverwendung je Monat"
-            sourceLabel="Marketing-Plan 2026"
-          >
-            <SimpleChart config={PLANUNG.chartPlanbudget as any} />
-          </ChartFrame>
-
-          <ChartFrame
-            title="Marketing-Ziel-KPIs (Basis 2025 vs. Ziel Jan 2027)"
-            subtitle="Strategische Zielkennzahlen im Vergleich"
-            sourceLabel="Strategie-Roadmap"
-          >
-            <SimpleChart config={PLANUNG.chartPlankpi as any} />
-          </ChartFrame>
-        </div>
-
-        <Card padding="0">
-          <Table columns={[{ key: 'name', label: 'Initiative' }, { key: 'budget', label: 'Budget' }, { key: 'target', label: 'Zielsetzung' }]} rows={PLANUNG.initiatives} />
-        </Card>
-      </div>
-    );
-  }
-
   if (activeSubView === 's-kampagne') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Vertrieb & Marketing" title={KAMPAGNE.title} description={KAMPAGNE.summary} />
-        
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-4)' }}>
           {KAMPAGNE.kpis.map((k) => (
             <Card key={k.label}>
@@ -171,7 +95,6 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
             </Card>
           ))}
         </div>
-
         <ChartFrame
           title="Kampagnenbudget-Verteilung Connect (€ 2.500 gesamt)"
           subtitle="Allokation der Mittel auf Kanäle und Maßnahmen"
@@ -183,41 +106,5 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
     );
   }
 
-  // Default: s-funnel
-  const funnelStages = [
-    { name: 'Leads gesamt', count: 1776, conversionRateToNext: 29.0 },
-    { name: 'MQL', count: 516, conversionRateToNext: 37.2 },
-    { name: 'SQL', count: 192, conversionRateToNext: 56.3, isBottleneck: true, bottleneckReason: 'Trial-Conversion Hebel' },
-    { name: 'Angebote', count: 108, conversionRateToNext: 43.5 },
-    { name: 'Neukunden (Won)', count: 47 },
-  ];
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      <SectionHeader eyebrow="Vertrieb & Marketing" title="Sales Funnel 2025" description="Conversion-Raten über alle Trichterstufen." />
-      
-      {/* 1. Stepped Stage Funnel */}
-      <ChartFrame
-        title="Sales Pipeline Funnel Stufen (FY 2025)"
-        subtitle="Durchlaufende Leads, Stufen-Conversion und Engpass-Erkennung"
-        sourceLabel="CRM Funnel 2025"
-      >
-        <SteppedFunnelChart stages={funnelStages} unit="Leads" />
-      </ChartFrame>
-
-      {/* 2. Quarterly Progression */}
-      <ChartFrame
-        title="Quartalsverlauf Funnel-Stufen 2025"
-        subtitle="Verteilung nach Leads, MQL, SQL und Neukunden je Quartal"
-        sourceLabel="Quartalsbericht 2025"
-      >
-        <SimpleChart config={FUNNEL.chart as any} />
-      </ChartFrame>
-
-      <Card padding="0">
-        <Table columns={FUNNEL.headers.map((h, i) => ({ key: String(i), label: h }))} rows={FUNNEL.rows.map(r => ({ 0: r[0], 1: r[1], 2: r[2], 3: r[3], 4: r[4], 5: r[5], 6: r[6], 7: r[7] }))} />
-      </Card>
-      <Alert variant="warning" title={FUNNEL.note.title}>{FUNNEL.note.paragraphs[0]}</Alert>
-    </div>
-  );
+  return <FunnelPage />;
 }

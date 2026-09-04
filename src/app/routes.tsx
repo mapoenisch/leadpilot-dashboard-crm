@@ -7,7 +7,7 @@ export interface AppRouteMeta {
   categoryLabel: string;
 }
 
-export const APP_ROUTES: readonly AppRouteMeta[] = [
+export const APP_ROUTES = [
   // 1. Übersicht
   { id: 's-exec', path: '/dashboard', title: 'Executive Dashboard', categoryLabel: 'Übersicht' },
   { id: 's-profil', path: '/company/profile', title: 'Unternehmenssteckbrief', categoryLabel: 'Übersicht' },
@@ -73,6 +73,8 @@ export const APP_ROUTES: readonly AppRouteMeta[] = [
   { id: 's-gesellschafter', path: '/legal/shareholders', title: 'Gesellschafterliste', categoryLabel: 'Recht & Gründung' },
   { id: 's-handelsregister', path: '/legal/commercial-register', title: 'Handelsregister', categoryLabel: 'Recht & Gründung' },
 ] as const;
+
+export type AppRouteId = (typeof APP_ROUTES)[number]['id'];
 
 export const routeForViewId: Record<string, AppRouteMeta> = Object.fromEntries(
   APP_ROUTES.map((route) => [route.id, route])

@@ -3,6 +3,65 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-04 — AUFTRAG 029 — Seiten- und Navigationsmodulierung (Gate G13)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G13 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_029_SEITEN_NAV_MODULIERUNG.md`.
+- **Status**: **UMGESETZT / BEREIT FÜR REVIEW & GATES** (Commit auf `feat/auftrag-029-page-modules`).
+- **Baseline-Commit**: `4950d16` (`docs(build-log): mark Gate G12 as approved on commit fdd798b`).
+- **Branch**: `feat/auftrag-029-page-modules` (basiert exakt auf `4950d16`).
+- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npm run build` (Exit 0, 1.31s), Schutzbereichs-Diff (0 Zeilen).
+
+### 2. Geänderte & neue Dateien
+- `src/components/ui/RouteErrorBoundary.tsx`: Neue React Error-Boundary mit `resetKey`, GlassCard-Fallback, Fehleranzeige, Retry-Button („Erneut versuchen") und Rücksprung zum Dashboard („Zurück zum Dashboard").
+- `src/app/routes.tsx`: `APP_ROUTES as const`, Export von `type AppRouteId = (typeof APP_ROUTES)[number]['id']` (41 strikte Routen-IDs).
+- `src/app/routePages.tsx`: Zentrale typisierte Eintragsliste `ROUTE_PAGE_ENTRIES: readonly { id: AppRouteId; component: React.ComponentType }[]` (41 Einträge) mit Dev-Guard gegen Duplikate/Fehlstellen, Export der typisierten Lookup-Map `ROUTE_PAGES`.
+- `src/app/App.tsx`: Vollständig deklaratives Routing über `APP_ROUTES.map(...)` mit `<RouteErrorBoundary resetKey={route.id}><PageComponent /></RouteErrorBoundary>`. Keine Kaskade mehr in `App.tsx`.
+- `src/app/LegacyRouteView.tsx`: Vollständig entkoppelt; importiert keine Fach-Views mehr, fungiert nur noch als defensiver Fallback über `ROUTE_PAGES`.
+- Standalone Page-Komponenten unter `src/features/<module>/pages/` (29 neue Pages, JSX direkt übernommen, keine Header/Breadcrumb-Hardcodierung):
+  - `src/features/crm/pages/`: `LeadsPage.tsx`, `CompaniesPage.tsx`, `DealsPage.tsx`, `ActivitiesPage.tsx`, `LiveSimulationPage.tsx`.
+  - `src/features/unternehmen/pages/`: `IdeaPage.tsx`, `ValuePropositionPage.tsx`, `HistoryPage.tsx`, `LocationPage.tsx`.
+  - `src/features/produkt/pages/`: `FeaturesPage.tsx`, `PricingPage.tsx`, `PerformancePage.tsx`, `RoadmapPage.tsx`.
+  - `src/features/markt/pages/`: `MarketOverviewPage.tsx`, `CompetitionPage.tsx`, `SwotPage.tsx`.
+  - `src/features/kunden/pages/`: `IcpPage.tsx`, `PersonaPage.tsx`, `SegmentsPage.tsx`, `TopCustomersPage.tsx`.
+  - `src/features/vertrieb/pages/`: `FunnelPage.tsx`, `SlaPage.tsx`, `ChannelsPage.tsx`, `PlanningPage.tsx`.
+  - `src/features/finanzen/pages/`: `PnLPage.tsx`, `BalanceSheetPage.tsx`, `UnitEconomicsPage.tsx`.
+  - `src/features/organisation/pages/`: `HeadcountPage.tsx`, `HrPage.tsx`, `TeamStructurePage.tsx`.
+  - `src/features/strategie/pages/`: `OkrsPage.tsx`, `BalancedScorecardPage.tsx`, `GrowthDriversPage.tsx`.
+  - `src/features/recht/pages/`: `ArticlesPage.tsx`, `ShareholdersPage.tsx`, `CommercialRegisterPage.tsx`.
+  - (`src/features/overview/pages/` und `src/features/resources/InternalResourcesView.tsx` unverändert direkt referenziert).
+- Migration der bestehenden Modul-Views (keine doppelten JSX-Zweige, reine Delegation):
+  - `src/features/crm/CRMView.tsx`
+  - `src/features/unternehmen/UnternehmenView.tsx`
+  - `src/features/produkt/ProduktView.tsx`
+  - `src/features/markt/MarktView.tsx`
+  - `src/features/kunden/KundenView.tsx`
+  - `src/features/vertrieb/VertriebView.tsx`
+  - `src/features/finanzen/FinanzenView.tsx`
+  - `src/features/organisation/OrganisationView.tsx`
+  - `src/features/strategie/StrategieView.tsx`
+  - `src/features/recht/RechtView.tsx`
+- QA & Harness:
+  - `scripts/captureAuftrag029GateScreenshots.mjs`: Gate-Harness für 18 Screenshots (6 Flows × 3 Viewports) & automatisierten Deep-Link-Test aller 41 Routen (Titel-Abgleich & 0px Overflow-Check).
+  - `scripts/generateAuftrag029ScreenshotMatrix.mjs`: Matrix-Generator mit Prüfung auf byte-identische Hashes (`IDENTICAL`).
+  - `docs/screenshots/auftrag-029/README.md`: Screenshot-Matrix (18/18 IDENTICAL, 0px Overflow).
+  - `docs/auftraege/ANTIGRAVITY_AUFTRAG_029_SEITEN_NAV_MODULIERUNG.md`: Vollständige Spezifikation.
+
+### 3. Einhaltung der Schutzbereiche
+- `src/simulation/`: 0 Zeilen Diff (unverändert)
+- `src/types/`: 0 Zeilen Diff (unverändert)
+- `src/context/`: 0 Zeilen Diff (unverändert)
+- `src/services/data/`: 0 Zeilen Diff (unverändert)
+- `src/features/resources/`: 0 Zeilen Diff (unverändert, `InternalResourcesView` direkt in `routePages.tsx` referenziert)
+
+### 4. Visuelle Verifikation & Deep-Link-Ergebnisse
+- **Screenshots (18/18 identisch)**: Alle 18 Vorher-/Nachher-Paare weisen denselben SHA-256-Hash auf (`18/18 ✅ IDENTICAL`). Der strukturelle Umbau führte zu exakt 0 visuellen Regressionen.
+- **Deep-Link-Test (41/41 bestanden)**: Alle 41 Routen in `APP_ROUTES` wurden automatisiert angesteuert; Seitenheader stimmt mit Metadaten überein, horizontaler Overflow beträgt 0px.
+
+### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Gates)
+- Keine inhaltliche Neugestaltung einzelner Fachseiten (erfolgt in den Fachmodul-Aufträgen).
+- Keine Änderungen an Simulationslogik oder CRM-Datenmodellen.
+
 ---
 
 ## 2026-09-04 — AUFTRAG 028 — V2-App-Schale und Design-Primitives (Gate G12)
