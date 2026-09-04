@@ -1,1 +1,29 @@
 # Funktionsbibliothek des Antigravity-Orchestrators. Nur Definitionen, kein Top-Level-Code.
+
+_state_file() { print -r -- "${ORCH_HANDOFF}/state.json" }
+
+state_init() {
+  local f; f="$(_state_file)"
+  [[ -f "$f" ]] && return 0
+  mkdir -p "${ORCH_HANDOFF}"
+  local now; now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  /usr/bin/jq -n --arg now "$now" \
+    '{iteration:0, status:"running", last_outbox_mtime:0, started_at:$now, updated_at:$now}' \
+    > "$f"
+}
+
+state_get() {  # key
+  /usr/bin/jq -r --arg k "$1" '.[$k]' "$(_state_file)"
+}
+
+state_set() {  # key value
+  local f tmp now; f="$(_state_file)"; tmp="${f}.tmp"; now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  if [[ "$2" == <-> ]]; then          # reine Ganzzahl -> JSON-Number
+    /usr/bin/jq --arg k "$1" --argjson v "$2" --arg now "$now" \
+      '.[$k]=$v | .updated_at=$now' "$f" > "$tmp"
+  else
+    /usr/bin/jq --arg k "$1" --arg v "$2" --arg now "$now" \
+      '.[$k]=$v | .updated_at=$now' "$f" > "$tmp"
+  fi
+  mv "$tmp" "$f"
+}
