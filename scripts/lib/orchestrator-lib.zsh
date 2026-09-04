@@ -27,3 +27,17 @@ state_set() {  # key value
   fi
   mv "$tmp" "$f"
 }
+
+build_prompt() {
+  local out="${ORCH_HANDOFF}/codex_prompt.md"
+  {
+    print -r -- "$ORCH_PREAMBLE"
+    print -r -- ""
+    print -r -- "===== BISHERIGER VERLAUF ====="
+    cat "${ORCH_HANDOFF}/transcript.md"
+    print -r -- ""
+    print -r -- "===== NEUESTER BERICHT VON ANTIGRAVITY ====="
+    cat "${ORCH_HANDOFF}/outbox.md"
+  } > "$out"
+  print -r -- "$out"
+}

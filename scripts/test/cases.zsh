@@ -24,3 +24,14 @@ test_state_set_number_and_string() {
   assert_eq "$(state_get iteration)" "7" "state_set Zahl"
   assert_eq "$(state_get status)" "done" "state_set String"
 }
+test_build_prompt_structure() {
+  print -r -- "Runde 1 Verlauf" > "$ORCH_HANDOFF/transcript.md"
+  print -r -- "Bericht-Text\n--- ENDE BERICHT ---" > "$ORCH_HANDOFF/outbox.md"
+  local out; out="$(build_prompt)"
+  assert_eq "$out" "$ORCH_HANDOFF/codex_prompt.md" "build_prompt gibt Pfad zurück"
+  assert_file_contains "$out" "Du bist der Prüfer der seriellen LeadPilot-Schleife" "Prompt enthält Preamble"
+  assert_file_contains "$out" "===== BISHERIGER VERLAUF =====" "Prompt hat Verlauf-Trenner"
+  assert_file_contains "$out" "Runde 1 Verlauf" "Prompt enthält Transcript"
+  assert_file_contains "$out" "===== NEUESTER BERICHT VON ANTIGRAVITY =====" "Prompt hat Bericht-Trenner"
+  assert_file_contains "$out" "Bericht-Text" "Prompt enthält Outbox"
+}
