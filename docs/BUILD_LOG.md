@@ -3,7 +3,62 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-04 — AUFTRAG 030 — Executive Dashboard und Unternehmensübersicht (Gate G14)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G14 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_030_EXECUTIVE_DASHBOARD_OVERVIEW.md`.
+- **Status**: **UMGESETZT / BEREIT FÜR REVIEW & GATES** (Commit auf `feat/auftrag-030-executive-overview`).
+- **Baseline-Commit**: `067ff0e` (`docs(build-log): mark Gate G13 as approved on commit 173ec1e`).
+- **Branch**: `feat/auftrag-030-executive-overview` (basiert exakt auf `067ff0e`).
+- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Views rein delegierend), `npm run build` (Exit 0, 1.49s), `git diff --check 067ff0e` (Exit 0, sauber), Schutzbereichs-Diff (0 Zeilen).
+
+### 2. Geänderte & neue Dateien
+- `src/features/overview/pages/ExecutiveDashboardPage.tsx`:
+  - Modernisierung des Executive Dashboards als V2-Grid mit `Card variant="glass"`.
+  - Sichtbare Zeitebenenkennzeichnung im Header (`Ebene A Baseline · Stand 31.12.2025`).
+  - Strukturierte Primär-KPI-Reihe (ARR, Umsatz, EBITDA, Kunden) und Sekundär-Reihe (ARPA, Marketing-CAC, Fully-Loaded CAC, Headcount).
+  - V2-ChartFrames mit Quellenlabels (`Ebene A Baseline`, `Stammdaten 2025`, `GuV 2025`, `CRM Baseline`).
+  - Executive Summary Callout-Karte mit V2-Glass-Styling.
+  - Keine vorgetäuschten Live-Daten.
+- `src/features/overview/pages/CompanyProfilePage.tsx`:
+  - Strukturierte V2-Karten für Stammdaten (Rechtliche Basisdaten, Kapital & Gesellschafterkreis mit Badges, Management).
+  - Vollständige Stammdatentabelle (`PROFILE_ROWS`) in V2-Card eingebettet (kein Datenverlust).
+  - Header mit HRB- und Rechtsform-Badges.
+- `src/features/overview/pages/YearHighlightsPage.tsx`:
+  - Responsives V2-Grid (`repeat(auto-fit, minmax(340px, 1fr))`) verhindert horizontalen Overflow auf mobilen Screens.
+  - Gegenüberstellung von Top-Erfolgen (mit `Badge variant="mint"`) und operativen Herausforderungen (mit `Badge variant="orange"`).
+  - Semantische Badges statt bloßer Farbcodierung.
+- `src/features/overview/pages/DataBasisPage.tsx`:
+  - Strikt auf Basis der in `src/domain/execData.ts` definierten `BRIDGES_ROWS` („Operative Datenbank / CRM“, „Finanzbuchhaltung & Controlling“, „Web & Marketing Analytics“, „Simulations-Engine (Ebene B)“).
+  - Keine Erfindung unbelegter Vendor-Namen.
+  - V2-Card mit strukturierter Schnittstellenübersicht und Metadaten-Badges.
+- QA & Harness:
+  - `docs/auftraege/ANTIGRAVITY_AUFTRAG_030_EXECUTIVE_DASHBOARD_OVERVIEW.md`: Auftrags-Spezifikation.
+  - `scripts/captureAuftrag030GateScreenshots.mjs`: Gate-Harness für 12 Vorher-/Nachher-Screenshots und 41-Route-Deep-Link-Verifikation.
+  - `scripts/generateAuftrag030ScreenshotMatrix.mjs`: Generator für die V2-Screenshot-Matrix.
+  - `docs/screenshots/auftrag-030/README.md`: Screenshot-Matrix (12/12 DISTINCT, 0 px Overflow).
+
+### 3. Einhaltung der Schutzbereiche
+- `src/simulation/`: 0 Zeilen Diff (unverändert)
+- `src/types/`: 0 Zeilen Diff (unverändert)
+- `src/context/`: 0 Zeilen Diff (unverändert)
+- `src/services/data/`: 0 Zeilen Diff (unverändert)
+- `src/features/resources/`: 0 Zeilen Diff (unverändert)
+
+### 4. Visuelle Verifikation & Deep-Link-Ergebnisse
+- **Screenshots (12/12 DISTINCT)**: Alle 12 Vorher-/Nachher-Paare (4 Overview-Pages × 3 Viewports: 1440px, 768px, 375px) weisen das V2-Redesign optisch nach (`12/12 ✅ DISTINCT`).
+- **Horizontaler Überlauf**: 0 px bei allen 12 Kombinationen.
+- **Deep-Link-Test (41/41 bestanden)**: Alle 41 Routen der Anwendung fehlerfrei angesteuert; 0px Overflow.
+
+### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Gates)
+- Organisation und HR (Gate G15 / Auftrag 031).
+- CRM-Listen, Pipeline und Aktivitäten (Gate G16 / Auftrag 032).
+- Restliche Fachbereiche (Gate G17 / Auftrag 033).
+
+---
+
 ## 2026-09-04 — AUFTRAG 029 — Seiten- und Navigationsmodulierung (Gate G13)
+
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G13 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_029_SEITEN_NAV_MODULIERUNG.md`.

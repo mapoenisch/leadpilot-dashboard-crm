@@ -1,6 +1,7 @@
 import React from 'react';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { SimpleChart, ChartFrame } from '@/components/ui/Charts';
 import {
@@ -17,62 +18,155 @@ import {
 export function ExecutiveDashboardPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      <SectionHeader eyebrow={HERO.eyebrow} title={HERO.title} description={HERO.subtitle} />
+      {/* Page Header mit klarer Zeitebenenkennzeichnung */}
+      <SectionHeader
+        eyebrow={HERO.eyebrow}
+        title={HERO.title}
+        description={HERO.subtitle}
+        actions={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <Badge variant="cyan">Ebene A Baseline</Badge>
+            <Badge variant="neutral">Stand: 31.12.2025</Badge>
+          </div>
+        }
+      />
 
-      {/* KPI Row 1 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-4)' }}>
-        {EXEC_KPIS_1.map((k) => (
-          <Card key={k.label} featured={k.highlight}>
-            <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>{k.label}</div>
-            <div
+
+      {/* Primäre KPI-Reihe (ARR, Umsatz, EBITDA, Kunden) */}
+      <div>
+        <div
+          style={{
+            fontSize: '11px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.06em',
+            fontWeight: 700,
+            color: 'var(--color-text-muted)',
+            marginBottom: 'var(--space-3)',
+          }}
+        >
+          Finanzielle & Operative Kern-KPIs (FY 2025)
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: 'var(--space-4)',
+          }}
+        >
+          {EXEC_KPIS_1.map((k) => (
+            <Card
+              key={k.label}
+              variant="glass"
+              featured={k.highlight}
               style={{
-                color: 'var(--color-text)',
-                fontFamily: 'var(--font-display)',
-                fontSize: '28px',
-                fontWeight: 700,
-                margin: '4px 0',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                minHeight: '140px',
               }}
             >
-              {k.value}
-            </div>
-            <div
-              style={{
-                color: k.highlight ? 'var(--color-primary)' : 'var(--color-text-muted)',
-                fontSize: '12px',
-              }}
-            >
-              {k.note}
-            </div>
-          </Card>
-        ))}
+              <div>
+                <div style={{ color: 'var(--color-text-muted)', fontSize: '12.5px', fontWeight: 500 }}>
+                  {k.label}
+                </div>
+                <div
+                  style={{
+                    color: k.highlight ? 'var(--color-primary)' : 'var(--color-text)',
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '32px',
+                    fontWeight: 700,
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1.15,
+                    margin: '8px 0 6px',
+                  }}
+                >
+                  {k.value}
+                </div>
+              </div>
+              <div
+                style={{
+                  color: 'var(--color-text-muted)',
+                  fontSize: '11.5px',
+                  lineHeight: 1.4,
+                  borderTop: '1px solid var(--color-border-soft)',
+                  paddingTop: '6px',
+                  marginTop: '4px',
+                }}
+              >
+                {k.note}
+              </div>
+            </Card>
+          ))}
+        </div>
       </div>
 
-      {/* KPI Row 2 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-4)' }}>
-        {EXEC_KPIS_2.map((k) => (
-          <Card key={k.label}>
-            <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>{k.label}</div>
-            <div
+      {/* Sekundäre Unit-Economics & Organisation */}
+      <div>
+        <div
+          style={{
+            fontSize: '11px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.06em',
+            fontWeight: 700,
+            color: 'var(--color-text-muted)',
+            marginBottom: 'var(--space-3)',
+          }}
+        >
+          Unit Economics & Skalierungs-Effizienz
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: 'var(--space-4)',
+          }}
+        >
+          {EXEC_KPIS_2.map((k) => (
+            <Card
+              key={k.label}
+              variant="glass"
               style={{
-                color: 'var(--color-text)',
-                fontFamily: 'var(--font-display)',
-                fontSize: '24px',
-                fontWeight: 600,
-                margin: '4px 0',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                minHeight: '120px',
               }}
             >
-              {k.value}
-            </div>
-            <div style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>{k.note}</div>
-          </Card>
-        ))}
+              <div>
+                <div style={{ color: 'var(--color-text-muted)', fontSize: '12px', fontWeight: 500 }}>
+                  {k.label}
+                </div>
+                <div
+                  style={{
+                    color: 'var(--color-text)',
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '24px',
+                    fontWeight: 600,
+                    margin: '6px 0 4px',
+                  }}
+                >
+                  {k.value}
+                </div>
+              </div>
+              <div
+                style={{
+                  color: 'var(--color-text-muted)',
+                  fontSize: '11.5px',
+                  lineHeight: 1.35,
+                }}
+              >
+                {k.note}
+              </div>
+            </Card>
+          ))}
+        </div>
       </div>
 
       {/* Charts Grid */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
           gap: 'var(--space-5)',
         }}
       >
@@ -86,7 +180,7 @@ export function ExecutiveDashboardPage() {
 
         <ChartFrame
           title="MRR-Verteilung nach Paketen"
-          subtitle="Umsatzbeitrag nach Starter, Professional und Enterprise"
+          subtitle="Umsatzbeitrag nach Starter, Growth und Pro"
           sourceLabel="Stammdaten 2025"
         >
           <SimpleChart config={CHART_MRR as any} />
@@ -109,9 +203,22 @@ export function ExecutiveDashboardPage() {
         </ChartFrame>
       </div>
 
-      <Alert variant="info" title={NOTE_EXEC.title}>
-        {NOTE_EXEC.paragraphs.join(' ')}
-      </Alert>
+      {/* Executive Summary Callout */}
+      <Card variant="glass" padding="var(--space-5)">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-3)' }}>
+          <Badge variant="cyan">Executive Summary</Badge>
+          <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '17px', color: 'var(--color-text)' }}>
+            {NOTE_EXEC.title}
+          </h3>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: '13.5px', lineHeight: 1.6, color: 'var(--color-text)' }}>
+          {NOTE_EXEC.paragraphs.map((p, i) => (
+            <p key={i} style={{ margin: 0 }}>
+              {p}
+            </p>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

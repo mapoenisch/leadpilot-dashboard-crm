@@ -131,11 +131,12 @@ Der detaillierte Auftrag liegt in [ANTIGRAVITY_AUFTRAG_027_UI_INFRASTRUKTUR_ROUT
 
 ### Auftrag 030 / Gate G14: Executive Dashboard und Unternehmensübersicht
 
-- [ ] Das Executive Dashboard als V2-Grid gestalten: KPI-Karten, Statusdeltas, historische Charts, Mission-/Kontextbereich und klare Informationshierarchie.
-- [ ] Unternehmenssteckbrief, Datenbasis und Jahres-Highlights mit V2-Karten, Tabellen- und Alert-Zuständen modernisieren.
-- [ ] Keine Live-Daten vortäuschen: Alle Werte behalten sichtbare Quellen-/Zeitebenenkennzeichnung.
+- [x] Das Executive Dashboard als V2-Grid gestalten: KPI-Karten, Statusdeltas, historische Charts, Mission-/Kontextbereich und klare Informationshierarchie.
+- [x] Unternehmenssteckbrief, Datenbasis und Jahres-Highlights mit V2-Karten, Tabellen- und Alert-Zuständen modernisieren.
+- [x] Keine Live-Daten vortäuschen: Alle Werte behalten sichtbare Quellen-/Zeitebenenkennzeichnung.
 
 **Abnahme:** Die vier Overview-Pages entsprechen der V2-Hierarchie, sind responsive und verwenden nur vorhandene statische Daten.
+
 
 ### Auftrag 031 / Gate G15: Organisation, HR und Roadmap
 
