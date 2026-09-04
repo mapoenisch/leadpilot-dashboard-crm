@@ -55,3 +55,18 @@ Antigravity nötig). Die Discovery-Checkliste oben — den richtigen Shortcut
 live zu finden und den Trockentest gegen ein echtes, geöffnetes Antigravity
 laufen zu lassen — ist **noch nicht durchgeführt** und muss von Marc einmalig
 manuell erledigt werden, bevor Stufe 2 im echten Betrieb aktiviert wird.
+
+## Stufe 3 — Popups automatisch bestätigen
+
+Zwei Wege, in dieser Reihenfolge probieren:
+
+1. **Antigravity-Einstellung (bevorzugt):** In Antigravity nach einer Option wie
+   „Auto-run commands" / „Allow all commands in this workspace" / „YOLO mode"
+   suchen und für dieses Projekt aktivieren. Dann entfällt der Watcher — `ORCH_STAGE=2`
+   genügt.
+2. **Watcher (Fallback):** Gibt es keine solche Einstellung, `ORCH_STAGE=3` setzen.
+   Der Orchestrator klickt dann während des Wartens per Bedienungshilfen-Zugriff
+   selbständig „Allow"/„Run"/„Zulassen"-Buttons in Antigravity-Fenstern.
+   Voraussetzung: Terminal-Prozess hat Bedienungshilfen-Zugriff (siehe Stufe 2).
+   Prüfen, welche Button-Titel Antigravity real verwendet, und die Liste in
+   `_approve_applescript` in `scripts/lib/orchestrator-lib.zsh` anpassen.

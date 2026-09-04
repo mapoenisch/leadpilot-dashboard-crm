@@ -170,3 +170,75 @@ test_dispatch_stage2_invokes_osascript_with_keystroke() {
   assert_file_contains "$ORCH_STUB_OSA_LOG" "Antigravity" "Stufe 2: AppleScript spricht Antigravity an"
   assert_file_contains "$ORCH_STUB_OSA_LOG" "weiter" "Stufe 2: AppleScript tippt »weiter«"
 }
+
+test_approve_watcher_start_stop() {
+  rm -f "$ORCH_HANDOFF/.approve.pid"
+  export ORCH_POLL_SECS=1
+  approve_watcher_start
+  assert_file_contains "$ORCH_HANDOFF/.approve.pid" "" "Watcher schreibt PID-Datei"
+  local pid; pid="$(cat "$ORCH_HANDOFF/.approve.pid")"
+  [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null \
+    && assert_eq "läuft" "läuft" "Watcher-Prozess läuft" \
+    || assert_eq "tot" "läuft" "Watcher-Prozess läuft"
+  approve_watcher_stop
+  [[ -f "$ORCH_HANDOFF/.approve.pid" ]] && assert_eq "da" "weg" "PID-Datei nach stop weg" \
+    || assert_eq "weg" "weg" "PID-Datei nach stop weg"
+}
+
+# Regression für Review-Befund: approve_watcher_stop hat früher nur die
+# Subshell-PID gekillt, nicht deren gerade laufendes Kind (osascript/sleep).
+# Das Kind wurde dann an PID 1 reparentet und lief bis zu einem Poll-Intervall
+# weiter. Dieser Test lässt den osascript-Stub bewusst "hängen" (sleep), damit
+# er beim Stop garantiert noch läuft, und prüft, dass er danach wirklich weg
+# ist statt nur die Subshell.
+#
+# Best-effort/timing-Hinweis: der Test wartet kurz (poll-basiert, max ~2s),
+# bis der Stub seine PID geloggt hat, bevor er approve_watcher_stop aufruft.
+# Läuft die Umgebung extrem langsam an, könnte der Stub in der Wartezeit noch
+# keine PID geloggt haben — das würde den Test als "kein Kind gefunden"
+# fehlschlagen lassen, nicht als falsch-positiv grün.
+test_approve_watcher_stop_kills_running_child() {
+  rm -f "$ORCH_HANDOFF/.approve.pid"
+  local pidlog="$ORCH_HANDOFF/.osa_child.pid"
+  rm -f "$pidlog"
+  export ORCH_POLL_SECS=1
+  export ORCH_STUB_OSA_PID_LOG="$pidlog"
+  export ORCH_STUB_OSA_SLEEP=5   # simuliert ein osascript, das beim Stop noch läuft
+
+  approve_watcher_start
+  local watcher_pid; watcher_pid="$(cat "$ORCH_HANDOFF/.approve.pid" 2>/dev/null)"
+
+  # Auf die geloggte Kind-PID warten (Stub startet sofort, kein Poll-Delay).
+  local waited=0
+  while [[ ! -s "$pidlog" && $waited -lt 20 ]]; do
+    sleep 0.1
+    (( waited++ ))
+  done
+
+  local child_pid; child_pid="$(cat "$pidlog" 2>/dev/null | head -n1)"
+  if [[ -n "$child_pid" ]] && kill -0 "$child_pid" 2>/dev/null; then
+    assert_eq "läuft" "läuft" "osascript-Kindprozess läuft vor dem Stop"
+  else
+    assert_eq "kein Kind gefunden" "läuft" "osascript-Kindprozess läuft vor dem Stop"
+  fi
+
+  approve_watcher_stop
+
+  # Der Subshell-Prozess muss weg sein …
+  if [[ -n "$watcher_pid" ]] && ! kill -0 "$watcher_pid" 2>/dev/null; then
+    assert_eq "weg" "weg" "Watcher-Subshell nach Stop beendet"
+  else
+    assert_eq "läuft noch" "weg" "Watcher-Subshell nach Stop beendet"
+  fi
+
+  # … und, das ist der eigentliche Fix: das Kind (osascript) ebenfalls,
+  # obwohl es noch mitten in seinem simulierten 5s-sleep steckt.
+  if [[ -n "$child_pid" ]] && kill -0 "$child_pid" 2>/dev/null; then
+    assert_eq "läuft noch" "weg" "osascript-Kindprozess nach Stop beendet (nicht an PID 1 reparentet)"
+  else
+    assert_eq "weg" "weg" "osascript-Kindprozess nach Stop beendet (nicht an PID 1 reparentet)"
+  fi
+
+  unset ORCH_STUB_OSA_PID_LOG ORCH_STUB_OSA_SLEEP
+  rm -f "$pidlog"
+}

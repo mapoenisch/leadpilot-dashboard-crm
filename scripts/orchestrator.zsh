@@ -11,7 +11,7 @@ mkdir -p "${ORCH_HANDOFF}"
 acquire_lock || exit 1
 state_init
 
-cleanup() { release_lock; }
+cleanup() { approve_watcher_stop 2>/dev/null; release_lock; }
 trap 'cleanup; print -u2 -- "abgebrochen"; exit 130' INT TERM
 trap 'cleanup' EXIT
 
@@ -38,10 +38,13 @@ while :; do
 
   dispatch_to_antigravity "$N"
 
+  [[ "$ORCH_STAGE" == 3 ]] && approve_watcher_start
   local nm
   if ! nm=$(wait_for_outbox "$(state_get last_outbox_mtime)" "$N"); then
+    approve_watcher_stop
     finish error 1 "Orchestrator abgebrochen" "wait_for_outbox in Runde ${N} ohne Ergebnis."
   fi
+  [[ "$ORCH_STAGE" == 3 ]] && approve_watcher_stop
   append_transcript "Antigravity" "$N" "${ORCH_HANDOFF}/outbox.md"
   state_set last_outbox_mtime "$nm"
   state_set iteration "$N"

@@ -1,4 +1,12 @@
 #!/usr/bin/env zsh
 # Test-Stub für osascript. Hängt die Argumente an $ORCH_STUB_OSA_LOG an.
 print -r -- "osascript $*" >> "${ORCH_STUB_OSA_LOG:-/dev/null}"
+# Für den Kill-Test (approve_watcher_stop): optional eigene PID loggen und
+# eine Weile "laufen" (simuliert osascript, das noch nicht zurückgekehrt ist),
+# damit ein Test prüfen kann, ob dieser Kindprozess nach dem Stop wirklich
+# beendet wird statt an PID 1 reparentet weiterzulaufen.
+if [[ -n "${ORCH_STUB_OSA_PID_LOG:-}" ]]; then
+  print -r -- "$$" >> "$ORCH_STUB_OSA_PID_LOG"
+fi
+sleep "${ORCH_STUB_OSA_SLEEP:-0}"
 exit 0
