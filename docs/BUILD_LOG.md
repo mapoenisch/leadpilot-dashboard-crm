@@ -7,7 +7,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G14 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_030_EXECUTIVE_DASHBOARD_OVERVIEW.md`.
-- **Status**: **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN** (Codex-Review zu Commit `16c7945`).
+- **Status**: **FREIGEGEBEN** (unabhängiger Codex-Review auf Commit `3d364d8`).
 - **Baseline-Commit**: `067ff0e` (`docs(build-log): mark Gate G13 as approved on commit 173ec1e`).
 - **Branch**: `feat/auftrag-030-executive-overview` (basiert exakt auf `067ff0e`).
 - **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Views rein delegierend), `npm run build` (Exit 0, 1.49s), `git diff --check 067ff0e` (Exit 0, sauber), Schutzbereichs-Diff (0 Zeilen).
@@ -106,6 +106,14 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - Alle 12 Screenshots (3 Viewports × 4 Seiten) und 41 Deep Links inkl. Titelabgleich erfolgreich.
   - `node scripts/generateAuftrag030ScreenshotMatrix.mjs` generiert die Matrix (12/12 DISTINCT, 0px Overflow) mit Exit 0.
 - **Status Gate G14:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
+
+### 10. Freigabe durch unabhängigen Codex-Review
+- **Review-Commit:** `3d364d8` (aufbauend auf `c21dfb2` und `16c7945`), geprüft am 2026-09-05.
+- **Harness:** Frischer Lauf von `node scripts/captureAuftrag030GateScreenshots.mjs --stage=nachher` endete mit Exit 0. Er erfasste 12/12 Screenshots ohne Dokument- oder internen Tabellenüberlauf und prüfte 41/41 Deep Links einschließlich Seitentitel. Der isolierte Preview-/Chrome-Lebenszyklus wurde danach vollständig bereinigt.
+- **Screenshot-Matrix:** `node scripts/generateAuftrag030ScreenshotMatrix.mjs` bestätigt 12/12 `DISTINCT`-Paare.
+- **Automatisierte Gates:** `npx tsc --noEmit`, `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run verify` (25/25 Suiten), `npx tsx scripts/testButtonLoading.ts` und `npm run build` liefen mit Exit 0.
+- **Qualitäts- und Schutzbereiche:** `git diff --check 067ff0e..3d364d8` ist sauber; der Schutzbereichs-Diff für `src/simulation`, `src/types`, `src/context`, `src/services/data` und `src/features/resources` ist leer.
+- **Status Gate G14:** **FREIGEGEBEN**. Gate G15 darf auf Commit `3d364d8` aufbauen.
 
 ---
 
