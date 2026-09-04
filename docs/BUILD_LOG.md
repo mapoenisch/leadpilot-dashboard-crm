@@ -5,6 +5,59 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-04 — AUFTRAG 027 — UI-Infrastruktur und URL-Routing (Gate G11)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G11 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_027_UI_INFRASTRUKTUR_ROUTING.md`.
+- **Baseline-Commit**: `b0042f2` (`Merge pull request #1 from mapoenisch/codex/finde-verifikationsskriptname`).
+- **Branch**: `feat/auftrag-027-routing` (basiert exakt auf `b0042f2`).
+- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npm run build` (Exit 0, 1.31s), Schutzbereichs-Diff (0 Zeilen).
+
+### 2. Geänderte & neue Dateien
+- `package.json`, `package-lock.json`: Installation der freigegebenen Abhängigkeiten (`react-router-dom`, `tailwindcss@^3.4.19`, `postcss`, `autoprefixer`, `clsx`, `tailwind-merge`, `class-variance-authority`, `@radix-ui/react-slot`, `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `recharts`, `framer-motion`). `lucide-react` unverändert.
+- `tailwind.config.js`: Token-kompatible Tailwind-Konfiguration mit `corePlugins: { preflight: false }` und CSS-Variablen-Mapping (`var(--color-...)`, `var(--space-...)`, etc.).
+- `postcss.config.js`: PostCSS-Konfiguration mit `tailwindcss` und `autoprefixer`.
+- `components.json`: shadcn-Konfiguration mit Alias `@/components/shadcn`.
+- `src/lib/utils.ts`: `cn()`-Utility für Tailwind-Klassenkombinationen.
+- `public/_redirects`: SPA-Rewrite-Regel (`/*    /index.html   200`) für Produktions-Deployments.
+- `src/styles/global.css`: `@tailwind base; @tailwind components; @tailwind utilities;` oberhalb der Token-Regeln eingefügt; bestehende Tokens und Styling unverändert.
+- `src/components/shadcn/`: Basis-Primitives `button.tsx`, `dialog.tsx`, `dropdown-menu.tsx` generiert.
+- `src/app/routes.tsx`: Single Source of Truth für alle 41 Views aus `NAV_CATEGORIES` (`APP_ROUTES`, `routeForViewId`, `routeForPathname` mit sicherem 404-Fallback und Runtime-Duplikat-/Vollständigkeitsguard).
+- `src/app/LegacyRouteView.tsx`: Kompatibilitätsadapter für die 37 bestehenden Feature-Views ohne eigene State-Logik.
+- `src/app/NotFoundPage.tsx`: Sichere 404-Fallback-Seite mit LeadPilot-Design und Link zurück zum Dashboard (`/dashboard`).
+- `src/features/overview/pages/`: 4 Page-Komponenten extrahiert:
+  - `ExecutiveDashboardPage.tsx`
+  - `CompanyProfilePage.tsx`
+  - `YearHighlightsPage.tsx`
+  - `DataBasisPage.tsx`
+- `src/features/overview/OverviewView.tsx`: Auf rückwärtskompatiblen Adapter reduziert, der an die 4 Pages delegiert.
+- `src/components/ui/NavItem.tsx`: `to?: string`-Prop ergänzt, rendert zugänglichen `NavLink` ohne verschachtelten `<button>`.
+- `src/components/layout/Sidebar.tsx`: Nutzt URL-Location und `NavLink`, schließt mobilen Drawer bei Navigation.
+- `src/components/layout/Layout.tsx`: `Header` und `<Outlet />` synchronisiert mit zentralen Route-Metadaten (`routeForPathname`).
+- `src/app/App.tsx`: Refactored auf `<SimulationProvider><BrowserRouter><Routes>...`, Provider bleibt dauerhaft gemountet.
+- `scripts/captureAuftrag027GateScreenshots.mjs`: Standalone Chrome CDP-Screenshot-Harness mit Unterstützung für `--stage=vorher` (inkl. `--preview-dir`) und `--stage=nachher`.
+- `docs/screenshots/auftrag-027/`: 36 PNG-Screenshots (18 Vorher + 18 Nachher) sowie `README.md`.
+
+### 3. Schutzbereichs-Prüfung (Zero-Diff)
+```bash
+git diff b0042f2..HEAD -- src/simulation src/types src/context src/services/data src/features/resources
+# Ausgabe: LEER (0 Zeilen geändert)
+```
+
+### 4. Gate-Verifikationsergebnisse
+- **`npx tsc --noEmit`**: Exit-Code 0 (0 Fehler).
+- **`npm run verify`**: Exit-Code 0 (**25/25 Integrity Suites bestanden**).
+- **`npm run build`**: Exit-Code 0 (Production Build in 1.31s, alle Assets erzeugt).
+- **Visuelle Screenshot-Matrix**: 18/18 Paare erfasst, 18/18 Paare SHA-256 byte-verschieden (`✅ DISTINCT`), 0px horizontaler Overflow auf allen 3 Viewports (1440px, 768px, 375px).
+
+### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Aufträge)
+- Umgestaltung bestehender Feature-Views zu Tailwind-Klassen oder Glassmorphism.
+- Recharts-Migration und Framer-Motion-Animationen.
+- Migration der verbleibenden 37 Feature-Views zu Standalone-Page-Komponenten.
+- Ersetzen bestehender LeadPilot-UI-Primitives durch die shadcn-Primitives.
+
+---
+
 ## 2026-09-03 — RELEASE v1.2.0 — Automation & Experience Release
 
 | Bereich | Inhalt |

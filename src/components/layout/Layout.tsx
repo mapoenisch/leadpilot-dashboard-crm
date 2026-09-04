@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { SimulationBar } from './SimulationBar';
+import { routeForPathname } from '@/app/routes';
 
-export interface LayoutProps {
-  activeView: string;
-  onSelectView: (viewId: string) => void;
-  currentViewTitle: string;
-  categoryLabel?: string;
-  children: React.ReactNode;
-}
+export interface LayoutProps {}
 
-export function Layout({ activeView, onSelectView, currentViewTitle, categoryLabel, children }: LayoutProps) {
-  const [isMobile, setIsMobile] = useState<boolean>(typeof window !== 'undefined' ? window.innerWidth < 1024 : false);
+export function Layout({}: LayoutProps = {}) {
+  const location = useLocation();
+  const meta = routeForPathname(location.pathname);
+
+  const [isMobile, setIsMobile] = useState<boolean>(
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
+  );
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -51,14 +52,12 @@ export function Layout({ activeView, onSelectView, currentViewTitle, categoryLab
     >
       {/* Sidebar (Desktop static or Mobile Drawer) */}
       <Sidebar
-        activeView={activeView}
-        onSelectView={onSelectView}
         isMobile={isMobile}
         isMobileDrawerOpen={isMobileDrawerOpen}
         onCloseMobileDrawer={handleCloseDrawer}
       />
 
-      {/* Main App Workspace */}
+      {/* Main Content Area */}
       <div
         style={{
           flex: 1,
@@ -67,33 +66,26 @@ export function Layout({ activeView, onSelectView, currentViewTitle, categoryLab
           height: '100vh',
           minWidth: 0,
           overflow: 'hidden',
-          boxSizing: 'border-box',
         }}
-        aria-hidden={isMobile && isMobileDrawerOpen}
-        {...((isMobile && isMobileDrawerOpen) ? { inert: '' } : {})}
       >
         <Header
-          currentViewTitle={currentViewTitle}
-          categoryLabel={categoryLabel}
+          currentViewTitle={meta.title}
+          categoryLabel={meta.categoryLabel}
           onToggleMobileMenu={handleToggleDrawer}
-          isMobileMenuOpen={isMobileDrawerOpen}
           isMobile={isMobile}
         />
         <SimulationBar />
         <main
           style={{
             flex: 1,
-            padding: isMobile ? 'var(--space-3) var(--space-4)' : 'var(--space-5) var(--space-6)',
             overflowY: 'auto',
-            overflowX: 'hidden',
+            padding: isMobile ? 'var(--space-4)' : 'var(--space-6)',
             boxSizing: 'border-box',
-            width: '100%',
           }}
         >
-          {children}
+          <Outlet />
         </main>
       </div>
     </div>
   );
 }
-
