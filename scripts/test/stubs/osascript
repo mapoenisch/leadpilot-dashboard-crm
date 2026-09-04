@@ -1,0 +1,4 @@
+#!/usr/bin/env zsh
+# Test-Stub für osascript. Hängt die Argumente an $ORCH_STUB_OSA_LOG an.
+print -r -- "osascript $*" >> "${ORCH_STUB_OSA_LOG:-/dev/null}"
+exit 0

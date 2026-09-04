@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+# Test-Stub für die codex-CLI. Gibt $ORCH_STUB_CODEX_OUT aus (Default: Abnahme-Text).
+# Exit-Code über $ORCH_STUB_CODEX_RC (Default 0). stdin wird verworfen.
+cat > /dev/null
+print -r -- "${ORCH_STUB_CODEX_OUT:-ABGENOMMEN - weiter mit Auftrag 2: Testauftrag}"
+exit "${ORCH_STUB_CODEX_RC:-0}"

@@ -34,3 +34,12 @@ Diese Datei fasst nur das Wichtigste zusammen; bei Abweichungen gilt `CLAUDE.md`
 ## Kommunikation
 
 Deutsch, Du-Form. Ergebnis zuerst, knapp, keine Floskeln.
+
+## Handoff-Protokoll (automatisierte Schleife)
+
+Wenn du mit dem Wort „weiter" oder „next" getriggert wirst:
+
+1. Lies `handoff/inbox.md` — dort steht dein aktueller Auftrag bzw. die Korrekturen des Prüfers.
+2. Arbeite ihn vollständig ab, inklusive der in dieser Datei vorgeschriebenen eigenen Gate-Läufe.
+3. Schreibe deinen Bericht nach `handoff/outbox.md` (überschreiben, nicht anhängen). Die allerletzte Zeile muss exakt `--- ENDE BERICHT ---` lauten.
+4. Schreibe `handoff/outbox.md` erst, wenn du komplett fertig bist — die Datei ist das Fertig-Signal für den Orchestrator.

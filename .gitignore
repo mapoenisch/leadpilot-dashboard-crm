@@ -6,3 +6,5 @@ dist/
 Archiv.zip
 .cdp_*
 
+# Orchestrator-Laufzeitzustand
+handoff/
