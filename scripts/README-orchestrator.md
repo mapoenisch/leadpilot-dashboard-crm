@@ -70,3 +70,14 @@ Zwei Wege, in dieser Reihenfolge probieren:
    Voraussetzung: Terminal-Prozess hat Bedienungshilfen-Zugriff (siehe Stufe 2).
    Prüfen, welche Button-Titel Antigravity real verwendet, und die Liste in
    `_approve_applescript` in `scripts/lib/orchestrator-lib.zsh` anpassen.
+
+## Optional: als LaunchAgent (fire and forget)
+
+    cp "com.marc.antigravity-orchestrator.plist" ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.marc.antigravity-orchestrator.plist
+    launchctl kickstart -k gui/$(id -u)/com.marc.antigravity-orchestrator   # Session starten
+    tail -f /tmp/antigravity-orchestrator.out.log                           # zusehen
+
+Stoppen: `touch handoff/PAUSE` (sauber) oder
+`launchctl kill TERM gui/$(id -u)/com.marc.antigravity-orchestrator`.
+Kein KeepAlive — der Agent endet bei done/error und startet nicht neu.
