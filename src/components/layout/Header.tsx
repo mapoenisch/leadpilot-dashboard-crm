@@ -18,6 +18,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <header
+      className="app-header"
       style={{
         minHeight: '56px',
         background: 'var(--color-bg-deep)',
@@ -61,6 +62,7 @@ export function Header({
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0, overflow: 'hidden' }}>
           {categoryLabel && (
             <span
+              className="header-category-label"
               style={{
                 color: 'var(--color-text-muted)',
                 fontSize: '12px',
@@ -89,8 +91,8 @@ export function Header({
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div className="header-user-profile" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minWidth: 0, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
           <div
             style={{
               width: '32px',
@@ -108,14 +110,35 @@ export function Header({
           >
             MP
           </div>
-          <div style={{ fontSize: '12px' }}>
-            <div style={{ color: 'var(--color-text)', fontWeight: 600, whiteSpace: 'nowrap' }}>Marc Pönisch</div>
-            <div style={{ color: 'var(--color-text-muted)', fontSize: '10.5px', whiteSpace: 'nowrap' }}>
+          <div className="header-user-details" style={{ fontSize: '12px', minWidth: 0 }}>
+            <div style={{ color: 'var(--color-text)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Marc Pönisch</div>
+            <div className="header-user-role" style={{ color: 'var(--color-text-muted)', fontSize: '10.5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               CEO & Gründer · LeadPilot GmbH
             </div>
           </div>
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 600px) {
+          .header-category-label {
+            display: none !important;
+          }
+        }
+        @media (max-width: 480px) {
+          .app-header {
+            padding: 0 8px !important;
+          }
+          .header-user-role {
+            display: none !important;
+          }
+        }
+        @media (max-width: 340px) {
+          .header-user-details {
+            display: none !important;
+          }
+        }
+      `}</style>
     </header>
   );
 }

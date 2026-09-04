@@ -5,13 +5,18 @@ import { Table } from '../../components/ui/Table';
 import { Alert } from '../../components/ui/Alert';
 import { SimpleChart, ChartFrame, SteppedFunnelChart } from '../../components/ui/Charts';
 import { FUNNEL, SLA, KANAELE, MBUDGET, BRAND, CONTENT, TOOLS, PLANUNG, KAMPAGNE } from '../../domain/vertriebData';
+import { FunnelLeakageWaterfall } from './components/FunnelLeakageWaterfall';
+import { SlaSwimlane } from './components/SlaSwimlane';
+import { ChannelInvestmentRoute } from './components/ChannelInvestmentRoute';
+import { BudgetTargetLadder } from './components/BudgetTargetLadder';
 
 export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: string }) {
   if (activeSubView === 's-sla') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Vertrieb & Marketing" title="SLA Marketing & Sales" description={SLA.handoff.title} />
-        <Card padding="0">
+        <SlaSwimlane />
+        <Card padding="0" style={{ overflowX: 'auto' }}>
           <Table columns={SLA.handoff.headers.map((h, i) => ({ key: String(i), label: h }))} rows={SLA.handoff.rows.map(r => ({ 0: r[0], 1: r[1] }))} />
         </Card>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-5)' }}>
@@ -36,7 +41,8 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Vertrieb & Marketing" title="Kanalperformance & CAC-Index" description="Analyse aller Akquisitionskanäle." />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
+        <ChannelInvestmentRoute />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 'var(--space-5)' }}>
           <ChartFrame
             title="Kanalverteilung (% Neukunden)"
             subtitle="Anteil der Kundenakquise nach Kanal"
@@ -53,7 +59,7 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
             <SimpleChart config={KANAELE.chartRoi as any} />
           </ChartFrame>
         </div>
-        <Card padding="0">
+        <Card padding="0" style={{ overflowX: 'auto' }}>
           <Table columns={KANAELE.headers.map((h, i) => ({ key: String(i), label: h }))} rows={KANAELE.rows.map(r => ({ 0: r[0], 1: r[1], 2: r[2], 3: r[3], 4: r[4], 5: r[5], 6: r[6] }))} />
         </Card>
       </div>
@@ -131,9 +137,10 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Vertrieb & Marketing" title={PLANUNG.title} description="Geplante Kampagnen und Budgetallokation H2 2026." />
+        <BudgetTargetLadder />
         
         {/* Charts Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 'var(--space-5)' }}>
           <ChartFrame
             title="Marketing-Budget 6-Monats-Planung H2 2026 (€)"
             subtitle="Geplante Mittelverwendung je Monat"
@@ -151,7 +158,7 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
           </ChartFrame>
         </div>
 
-        <Card padding="0">
+        <Card padding="0" style={{ overflowX: 'auto' }}>
           <Table columns={[{ key: 'name', label: 'Initiative' }, { key: 'budget', label: 'Budget' }, { key: 'target', label: 'Zielsetzung' }]} rows={PLANUNG.initiatives} />
         </Card>
       </div>
@@ -201,20 +208,25 @@ export function VertriebView({ activeSubView = 's-funnel' }: { activeSubView?: s
         title="Sales Pipeline Funnel Stufen (FY 2025)"
         subtitle="Durchlaufende Leads, Stufen-Conversion und Engpass-Erkennung"
         sourceLabel="CRM Funnel 2025"
+        style={{ overflowX: 'auto' }}
       >
         <SteppedFunnelChart stages={funnelStages} unit="Leads" />
       </ChartFrame>
 
-      {/* 2. Quarterly Progression */}
+      {/* 2. Funnel Leakage Waterfall */}
+      <FunnelLeakageWaterfall />
+
+      {/* 3. Quarterly Progression */}
       <ChartFrame
         title="Quartalsverlauf Funnel-Stufen 2025"
         subtitle="Verteilung nach Leads, MQL, SQL und Neukunden je Quartal"
         sourceLabel="Quartalsbericht 2025"
+        style={{ overflowX: 'auto' }}
       >
         <SimpleChart config={FUNNEL.chart as any} />
       </ChartFrame>
 
-      <Card padding="0">
+      <Card padding="0" style={{ overflowX: 'auto' }}>
         <Table columns={FUNNEL.headers.map((h, i) => ({ key: String(i), label: h }))} rows={FUNNEL.rows.map(r => ({ 0: r[0], 1: r[1], 2: r[2], 3: r[3], 4: r[4], 5: r[5], 6: r[6], 7: r[7] }))} />
       </Card>
       <Alert variant="warning" title={FUNNEL.note.title}>{FUNNEL.note.paragraphs[0]}</Alert>

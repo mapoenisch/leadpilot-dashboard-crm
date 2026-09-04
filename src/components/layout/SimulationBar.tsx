@@ -40,6 +40,7 @@ export function SimulationBar() {
     <div
       role="region"
       aria-label="Simulation Command Strip"
+      className="simulation-command-strip"
       style={{
         background: 'var(--color-surface)',
         borderBottom: '1px solid var(--color-border)',
@@ -120,7 +121,7 @@ export function SimulationBar() {
       {/* 2. Middle Event Info Stream (hidden on very small viewports if necessary or truncated) */}
       <div
         style={{
-          flex: '1 1 200px',
+          flex: '1 1 auto',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -158,6 +159,7 @@ export function SimulationBar() {
 
       {/* 3. Live Metrics Summary */}
       <div
+        className="simulation-bar-metrics"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -166,6 +168,7 @@ export function SimulationBar() {
           color: 'var(--color-text-muted)',
           flexShrink: 0,
           flexWrap: 'wrap',
+          minWidth: 0,
         }}
       >
         <div>
@@ -178,6 +181,19 @@ export function SimulationBar() {
           ARR: <strong style={{ color: 'var(--color-accent)' }}>{metrics.liveARR.toLocaleString('de-DE')} €</strong>
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 480px) {
+          .simulation-command-strip {
+            padding: 6px 8px !important;
+            gap: 6px !important;
+          }
+          .simulation-bar-metrics {
+            gap: 8px !important;
+            font-size: 11px !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

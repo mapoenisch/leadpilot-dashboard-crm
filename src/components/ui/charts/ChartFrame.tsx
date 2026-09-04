@@ -101,6 +101,7 @@ export function ChartFrame({
           flexDirection: 'column',
           justifyContent: 'center',
           boxSizing: 'border-box',
+          overflowX: 'auto',
         }}
       >
         {children}

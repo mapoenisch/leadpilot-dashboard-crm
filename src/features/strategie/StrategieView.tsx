@@ -5,17 +5,20 @@ import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
 import { SimpleChart, ChartFrame, DivergingBarChart } from '@/components/ui/Charts';
 import { OKR, BSC, MASSNAHMEN, TREIBER, RISIKO, CHART_OKR, CHART_TREIBER } from '@/domain/strategieData';
+import { GoalRunway } from './components/GoalRunway';
+import { BalancedScorecardPath } from './components/BalancedScorecardPath';
 
 export function StrategieView({ activeSubView = 's-okr' }: { activeSubView?: string }) {
   if (activeSubView === 's-bsc') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Strategie" title={BSC.title} description="Ausgewogene Steuerungskennzahlen." />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-4)' }}>
+        <BalancedScorecardPath />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 'var(--space-4)' }}>
           {BSC.perspectives.map((p: { name: string; kpis: string }) => (
-            <Card key={p.name}>
-              <h4 style={{ margin: '0 0 8px', color: 'var(--color-primary)' }}>{p.name} Perspektive</h4>
-              <p style={{ margin: 0, color: 'var(--color-text)', fontSize: '13.5px' }}>{p.kpis}</p>
+            <Card key={p.name} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+              <h4 style={{ margin: '0 0 8px', color: 'var(--color-primary)', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{p.name} Perspektive</h4>
+              <p style={{ margin: 0, color: 'var(--color-text)', fontSize: '13.5px', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{p.kpis}</p>
             </Card>
           ))}
         </div>
@@ -59,9 +62,9 @@ export function StrategieView({ activeSubView = 's-okr' }: { activeSubView?: str
           <DivergingBarChart items={driverImpacts} unit="€" />
         </ChartFrame>
 
-        <Card featured>
-          <ul style={{ paddingLeft: '18px', fontSize: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {TREIBER.drivers.map((d: string, i: number) => <li key={i}>{d}</li>)}
+        <Card featured style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+          <ul style={{ paddingLeft: '18px', fontSize: '14px', display: 'flex', flexDirection: 'column', gap: '10px', margin: 0 }}>
+            {TREIBER.drivers.map((d: string, i: number) => <li key={i} style={{ overflowWrap: 'anywhere' }}>{d}</li>)}
           </ul>
         </Card>
       </div>
@@ -82,6 +85,7 @@ export function StrategieView({ activeSubView = 's-okr' }: { activeSubView?: str
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       <SectionHeader eyebrow="Strategie" title={OKR.title} description="Ziele und Schlüsselergebnisse für 2026." />
+      <GoalRunway />
       
       {/* OKR Target Gap Chart */}
       <ChartFrame
@@ -94,10 +98,10 @@ export function StrategieView({ activeSubView = 's-okr' }: { activeSubView?: str
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
         {OKR.objectives.map((o: { title: string; krs: string[] }) => (
-          <Card key={o.title} featured>
-            <h3 style={{ margin: '0 0 12px', color: 'var(--color-primary)', fontFamily: 'var(--font-display)' }}>{o.title}</h3>
-            <ul style={{ paddingLeft: '18px', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {o.krs.map((kr: string, i: number) => <li key={i}>{kr}</li>)}
+          <Card key={o.title} featured style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+            <h3 style={{ margin: '0 0 12px', color: 'var(--color-primary)', fontFamily: 'var(--font-display)', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{o.title}</h3>
+            <ul style={{ paddingLeft: '18px', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '6px', overflowWrap: 'anywhere' }}>
+              {o.krs.map((kr: string, i: number) => <li key={i} style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{kr}</li>)}
             </ul>
           </Card>
         ))}
