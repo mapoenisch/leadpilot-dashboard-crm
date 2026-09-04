@@ -81,19 +81,6 @@ export function HrPage() {
               >
                 {m.val}
               </div>
-
-              {isTurnover && (
-                <p
-                  style={{
-                    margin: 'var(--space-1) 0 0',
-                    fontSize: '12px',
-                    color: 'var(--color-text-muted)',
-                    lineHeight: 1.4,
-                  }}
-                >
-                  Hinweis: Fluktuationsrate liegt bedingt durch 2 Abgänge über dem angestrebten SaaS-Benchmark von &lt; 10 %.
-                </p>
-              )}
             </Card>
           );
         })}

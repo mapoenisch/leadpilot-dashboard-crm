@@ -26,8 +26,8 @@ export function HeadcountPage() {
 
       {/* 2. V2-ChartFrame */}
       <ChartFrame
-        title="Headcount nach Funktionsbereichen (FTE)"
-        subtitle="Entwicklung der Mitarbeiterzahlen in Dev, Sales, Marketing & Ops"
+        title="Headcount-Verlauf (Gesamt-FTE)"
+        subtitle="Entwicklung des gesamten Personalbestands von Q1 2024 bis Q4 2025"
         sourceLabel="Personalbestand 2025"
       >
         <SimpleChart config={HEADCOUNT.chart as any} />

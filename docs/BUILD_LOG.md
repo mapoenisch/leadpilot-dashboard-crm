@@ -66,6 +66,28 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - CRM-Listen, Pipeline und Aktivitäten (Gate G16 / Auftrag 032).
 - Restliche Fachbereiche (Gate G17 / Auftrag 033).
 
+### 6. Unabhängiger Codex-Review — Nacharbeit erforderlich
+- **Review-Commit:** `3b68589`, geprüft am 2026-09-05.
+- **Frisch bestandene technische Gates:** `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts` (12/12), `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run build`, `git diff --check 981b370..3b68589` sowie der Schutzbereichs-Diff gegen `981b370`.
+- **P1 — Datenwahrheit im Headcount-Chart:** `HEADCOUNT.chart` enthält nur eine Gesamt-FTE-Zeitreihe. Der ChartFrame darf daher nicht „nach Funktionsbereichen“ heißen und keine Entwicklung in „Dev, Sales, Marketing & Ops“ behaupten. Titel und Untertitel müssen ausschließlich die tatsächlich dargestellte Gesamt-Headcount-Zeitreihe beschreiben.
+- **P1 — Neue, unbelegte HR-Aussage:** Die Fluktuationskarte ergänzt eine Kausalbehauptung („bedingt durch 2 Abgänge“) und einen „SaaS-Benchmark“. Beides steht nicht in `HR.metrics`. Der vorhandene Benchmark-Text muss sichtbar bleiben, ohne Ursachen oder Branchenzuordnung zu erfinden.
+- **Status Gate G15:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Nach der Korrektur sind die vollständigen Gates einschließlich eines frischen, vollständig erfolgreichen Screenshot-Harness-Laufs erneut vorzulegen.
+
+### 7. Nacharbeit & Fehlerbehebung (Antigravity)
+- **P1 — Datenwahrheit im Headcount-Chart (`HeadcountPage.tsx`)**:
+  - Titel und Untertitel des `ChartFrame` präzisiert auf `Headcount-Verlauf (Gesamt-FTE)` und `Entwicklung des gesamten Personalbestands von Q1 2024 bis Q4 2025`. Keine unzutreffende Behauptung einer Funktionsbereichs-Aufteilung in der Chart-Kurve mehr.
+- **P1 — Keine neuen HR-Fakten ergänzen (`HrPage.tsx`)**:
+  - Unbelegten Kausalitätstext („bedingt durch 2 Abgänge über dem angestrebten SaaS-Benchmark“) vollständig entfernt. Die Karte zeigt ausschließlich den authentischen Domain-Wert `22 % (4 Zugänge, 2 Abgänge · Benchmark < 10%)` aus `HR.metrics` mit dem semantischen Badge `Benchmark-Fokus`.
+- **P1 — Gehärteter Harness-Lifecycle (`captureAuftrag031GateScreenshots.mjs`)**:
+  - `stopProcess()` wartet zwingend auf das tatsächliche `exit`-Event von Chrome und Vite Preview. Bei Timeout (8000 ms) oder Fehlern rejectet die Funktion und bricht hart ab.
+  - `removeDirectorySafely()` startet erst nach bestätigtem Prozessende und wirft bei verbleibenden Löschfehlern eine Exception.
+  - Nach erfolgreichem Durchlauf beendet der Harness unmittelbar mit `process.exit(0)`.
+- **Verifikations-Ergebnis**:
+  - Frischer Lauf von `node scripts/captureAuftrag031GateScreenshots.mjs --stage=nachher` endet mit **Exit 0** (12 Screenshots, 0 px Overflow, 41/41 Deep-Link- und Titelprüfungen bestanden).
+  - `node scripts/generateAuftrag031ScreenshotMatrix.mjs` bestätigt 12/12 `DISTINCT`-Paare.
+  - Alle technischen Gates (`tsc`, `verify` 25/25, `testButtonLoading`, `verifyNoModuleViewCascades`, `build`, `git diff --check`, Schutzbereich 0 Diff) erneut grün.
+- **Status Gate G15:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
+
 ---
 
 ## 2026-09-04 — AUFTRAG 030 — Executive Dashboard und Unternehmensübersicht (Gate G14)

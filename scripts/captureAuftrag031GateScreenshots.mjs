@@ -82,27 +82,35 @@ async function findAvailablePort(startPort) {
   return port;
 }
 
-async function stopProcess(proc, name = 'Process') {
+async function stopProcess(proc, name = 'Process', timeoutMs = 8000) {
   if (!proc || proc.killed || proc.exitCode !== null) return;
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     let finished = false;
-    const cleanup = () => {
+    let forceKillTimer = null;
+    let timeoutTimer = null;
+
+    const onExit = (code, signal) => {
       if (!finished) {
         finished = true;
-        resolve();
+        if (forceKillTimer) clearTimeout(forceKillTimer);
+        if (timeoutTimer) clearTimeout(timeoutTimer);
+        resolve({ code, signal });
       }
     };
 
-    proc.once('exit', cleanup);
+    proc.once('exit', onExit);
 
     try {
       proc.kill('SIGTERM');
-    } catch {
-      cleanup();
-      return;
+    } catch (err) {
+      if (!finished) {
+        finished = true;
+        reject(new Error(`Failed to send SIGTERM to ${name}: ${err.message}`));
+        return;
+      }
     }
 
-    const forceTimer = setTimeout(() => {
+    forceKillTimer = setTimeout(() => {
       try {
         if (!proc.killed && proc.exitCode === null) {
           proc.kill('SIGKILL');
@@ -110,27 +118,31 @@ async function stopProcess(proc, name = 'Process') {
       } catch {}
     }, 1500);
 
-    setTimeout(() => {
-      clearTimeout(forceTimer);
-      cleanup();
-    }, 3000);
+    timeoutTimer = setTimeout(() => {
+      if (!finished) {
+        finished = true;
+        proc.removeListener('exit', onExit);
+        reject(new Error(`Timeout (${timeoutMs}ms) waiting for ${name} process to exit completely.`));
+      }
+    }, timeoutMs);
   });
 }
 
 async function removeDirectorySafely(dirPath, maxAttempts = 15, delayMs = 250) {
   if (!dirPath || !fs.existsSync(dirPath)) return;
+  let lastError = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      fs.rmSync(dirPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      fs.rmSync(dirPath, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
       return;
     } catch (err) {
-      if (attempt === maxAttempts) {
-        console.warn(`[Cleanup Warning] Could not remove temp dir ${dirPath}: ${err.message}`);
-      } else {
+      lastError = err;
+      if (attempt < maxAttempts) {
         await sleep(delayMs);
       }
     }
   }
+  throw new Error(`Failed to remove temporary directory ${dirPath}: ${lastError?.message}`);
 }
 
 async function getWsDebugUrl(port) {
@@ -415,7 +427,11 @@ async function main() {
   console.log(`=======================================================`);
 }
 
-main().catch((err) => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+main()
+  .then(() => {
+    process.exit(0);
+  })
+  .catch((err) => {
+    console.error('Fatal error:', err);
+    process.exit(1);
+  });
