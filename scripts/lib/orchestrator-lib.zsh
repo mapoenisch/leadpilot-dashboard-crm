@@ -50,3 +50,24 @@ call_codex() {
   rc=${pipestatus[1]}
   return $rc
 }
+
+append_transcript() {  # rolle runde pfad
+  {
+    print -r -- ""
+    print -r -- "## Runde $2 — $1"
+    print -r -- ""
+    cat "$3"
+  } >> "${ORCH_HANDOFF}/transcript.md"
+}
+
+is_done() {  # text
+  setopt localoptions extendedglob
+  local t="${1##[[:space:]]#}"; t="${t%%[[:space:]]#}"
+  [[ "$t" == "$ORCH_DONE_SIGNAL" ]]
+}
+
+outbox_complete() {
+  local last
+  last="$(grep -v '^[[:space:]]*$' "${ORCH_HANDOFF}/outbox.md" 2>/dev/null | tail -n 1)"
+  [[ "$last" == "$ORCH_END_MARKER" ]]
+}

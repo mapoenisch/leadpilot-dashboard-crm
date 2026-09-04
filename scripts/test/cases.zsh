@@ -48,3 +48,28 @@ test_call_codex_propagates_failure() {
   ORCH_STUB_CODEX_RC=1 call_codex >/dev/null; rc=$?
   assert_eq "$rc" "1" "call_codex reicht Exit-Code 1 durch"
 }
+test_append_transcript_adds_block() {
+  : > "$ORCH_HANDOFF/transcript.md"
+  print -r -- "Codex-Text hier" > "$ORCH_HANDOFF/.codex_out"
+  append_transcript "Codex" 4 "$ORCH_HANDOFF/.codex_out"
+  assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 4 — Codex" "Transcript-Überschrift"
+  assert_file_contains "$ORCH_HANDOFF/transcript.md" "Codex-Text hier" "Transcript-Inhalt"
+}
+test_is_done_exact_match() {
+  if is_done "  ALLE AUFTRÄGE FERTIG  "; then assert_eq "ja" "ja" "is_done erkennt Signal mit Rand-Whitespace"
+  else assert_eq "nein" "ja" "is_done erkennt Signal mit Rand-Whitespace"; fi
+}
+test_is_done_rejects_other() {
+  if is_done "ABGENOMMEN - weiter mit Auftrag 5"; then assert_eq "ja" "nein" "is_done lehnt normalen Text ab"
+  else assert_eq "nein" "nein" "is_done lehnt normalen Text ab"; fi
+}
+test_outbox_complete_detects_marker() {
+  printf 'Bericht\n\n--- ENDE BERICHT ---\n' > "$ORCH_HANDOFF/outbox.md"
+  if outbox_complete; then assert_eq "ja" "ja" "outbox_complete erkennt Endmarker"
+  else assert_eq "nein" "ja" "outbox_complete erkennt Endmarker"; fi
+}
+test_outbox_complete_rejects_partial() {
+  printf 'Bericht ohne Ende\n' > "$ORCH_HANDOFF/outbox.md"
+  if outbox_complete; then assert_eq "ja" "nein" "outbox_complete lehnt Teil-Bericht ab"
+  else assert_eq "nein" "nein" "outbox_complete lehnt Teil-Bericht ab"; fi
+}
