@@ -13,7 +13,7 @@ export function NotFoundPage() {
         description="Die angeforderte URL existiert nicht oder wurde verschoben."
       />
 
-      <Card>
+      <Card variant="glass">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '15px', lineHeight: 1.6, margin: 0 }}>
             Die von Ihnen aufgerufene Adresse konnte im LeadPilot Dashboard keinem gültigen Bereich zugeordnet werden.

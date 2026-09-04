@@ -45,7 +45,7 @@ export function Layout({}: LayoutProps = {}) {
         maxWidth: '100vw',
         height: '100vh',
         overflow: 'hidden',
-        background: 'var(--color-bg)',
+        background: 'radial-gradient(120% 120% at 50% 0%, var(--color-bg) 0%, var(--color-bg-deep) 100%)',
         fontFamily: 'var(--font-body)',
         boxSizing: 'border-box',
       }}

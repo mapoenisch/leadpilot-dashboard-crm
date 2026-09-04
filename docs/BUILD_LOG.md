@@ -5,6 +5,54 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ---
 
+## 2026-09-04 — AUFTRAG 028 — V2-App-Schale und Design-Primitives (Gate G12)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G12 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_028_V2_SCHALE_DESIGN_PRIMITIVES.md`.
+- **Status**: **UMGESETZT / BEREIT FÜR REVIEW & GATES** (Commit auf `feat/auftrag-028-design-primitives`).
+- **Baseline-Commit**: `210fd9a` (`docs(build-log): mark Gate G11 as approved on commit 79ca55b`).
+- **Branch**: `feat/auftrag-028-design-primitives` (basiert exakt auf `210fd9a`).
+- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npm run build` (Exit 0, 1.47s), Schutzbereichs-Diff (0 Zeilen).
+
+### 2. Geänderte & neue Dateien
+- `src/styles/global.css`: Ergänzung der Glassmorphism-Tokens (`--color-surface-glass`, `--color-surface-glass-raised`, `--color-border-glass`, `--backdrop-blur`, `--backdrop-blur-sm`), `@keyframes spin` sowie systemweiter `@media (prefers-reduced-motion: reduce)`-Regeln (pausiert Puls/Spin-Animationen).
+- `src/hooks/useReducedMotion.ts`: Neuer reactiver Hook für `(prefers-reduced-motion: reduce)`.
+- `src/components/ui/Card.tsx`: Direkt zur gemeinsamen GlassCard erweitert (`variant?: 'default' | 'glass' | 'elevated' | 'warning' | 'info'`); keine zweite Kartenfamilie. Bestehende `<Card>`-Aufrufe 100% rückwärtskompatibel.
+- `src/app/NotFoundPage.tsx`: Nutzt `<Card variant="glass">` als sichtbaren Nachweis mit sauberem Dashboard-Rücksprung-Link (kein unpassender Schein-Spinner).
+- `src/components/ui/Button.tsx`: Harmonisierung der Primitives; Unterstützung von `loading?: boolean` mit zugänglichem SVG-Spinner (`role="status"`, `aria-label="Laden..."`, `aria-busy="true"` und `disabled`), während Kind-Text lesbar bleibt. Focus-visible und Token-Hover vereinheitlicht.
+- `src/components/ui/StatusChip.tsx`: Integriert `useReducedMotion()`; pausiert den Live-Puls bei aktiviertem Reduced Motion.
+- `src/components/ui/Badge.tsx` & `src/components/ui/Alert.tsx`: Tokenbasierte Rahmen, Hintergründe und konsistente Rundungen/Typografie.
+- `src/components/layout/Sidebar.tsx`: Semantischer Umbau der Kategorie-Header von klickbaren `div` zu echten `<button type="button">` mit `aria-expanded={isOpen}`, `aria-controls={`nav-category-items-${cat.id}`}` und passendem Unterelement-Container `id={`nav-category-items-${cat.id}`}`. Dezentes Glass-Styling im Desktop-Aside.
+- `src/components/layout/Header.tsx`: V2-Glassmorphism (`backdrop-filter: var(--backdrop-blur-sm)`, dezente Transparenz).
+- `src/components/layout/Layout.tsx`: Hintergrund-Tiefe mit sanftem radialem Farbverlauf (`var(--color-bg)` nach `var(--color-bg-deep)`); Hintergrund-Isolierung für den mobilen Drawer (`aria-hidden` und `inert`) strikt beibehalten.
+- `src/components/layout/SimulationBar.tsx`: V2-Karten/Chip-Harmonisierung mit dezentem Glass-Hintergrund.
+- `scripts/testButtonLoading.ts`: Isolierter Komponenten-Unit-Test (React SSR `renderToString`) für Button-Loading-, Disabled- und A11y-Attribute (`disabled`, `aria-busy="true"`, SVG Spinner, Text-Erhalt).
+- `scripts/captureAuftrag028GateScreenshots.mjs`: Standalone Chrome CDP-Screenshot-Harness für alle 6 Flows auf 1440px, 768px, 375px mit Reduced-Motion-Assertion via `Emulation.setEmulatedMedia`.
+- `scripts/generateAuftrag028ScreenshotMatrix.mjs`: Hash- und Tabellengenerator für Gate G12.
+- `docs/screenshots/auftrag-028/`: 36 PNG-Screenshots (18 Vorher + 18 Nachher) sowie `README.md` mit 18/18 `✅ DISTINCT`-Nachweisen.
+
+### 3. Schutzbereichs-Prüfung (Zero-Diff)
+```bash
+git diff 210fd9a..HEAD -- src/simulation src/types src/context src/services/data src/features/resources
+# Ausgabe: LEER (0 Zeilen Unterschied gegen Baseline 210fd9a)
+```
+
+### 4. Gate-Verifikationsergebnisse
+- **`npx tsc --noEmit`**: Exit-Code 0 (0 Typfehler).
+- **`npm run verify`**: Exit-Code 0 (**25/25 Integrity Suites bestanden**).
+- **`npx tsx scripts/testButtonLoading.ts`**: Exit-Code 0 (alle Button-States, SVG-Spinner und ARIA-Attribute verifiziert).
+- **`npm run build`**: Exit-Code 0 (Production Build in 1.47s fehlerfrei).
+- **Visuelle Screenshot-Matrix**: 18/18 Vorher/Nachher-Paare erfasst, 18/18 Paare SHA-256 byte-verschieden (`✅ DISTINCT`), 0px horizontaler Overflow auf allen 3 Viewports (1440px, 768px, 375px).
+- **Barrierefreiheit (A11y)**: Sidebar-Kategorien sind echte `<button>` mit `aria-expanded` und `aria-controls` auf `nav-category-items-*`; mobiler Drawer isoliert den App-Hintergrund via `aria-hidden` und `inert`.
+- **Motion**: `prefers-reduced-motion: reduce` schaltet Animationen im CSS stumm und deaktiviert den Puls in `StatusChip` via `useReducedMotion()`.
+
+### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Gates)
+- Keine Umgestaltung einzelner Fachseiten (CRM, Finanzen, etc.) – dies erfolgt in den Fachmodul-Aufträgen.
+- Keine Zähl- oder Chartanimationen in Recharts eingebaut – erfolgt in Phase 3/4.
+- Keine Ersetzung bestehender LeadPilot-Primitives durch shadcn-Primitives ohne konkreten Bedarf.
+
+---
+
 ## 2026-09-04 — AUFTRAG 027 — UI-Infrastruktur und URL-Routing (Gate G11)
 
 ### 1. Ziel & Baseline

@@ -29,8 +29,13 @@
   --color-bg-deep: var(--black);
   --color-surface: var(--surface);
   --color-surface-raised: #1A3F38;
+  --color-surface-glass: rgba(18, 51, 48, 0.65);
+  --color-surface-glass-raised: rgba(26, 63, 56, 0.75);
   --color-border: var(--border-gray);
   --color-border-soft: rgba(42, 74, 67, 0.5);
+  --color-border-glass: rgba(42, 74, 67, 0.6);
+  --backdrop-blur: blur(12px);
+  --backdrop-blur-sm: blur(8px);
 
   --color-text: var(--white);
   --color-text-muted: var(--gray-muted);
@@ -139,6 +144,29 @@ a:hover {
 
 .pulse-live {
   animation: pulse-cyan 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .pulse-live {
+    animation: none !important;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes drawer-slide-in {
