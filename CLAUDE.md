@@ -1,6 +1,5 @@
 # CLAUDE.md — LeadPilot Dashboard-CRM
 
-> Ablage: als `CLAUDE.md` im **Repo-Root** committen und pushen (`git add CLAUDE.md && git commit`). Ohne Commit sieht kein Agent (Antigravity, Codex, Claude Code) diese Datei — sie muss ein echtes, im Git-Repo vorhandenes File sein, nicht nur eine Antigravity-interne Workspace-Rule.
 > Referenziert von `AGENTS.md` ("`CLAUDE.md` im Repo-Root ist die verbindliche Regelquelle") — diese Datei ist damit die Langfassung, `AGENTS.md` die Kurzfassung für alle Agenten. **Bei Abweichungen gilt diese Datei.**
 > Basiert auf Repo-Stand `github.com/mapoenisch/leadpilot-dashboard-crm` (Commit `3cc981e`, v1.2.0).
 
