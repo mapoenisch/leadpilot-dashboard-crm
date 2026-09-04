@@ -33,10 +33,10 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `src/features/overview/OverviewView.tsx`: Auf rückwärtskompatiblen Adapter reduziert, der an die 4 Pages delegiert.
 - `src/components/ui/NavItem.tsx`: `to?: string`-Prop ergänzt, rendert zugänglichen `NavLink` ohne verschachtelten `<button>`.
 - `src/components/layout/Sidebar.tsx`: Nutzt URL-Location und `NavLink`, schließt mobilen Drawer bei Navigation.
-- `src/components/layout/Layout.tsx`: `Header` und `<Outlet />` synchronisiert mit zentralen Route-Metadaten (`routeForPathname`).
+- `src/components/layout/Layout.tsx`: `Header` und `<Outlet />` synchronisiert mit zentralen Route-Metadaten (`routeForPathname`); Hintergrund-Isolierung via `aria-hidden` und `inert` bei geöffnetem mobilem Drawer wiederhergestellt.
 - `src/app/App.tsx`: Refactored auf `<SimulationProvider><BrowserRouter><Routes>...`, Provider bleibt dauerhaft gemountet.
-- `scripts/captureAuftrag027GateScreenshots.mjs`: Standalone Chrome CDP-Screenshot-Harness mit Unterstützung für `--stage=vorher` (inkl. `--preview-dir`) und `--stage=nachher`.
-- `docs/screenshots/auftrag-027/`: 36 PNG-Screenshots (18 Vorher + 18 Nachher) sowie `README.md`.
+- `scripts/captureAuftrag027GateScreenshots.mjs`: Standalone Chrome CDP-Screenshot-Harness mit Unterstützung für `--stage=vorher` (inkl. `--preview-dir` und automatischer Kategorie-Expansion/Target-View-Assertions) und `--stage=nachher`.
+- `docs/screenshots/auftrag-027/`: 36 PNG-Screenshots (18 Vorher + 18 Nachher) sowie `README.md` (mit konsistenter Route `/company/profile`).
 
 ### 3. Schutzbereichs-Prüfung (Zero-Diff)
 ```bash
@@ -47,8 +47,9 @@ git diff b0042f2..HEAD -- src/simulation src/types src/context src/services/data
 ### 4. Gate-Verifikationsergebnisse
 - **`npx tsc --noEmit`**: Exit-Code 0 (0 Fehler).
 - **`npm run verify`**: Exit-Code 0 (**25/25 Integrity Suites bestanden**).
-- **`npm run build`**: Exit-Code 0 (Production Build in 1.31s, alle Assets erzeugt).
-- **Visuelle Screenshot-Matrix**: 18/18 Paare erfasst, 18/18 Paare SHA-256 byte-verschieden (`✅ DISTINCT`), 0px horizontaler Overflow auf allen 3 Viewports (1440px, 768px, 375px).
+- **`npm run build`**: Exit-Code 0 (Production Build in 1.30s, alle Assets erzeugt).
+- **Visuelle Screenshot-Matrix**: 18/18 Paare erfasst, 18/18 Paare SHA-256 byte-verschieden (`✅ DISTINCT`), Zielansichten beider Stages erfolgreich assertiert (keine stillen Klick-Fehler oder Vorher-Duplikate mehr), 0px horizontaler Overflow auf allen 3 Viewports (1440px, 768px, 375px).
+- **Barrierefreiheit (A11y)**: Mobile Drawer isoliert den App-Hintergrund für Screenreader und Tastatur-Navigation (`aria-hidden` / `inert`).
 
 ### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Aufträge)
 - Umgestaltung bestehender Feature-Views zu Tailwind-Klassen oder Glassmorphism.

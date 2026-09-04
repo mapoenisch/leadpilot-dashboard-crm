@@ -272,26 +272,69 @@ async function run() {
       await new Promise((r) => setTimeout(r, 600));
       await client.eval(`localStorage.clear(); sessionStorage.clear();`);
 
-      // Helper to navigate via click in baseline
+      // Category mapping for navigation items in baseline
+      const ITEM_CATEGORY_MAP = {
+        's-exec': 'uebersicht',
+        's-profil': 'uebersicht',
+        's-highlights': 'uebersicht',
+        's-daten': 'uebersicht',
+        's-deals': 'crm',
+        's-team': 'organisation',
+      };
+
+      // Helper to navigate via click in baseline with category expansion
       const clickBaselineNavItem = async (itemId) => {
+        const catId = ITEM_CATEGORY_MAP[itemId];
+
         if (vp.isMobile) {
+          // Open mobile drawer if not already open
           await client.eval(`
-            const btn = document.getElementById('mobile-menu-trigger');
-            if (btn) btn.click();
-          `);
-          await new Promise((r) => setTimeout(r, 400));
-          await client.eval(`
-            const item = document.querySelector('[data-testid="nav-item-${itemId}"]');
-            if (item) item.click();
-          `);
-          await new Promise((r) => setTimeout(r, 500));
-        } else {
-          await client.eval(`
-            const item = document.querySelector('[data-testid="nav-item-${itemId}"]');
-            if (item) item.click();
+            const drawer = document.getElementById('mobile-sidebar-drawer');
+            if (!drawer) {
+              const trigger = document.getElementById('mobile-menu-trigger');
+              if (trigger) trigger.click();
+            }
           `);
           await new Promise((r) => setTimeout(r, 500));
         }
+
+        // Expand category if the item is not yet visible
+        await client.eval(`
+          let item = document.querySelector('[data-testid="nav-item-${itemId}"]');
+          if (!item && "${catId}") {
+            const navHeaders = Array.from(document.querySelectorAll('nav > div > div:first-child'));
+            for (const hdr of navHeaders) {
+              const text = (hdr.textContent || '').toLowerCase();
+              if ("${catId}" === 'organisation' && text.includes('organisation')) {
+                hdr.click();
+                break;
+              } else if ("${catId}" === 'uebersicht' && (text.includes('übersicht') || text.includes('uebersicht'))) {
+                hdr.click();
+                break;
+              } else if ("${catId}" === 'crm' && text.includes('crm')) {
+                hdr.click();
+                break;
+              }
+            }
+          }
+        `);
+
+        await new Promise((r) => setTimeout(r, 400));
+
+        const itemFoundAndClicked = await client.eval(`
+          const target = document.querySelector('[data-testid="nav-item-${itemId}"]');
+          if (target) {
+            target.click();
+            return true;
+          }
+          return false;
+        `);
+
+        if (!itemFoundAndClicked) {
+          throw new Error(`❌ Baseline Navigation Error: Could not find or click [data-testid="nav-item-${itemId}"] in viewport ${vp.name}`);
+        }
+
+        await new Promise((r) => setTimeout(r, 600));
       };
 
       // =========================================================================
@@ -307,8 +350,8 @@ async function run() {
       await new Promise((r) => setTimeout(r, 500));
 
       await client.assert(
-        `document.body.innerText.includes("Executive Dashboard") || document.body.innerText.includes("LeadPilot")`,
-        'Dashboard text present'
+        `document.querySelector('header h1')?.textContent?.includes("Executive Dashboard") || document.body.innerText.includes("Executive Dashboard")`,
+        'Dashboard view header present'
       );
       await client.checkOverflow(`Dashboard-${vp.name}`);
       await client.captureScreenshot(`dashboard-${vp.name}-${stage}.png`);
@@ -325,10 +368,6 @@ async function run() {
           `window.location.pathname === "/company/profile"`,
           'Pathname is /company/profile'
         );
-        await client.assert(
-          `document.body.innerText.includes("Unternehmenssteckbrief")`,
-          'Heading contains Unternehmenssteckbrief'
-        );
 
         // Reload test: reload and verify path and content remain intact
         await client.send('Page.reload');
@@ -340,6 +379,10 @@ async function run() {
       } else {
         await clickBaselineNavItem('s-profil');
       }
+      await client.assert(
+        `document.querySelector('header h1')?.textContent?.includes("Unternehmenssteckbrief") || document.body.innerText.includes("Unternehmenssteckbrief")`,
+        'Company profile view header/content present'
+      );
       await client.checkOverflow(`CompanyProfile-${vp.name}`);
       await client.captureScreenshot(`company-profile-${vp.name}-${stage}.png`);
 
@@ -354,10 +397,6 @@ async function run() {
           `window.location.pathname === "/crm/deals"`,
           'Pathname is /crm/deals'
         );
-        await client.assert(
-          `document.body.innerText.includes("Deal Pipeline")`,
-          'Deals view content present'
-        );
 
         // History Back/Forward test: navigate to /company/profile, go back
         await client.send('Page.navigate', { url: `http://localhost:${PREVIEW_PORT}/company/profile` });
@@ -371,6 +410,10 @@ async function run() {
       } else {
         await clickBaselineNavItem('s-deals');
       }
+      await client.assert(
+        `document.querySelector('header h1')?.textContent?.includes("Deal Pipeline") || document.body.innerText.includes("Deal Pipeline")`,
+        'CRM Deals view header/content present'
+      );
       await client.checkOverflow(`CrmDeals-${vp.name}`);
       await client.captureScreenshot(`crm-deals-${vp.name}-${stage}.png`);
 
@@ -385,13 +428,13 @@ async function run() {
           `window.location.pathname === "/organisation/team"`,
           'Pathname is /organisation/team'
         );
-        await client.assert(
-          `document.body.innerText.includes("Teamstruktur")`,
-          'Team content present'
-        );
       } else {
         await clickBaselineNavItem('s-team');
       }
+      await client.assert(
+        `document.querySelector('header h1')?.textContent?.includes("Teamstruktur & Engpässe") || document.body.innerText.includes("Teamstruktur & Engpässe") || document.body.innerText.includes("Teamstruktur")`,
+        'Organisation Team view header/content present'
+      );
       await client.checkOverflow(`OrganisationTeam-${vp.name}`);
       await client.captureScreenshot(`organisation-team-${vp.name}-${stage}.png`);
 

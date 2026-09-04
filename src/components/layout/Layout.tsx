@@ -67,11 +67,14 @@ export function Layout({}: LayoutProps = {}) {
           minWidth: 0,
           overflow: 'hidden',
         }}
+        aria-hidden={isMobile && isMobileDrawerOpen}
+        {...((isMobile && isMobileDrawerOpen) ? { inert: '' } : {})}
       >
         <Header
           currentViewTitle={meta.title}
           categoryLabel={meta.categoryLabel}
           onToggleMobileMenu={handleToggleDrawer}
+          isMobileMenuOpen={isMobileDrawerOpen}
           isMobile={isMobile}
         />
         <SimulationBar />
