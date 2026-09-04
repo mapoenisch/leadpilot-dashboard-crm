@@ -80,4 +80,6 @@ Zwei Wege, in dieser Reihenfolge probieren:
 
 Stoppen: `touch handoff/PAUSE` (sauber) oder
 `launchctl kill TERM gui/$(id -u)/com.marc.antigravity-orchestrator`.
+Vollständig entladen (z. B. vor einer Neuinstallation):
+`launchctl bootout gui/$(id -u)/com.marc.antigravity-orchestrator`.
 Kein KeepAlive — der Agent endet bei done/error und startet nicht neu.
