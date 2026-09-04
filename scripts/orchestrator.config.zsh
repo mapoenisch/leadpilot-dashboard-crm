@@ -10,10 +10,12 @@
 : "${ORCH_CODEX_BIN:=${HOME}/.local/bin/codex}"
 : "${ORCH_END_MARKER:=--- ENDE BERICHT ---}"
 : "${ORCH_DONE_SIGNAL:=ALLE AUFTRÄGE FERTIG}"
-: "${ORCH_AG_FOCUS_KEYSTROKE:=l using {command down}}"  # Stufe 2: Kandidat, in Discovery bestätigen
+: "${ORCH_AG_FOCUS_KEYSTROKE:=\"l\" using {command down}}"  # Stufe 2: Kandidat, in Discovery bestätigen
 
 # codex-exec-Argumente als Array (Pfad mit Leerzeichen -> Array, nicht String)
-ORCH_CODEX_ARGS=(exec --cd "${ORCH_REPO}" --approve-for-me -)  # --approve-for-me => nicht-interaktiv + workspace-write-Sandbox (codex-cli 0.149.1; --ask-for-approval existiert im exec-Subcommand nicht mehr)
+# -o/--output-last-message schreibt NUR die finale Antwort in die Datei; stdout bleibt das
+# rauschende Event-Log der CLI und darf niemals als Antwort weiterverwendet werden.
+ORCH_CODEX_ARGS=(exec --cd "${ORCH_REPO}" --approve-for-me -o "${ORCH_HANDOFF}/.codex_out" --color never -)  # --approve-for-me => nicht-interaktiv + workspace-write-Sandbox (codex-cli 0.149.1; --ask-for-approval existiert im exec-Subcommand nicht mehr)
 
 # Preamble, die jedem Codex-Prompt vorangestellt wird.
 read -r -d '' ORCH_PREAMBLE <<'PREAMBLE'

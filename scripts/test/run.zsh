@@ -24,7 +24,7 @@ source "$HERE/../orchestrator.config.zsh"
 source "$HERE/../lib/orchestrator-lib.zsh"
 source "$HERE/cases.zsh"
 
-for fn in ${(k)functions}; do
+for fn in ${(ok)functions}; do   # o = alphabetisch sortiert -> deterministische Reihenfolge
   [[ "$fn" == test_* ]] || continue
   print -- "• $fn"
   "$fn"

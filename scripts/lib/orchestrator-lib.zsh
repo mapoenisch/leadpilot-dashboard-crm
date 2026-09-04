@@ -20,10 +20,10 @@ state_set() {  # key value
   local f tmp now; f="$(_state_file)"; tmp="${f}.tmp"; now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   if [[ "$2" == <-> ]]; then          # reine Ganzzahl -> JSON-Number
     /usr/bin/jq --arg k "$1" --argjson v "$2" --arg now "$now" \
-      '.[$k]=$v | .updated_at=$now' "$f" > "$tmp"
+      '.[$k]=$v | .updated_at=$now' "$f" > "$tmp" || { rm -f "$tmp"; return 1; }
   else
     /usr/bin/jq --arg k "$1" --arg v "$2" --arg now "$now" \
-      '.[$k]=$v | .updated_at=$now' "$f" > "$tmp"
+      '.[$k]=$v | .updated_at=$now' "$f" > "$tmp" || { rm -f "$tmp"; return 1; }
   fi
   mv "$tmp" "$f"
 }
@@ -45,10 +45,10 @@ build_prompt() {
 call_codex() {
   local bin rc
   if [[ -x "$ORCH_CODEX_BIN" ]]; then bin="$ORCH_CODEX_BIN"; else bin="codex"; fi
-  "$bin" "${ORCH_CODEX_ARGS[@]}" < "${ORCH_HANDOFF}/codex_prompt.md" \
-    | tee "${ORCH_HANDOFF}/.codex_out"
-  rc=${pipestatus[1]}
-  return $rc
+  : > "${ORCH_HANDOFF}/.codex_out"
+  "$bin" "${ORCH_CODEX_ARGS[@]}" < "${ORCH_HANDOFF}/codex_prompt.md"
+  rc=$?
+  [[ $rc -eq 0 && -s "${ORCH_HANDOFF}/.codex_out" ]]
 }
 
 append_transcript() {  # rolle runde pfad

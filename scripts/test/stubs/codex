@@ -1,13 +1,40 @@
 #!/usr/bin/env zsh
 cat > /dev/null
+
+# -o/--output-last-message <FILE> aus den Argumenten parsen, wie die echte codex-CLI.
+typeset -a args; args=("$@")
+local outfile="" i=1
+while (( i <= $#args )); do
+  if [[ "${args[$i]}" == "-o" || "${args[$i]}" == "--output-last-message" ]]; then
+    outfile="${args[$((i+1))]}"
+  fi
+  (( i++ ))
+done
+
+local answer
 if [[ -n "${ORCH_STUB_CODEX_SCRIPT:-}" && -f "$ORCH_STUB_CODEX_SCRIPT" ]]; then
   local cnt="${ORCH_STUB_CODEX_SCRIPT}.cnt"
   local n; n=$(( $(cat "$cnt" 2>/dev/null || print 0) + 1 )); print -- "$n" > "$cnt"
   local line; line="$(sed -n "${n}p" "$ORCH_STUB_CODEX_SCRIPT")"
-  print -r -- "${line#*|}"
-  # Signal an den Test, dass Runde n dispatcht wurde:
+  if [[ -z "$line" ]]; then
+    print -u2 -- "stub: keine Zeile $n in $ORCH_STUB_CODEX_SCRIPT"
+    exit 3
+  fi
+  answer="${line#*|}"
   [[ -n "${ORCH_HANDOFF:-}" ]] && touch "${ORCH_HANDOFF}/.round_${n}"
-  exit 0
+else
+  answer="${ORCH_STUB_CODEX_OUT:-ABGENOMMEN - weiter mit Auftrag 2: Testauftrag}"
 fi
-print -r -- "${ORCH_STUB_CODEX_OUT:-ABGENOMMEN - weiter mit Auftrag 2: Testauftrag}"
+
+# Realistisches Rauschen auf stdout, wie die echte CLI (Banner, Prompt-Echo, tokens) -
+# die Antwort geht NUR in die -o-Datei, niemals ins Terminal-stdout.
+print -r -- "OpenAI Codex vX.Y.Z (stub)"
+print -r -- "user"
+print -r -- "(Prompt-Echo simuliert, nicht die echte Antwort: $answer sollte hier NICHT stehen)"
+print -r -- "codex"
+print -r -- "tokens used"
+print -r -- "0"
+
+[[ -n "$outfile" ]] && print -r -- "$answer" > "$outfile"
+
 exit "${ORCH_STUB_CODEX_RC:-0}"

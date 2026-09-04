@@ -48,6 +48,15 @@ test_call_codex_propagates_failure() {
   ORCH_STUB_CODEX_RC=1 call_codex >/dev/null; rc=$?
   assert_eq "$rc" "1" "call_codex reicht Exit-Code 1 durch"
 }
+# Regression für Review-Befund C1: call_codex hat früher den kompletten stdout-Stream
+# von `codex exec` (Banner, Prompt-Echo, Reasoning, Token-Zähler) via tee nach
+# .codex_out geschrieben. Jetzt schreibt die CLI selbst per -o nur die finale Antwort.
+test_call_codex_output_is_clean_not_raw_log() {
+  print -r -- "egal" > "$ORCH_HANDOFF/codex_prompt.md"
+  ORCH_STUB_CODEX_OUT="ALLE AUFTRÄGE FERTIG" ORCH_STUB_CODEX_RC=0 call_codex >/dev/null
+  assert_eq "$(cat "$ORCH_HANDOFF/.codex_out")" "ALLE AUFTRÄGE FERTIG" \
+    "call_codex: .codex_out enthaelt NUR die Antwort, kein Banner/Rauschen"
+}
 test_append_transcript_adds_block() {
   : > "$ORCH_HANDOFF/transcript.md"
   print -r -- "Codex-Text hier" > "$ORCH_HANDOFF/.codex_out"
@@ -82,6 +91,7 @@ test_dispatch_stage1_writes_inbox_and_notifies() {
   assert_file_contains "$ORCH_STUB_OSA_LOG" "display notification" "Stufe 1 schickt Notification"
   assert_file_contains "$ORCH_STUB_OSA_LOG" "Antigravity ist dran" "Notification hat Titel"
   assert_file_contains "$ORCH_STUB_OSA_LOG" "Runde 2" "Notification hat Runde 2"
+  unset ORCH_STUB_OSA_LOG
 }
 test_wait_for_outbox_returns_when_complete() {
   printf 'Bericht\n--- ENDE BERICHT ---\n' > "$ORCH_HANDOFF/outbox.md"
@@ -125,10 +135,11 @@ test_acquire_lock_overrides_stale() {
 
 test_mainloop_two_rounds_then_done() {
   # frischer Bus
-  rm -f "$ORCH_HANDOFF"/{state.json,inbox.md,outbox.md,transcript.md,codex_prompt.md,.codex_out,.lock}
+  rm -f "$ORCH_HANDOFF"/{state.json,inbox.md,outbox.md,transcript.md,codex_prompt.md,.codex_out,.lock,PAUSE}
+  rm -f "$ORCH_HANDOFF"/.round_* "$ORCH_HANDOFF/.codex_script.cnt"
   : > "$ORCH_HANDOFF/transcript.md"
   printf 'Session-Start.\n--- ENDE BERICHT ---\n' > "$ORCH_HANDOFF/outbox.md"
-  export ORCH_STAGE=1
+  local ORCH_STAGE=1
   export ORCH_STUB_OSA_LOG="$ORCH_HANDOFF/.osa.log"; : > "$ORCH_STUB_OSA_LOG"
 
   # Codex: Runde 1 -> Abnahme+nächster Auftrag; Runde 2 -> Fertig-Signal.
@@ -160,15 +171,32 @@ SCRIPT
   assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 1 — Codex" "Transcript Runde 1 Codex"
   assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 1 — Antigravity" "Transcript Runde 1 Antigravity"
   assert_file_contains "$ORCH_HANDOFF/transcript.md" "## Runde 2 — Codex" "Transcript Runde 2 Codex"
+
+  # Testisolation: exportierte Stub-Steuervariablen und Zählerdatei zurücksetzen,
+  # damit nachfolgende Tests nicht am Skript-Stub des Mainloops hängen.
+  unset ORCH_STUB_CODEX_SCRIPT ORCH_STUB_OSA_LOG; rm -f "$ORCH_HANDOFF/.codex_script.cnt"
+}
+
+test_mainloop_pause() {
+  rm -f "$ORCH_HANDOFF"/{state.json,inbox.md,outbox.md,transcript.md,codex_prompt.md,.codex_out,.lock,PAUSE}
+  : > "$ORCH_HANDOFF/transcript.md"
+  printf 'Session-Start.\n--- ENDE BERICHT ---\n' > "$ORCH_HANDOFF/outbox.md"
+  touch "$ORCH_HANDOFF/PAUSE"
+  zsh "$HERE/../orchestrator.zsh"
+  local rc=$?
+  assert_eq "$rc" "0" "PAUSE: Hauptschleife endet mit 0"
+  assert_eq "$(state_get status)" "paused" "PAUSE: Status ist paused"
+  rm -f "$ORCH_HANDOFF/PAUSE"
 }
 
 test_dispatch_stage2_invokes_osascript_with_keystroke() {
-  export ORCH_STAGE=2
+  local ORCH_STAGE=2
   export ORCH_STUB_OSA_LOG="$ORCH_HANDOFF/.osa2.log"; : > "$ORCH_STUB_OSA_LOG"
   print -r -- "irgendein Auftrag" > "$ORCH_HANDOFF/.codex_out"
   dispatch_to_antigravity 5
   assert_file_contains "$ORCH_STUB_OSA_LOG" "Antigravity" "Stufe 2: AppleScript spricht Antigravity an"
   assert_file_contains "$ORCH_STUB_OSA_LOG" "weiter" "Stufe 2: AppleScript tippt »weiter«"
+  unset ORCH_STUB_OSA_LOG
 }
 
 test_approve_watcher_start_stop() {
