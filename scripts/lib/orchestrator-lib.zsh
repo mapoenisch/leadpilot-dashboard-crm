@@ -71,3 +71,23 @@ outbox_complete() {
   last="$(grep -v '^[[:space:]]*$' "${ORCH_HANDOFF}/outbox.md" 2>/dev/null | tail -n 1)"
   [[ "$last" == "$ORCH_END_MARKER" ]]
 }
+
+write_inbox() {  # pfad
+  cat "$1" > "${ORCH_HANDOFF}/inbox.md"
+}
+
+notify() {  # titel text
+  local t="${1//\"/}" m="${2//\"/}"
+  osascript -e "display notification \"${m}\" with title \"${t}\" sound name \"Ping\"" >/dev/null 2>&1 || true
+}
+
+dispatch_to_antigravity() {  # runde
+  local runde="$1"
+  write_inbox "${ORCH_HANDOFF}/.codex_out"
+  pbcopy < "${ORCH_HANDOFF}/inbox.md" 2>/dev/null || true
+  case "$ORCH_STAGE" in
+    1) notify "Antigravity ist dran" "Runde ${runde}: in Antigravity »weiter« + Enter" ;;
+    2|3) dispatch_stage2 "$runde" ;;
+  esac
+  return 0
+}

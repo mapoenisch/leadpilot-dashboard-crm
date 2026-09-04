@@ -73,3 +73,13 @@ test_outbox_complete_rejects_partial() {
   if outbox_complete; then assert_eq "ja" "nein" "outbox_complete lehnt Teil-Bericht ab"
   else assert_eq "nein" "nein" "outbox_complete lehnt Teil-Bericht ab"; fi
 }
+test_dispatch_stage1_writes_inbox_and_notifies() {
+  local ORCH_STAGE=1
+  export ORCH_STUB_OSA_LOG="$ORCH_HANDOFF/.osa.log"; : > "$ORCH_STUB_OSA_LOG"
+  print -r -- "ABGENOMMEN - weiter mit Auftrag 2: Baue X" > "$ORCH_HANDOFF/.codex_out"
+  dispatch_to_antigravity 2
+  assert_file_contains "$ORCH_HANDOFF/inbox.md" "Auftrag 2: Baue X" "inbox.md geschrieben"
+  assert_file_contains "$ORCH_STUB_OSA_LOG" "display notification" "Stufe 1 schickt Notification"
+  assert_file_contains "$ORCH_STUB_OSA_LOG" "Antigravity ist dran" "Notification hat Titel"
+  assert_file_contains "$ORCH_STUB_OSA_LOG" "Runde 2" "Notification hat Runde 2"
+}
