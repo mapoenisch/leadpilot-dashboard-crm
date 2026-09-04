@@ -7,7 +7,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G13 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_029_SEITEN_NAV_MODULIERUNG.md`.
-- **Status**: **NACHARBEIT ABGESCHLOSSEN / BEREIT FÜR ERNEUTEN REVIEW & GATES** (Nacharbeit zu Codex-Befund P1).
+- **Status**: **FREIGEGEBEN** (unabhängiger Codex-Review auf Commit `173ec1e`).
 - **Baseline-Commit**: `4950d16` (`docs(build-log): mark Gate G12 as approved on commit fdd798b`).
 - **Branch**: `feat/auftrag-029-page-modules` (basiert exakt auf `4950d16`).
 - **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Views rein delegierend), `npm run build` (Exit 0, 1.34s), `git diff --check 4950d16` (Exit 0, sauber), Schutzbereichs-Diff (0 Zeilen).
@@ -76,6 +76,13 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   3. Statischer Gate-Check `scripts/verifyNoModuleViewCascades.ts` implementiert und ausgeführt: 13/13 bestanden.
   4. Alle Gates (`tsc`, `verify` 25/25, `testButtonLoading`, `build`, `git diff --check 4950d16`, Schutzbereich-Diff, Screenshot-Matrix 18/18 identisch, Deep-Links 41/41) erfolgreich durchlaufen.
 - **Status Gate G13**: **BEREIT FÜR ERNEUTEN CODEX-REVIEW**.
+
+### 7. Freigabe durch unabhängigen Codex-Review
+- **Review-Commit:** `173ec1e`.
+- **Struktur:** Der statische Gate-Check bestätigt 13/13 reine `SUBVIEW_MAP`-Adapter; die erneute Quellcodeprüfung findet keine `activeSubView`-`if`-/`switch`-Kaskade mehr in `src/**/*.tsx`.
+- **Gates:** `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts`, `npm run build`, Whitespace-Check und Schutzbereichs-Diff gegen `4950d16` erfolgreich.
+- **UI-Nachweis:** Der CDP-Harness prüfte 41/41 Deep Links ohne horizontalen Overflow. Alle 18 Vorher-/Nachher-Screenshot-Paare sind SHA-256-byte-identisch.
+- **Status Gate G13:** **FREIGEGEBEN**. Gate G14 darf auf dieser Baseline aufbauen.
 
 ---
 
