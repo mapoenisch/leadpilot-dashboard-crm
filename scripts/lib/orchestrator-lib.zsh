@@ -41,3 +41,12 @@ build_prompt() {
   } > "$out"
   print -r -- "$out"
 }
+
+call_codex() {
+  local bin rc
+  if [[ -x "$ORCH_CODEX_BIN" ]]; then bin="$ORCH_CODEX_BIN"; else bin="codex"; fi
+  "$bin" "${ORCH_CODEX_ARGS[@]}" < "${ORCH_HANDOFF}/codex_prompt.md" \
+    | tee "${ORCH_HANDOFF}/.codex_out"
+  rc=${pipestatus[1]}
+  return $rc
+}

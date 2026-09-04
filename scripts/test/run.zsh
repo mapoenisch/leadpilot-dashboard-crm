@@ -8,6 +8,7 @@ export ORCH_POLL_SECS=1
 export ORCH_TIMEOUT_SECS=3
 mkdir -p "$ORCH_REPO/docs" "$ORCH_HANDOFF"
 export PATH="$HERE/stubs:$PATH"
+export ORCH_CODEX_BIN="$HERE/stubs/codex"  # Stub direkt ansteuern (übt den absoluten-Pfad-Zweig von call_codex)
 
 PASS=0; FAIL=0
 assert_eq() {  # got want label

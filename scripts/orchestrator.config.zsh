@@ -13,7 +13,7 @@
 : "${ORCH_AG_FOCUS_KEYSTROKE:=l using {command down}}"  # Stufe 2: Kandidat, in Discovery bestätigen
 
 # codex-exec-Argumente als Array (Pfad mit Leerzeichen -> Array, nicht String)
-ORCH_CODEX_ARGS=(exec --cd "${ORCH_REPO}" --sandbox workspace-write --ask-for-approval never -)
+ORCH_CODEX_ARGS=(exec --cd "${ORCH_REPO}" --approve-for-me -)  # --approve-for-me => nicht-interaktiv + workspace-write-Sandbox (codex-cli 0.149.1; --ask-for-approval existiert im exec-Subcommand nicht mehr)
 
 # Preamble, die jedem Codex-Prompt vorangestellt wird.
 read -r -d '' ORCH_PREAMBLE <<'PREAMBLE'

@@ -35,3 +35,16 @@ test_build_prompt_structure() {
   assert_file_contains "$out" "===== NEUESTER BERICHT VON ANTIGRAVITY =====" "Prompt hat Bericht-Trenner"
   assert_file_contains "$out" "Bericht-Text" "Prompt enthält Outbox"
 }
+test_call_codex_returns_output() {
+  print -r -- "egal" > "$ORCH_HANDOFF/codex_prompt.md"
+  ORCH_STUB_CODEX_OUT="ABGENOMMEN - weiter mit Auftrag 3: Foo" \
+  ORCH_STUB_CODEX_RC=0 \
+    call_codex >/dev/null
+  assert_file_contains "$ORCH_HANDOFF/.codex_out" "Auftrag 3: Foo" "call_codex speichert Ausgabe"
+}
+test_call_codex_propagates_failure() {
+  print -r -- "egal" > "$ORCH_HANDOFF/codex_prompt.md"
+  local rc
+  ORCH_STUB_CODEX_RC=1 call_codex >/dev/null; rc=$?
+  assert_eq "$rc" "1" "call_codex reicht Exit-Code 1 durch"
+}
