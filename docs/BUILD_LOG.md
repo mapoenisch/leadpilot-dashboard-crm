@@ -3,7 +3,73 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-05 — AUFTRAG 031 — Organisation, Team, HR und Roadmap (Gate G15)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G15 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_031_ORGANISATION_TEAM_HR_ROADMAP.md`.
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Baseline-Commit**: `981b370` (`docs(build-log): mark Gate G14 as approved on commit 3d364d8`).
+- **Branch**: `feat/auftrag-031-organisation-hr` (basiert exakt auf `981b370`).
+- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Views rein delegierend), `npm run build` (Exit 0, 1.35s), `git diff --check 981b370` (Exit 0, sauber), Schutzbereichs-Diff (0 Zeilen).
+
+### 2. Geänderte & neue Dateien
+- `src/domain/organisationData.ts`:
+  - Typdefinition `OrganisationUnit` hinzugefügt.
+  - Hilfsfunktion `getOrganisationStructure()` leitet Root (CEO/Ops), funktionale Einheiten (Engineering, Sales, CS, Marketing) und Total (Gesamtbestand) typsicher und ohne Duplikate direkt aus `HEADCOUNT.rows` ab.
+- `src/domain/produktData.ts`:
+  - Typdefinition `RoadmapRelease` ergänzt; Datenstruktur von `ROADMAP.releases` bleibt inhaltlich exakt identisch.
+- `src/features/organisation/components/OrganisationUnitCard.tsx` (Neu):
+  - Semantische DOM-Karte für Organisationseinheiten mit V2-Glassmorphism, Rollentitel (`h3`), FTE-Badge (`Badge variant="cyan"`), Besetzungsinformation und bedingtem Statusbadge (`Badge variant="orange"` für Kapazitätsengpässe).
+- `src/features/organisation/components/OrganisationStructure.tsx` (Neu):
+  - DOM-first Organigramm mit Root-Knoten (CEO / Ops) und funktionalem Einheiten-Grid.
+  - Dekorative Verbindungslinien (`aria-hidden="true"`, Klasse `.organigram-connectors`), die auf mobilen Bildschirmen responsiv ausgeblendet werden, während die Einheiten linear lesbar bleiben.
+  - Eingebettetes dekoratives WebP-Hintergrundbild (`team-structure-backdrop.webp`) mit `alt=""`, `aria-hidden="true"`, `loading="lazy"` und robustem CSS-Fallback.
+- `src/features/organisation/pages/HeadcountPage.tsx`:
+  - V2-Redesign mit sichtbarem Zeitbezug im Header (`Personalbestand 2025 · Stand: 31.12.2025`).
+  - V2-`ChartFrame` mit Quelllabel „Personalbestand 2025“.
+  - Kapazitätssektion mit responsiven Key-Value-Kartenzeilen (`.responsive-kv-row`) anstelle unresponsiver Tabellen; hervorgehobene Summenkarte für den Gesamtbestand.
+- `src/features/organisation/pages/HrPage.tsx`:
+  - V2-Redesign der 6 Kennzahlen aus `HR.metrics` als V2-GlassCards mit Kennzahl, Einheit und Kontext.
+  - Entfernung der unbelegten Floskel „Mitarbeiterzufriedenheit und Bindung“; sichtbarer Zeitbezug `Stand: 31.12.2025`.
+  - Fluktuations-Benchmark (< 10 %) als Text sichtbar und semantisch als Benchmark-Fokus hervorgehoben.
+- `src/features/organisation/pages/TeamStructurePage.tsx`:
+  - Header mit sichtbarem Zeitbezug `Stand: 31.12.2025`.
+  - Einbindung des DOM-Organigramms (`OrganisationStructure`).
+  - Strukturierte Engpassanalyse mit 4 V2-Karten für alle Einträge aus `TEAM.bottlenecks` mit semantischen Badges (`Kritischer Engpass`, `Kapazitätsgrenze`, `Schlüsselrisiko`, `Geplante Maßnahme`).
+- `src/features/produkt/pages/RoadmapPage.tsx`:
+  - Ersetzung der starren Tabelle durch eine vertikale semantische V2-Timeline (`.roadmap-timeline`).
+  - Chronologische Darstellung aller 6 Meilensteine aus `ROADMAP.releases` mit Version/Quartal, Feature-Titel, Beschreibung und semantischen Status-Badges (`Released`, `In Entwicklung`, `Geplant`).
+  - Einspaltiges, mobiles Fließlayout ohne horizontales Scrollen oder Textclipping.
+- `src/styles/global.css`:
+  - Eng begrenzte, responsive CSS-Klassen für Organigramm-Connectoren (`.organigram-connectors`) und vertikale Roadmap-Timeline (`.roadmap-timeline`, `.roadmap-timeline-dot` etc.).
+- Dekoratives Asset & Dokumentation:
+  - `public/assets/organisation/team-structure-backdrop.webp`: Selbst erstelltes, rein dekoratives WebP (21.402 Bytes, Budget <= 320 KB; 1600 × 900 px; keine Personen, Texte, Zahlen, Logos oder fachlichen Symbole).
+  - `public/assets/organisation/ASSET_SOURCE.md`: Dokumentation zu Abmessungen, Bytegröße, Datum, Herkunft und Verwendungszweck.
+- QA & Harness:
+  - `scripts/captureAuftrag031GateScreenshots.mjs`: Robuster Harness mit isoliertem Lifecycle, Portfindung und harten Assertions auf Document- und internen Tabellen-Overflow sowie Routentitel.
+  - `scripts/generateAuftrag031ScreenshotMatrix.mjs`: Generator für die SHA-256-Diff-Matrix.
+  - `docs/screenshots/auftrag-031/`: 12 Vorher- und 12 Nachher-Screenshots sowie `README.md` (12/12 DISTINCT, 0 px Overflow).
+
+### 3. Einhaltung der Schutzbereiche
+- `src/simulation/`: 0 Zeilen Diff (unverändert)
+- `src/types/`: 0 Zeilen Diff (unverändert)
+- `src/context/`: 0 Zeilen Diff (unverändert)
+- `src/services/data/`: 0 Zeilen Diff (unverändert)
+- `src/features/resources/`: 0 Zeilen Diff (unverändert)
+
+### 4. Visuelle Verifikation & Deep-Link-Ergebnisse
+- **Screenshots (12/12 DISTINCT)**: Alle 12 Vorher-/Nachher-Paare (4 Seiten × 3 Viewports: 1440px, 768px, 375px) weisen das V2-Redesign optisch nach (`12/12 ✅ DISTINCT`).
+- **Horizontaler Überlauf**: 0 px Dokument- und 0 px interner Tabellen-/Container-Überlauf bei allen 12 Kombinationen.
+- **Deep-Link-Test (41/41 bestanden)**: Alle 41 Routen der Anwendung fehlerfrei angesteuert; 0px Overflow, Routentitel 100% matchend.
+
+### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Gates)
+- CRM-Listen, Pipeline und Aktivitäten (Gate G16 / Auftrag 032).
+- Restliche Fachbereiche (Gate G17 / Auftrag 033).
+
+---
+
 ## 2026-09-04 — AUFTRAG 030 — Executive Dashboard und Unternehmensübersicht (Gate G14)
+
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G14 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_030_EXECUTIVE_DASHBOARD_OVERVIEW.md`.

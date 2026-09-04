@@ -231,3 +231,81 @@ input[type="number"].no-spinner {
     gap: 4px;
   }
 }
+
+/* Organigram Responsive Styles */
+@media (max-width: 900px) {
+  .organigram-connectors {
+    display: none !important;
+  }
+}
+
+/* Roadmap Vertical Timeline */
+.roadmap-timeline {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: var(--space-4);
+}
+
+.roadmap-timeline::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 20px;
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(0, 217, 198, 0.6) 0%, rgba(0, 217, 198, 0.15) 100%);
+}
+
+@media (max-width: 640px) {
+  .roadmap-timeline::before {
+    left: 12px;
+  }
+}
+
+.roadmap-timeline-item {
+  display: flex;
+  gap: var(--space-4);
+  position: relative;
+  min-width: 0;
+}
+
+.roadmap-timeline-node {
+  width: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .roadmap-timeline-node {
+    width: 26px;
+  }
+}
+
+.roadmap-timeline-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #061613;
+  border: 2px solid var(--color-primary);
+  margin-top: 18px;
+  box-shadow: 0 0 10px rgba(0, 217, 198, 0.4);
+  z-index: 1;
+}
+
+.roadmap-timeline-dot.in-dev {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 10px rgba(255, 122, 61, 0.4);
+}
+
+.roadmap-timeline-dot.planned {
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+.roadmap-timeline-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}

@@ -81,7 +81,17 @@ export const CHART_CHURN = {
   }],
 };
 
-export const ROADMAP = {
+export interface RoadmapRelease {
+  quarter: string;
+  title: string;
+  status: 'Released' | 'In Entwicklung' | 'Geplant' | string;
+  desc: string;
+}
+
+export const ROADMAP: {
+  title: string;
+  releases: RoadmapRelease[];
+} = {
   title: 'Release-Historie & Roadmap 2026',
   releases: [
     { quarter: 'v1.2 (Feb 2025)', title: 'Import-Assistent', status: 'Released', desc: 'Import-Assistent für Excel- und Google-Listen.' },

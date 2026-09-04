@@ -2,9 +2,9 @@
 
 > **Für ausführende Agenten:** Dieser Auftrag wird seriell bearbeitet. Ausschließlich die hier benannten Dateien dürfen verändert oder neu angelegt werden. Nach jeder Änderung gelten die in Abschnitt „Verifikation“ aufgeführten Gates. Der abschließende Befund wird in `docs/BUILD_LOG.md` festgehalten.
 
-**Phase:** Phase 3 – Statische Produktansichten im V2-Design  
-**Gate:** G15  
-**Status:** BEREIT ZUR AUSFÜHRUNG  
+**Phase:** Phase 3 – Statische Produktansichten im V2-Design
+**Gate:** G15
+**Status:** BEREIT ZUR AUSFÜHRUNG
 **Baseline:** `981b370` (`docs(build-log): mark Gate G14 as approved on commit 3d364d8`)
 
 ## Ziel
