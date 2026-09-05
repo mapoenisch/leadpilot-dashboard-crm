@@ -88,6 +88,14 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - Alle technischen Gates (`tsc`, `verify` 25/25, `testButtonLoading`, `verifyNoModuleViewCascades`, `build`, `git diff --check`, Schutzbereich 0 Diff) erneut grün.
 - **Status Gate G15:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
 
+### 8. Freigabe durch unabhängigen Codex-Review
+- **Review-Commit:** `66a2749`, geprüft am 2026-09-05.
+- **Datenwahrheit:** Der Headcount-Chart beschreibt jetzt ausschließlich den dargestellten Gesamt-FTE-Verlauf. Die HR-Fluktuationskarte enthält nur den unveränderten Wert aus `HR.metrics`; unbelegte Ursachen und Branchenzuordnungen wurden entfernt.
+- **Harness & visuelle Prüfung:** Ein frischer Lauf von `node scripts/captureAuftrag031GateScreenshots.mjs --stage=nachher` endete mit Exit 0. Er erfasste 12/12 Zielansichten mit 0 px Dokument- und internem Überlauf, prüfte 41/41 Deep Links inklusive Routentiteln und bereinigte Chrome, Vite Preview sowie das temporäre Profil vollständig. Die Matrix bestätigt anschließend 12/12 `DISTINCT`-Paare.
+- **Automatisierte Gates:** `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts` (12/12), `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13) und `npm run build` liefen unabhängig mit Exit 0.
+- **Qualität & Schutzbereiche:** `git diff --check 981b370..66a2749` ist sauber. Der Diff für `src/simulation`, `src/types`, `src/context`, `src/services/data` und `src/features/resources` gegenüber `981b370` ist leer.
+- **Status Gate G15:** **FREIGEGEBEN**. Gate G16 darf auf diesem Stand aufbauen.
+
 ---
 
 ## 2026-09-04 — AUFTRAG 030 — Executive Dashboard und Unternehmensübersicht (Gate G14)
