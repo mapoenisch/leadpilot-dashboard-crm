@@ -3,6 +3,72 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-06 — AUFTRAG 032 — CRM-Listen, Pipeline und Aktivitäten (Gate G16)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G16 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_032_CRM_LISTEN_PIPELINE_AKTIVITAETEN.md`.
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Baseline-Commit**: `c51c904` (`docs(build-log): mark Gate G15 as approved by review`).
+- **Auftrags-Commit**: `c2bffa5` (`docs(auftrag): specify Gate G16 CRM lists and pipeline`).
+- **Verifikations-Gates**: `npx tsc --noEmit` (Exit 0), `npm run verify` (25/25 Suites grün), `npx tsx scripts/testButtonLoading.ts` (Exit 0), `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Views rein delegierend), `npm run build` (Exit 0), `git diff --check c51c904` (Exit 0, sauber), Schutzbereichs-Diff gegen `c51c904` (0 Zeilen).
+
+### 2. Geänderte & neue Dateien
+- `src/features/crm/components/CrmResponsiveList.tsx` (Neu):
+  - CRM-lokale, wiederverwendbare Listenkomponente mit semantischer Desktop-/Tablet-Tabelle (`table`, `caption`, `thead`, `th scope="col"`, `tbody`) und semantischer DOM-Kartenansicht auf Mobile (`<= 640px`).
+  - Löst das Problem des erzwungenen horizontalen Table-Scrolls auf 375 px vollständig ab, ohne das globale `Table.tsx`-Primitive zu verändern.
+  - Vollständige Erhaltung aller Dateninhalte, Badge-Darstellungen und benutzerdefinierten mobilen Kartenlayouts.
+- `src/features/crm/pages/LeadsPage.tsx`:
+  - V2-Header mit Kontext-Badges (`Ebene A CRM`, `PostgreSQL / Supabase`).
+  - 4 KPI-Karten in responsivem `crm-v2-kpi-grid` als V2-GlassCards (`featured` für Kontakte Gesamt).
+  - Barrierefreie Tabs mit sichtbaren State-Zählern und CSS-Klassen (`.crm-v2-tabs-wrapper`) zur Vermeidung horizontalen Scrollens auf 375 px.
+  - Einbindung von `CrmResponsiveList` für Kontakte, Unternehmen und Funnel-Deals.
+  - Vollständiger Erhalt der Supabase-Seed-Aktion (`handleSeedDatabase`, zugänglicher Button-Zustand `isSeeding`, `Alert` für Ergebnisse und detaillierte Schema-Audit-Aufstellung).
+- `src/features/crm/components/CompaniesView.tsx`:
+  - V2-Header mit Badges (`Ebene A Import`, `20 B2B Accounts`).
+  - 4 KPI-Karten in `crm-v2-kpi-grid` (Accounts, Mitarbeiter Gesamt, Branchenvielfalt, Daten-Herkunft).
+  - Responsive Filterleiste (`.crm-v2-filter-bar`) mit zugänglicher Suche, Branchen-Select und `aria-live="polite"` Trefferzähler.
+  - Einbindung von `CrmResponsiveList` mit Unternehmensname, Domain (mono), Branche (Badge), Standort (PLZ/Stadt) und Mitarbeiterzahl (Badge).
+- `src/features/crm/components/DealsView.tsx`:
+  - V2-Header mit Badges (`Ebene A Pipeline`, `40 Funnel Deals`).
+  - 4 KPI-Karten in `crm-v2-kpi-grid` (Funnel Deals Gesamt, Pipeline-Gesamtvolumen, Gewonnene Deals, Offene Pipeline).
+  - Filterleiste mit Suche, Stage-Select und dynamischem Trefferzähler.
+  - Einbindung von `CrmResponsiveList` mit Deal Name, Stage (ausgeschriebener Statusbadge), Volumen in Euro, Abschlussdatum und Pipeline.
+- `src/features/crm/components/ActivitiesView.tsx`:
+  - V2-Header mit Badges (`Ebene A + Event Log`, `DSGVO-konform`).
+  - 4 KPI-Karten in `crm-v2-kpi-grid` (Aktivitäten erfasst, Aktivste Kanäle, Aktivitätstypen, Compliance & Log).
+  - Filterleiste mit Suche, Aktivitätstyp-Select und Trefferzähler.
+  - Einbindung von `CrmResponsiveList` mit priorisierter mobiler DOM-Struktur (Zeitpunkt & Typ -> Akteur/Projekt -> Details -> Status).
+  - Unveränderte Einbindung des Simulations-Kontexts (`useSimulation`) und der Baseline-Aktivitäten.
+- `src/styles/global.css`:
+  - Eng abgegrenzte, responsive CSS-Klassen mit Präfix `crm-v2-` (`.crm-v2-kpi-grid`, `.crm-v2-filter-bar`, `.crm-v2-result-count`, `.crm-v2-desktop-table`, `.crm-v2-table`, `.crm-v2-mobile-cards`, `.crm-v2-mobile-card`, `.crm-v2-tabs-wrapper`).
+- QA & Harness:
+  - `scripts/captureAuftrag032GateScreenshots.mjs`: Robuster CDP-Harness für die 4 CRM-Routen (Leads, Accounts, Deals, Aktivitäten) und alle 41 Routen aus `APP_ROUTES`.
+  - `scripts/generateAuftrag032ScreenshotMatrix.mjs`: Generator für SHA-256-Matrix.
+  - `docs/screenshots/auftrag-032/`: 12 Vorher- und 12 Nachher-Screenshots sowie `README.md` (12/12 DISTINCT, 0 px Body- und Container-Overflow).
+
+### 3. Einhaltung der Schutzbereiche
+- `src/simulation/`: 0 Zeilen Diff (unverändert)
+- `src/types/`: 0 Zeilen Diff (unverändert)
+- `src/context/`: 0 Zeilen Diff (unverändert)
+- `src/services/data/`: 0 Zeilen Diff (unverändert)
+- `src/features/resources/`: 0 Zeilen Diff (unverändert)
+- `src/services/db/`: 0 Zeilen Diff (unverändert)
+- `src/services/import/`: 0 Zeilen Diff (unverändert)
+- `src/components/ui/Table.tsx`: 0 Zeilen Diff (unverändert)
+- `src/app/`: 0 Zeilen Diff (unverändert)
+- `src/features/crm/CRMView.tsx`: 0 Zeilen Diff (unverändert)
+
+### 4. Visuelle Verifikation & Deep-Link-Ergebnisse
+- **Screenshots (12/12 DISTINCT)**: Alle 12 Vorher-/Nachher-Paare (4 Seiten × 3 Viewports: 1440px, 768px, 375px) weisen das V2-Redesign optisch nach (`12/12 ✅ DISTINCT`).
+- **Horizontaler Überlauf**: 0 px Dokument- und 0 px interner Tabellen-/Container-Überlauf bei allen 12 Kombinationen (inklusive Härtung gegen Scrollen auf 375 px).
+- **Deep-Link-Test (41/41 bestanden)**: Alle 41 Routen der Anwendung fehlerfrei angesteuert; 0 px Overflow, Routentitel 100 % matchend.
+
+### 5. Bewusst nicht umgesetzt (Follow-ups für spätere Gates)
+- Restliche Fachbereiche (Gate G17 / Auftrag 033).
+- Phase 4 Echtzeit-Datenschicht mit Supabase und n8n (Gate G18–G20 / Aufträge 034–036).
+
+---
+
 ## 2026-09-05 — AUFTRAG 031 — Organisation, Team, HR und Roadmap (Gate G15)
 
 ### 1. Ziel & Baseline
