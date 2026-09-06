@@ -3,7 +3,101 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
-## 2026-09-06 — AUFTRAG 037 — Executive-Cockpit V2 (Gate G21)
+## 2026-09-06 — AUFTRAG 037B — Unternehmen Cyberpunk-Fintech Redesign (Gate G21B)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G21B gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_037B_EXECUTIVE_COCKPIT_VISUELLES_REDESIGN.md`.
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Branch**: `codex/v2.0.0` (Arbeit erfolgte ausschließlich auf diesem Branch, `main` blieb vollständig unberührt).
+- **Baseline-Commit**: `44b5684` (`docs: add visual reference images and refine executive cockpit redesign assignment`).
+- **Planquelle**: `docs/BUILD_PLAN_V2.0.0.md`, Phase 5, Auftrag 037B / Gate G21B.
+- **Scope**: Ausschließlich die vier Routen unter `/company`:
+  1. `/company/idea` (`src/features/unternehmen/pages/IdeaPage.tsx`)
+  2. `/company/value-proposition` (`src/features/unternehmen/pages/ValuePropositionPage.tsx`)
+  3. `/company/history` (`src/features/unternehmen/pages/HistoryPage.tsx`)
+  4. `/company/location` (`src/features/unternehmen/pages/LocationPage.tsx`)
+- **Strikte Verbote & Schutzbereiche**:
+  - Sidebar, Header, `SimulationBar`, Layout-Shell, Navigation und Routing unverändert.
+  - `src/domain/unternehmenData.ts` und alle weiteren Datenquellen strikt unverändert.
+  - `src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/services/db/supabaseClient.ts`, `src/features/resources/**`, `src/features/crm/**` exakt 0 Zeilen Diff.
+  - `.claude/` bleibt unversioniert und unberührt.
+  - Kein Push auf Remotes.
+
+### 2. Gegenüberstellung: Referenzmerkmal → konkrete DOM-/Asset-Umsetzung je Seite
+Alle vier Ansichten wurden von flachen Standardkarten auf eine eigenständige, räumlich wirkende Cyberpunk-Fintech-Komposition gehoben:
+
+1. **Geschäftsidee (`/company/idea`) — Lead-Signal-Map**:
+   - *Referenzmerkmale*: Dunkles Schiefergrün (`#030C0B`, `#0B1E1C`), feine Cyan-Lichtkanten (`#00D9C6`), Signal-Radar- und Sensor-Ästhetik, Monospace-Header.
+   - *DOM-/Asset-Umsetzung*:
+     - Root-Container mit `data-testid="idea-signal-map"`.
+     - Problemraum als 2 semantische Signal-Radar-Boxen mit Puls-Glow-Statusindikatoren (`RADAR_FREQ // 01` & `02`), gebunden an `IDEE.paragraphs`.
+     - Zentrales LeadPilot-Lösungsaggregat mit dezentem Cyan-Backdrop-Glow und Systemstatus (`CORE_ENGINE // READY`).
+     - 4 leuchtend gerahmte USP-Knoten im 2x2-Raster (bzw. 1-spaltig mobil) mit barrierefreien Lucide-Icons (`Radio`, `Target`, `ShieldCheck`, `Zap`), feinen Cyan-Bordern und reaktiven Hover-Glows, gebunden an `IDEE.usps`.
+
+2. **Value Proposition (`/company/value-proposition`) — Command Statement & Benefit-Deck**:
+   - *Referenzmerkmale*: Monumentale Typografie, monolithischer Befehlsblock mit horizontalem Cyan-Lichtstrahl, dreigeteiltes Karten-Deck mit transparenter Glas-Tiefe.
+   - *DOM-/Asset-Umsetzung*:
+     - Monolithischer Command Statement Block (`data-testid="value-command-statement"`) mit Gradient-Lichtbalken oben und Kennzeichnung `VALUE_PROP // v2.0`, gebunden an `VALUE.heroStatement`.
+     - Dreigeteiltes Benefit-Deck (`data-testid="value-benefit-deck"`) mit transluzenten Panels (`background: rgba(11, 30, 28, 0.65)`, `backdrop-filter: blur(8px)`), Monospace-Indizes (`01`, `02`, `03`) und thematischen Lucide-Icons (`Layers`, `Activity`, `Cpu`).
+     - Vollständig gebunden an `VALUE.coreBenefits` (Titel, Beschreibung, ROI-Metriken).
+
+3. **Gründung & Entwicklung (`/company/history`) — Leuchtende Zeitachse**:
+   - *Referenzmerkmale*: Dominante vertikale Leuchtachse, markante Zeitknoten, differenzierte Farbsemantik (Cyan für Standard-Meilensteine, Orange für Finanzierungs-/Kapitalereignisse).
+   - *DOM-/Asset-Umsetzung*:
+     - Vertikale Zeitachse (`data-testid="history-timeline"`) mit durchgehender Cyan-Leuchtachse (`background: linear-gradient(...)`, Glow via Box-Shadow).
+     - Auf Desktop alternierende Event-Karten (links/rechts) mit orthogonalen Verbindungsstrahlen (`timeline-stem`); lineare Kaskade auf Mobile/Tablet.
+     - Jeder Meilenstein besitzt einen leuchtenden Knotenring mit Puls-Kern.
+     - **Orange-Semantik (`#FF7A3D`)**: Spezifische Hervorhebung von Kapital-/Finanzierungsereignissen (Pre-Seed-Finanzierung 2024, Seed-Runde 2025) mit bernsteinfarbenem Glow, Badge und subtiler Flächenhinterlegung zur sofortigen visuellen Unterscheidung von operativen Produktmeilensteinen.
+     - Vollständig gebunden an `HISTORIE.events`.
+
+4. **Sitz & Räumlichkeiten (`/company/location`) — Headquarters-Datenansicht**:
+   - *Referenzmerkmale*: Technische Koordinatenmatrix, urbaner Gebäude-/Raster-Backdrop, Datenpanels statt schlichter HTML-Tabelle.
+   - *DOM-/Asset-Umsetzung*:
+     - Container mit `data-testid="location-headquarters"`.
+     - Prozedural generiertes, textfreies Visual-Asset `public/assets/unternehmen/location-grid-backdrop.webp` (36,8 KB < 320 KB Budget, Herkunftsnachweis in `public/assets/unternehmen/ASSET_SOURCE.md`), rein dekorativ (`alt=""`, `aria-hidden="true"`).
+     - Header mit Geokoordinaten (`53° 33' 21.6" N, 9° 59' 38.4" E`), Hamburger Speicherstadt-Badge und Systemstatus (`SYSTEM_STATUS: ACTIVE`).
+     - Hauptadresse als hervorgehobenes Command-Panel, gebunden an `STANDORT.address`.
+     - 6 strukturierte technische Key-Value-Panels (Fläche, Arbeitsplätze, Meeting-Räume, Serverraum & Infrastruktur, ÖPNV-Anbindung, Parkplätze) mit Monospace-Labels, Lucide-Icons und Cyan-Lichtkanten, gebunden an `STANDORT.details`. Keine Standard-Tabelle (`<table />`) mehr vorhanden.
+
+### 3. Geänderte & neue Dateien
+- `src/features/unternehmen/pages/IdeaPage.tsx`: Lead-Signal-Map mit Problemraum, Core-Engine und 4 USP-Knoten.
+- `src/features/unternehmen/pages/ValuePropositionPage.tsx`: Command Statement Block und dreiteiliges Benefit-Deck.
+- `src/features/unternehmen/pages/HistoryPage.tsx`: Leuchtende Zeitachse mit Cyan-Achse und Orange-Kapitalakzenten.
+- `src/features/unternehmen/pages/LocationPage.tsx`: Headquarters-Datenansicht mit Backdrop und 6 Key-Value-Panels.
+- `src/styles/global.css`: Scoped CSS-Klassen (`.unternehmen-v2-*`) für Zeitachse, Verbindungsstrahlen und Barrierefreiheit (`prefers-reduced-motion`).
+- `public/assets/unternehmen/location-grid-backdrop.webp`: Prozedurales Visual-Asset (36,8 KB).
+- `public/assets/unternehmen/ASSET_SOURCE.md`: Dokumentation und Provenienz des Visual-Assets.
+- `scripts/verifyUnternehmenCyberpunkDesign.ts`: Dedizierter G21B-Audit-Runner (8/8 Prüfungen).
+- `scripts/captureAuftrag037bGateScreenshots.mjs`: Screenshot-Harness für Vorher/Nachher- und Fokusaufnahmen.
+- `scripts/generateAuftrag037bScreenshotMatrix.mjs`: Matrix-Generator für SHA-256-Vergleich.
+- `docs/screenshots/auftrag-037b/**`: Vorher-/Nachher-Screenshots (12 Vollseiten, 4 Fokus) und Matrix.
+
+### 4. Verifikations-Gates & Screenshot-Matrix
+- **Automatisierte Gates**:
+  - `npx tsx scripts/verifyUnternehmenCyberpunkDesign.ts`: Exit 0 (8/8 Checks bestanden).
+  - `npx tsc --noEmit`: Exit 0 (0 TypeScript-Fehler).
+  - `npm run verify`: Exit 0 (25/25 Integrity-Suiten bestanden).
+  - `npx tsx scripts/testButtonLoading.ts`: Exit 0 (12/12 Tests grün).
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts`: Exit 0 (13/13 Modul-Views rein delegierend).
+  - `npm run build`: Exit 0 (Produktions-Build fehlerfrei in 3.03s).
+- **Schutzbereichs- & Diff-Prüfung**:
+  - `git diff --check 44b5684..HEAD`: 0 Whitespace- oder Markierungsfehler.
+  - `git diff --exit-code 44b5684..HEAD -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources src/features/crm src/domain/unternehmenData.ts src/components/layout src/app`: Exakt 0 Zeilen Diff in allen Schutzbereichen.
+- **Screenshot-Matrix (`docs/screenshots/auftrag-037b/README.md`)**:
+  - Vollseiten-Screenshots (1440px, 768px, 375px):
+    - Geschäftsidee: 1440px `d4628521...` vs `356c23ea...` (`✅ DISTINCT`); 768px `e480c281...` vs `012a3ce4...` (`✅ DISTINCT`); 375px `e81fefa7...` vs `d1cfdca2...` (`✅ DISTINCT`)
+    - Value Proposition: 1440px `cd052ed7...` vs `4267a3dd...` (`✅ DISTINCT`); 768px `27c3db7b...` vs `723ee713...` (`✅ DISTINCT`); 375px `61a9f273...` vs `a3154770...` (`✅ DISTINCT`)
+    - Gründung & Entwicklung: 1440px `1060ab9f...` vs `8fe362e1...` (`✅ DISTINCT`); 768px `fd9892b6...` vs `2596ef70...` (`✅ DISTINCT`); 375px `5be7d1f3...` vs `a359b17b...` (`✅ DISTINCT`)
+    - Sitz & Räumlichkeiten: 1440px `6f575d67...` vs `222e254f...` (`✅ DISTINCT`); 768px `18cfd00e...` vs `9a5ebf29...` (`✅ DISTINCT`); 375px `63319bac...` vs `2b9c5272...` (`✅ DISTINCT`)
+  - Fokussierte Desktop-Ausschnitte (1440px):
+    - Geschäftsidee: `57864522...` vs `1a2f6576...` (`✅ DISTINCT`)
+    - Value Proposition: `9f90c163...` vs `327b9c16...` (`✅ DISTINCT`)
+    - Gründung & Entwicklung: `932044a9...` vs `26c0e97e...` (`✅ DISTINCT`)
+    - Sitz & Räumlichkeiten: `ec4a6622...` vs `956e8891...` (`✅ DISTINCT`)
+  - Horizontaler Überlauf: 0 px über alle Viewports und Routen nachgewiesen.
+
+---
+
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G21 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_037_EXECUTIVE_COCKPIT_V2.md`.

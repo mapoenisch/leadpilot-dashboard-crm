@@ -693,3 +693,107 @@ input[type="number"].no-spinner {
     max-width: 145px !important;
   }
 }
+
+/* ==========================================================================
+   Unternehmen Cyberpunk-Fintech V2 (Auftrag 037B / Gate G21B)
+   ========================================================================== */
+
+.unternehmen-v2-container {
+  box-sizing: border-box;
+}
+
+.unternehmen-v2-glass-panel,
+.unternehmen-v2-command-statement,
+.unternehmen-v2-usp-card,
+.unternehmen-v2-benefit-card,
+.unternehmen-v2-timeline-card,
+.unternehmen-v2-detail-card,
+.unternehmen-v2-hq-panel {
+  box-sizing: border-box;
+}
+
+/* Timeline Desktop (alternating two-track) */
+@media (min-width: 900px) {
+  .unternehmen-v2-timeline-axis {
+    left: 50% !important;
+    transform: translateX(-50%);
+  }
+
+  .unternehmen-v2-timeline-item.is-left {
+    flex-direction: row !important;
+    justify-content: flex-end;
+  }
+
+  .unternehmen-v2-timeline-item.is-left .unternehmen-v2-timeline-card {
+    width: calc(50% - 36px) !important;
+    margin-right: 36px;
+  }
+
+  .unternehmen-v2-timeline-item.is-left .unternehmen-v2-timeline-beacon {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .unternehmen-v2-timeline-item.is-right {
+    flex-direction: row !important;
+    justify-content: flex-start;
+  }
+
+  .unternehmen-v2-timeline-item.is-right .unternehmen-v2-timeline-card {
+    width: calc(50% - 36px) !important;
+    margin-left: calc(50% + 36px);
+  }
+
+  .unternehmen-v2-timeline-item.is-right .unternehmen-v2-timeline-beacon {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* Timeline Mobile / Tablet (< 900px) */
+@media (max-width: 899px) {
+  .unternehmen-v2-timeline-axis {
+    left: 15px !important;
+  }
+
+  .unternehmen-v2-timeline-item {
+    flex-direction: row !important;
+    gap: 16px !important;
+  }
+
+  .unternehmen-v2-timeline-beacon {
+    margin-top: 4px;
+  }
+
+  .unternehmen-v2-timeline-card {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* Hover-Effekte auf Geräten mit Pointer */
+@media (hover: hover) and (pointer: fine) {
+  .unternehmen-v2-usp-card:hover,
+  .unternehmen-v2-benefit-card:hover,
+  .unternehmen-v2-detail-card:hover {
+    border-color: rgba(0, 217, 198, 0.45) !important;
+    transform: translateY(-2px);
+  }
+
+  .unternehmen-v2-timeline-card:hover {
+    border-color: rgba(0, 217, 198, 0.45) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unternehmen-v2-usp-card,
+  .unternehmen-v2-benefit-card,
+  .unternehmen-v2-detail-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}
