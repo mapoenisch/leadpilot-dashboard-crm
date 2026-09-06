@@ -25,7 +25,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 ### 2. Geänderte & neue Dateien
 - **Typen & Validierung (Single Source of Truth im Frontend-Service)**:
   - `src/types/liveKpi.ts`: Vollständige Typdefinitionen für Contract V1 (`LiveKpiEventV1`, `LiveKpiValidationResult`, `LiveKpiIngestStatus`, `LiveKpiIngestResult`, `LiveKpiRejectionRecord`, `LiveKpiErrorReason`).
-  - `src/services/liveKpi/liveKpiContract.ts`: Reines TypeScript-Validierungsmodul (`validateLiveKpiEvent`, `buildIdempotencyKey`). Prüft Contract-Version (`1.0`), Provenance (`live`), QualityStatus (`valid` | `degraded`), Identifikatoren via Regex `^[a-zA-Z0-9._-]{1,128}$`, ISO-8601-Zeitstempel (ohne Date-Objekt-Lockerheit) und endliche numerische Werte (Ablehnung von `NaN`, `Infinity`, `-Infinity`).
+  - `src/services/liveKpi/liveKpiContract.ts`: Reines TypeScript-Validierungsmodul (`validateLiveKpiEvent`, `buildIdempotencyKey`). Prüft Contract-Version (`1.0`), Provenance (`live`), QualityStatus (`valid` | `degraded`), Identifikatoren via Regex `^[a-zA-Z0-9._-]{1,128}$`, ISO-8601-Zeitstempel mit zwingender Zeitzone `(Z|[+-]\d{2}:\d{2})` (ohne Date-Objekt-Lockerheit, Ablehnung von Zeitstempeln ohne Zeitzone) und endliche numerische Werte (Ablehnung von `NaN`, `Infinity`, `-Infinity`).
 - **Supabase-Schema, Migration & Least-Privilege**:
   - `supabase/migrations/20260906_live_kpi_pipeline.sql`:
     - Erstellung der minimal privilegierten Datenbank-Rolle `n8n_ingest` (`LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION`). Passwort wird manuell durch den Operator gesetzt, niemals im Code/Repo.
@@ -34,13 +34,13 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
     - `REVOKE ALL` auf beiden Tabellen für Browser-Rollen und `n8n_ingest`.
     - `GRANT USAGE ON SCHEMA public TO n8n_ingest;`.
     - Ingest-Funktion `public.ingest_live_kpi_event(...)` als `SECURITY DEFINER` mit striktem `SET search_path = pg_catalog;` und vollqualifizierten Tabellenreferenzen.
-    - 1:1 Server-Contract-Parität in der RPC: Parallele Validierung aller Fehlercodes (`INVALID_CONTRACT_VERSION`, `INVALID_PROVENANCE`, `INVALID_QUALITY_STATUS`, `INVALID_SOURCE_SYSTEM`, `INVALID_EVENT_ID`, `INVALID_KPI_ID`, `INVALID_UNIT`, `INVALID_CORRELATION_ID`, `INVALID_VALUE` inklusive `NaN`/`+/-Infinity`, `INVALID_TIMESTAMP`, `INVALID_CONTEXT`).
+    - 1:1 Server-Contract-Parität in der RPC: Parallele Validierung aller Fehlercodes (`INVALID_CONTRACT_VERSION`, `INVALID_PROVENANCE`, `INVALID_QUALITY_STATUS`, `INVALID_SOURCE_SYSTEM`, `INVALID_EVENT_ID`, `INVALID_KPI_ID`, `INVALID_UNIT`, `INVALID_CORRELATION_ID`, `INVALID_VALUE` inklusive `NaN`/`+/-Infinity`, `INVALID_TIMESTAMP` mit zwingender Zeitzone, `INVALID_CONTEXT`).
     - `REVOKE EXECUTE` von `PUBLIC`, `anon`, `authenticated`.
     - `GRANT EXECUTE` ausschließlich an `n8n_ingest`.
   - `supabase/schema.sql`: Um dieselben Schema- und Ingest-Pipeline-Definitionen am Dateiende synchronisiert.
 - **n8n-Workflow & Replay-Fixtures**:
   - `tools/n8n/live-kpi-ingest.workflow.json`: Exportierter n8n-Workflow mit Webhook-Trigger, Contract-Parameteraufbereitung, nativem PostgreSQL-Node (`n8n-nodes-base.postgres`) mit `n8n_ingest`-Credentials und parametrisiertem RPC-Aufruf (`SELECT public.ingest_live_kpi_event(...)`) sowie Verzweigung per Switch-Node auf getrennte Ergebnis-Knoten (`accepted`, `duplicate`, `rejected`). Kein `service_role`-Key.
-  - `tools/n8n/live-kpi-replay.fixture.json`: Synthetische, JSON-konforme Test-Events (`valid_event_1`, `valid_event_2`, `duplicate_event` und diverse fachliche Negativfälle).
+  - `tools/n8n/live-kpi-replay.fixture.json`: Synthetische, JSON-konforme Test-Events (`valid_event_1`, `valid_event_2`, `duplicate_event` und diverse fachliche Negativfälle inklusive `invalid_timestamp_without_timezone`).
   - `tools/n8n/README.md`: Umfassender Abschnitt 3 mit Architekturüberblick, Operator-Hinweis zur Passwortvergabe (ohne SQL-Snippets), Import-Anleitung, Testlauf-Schritten und ehrlicher Dokumentation des Umsetzungsstands.
 - **Verifikations- & Audit-Suite**:
   - `scripts/verifyLiveKpiContract.ts`: Umfassende automatisierte Testsuite:

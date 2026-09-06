@@ -87,6 +87,10 @@ assert(resInvTime1.valid === false && resInvTime1.errorCode === 'INVALID_TIMESTA
 const resInvTime2 = validateLiveKpiEvent(fixtures.invalid_timestamp_malformed);
 assert(resInvTime2.valid === false && resInvTime2.errorCode === 'INVALID_TIMESTAMP', 'invalid_timestamp_malformed rejected with INVALID_TIMESTAMP');
 
+// G2. Invalid Timestamp (without mandatory timezone)
+const resInvTime3 = validateLiveKpiEvent(fixtures.invalid_timestamp_without_timezone);
+assert(resInvTime3.valid === false && resInvTime3.errorCode === 'INVALID_TIMESTAMP', 'invalid_timestamp_without_timezone rejected with INVALID_TIMESTAMP');
+
 // H. Invalid Value (String)
 const resInvValStr = validateLiveKpiEvent(fixtures.invalid_value_string);
 assert(resInvValStr.valid === false && resInvValStr.errorCode === 'INVALID_VALUE', 'invalid_value_string rejected with INVALID_VALUE');
@@ -138,6 +142,12 @@ try {
   threwOnBadSys = true;
 }
 assert(threwOnBadSys, 'buildIdempotencyKey throws on invalid characters in sourceSystem');
+
+// Mandatory Timezone assertions
+assert(!ISO_8601_REGEX.test('2026-09-06T12:30:00'), 'ISO_8601_REGEX strictly rejects timestamp without timezone');
+assert(ISO_8601_REGEX.test('2026-09-06T12:30:00Z'), 'ISO_8601_REGEX accepts timestamp with Z timezone');
+assert(ISO_8601_REGEX.test('2026-09-06T12:30:00+02:00'), 'ISO_8601_REGEX accepts timestamp with offset timezone');
+assert(ISO_8601_REGEX.test('2026-09-06T12:30:00.123-05:00'), 'ISO_8601_REGEX accepts timestamp with milliseconds and offset');
 
 
 // -------------------------------------------------------------
@@ -193,6 +203,7 @@ for (const [name, sql] of [['Migration', migrationSql], ['Schema', schemaSql]]) 
   assert(sql.includes("p_value = 'NaN'::numeric OR p_value = 'Infinity'::numeric OR p_value = '-Infinity'::numeric"), `${name} handles NaN and +/-Infinity rejection`);
   assert(sql.includes("'INVALID_VALUE'"), `${name} handles INVALID_VALUE`);
   assert(sql.includes("'INVALID_TIMESTAMP'"), `${name} handles INVALID_TIMESTAMP`);
+  assert(sql.includes("p_occurred_at !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$\'"), `${name} enforces mandatory timezone in timestamp regex without trailing question mark`);
   assert(sql.includes("'INVALID_CONTEXT'"), `${name} handles INVALID_CONTEXT`);
 
   // I. Kanonische Idempotenz

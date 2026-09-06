@@ -185,7 +185,7 @@ BEGIN
   ELSIF p_value IS NULL OR p_value = 'NaN'::numeric OR p_value = 'Infinity'::numeric OR p_value = '-Infinity'::numeric THEN
     v_error_code := 'INVALID_VALUE';
     v_error_message := 'value must be a finite numeric value (not null, not NaN, not Infinity)';
-  ELSIF p_occurred_at IS NULL OR p_occurred_at !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))?$' THEN
+  ELSIF p_occurred_at IS NULL OR p_occurred_at !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$' THEN
     v_error_code := 'INVALID_TIMESTAMP';
     v_error_message := 'occurredAt must be a valid ISO-8601 timestamp string';
   ELSIF p_context IS NOT NULL AND jsonb_typeof(p_context) <> 'object' THEN

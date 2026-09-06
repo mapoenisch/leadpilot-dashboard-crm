@@ -97,6 +97,18 @@
       "correlationId": "corr-fixture-006",
       "provenance": "live"
     },
+    "invalid_timestamp_without_timezone": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-006b",
+      "kpiId": "test_flow_metric",
+      "value": 50,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:30:00",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-006b",
+      "provenance": "live"
+    },
     "invalid_value_string": {
       "contractVersion": "1.0",
       "eventId": "evt-fixture-007",

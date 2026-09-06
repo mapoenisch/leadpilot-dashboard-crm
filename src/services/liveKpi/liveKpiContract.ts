@@ -21,9 +21,10 @@ export const IDENTIFIER_REGEX = /^[a-zA-Z0-9._-]{1,128}$/;
 
 /**
  * Striktes Format für ISO-8601-Zeitstempel (z. B. 2026-09-06T12:00:00Z oder 2026-09-06T12:00:00.000+02:00)
+ * Zeitzonenangabe (Z oder expliziter Offset +/-HH:MM) ist zwingend erforderlich.
  */
 export const ISO_8601_REGEX =
-  /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))?$/;
+  /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$/;
 
 export type LiveKpiValidationSuccess = {
   valid: true;

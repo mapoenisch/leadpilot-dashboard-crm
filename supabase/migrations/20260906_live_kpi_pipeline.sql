@@ -137,7 +137,7 @@ BEGIN
     v_error_code := 'INVALID_VALUE';
     v_error_message := 'value must be a finite numeric value (not null, not NaN, not Infinity)';
   -- 7. Validierung: Occurred At (ISO-8601 Vorprüfung & Exception Trap)
-  ELSIF p_occurred_at IS NULL OR p_occurred_at !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))?$' THEN
+  ELSIF p_occurred_at IS NULL OR p_occurred_at !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$' THEN
     v_error_code := 'INVALID_TIMESTAMP';
     v_error_message := 'occurredAt must be a valid ISO-8601 timestamp string';
   -- 8. Validierung: Context (muss JSON-Objekt sein, falls angegeben)

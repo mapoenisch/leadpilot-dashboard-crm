@@ -30,7 +30,7 @@ Definiere einen versionierten Contract `live-kpi-event/v1` mit mindestens:
 - `kpiId`: stabiler technischer Bezeichner
 - `value`: endlicher numerischer Wert
 - `unit`: nicht leer
-- `occurredAt`: valider ISO-8601-Zeitstempel
+- `occurredAt`: valider ISO-8601-Zeitstempel mit verpflichtender Zeitzone (`Z` oder Offset wie `+02:00`)
 - `sourceSystem`: nicht leer
 - `sourceReference`: optional
 - `qualityStatus`: `"valid"` oder `"degraded"`
