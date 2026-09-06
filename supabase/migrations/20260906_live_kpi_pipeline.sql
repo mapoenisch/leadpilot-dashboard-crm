@@ -108,11 +108,9 @@ BEGIN
       ELSE NULL
     END;
 
-    v_sanitized_ctx := CASE
-      WHEN v_raw_ctx IS NOT NULL
-      THEN v_raw_ctx - ARRAY['secret', 'password', 'token', 'apiKey', 'authorization', 'credential']
-      ELSE '{}'::jsonb
-    END;
+    -- Bei Rejections wird bewusst kein frei strukturierter Kontext persistiert (deterministisch '{}'::jsonb),
+    -- um jegliches Secret- oder Daten-Leakage (auch verschachtelt oder beliebig benannt) auszuschließen.
+    v_sanitized_ctx := '{}'::jsonb;
   ELSE
     v_source_system := NULL;
     v_event_id := NULL;
@@ -206,7 +204,7 @@ BEGIN
       v_correlation_id,
       v_source_system,
       v_event_id,
-      v_sanitized_ctx
+      '{}'::jsonb
     );
 
     RETURN jsonb_build_object(

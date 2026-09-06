@@ -92,6 +92,7 @@ Die Live-KPI-Pipeline verarbeitet Live-Ist-Ereignisse nach dem standardisierten 
 - **Keine Tabellengrants**: Die Rolle `n8n_ingest` besitzt keinerlei direkte Tabellenberechtigungen (`REVOKE ALL`), sondern ausschließlich `GRANT USAGE ON SCHEMA public` und `GRANT EXECUTE ON FUNCTION public.ingest_live_kpi_event`.
 - **Search-Path-Härtung**: Die `SECURITY DEFINER`-Funktion nutzt `SET search_path = pg_catalog;` und greift nur über vollqualifizierte Tabellennamen zu.
 - **Kanonische Idempotenz**: `${sourceSystem}:${eventId}` nach strikter Validierung (`^[a-zA-Z0-9._-]{1,128}$`).
+- **Deterministischer Rejection-Schutz (Kein Kontext-Logging)**: Bei Ablehnungen (`rejected`) wird der `context` bewusst nicht persistiert, sondern deterministisch als `'{}'::jsonb` in `public.live_kpi_rejections.sanitized_context` abgelegt. Dadurch wird jedes Risiko ausgeschlossen, dass unbereinigte, beliebig benannte oder verschachtelte Secrets (z. B. `Authorization`, Tokens, Passwörter, API-Keys) in Rejection-Logs gelangen. Eine unvollständige Blacklist-Redaktion existiert nicht mehr.
 
 ### B. Sichere Credential-Einrichtung in n8n (`http://localhost:5678`)
 - **Credential-Typ:** *Postgres*
@@ -107,7 +108,7 @@ Die Live-KPI-Pipeline verarbeitet Live-Ist-Ereignisse nach dem standardisierten 
 3. Der Workflow nimmt Events via Webhook (`POST /webhook/live-kpi-ingest`) oder Manual Trigger entgegen, leitet das Rohpayload ohne Defaults oder Typ-Coercion weiter, ruft parametrisiert `SELECT public.ingest_live_kpi_event($1::jsonb)` auf und verzweigt strikt nach:
    - **Accepted (201):** Event neu angelegt.
    - **Duplicate (200):** Idempotent erkannt, kein zweiter Eintrag erzeugt.
-   - **Rejected (422):** Validierungsfehler, sicher in `public.live_kpi_rejections` protokolliert.
+   - **Rejected (422):** Validierungsfehler, sicher in `public.live_kpi_rejections` protokolliert (Kontextdaten werden deterministisch auf `'{}'::jsonb` gesetzt und nicht gespeichert).
 
 ### D. Lokaler Replay- & Staging-Ablauf mit Test-Fixtures
 In `tools/n8n/live-kpi-replay.fixture.json` sind deterministische, rein synthetische Testfälle hinterlegt:

@@ -224,6 +224,14 @@ for (const [name, sql] of [['Migration', migrationSql], ['Schema', schemaSql]]) 
 
   // I. Kanonische Idempotenz
   assert(sql.includes("concat(v_source_system, ':', v_event_id)"), `${name} generates canonical idempotency key via concat(source_system, ':', event_id)`);
+
+  // J. Deterministischer Ausschluss von Rohkontext bei Rejections (Keine Blacklist)
+  assert(sql.includes("'{}'::jsonb"), `${name} uses '{}'::jsonb for deterministic sanitized_context`);
+  assert(/INSERT\s+INTO\s+public\.live_kpi_rejections\s*\([^)]*sanitized_context[^)]*\)\s*VALUES\s*\([^)]*'{}'::jsonb\s*\);/is.test(sql), `${name} inserts literal '{}'::jsonb into live_kpi_rejections (never raw context)`);
+  assert(!sql.includes("ARRAY['secret'"), `${name} contains no blacklist-based context persistence (no ARRAY['secret', ...])`);
+  assert(!sql.includes("v_raw_ctx - ARRAY"), `${name} contains no v_raw_ctx - ARRAY blacklist stripping`);
+  assert(!/INSERT\s+INTO\s+public\.live_kpi_rejections\s*\([^)]*\)\s*VALUES\s*\([^)]*v_raw_ctx/is.test(sql), `${name} never passes v_raw_ctx into live_kpi_rejections`);
+  assert(!/INSERT\s+INTO\s+public\.live_kpi_rejections\s*\([^)]*\)\s*VALUES\s*\([^)]*p_event->'context'/is.test(sql), `${name} never passes p_event->'context' into live_kpi_rejections`);
 }
 
 

@@ -113,6 +113,32 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --exit-code 1cd0539..HEAD -- src/simulation src/context src/services/data src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 - **Status Gate G18:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
 
+### 8. Unabhängiger Codex-Review — Rejection-Kontext muss vollständig ausgeschlossen werden
+- **Review-Commit:** `f9b144f`, geprüft am 2026-09-06.
+- **Bestanden:** Die Raw-Payload-Nacharbeit ist wirksam umgesetzt. Migration und `supabase/schema.sql` enthalten denselben `p_event JSONB`-Funktionsblock; der n8n-Workflow übergibt ihn ohne Defaults oder Typ-Coercion. `npx tsx scripts/verifyLiveKpiContract.ts`, `npx tsc --noEmit`, `npm run verify`, Button-/A11y-Test, Moduldelegation, Produktions-Build, Whitespace- und Schutzbereichs-Diff gegen `1cd0539` liefen unabhängig mit Exit 0.
+- **P1 — Potenziell sensible Kontextdaten können in Rejections verbleiben:** `v_sanitized_ctx := v_raw_ctx - ARRAY[...]` entfernt nur sechs Schlüssel auf der obersten Ebene und nur in exakter Schreibweise. Ein verschachteltes `token`, `Authorization` oder beliebig benanntes Secret kann damit in `live_kpi_rejections.sanitized_context` persistiert werden. Das verletzt die G18-Vorgabe, keine sensiblen Rohdaten oder Secrets in der Rejection-Struktur zu speichern.
+- **Erforderliche Nacharbeit:** Bei Rejections darf kein frei strukturierter `context` gespeichert werden. Setze `sanitized_context` für jede Ablehnung deterministisch auf `'{}'::jsonb` (oder auf eine ausdrücklich begrenzte, secret-freie Whitelist ohne Werte). Entferne die bisherige Blacklist-Redaktion, halte Migration und Schema synchron, dokumentiere den bewussten Verzicht im n8n-README und ergänze den Audit-Test so, dass die Rejection-Persistenz keinen Rohkontext übernehmen kann.
+- **Status Gate G18:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
+
+### 9. Nacharbeit nach 2. Codex-Review — Rejection-Kontext sicher ausschließen
+- **Behobene Review-Befunde**:
+  - **P1 — Vollständiger Ausschluss von frei strukturiertem Kontext bei Rejections**:
+    - Die oberflächliche Blacklist-Redaktion (`v_sanitized_ctx := v_raw_ctx - ARRAY[...]`) in `supabase/migrations/20260906_live_kpi_pipeline.sql` und `supabase/schema.sql` wurde restlos entfernt.
+    - Bei Ablehnungen wird `sanitized_context` deterministisch auf `'{}'::jsonb` gesetzt. Der `INSERT INTO public.live_kpi_rejections`-Befehl übergibt direkt das Literal `'{}'::jsonb`, sodass unter keinen Umständen unbereinigte, beliebig benannte oder verschachtelte Secrets (wie `token`, `Authorization`, Passwörter, API-Keys) oder sensible Rohdaten persistiert werden.
+    - `supabase/migrations/20260906_live_kpi_pipeline.sql` und `supabase/schema.sql` wurden 1:1 synchronisiert.
+    - In `tools/n8n/README.md` (Abschnitt 3.A und 3.C) wurde der bewusste Ausschluss von Kontextdaten bei Rejections dokumentiert.
+    - `scripts/verifyLiveKpiContract.ts` wurde um statische Audits erweitert: Nachweis, dass der Rejection-Insert ausnahmslos `'{}'::jsonb` übergibt, niemals `v_raw_ctx` oder `p_event->'context'` referenziert, und dass keinerlei Blacklist-Array-Redaktion mehr existiert.
+- **Erneute Gate-Verifikation**:
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0)
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (25/25 Suiten bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (12/12 Tests bestanden)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0)
+  - `git diff --check 1cd0539..HEAD` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 1cd0539..HEAD -- src/simulation src/context src/services/data src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Status Gate G18:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
+
 ---
 
 ## 2026-09-06 — AUFTRAG 033 — Fachbereiche V2-Konsistenz & Werbespot (Gate G17)
