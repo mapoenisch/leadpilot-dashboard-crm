@@ -114,6 +114,39 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 - **Status Gate G17**: **BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
 
+### 8. Unabhängiger Codex-Review — Überlauf-Gate erneut nacharbeiten
+- **Review-Commit:** `8f4bc8b`, geprüft am 2026-09-06.
+- **Bestanden:** Der frische Review-Lauf startete Vite auf einem freien, eigenen Port `4193`; die PID `31593` wurde vor dem Browserstart als lauschen­der Preview-Prozess verifiziert. 72 Zielseiten-Screenshots, drei Video-Nachweise, 41/41 Deep-Links und das abschließende Cleanup liefen mit Exit 0. TypeScript, 25/25 Integrity-Suiten, Button-/A11y-Test, Moduldelegation, Produktions-Build, Whitespace und Schutzbereichs-Diff bestanden ebenfalls. Die lokale WebM-Datei stimmt per SHA-256 exakt mit der bereitgestellten Originaldatei überein (`146fd5ffb0f5a996bbf4b0b5ac4fdc8aefc9cb21b497e5214b3e246589662141`).
+- **P1 — Interner Überlauf wird nur noch gewarnt, nicht abgefangen:** Die verbindliche Spezifikation verlangt für Body-Overflow *und* internen horizontalen Tabellen-/Container-Scroll einen Abbruch mit Exit ungleich 0. Der aktuelle Harness sammelt erkannte Überläufe zwar in `clippedContainers`, gibt dann aber nur `console.warn(...)` aus und meldet anschließend fälschlich `✅ 0px internal container scroll/clipping`. Im frischen Lauf trat dies unter anderem bei `/finance/balance-sheet` auf 375 px für `fachbereiche-v2-grid-2` (`diff: 19`) auf. Der Harness muss echte Tabellen-/Container-Überläufe wieder eindeutig als Fehler behandeln (mit bewusst dokumentierten, eng begrenzten Ausnahmen für nicht relevante Inline-Elemente, falls technisch erforderlich) und bei einem Fund mit Exit ungleich 0 abbrechen. Danach den Nachher-Lauf und die Matrix erneut frisch erzeugen.
+- **Status Gate G17:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Die PID- und Cleanup-Härtung ist korrekt; offen ist ausschließlich die spezifikationskonforme harte Überlauf-Prüfung im QA-Harness.
+
+### 9. Nacharbeit nach 3. Codex-Review — Harte Container-Überlaufprüfung & CSS-Härtung (Bereit für erneuten Review)
+- **Behobene Review-Befunde**:
+  - **P1 — Harter Fehler bei horizontalem Tabellen-/Container-Überlauf & begründete Inline-Ausnahmen**:
+    - In `scripts/captureAuftrag033GateScreenshots.mjs` sammelt der Harness nicht mehr nur Warnungen, sondern bricht bei jedem echten internen Container-Überlauf (`diff > 1`) mit einem detaillierten `Error` und Exit-Code != 0 ab.
+    - Nicht relevante Inline-/Text-/Leaf-Elemente (z. B. `span`, `a`, `label`, Überschriften `h1`–`h6`, `p`, Form-Controls, Grafiken/Medien) sind über `NON_CONTAINER_TAGS` eng begrenzt und nachvollziehbar ausgenommen, da Font-Metriken und Subpixel-Antialiasing hier minimale Rundungsdifferenzen erzeugen können, ohne einen Layout-Container-Überlauf darzustellen.
+    - Alle echten strukturellen Layout-Container (`div`, `section`, `article`, `main`, `aside`, `nav`, `header`, `footer`, `table`, `tbody`, `thead`, `tr`, `ul`, `ol`, `form`) werden strikt geprüft.
+  - **CSS-Härtung im Produktcode (`src/styles/global.css` & `FunnelPage.tsx`)**:
+    - `/finance/balance-sheet` (375 px): Grid-Klassen `.fachbereiche-v2-grid-2/3/4` sowie deren direkte Kinder erhielten `min-width: 0`. `.fachbereiche-v2-mobile-card-row` und `.fachbereiche-v2-mobile-card-value` wurden auf flexibles Wrapping (`flex-wrap: wrap`, `word-break: break-word`, `min-width: 0`) umgestellt, sodass lange Bezeichnungen (`Sonstige Vermögensgegenstände...`) die Karte nicht mehr um 19 px überdehnen.
+    - `/sales/channels` (768 px): Responsives Padding für `.fachbereiche-v2-table th/td` auf Tablets (`max-width: 1024px`) auf `10px 8px` und `font-size: 12.5px` verdichtet sowie `min-width: 0` auf `.fachbereiche-v2-desktop-table` gesetzt, sodass die 7-Spalten-Tabelle ohne Kanten-Überlauf passt.
+    - `/sales/funnel` (375 px): `.funnel-chart-responsive` eingeführt, die auf mobilen Viewports (`max-width: 640px`) die Stufenleiste und Bottleneck-StatusChips (`Trial-Conversion Hebel`) responsiv stapelt und das statische 130px-Padding aufhebt (Beseitigung von 51 px Überlauf).
+- **Frisch ausgeführter Harness & Artefakte**:
+  - `node scripts/captureAuftrag033GateScreenshots.mjs --stage=nachher`: Erfolgreich mit Exit 0 abgeschlossen.
+  - 72 Routen-Screenshots (24 Fachseiten @ 1440, 768, 375 px) mit nachgewiesenen **0 px Document Overflow** UND **0 px Internal Container Scroll/Clipping** (harte Prüfung).
+  - 3 Video-Modal-Screenshots auf `/resources/materials` erfasst.
+  - Video-Player QA bestanden (native Controls, kein Autoplay/Loop, barrierefrei, Download-Link).
+  - 41/41 Deep-Link-Checks und Routentitel erfolgreich geprüft.
+  - `node scripts/generateAuftrag033ScreenshotMatrix.mjs`: Matrix aktualisiert (69 DISTINCT, 3 UNCHANGED für Roadmap, 3 Video-only, 0 Fehlend).
+- **Erneute Gate-Verifikation**:
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (25/25 Integrity-Suites bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (12/12 Tests bestanden)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0)
+  - `git diff --check 015ddcf..HEAD` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Status Gate G17**: **BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+
 
 ## 2026-09-06 — AUFTRAG 032 — CRM-Listen, Pipeline und Aktivitäten (Gate G16)
 

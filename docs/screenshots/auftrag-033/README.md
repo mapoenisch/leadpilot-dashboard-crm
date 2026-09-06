@@ -46,26 +46,26 @@
 | Preise & Pakete (/product/pricing) | 768px | 211.4 kB | 160.9 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](product-pricing-768-vorher.png) / [Nachher](product-pricing-768-nachher.png) |
 | System-Performance (/product/performance) | 768px | 208.1 kB | 162.3 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](product-performance-768-vorher.png) / [Nachher](product-performance-768-nachher.png) |
 | Produkt-Roadmap (/product/roadmap) | 768px | 201.9 kB | 201.9 kB | ℹ️ UNCHANGED (bereits V2-konform, G15) | [Vorher](product-roadmap-768-vorher.png) / [Nachher](product-roadmap-768-nachher.png) |
-| Marktübersicht (/market/overview) | 768px | 167.3 kB | 179.2 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](market-overview-768-vorher.png) / [Nachher](market-overview-768-nachher.png) |
-| Wettbewerbsanalyse (/market/competition) | 768px | 160.5 kB | 175.9 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](market-competition-768-vorher.png) / [Nachher](market-competition-768-nachher.png) |
+| Marktübersicht (/market/overview) | 768px | 167.3 kB | 177.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](market-overview-768-vorher.png) / [Nachher](market-overview-768-nachher.png) |
+| Wettbewerbsanalyse (/market/competition) | 768px | 160.5 kB | 185.4 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](market-competition-768-vorher.png) / [Nachher](market-competition-768-nachher.png) |
 | SWOT-Analyse (/market/swot) | 768px | 226.8 kB | 212.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](market-swot-768-vorher.png) / [Nachher](market-swot-768-nachher.png) |
 | Ideal Customer Profile (ICP) (/customers/icp) | 768px | 190.3 kB | 189.2 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-icp-768-vorher.png) / [Nachher](customers-icp-768-nachher.png) |
 | Buyer Persona (/customers/persona) | 768px | 179.7 kB | 167.5 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-persona-768-vorher.png) / [Nachher](customers-persona-768-nachher.png) |
-| Kundensegmente (/customers/segments) | 768px | 150.3 kB | 159.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-segments-768-vorher.png) / [Nachher](customers-segments-768-nachher.png) |
-| Top-Kunden (/customers/top-customers) | 768px | 157.5 kB | 180.8 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-top-customers-768-vorher.png) / [Nachher](customers-top-customers-768-nachher.png) |
+| Kundensegmente (/customers/segments) | 768px | 150.3 kB | 159.4 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-segments-768-vorher.png) / [Nachher](customers-segments-768-nachher.png) |
+| Top-Kunden (/customers/top-customers) | 768px | 157.5 kB | 179.4 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-top-customers-768-vorher.png) / [Nachher](customers-top-customers-768-nachher.png) |
 | Sales Funnel (/sales/funnel) | 768px | 157.3 kB | 159.5 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-funnel-768-vorher.png) / [Nachher](sales-funnel-768-nachher.png) |
-| SLA Marketing & Sales (/sales/sla) | 768px | 180.1 kB | 179.8 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-sla-768-vorher.png) / [Nachher](sales-sla-768-nachher.png) |
-| Kanalperformance (/sales/channels) | 768px | 171.3 kB | 179.0 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-channels-768-vorher.png) / [Nachher](sales-channels-768-nachher.png) |
-| Vertriebs- & Marketingplanung (/sales/planning) | 768px | 165.9 kB | 172.5 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-planning-768-vorher.png) / [Nachher](sales-planning-768-nachher.png) |
-| Gewinn & Verlust (GuV) (/finance/p-and-l) | 768px | 175.5 kB | 184.9 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-p-and-l-768-vorher.png) / [Nachher](finance-p-and-l-768-nachher.png) |
-| Bilanz (/finance/balance-sheet) | 768px | 159.5 kB | 152.3 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-balance-sheet-768-vorher.png) / [Nachher](finance-balance-sheet-768-nachher.png) |
+| SLA Marketing & Sales (/sales/sla) | 768px | 180.1 kB | 179.2 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-sla-768-vorher.png) / [Nachher](sales-sla-768-nachher.png) |
+| Kanalperformance (/sales/channels) | 768px | 171.3 kB | 180.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-channels-768-vorher.png) / [Nachher](sales-channels-768-nachher.png) |
+| Vertriebs- & Marketingplanung (/sales/planning) | 768px | 165.9 kB | 172.3 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-planning-768-vorher.png) / [Nachher](sales-planning-768-nachher.png) |
+| Gewinn & Verlust (GuV) (/finance/p-and-l) | 768px | 175.5 kB | 185.0 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-p-and-l-768-vorher.png) / [Nachher](finance-p-and-l-768-nachher.png) |
+| Bilanz (/finance/balance-sheet) | 768px | 159.5 kB | 151.4 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-balance-sheet-768-vorher.png) / [Nachher](finance-balance-sheet-768-nachher.png) |
 | Unit Economics (/finance/unit-economics) | 768px | 193.3 kB | 142.5 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-unit-economics-768-vorher.png) / [Nachher](finance-unit-economics-768-nachher.png) |
 | OKRs 2026 (/strategy/okrs) | 768px | 180.1 kB | 184.8 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](strategy-okrs-768-vorher.png) / [Nachher](strategy-okrs-768-nachher.png) |
 | Balanced Scorecard (/strategy/balanced-scorecard) | 768px | 177.6 kB | 172.6 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](strategy-balanced-scorecard-768-vorher.png) / [Nachher](strategy-balanced-scorecard-768-nachher.png) |
 | Wachstumstreiber (/strategy/growth-drivers) | 768px | 188.6 kB | 198.8 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](strategy-growth-drivers-768-vorher.png) / [Nachher](strategy-growth-drivers-768-nachher.png) |
-| Satzung (/legal/articles) | 768px | 164.7 kB | 188.4 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-articles-768-vorher.png) / [Nachher](legal-articles-768-nachher.png) |
-| Gesellschafter (/legal/shareholders) | 768px | 157.7 kB | 163.7 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-shareholders-768-vorher.png) / [Nachher](legal-shareholders-768-nachher.png) |
-| Handelsregister (/legal/commercial-register) | 768px | 153.8 kB | 165.5 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-commercial-register-768-vorher.png) / [Nachher](legal-commercial-register-768-nachher.png) |
+| Satzung (/legal/articles) | 768px | 164.7 kB | 186.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-articles-768-vorher.png) / [Nachher](legal-articles-768-nachher.png) |
+| Gesellschafter (/legal/shareholders) | 768px | 157.7 kB | 165.8 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-shareholders-768-vorher.png) / [Nachher](legal-shareholders-768-nachher.png) |
+| Handelsregister (/legal/commercial-register) | 768px | 153.8 kB | 164.2 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-commercial-register-768-vorher.png) / [Nachher](legal-commercial-register-768-nachher.png) |
 | Produktfunktionen (/product/features) | 375px | 108.5 kB | 99.0 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](product-features-375-vorher.png) / [Nachher](product-features-375-nachher.png) |
 | Preise & Pakete (/product/pricing) | 375px | 109.2 kB | 106.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](product-pricing-375-vorher.png) / [Nachher](product-pricing-375-nachher.png) |
 | System-Performance (/product/performance) | 375px | 101.2 kB | 101.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](product-performance-375-vorher.png) / [Nachher](product-performance-375-nachher.png) |
@@ -77,18 +77,18 @@
 | Buyer Persona (/customers/persona) | 375px | 108.1 kB | 101.5 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-persona-375-vorher.png) / [Nachher](customers-persona-375-nachher.png) |
 | Kundensegmente (/customers/segments) | 375px | 86.7 kB | 90.3 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-segments-375-vorher.png) / [Nachher](customers-segments-375-nachher.png) |
 | Top-Kunden (/customers/top-customers) | 375px | 98.7 kB | 97.0 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](customers-top-customers-375-vorher.png) / [Nachher](customers-top-customers-375-nachher.png) |
-| Sales Funnel (/sales/funnel) | 375px | 106.2 kB | 106.6 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-funnel-375-vorher.png) / [Nachher](sales-funnel-375-nachher.png) |
+| Sales Funnel (/sales/funnel) | 375px | 106.2 kB | 96.3 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-funnel-375-vorher.png) / [Nachher](sales-funnel-375-nachher.png) |
 | SLA Marketing & Sales (/sales/sla) | 375px | 98.0 kB | 96.2 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-sla-375-vorher.png) / [Nachher](sales-sla-375-nachher.png) |
 | Kanalperformance (/sales/channels) | 375px | 92.4 kB | 96.7 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-channels-375-vorher.png) / [Nachher](sales-channels-375-nachher.png) |
 | Vertriebs- & Marketingplanung (/sales/planning) | 375px | 84.4 kB | 87.7 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](sales-planning-375-vorher.png) / [Nachher](sales-planning-375-nachher.png) |
 | Gewinn & Verlust (GuV) (/finance/p-and-l) | 375px | 96.1 kB | 99.3 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-p-and-l-375-vorher.png) / [Nachher](finance-p-and-l-375-nachher.png) |
-| Bilanz (/finance/balance-sheet) | 375px | 86.2 kB | 84.7 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-balance-sheet-375-vorher.png) / [Nachher](finance-balance-sheet-375-nachher.png) |
+| Bilanz (/finance/balance-sheet) | 375px | 86.2 kB | 84.4 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-balance-sheet-375-vorher.png) / [Nachher](finance-balance-sheet-375-nachher.png) |
 | Unit Economics (/finance/unit-economics) | 375px | 95.1 kB | 95.9 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](finance-unit-economics-375-vorher.png) / [Nachher](finance-unit-economics-375-nachher.png) |
 | OKRs 2026 (/strategy/okrs) | 375px | 87.8 kB | 90.7 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](strategy-okrs-375-vorher.png) / [Nachher](strategy-okrs-375-nachher.png) |
 | Balanced Scorecard (/strategy/balanced-scorecard) | 375px | 99.6 kB | 107.7 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](strategy-balanced-scorecard-375-vorher.png) / [Nachher](strategy-balanced-scorecard-375-nachher.png) |
 | Wachstumstreiber (/strategy/growth-drivers) | 375px | 111.5 kB | 115.0 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](strategy-growth-drivers-375-vorher.png) / [Nachher](strategy-growth-drivers-375-nachher.png) |
 | Satzung (/legal/articles) | 375px | 92.0 kB | 110.1 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-articles-375-vorher.png) / [Nachher](legal-articles-375-nachher.png) |
-| Gesellschafter (/legal/shareholders) | 375px | 86.9 kB | 96.9 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-shareholders-375-vorher.png) / [Nachher](legal-shareholders-375-nachher.png) |
+| Gesellschafter (/legal/shareholders) | 375px | 86.9 kB | 96.0 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-shareholders-375-vorher.png) / [Nachher](legal-shareholders-375-nachher.png) |
 | Handelsregister (/legal/commercial-register) | 375px | 89.0 kB | 93.6 kB | ✅ DISTINCT (V2 Redesign) | [Vorher](legal-commercial-register-375-vorher.png) / [Nachher](legal-commercial-register-375-nachher.png) |
 
 ---

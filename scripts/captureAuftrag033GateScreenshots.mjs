@@ -448,22 +448,41 @@ async function main() {
           const containerOverflowEval = await cdp.send('Runtime.evaluate', {
             expression: `
               (() => {
+                // Begründete Ausnahmen für nicht relevante Inline-/Text-/Leaf-Elemente:
+                // Reine Inline- und Text-Elemente (z. B. span, a, label, Überschriften h1-h6, p)
+                // sowie Formularelemente und Grafiken/Medien sind keine strukturellen Layout-Container.
+                // Subpixel-Antialiasing und Font-Metriken können bei reinen Textelementen
+                // minimale Rundungsabweichungen erzeugen, ohne dass ein horizontaler Container-Überlauf vorliegt.
+                const NON_CONTAINER_TAGS = new Set([
+                  'SPAN', 'A', 'LABEL', 'B', 'STRONG', 'I', 'EM', 'SMALL', 'TIME', 'CODE', 'ABBR',
+                  'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P',
+                  'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA',
+                  'SVG', 'PATH', 'CIRCLE', 'RECT', 'G', 'IMG', 'CANVAS', 'VIDEO', 'PICTURE'
+                ]);
+
                 const elms = Array.from(document.querySelectorAll('*'));
                 let bad = [];
                 for (const el of elms) {
+                  if (el === document.documentElement || el === document.body) continue;
+                  if (NON_CONTAINER_TAGS.has(el.tagName)) continue;
+
                   const style = window.getComputedStyle(el);
                   if (style.display === 'none' || style.visibility === 'hidden') continue;
-                  // Allow native body/html scrolling or intentional table horizontal scrolling if scoped
-                  if (el === document.documentElement || el === document.body) continue;
-                  if (el.scrollWidth > el.clientWidth + 1) {
-                    const hasHorizontalScroll = style.overflowX === 'scroll' || style.overflowX === 'auto';
-                    if (!hasHorizontalScroll && el.clientWidth > 0) {
-                      bad.push({
-                        tag: el.tagName,
-                        className: el.className,
-                        diff: el.scrollWidth - el.clientWidth
-                      });
-                    }
+
+                  // Nur sichtbare Layout-Container mit echter Breite prüfen
+                  if (el.clientWidth <= 0) continue;
+
+                  const diff = el.scrollWidth - el.clientWidth;
+                  if (diff > 1) {
+                    bad.push({
+                      tag: el.tagName,
+                      className: typeof el.className === 'string' ? el.className : (el.getAttribute('class') || ''),
+                      diff: diff,
+                      scrollWidth: el.scrollWidth,
+                      clientWidth: el.clientWidth,
+                      overflowX: style.overflowX,
+                      hasHorizontalScroll: style.overflowX === 'scroll' || style.overflowX === 'auto'
+                    });
                   }
                 }
                 return bad;
@@ -474,7 +493,10 @@ async function main() {
 
           const clippedContainers = containerOverflowEval.result?.value || [];
           if (clippedContainers.length > 0) {
-            console.warn(`[Warn] Possible clipped elements on ${page.id} (${vp.name}px):`, clippedContainers.slice(0, 3));
+            const details = clippedContainers
+              .map(b => `  - <${b.tag.toLowerCase()} class="${b.className}"> diff: ${b.diff}px (scrollWidth: ${b.scrollWidth}px, clientWidth: ${b.clientWidth}px, overflowX: ${b.overflowX})`)
+              .join('\n');
+            throw new Error(`Horizontal container overflow/scroll detected on ${page.id} (${vp.name}px):\n${details}`);
           }
           console.log(`✅ 0px internal container scroll/clipping on ${page.id} (${vp.name}px)`);
         }
