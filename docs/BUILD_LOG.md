@@ -3,6 +3,97 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-06 — AUFTRAG 037 — Executive-Cockpit V2 (Gate G21)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G21 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_037_EXECUTIVE_COCKPIT_V2.md`.
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Branch**: `codex/v2.0.0` (Arbeit erfolgte ausschließlich auf diesem Branch, `main` blieb vollständig unberührt).
+- **Baseline-Commit**: `3f1f9b4` (`docs(build-log): approve Gate G20 after independent review`).
+- **Planquelle**: `docs/BUILD_PLAN_V2.0.0.md`, Phase 5, Auftrag 037 / Gate G21.
+- **Architektur & Stil**:
+  - Dunkles, technisch präzises Enterprise-Cockpit basierend auf `reference/leadpilot-v2-style/`.
+  - Tiefes Blaugrün (`#030C0B`, `#0B1E1C`), feine Cyan-Lichtkanten (`#00D9C6`) und kontrollierte Glow-Effekte.
+  - Orange (`#FF7A3D`) ausschließlich für Risiken, Warnungen oder negatives EBITDA.
+  - Räumliche Wirkung über semantische DOM-Ebenen, Schatten und Border-Highlights — strikt ohne 3D-, Canvas- oder WebGL-Abhängigkeiten.
+- **Informationsarchitektur (Variante B)**:
+  - Header & Zeitebenenkennzeichnung (`Ebene A Baseline`, `Ebene C Realtime`).
+  - Executive-KPI-Leiste: ARR, Umsatz, EBITDA (mit negativem Alert-Styling), Kunden.
+  - Hauptbereich: Finanzentwicklung / ARR-Trend (`ManagementChart` Area) und MRR-Verteilung nach Paketen (`ManagementChart` Bar).
+  - Operativer Überblick: Teamstruktur & HR-Snapshot (semantisches Organigramm, 10 FTE, Engpässe), Produkt-Roadmap (Release-Timeline v1.2–v2.1), Live-KPI-Status Ebene C (`LiveKpiCard`).
+  - Vertriebsüberblick: Pipeline-Snapshot (aggregiert aus 40 CRM-Deals) und jüngste CRM-Aktivitäten.
+- **Responsive Priorisierung**:
+  - 1440 px: Vollständiges Cockpit im Spaltenlayout.
+  - 768 px: Zweispaltiges Layout, saubere Umbrüche, 0 px Überlauf.
+  - 375 px: Strikte einspaltige Hierarchie gem. Auftrag: (1) Executive-KPIs → (2) Live-KPI → (3) Finanzentwicklung → (4) Pipeline → (5) Team/HR → (6) Roadmap → (7) Aktivitäten.
+
+### 2. Konkrete Datenquellenzuordnung (Keine Scheinwerte)
+Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzwerte aus bestehenden LeadPilot-Quellen:
+1. **Executive-KPI-Leiste**:
+   - `ARR (428.220 €)`: `EXEC_KPIS_1[0]` aus `src/domain/execData.ts`. Delta: `+38,1 % ggü. 2024`.
+   - `Umsatz (520.000 €)`: `EXEC_KPIS_1[1]` aus `src/domain/execData.ts`. `82 % ARR-Anteil`.
+   - `EBITDA (−145.000 €)`: `EXEC_KPIS_1[2]` aus `src/domain/execData.ts`. `Marge: −27,9 %` (Orange Alert).
+   - `Kunden (47)`: `EXEC_KPIS_1[3]` aus `src/domain/execData.ts`. `+19 Netto-Neukunden`.
+2. **Finanzentwicklung / ARR-Trend**:
+   - `CHART_ARR` aus `src/domain/execData.ts` (Q1 2024 bis Q4 2025, 185 k€ bis 428 k€).
+3. **MRR-Verteilung nach Paketen**:
+   - `CHART_MRR` aus `src/domain/execData.ts` (Starter 4.800 €, Growth 18.200 €, Pro 12.685 €).
+4. **Teamstruktur & HR-Snapshot**:
+   - `getOrganisationStructure()`, `HEADCOUNT`, `HR`, `TEAM` aus `src/domain/organisationData.ts` (Marc Pönisch CEO 1,0 FTE; 4 Einheiten: Engineering 4,0 FTE, Sales 2,0 FTE, CS 2,0 FTE, Marketing 1,0 FTE; Gesamt: 10,0 FTE; 3 Engpässe).
+5. **Produkt-Roadmap**:
+   - `ROADMAP.releases` aus `src/domain/produktData.ts` (v1.2 bis v2.1 mit Status und Meilenstein-Beschreibungen).
+6. **Vertriebspipeline Snapshot**:
+   - Reale Deals via `CRMRepository.getImportedFunnelDeals()` (40 Deals; Gesamtvolumen, gewonnenes Volumen, offenes Volumen, Verteilung nach Funnel-Stufen).
+7. **CRM-Aktivitäten**:
+   - `CANONICAL_ACTIVITIES` basierend auf bestehenden CRM-Baseline-Stammdaten (`src/features/crm/components/ActivitiesView.tsx`).
+8. **Live-KPI-Telemetrie (Ebene C)**:
+   - Unveränderte `LiveKpiCard` mit `kpiId="pipeline_coverage"`, isoliert über Read-Adapter und Hook.
+
+### 3. Geänderte & neue Dateien
+- `docs/auftraege/ANTIGRAVITY_AUFTRAG_037_EXECUTIVE_COCKPIT_V2.md`: Neue Auftragsspezifikation.
+- `src/domain/executiveCockpitData.ts`: Neue typisierte, reine Datenableitungsdatei ohne Nebenwirkungen oder Scheinwerte.
+- `src/components/ui/charts/managementChartTheme.ts`: Neues Recharts-V2-Theme mit LeadPilot-Design-Tokens.
+- `src/components/ui/charts/ManagementChart.tsx`: Neuer Management-Chart-Renderer (Area, Line, Bar; ResponsiveContainer; `isAnimationActive={false}`; `type="linear"`; horizontales Gitter).
+- `src/components/ui/charts/ManagementChartTooltip.tsx`: V2-Tooltip im dunklen Glas-Design mit Quellenebene.
+- `src/components/ui/charts/ManagementChartState.tsx`: Ehrlicher Empty- und Error-State ohne synthetische Ersatzreihen.
+- `src/components/ui/charts/index.ts`: Exporte für das Management-Chart-System.
+- `src/components/executiveCockpit/CockpitPanel.tsx`: V2-Panel-Container mit Cyan-Lichtkante, Glow und Quellen-Badge.
+- `src/components/executiveCockpit/CockpitKpiRail.tsx`: Executive-KPI-Leiste mit dominanten Werten und Trend-Indikatoren.
+- `src/components/executiveCockpit/TeamHrSnapshot.tsx`: Semantisches Organigramm mit Einheiten, Kennzahlen und Engpass-Callouts.
+- `src/components/executiveCockpit/RoadmapSnapshot.tsx`: Semantische Release-Timeline mit Meilenstein-Badges.
+- `src/components/executiveCockpit/PipelineSnapshot.tsx`: Datenbasierte Pipeline-Verteilung aus CRM-Deals.
+- `src/components/executiveCockpit/ActivitySnapshot.tsx`: Kompakter Auszug jüngster CRM-Aktivitäten.
+- `src/components/executiveCockpit/ExecutiveCockpit.tsx`: Hauptcontainer des Führungscockpits mit responsivem Grid.
+- `src/components/executiveCockpit/index.ts`: Barrel-Export für Cockpit-Komponenten.
+- `src/features/overview/pages/ExecutiveDashboardPage.tsx`: Migration auf `ExecutiveCockpit`, kein Import von `SimpleChart`.
+- `scripts/verifyExecutiveCockpitV2.ts`: Neuer G21-Audit-Runner (10/10 Abschnitte grün).
+- `scripts/captureAuftrag037GateScreenshots.mjs`: Neuer Screenshot-Harness (1440, 768, 375 px).
+- `scripts/generateAuftrag037ScreenshotMatrix.mjs`: Matrix-Generator mit SHA-256-Prüfung.
+- `docs/screenshots/auftrag-037/**`: Vorher-/Nachher-Screenshots und Matrix.
+
+### 4. Verifikations-Gates & Screenshot-Matrix
+- **Automatisierte Gates**:
+  - `npx tsx scripts/verifyExecutiveCockpitV2.ts`: Exit 0 (10/10 Checks bestanden)
+  - `npx tsx scripts/verifyLiveKpiE2e.ts`: Exit 0 (G20 Runner & Pipeline intakt)
+  - `npx tsx scripts/verifyLiveKpiReadLayer.ts`: Exit 0 (G19 RLS, Adapter, Hook & Isolation intakt)
+  - `npx tsx scripts/verifyLiveKpiContract.ts`: Exit 0 (G18 Vertrag & Secret-Audit intakt)
+  - `npx tsc --noEmit`: Exit 0 (0 TypeScript-Fehler)
+  - `npm run verify`: Exit 0 (25/25 Integrity-Suiten grün)
+  - `npx tsx scripts/testButtonLoading.ts`: Exit 0 (12/12 Tests grün)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts`: Exit 0 (13/13 Modul-Views rein delegierend)
+  - `npm run build`: Exit 0 (Produktions-Build fehlerfrei in 1.96s)
+- **Schutzbereichs- & Diff-Prüfung**:
+  - `git diff --check 3f1f9b4..HEAD`: 0 Whitespace-Fehler.
+  - `git diff --exit-code 3f1f9b4..HEAD -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources`: Exakt 0 Zeilen Diff.
+  - `git diff --exit-code 3f1f9b4..HEAD -- src/components/ui/Charts.tsx src/components/ui/chartTheme.ts src/features/crm`: Exakt 0 Zeilen Diff.
+- **Screenshot-Matrix (`docs/screenshots/auftrag-037/README.md`)**:
+  - 1440px: Vorher `556.2 kB` (`90b05ceaec71`) vs. Nachher `1331.9 kB` (`7d96c65ce2c8`) → `✅ DISTINCT`
+  - 768px: Vorher `408.0 kB` (`365c040ddb6a`) vs. Nachher `1198.6 kB` (`6c5fdec8a7b0`) → `✅ DISTINCT`
+  - 375px: Vorher `374.5 kB` (`8d4e3fb781cf`) vs. Nachher `1079.1 kB` (`d956c93ce4e0`) → `✅ DISTINCT`
+  - Horizontaler Überlauf: 0 px über alle 3 Auflösungen nachgewiesen.
+
+---
+
 ## 2026-09-06 — V2-Branch-Basis
 
 - **Basis:** Der Branch `codex/v2.0.0` baut auf dem veröffentlichten `main` auf, einschließlich des per Merge integrierten Git-Tags `v1.3.0` (`352893b`) und der sichtbaren v1.3.0-Korrektur (`0a90600`).

@@ -12,3 +12,7 @@ export * from './SteppedFunnelChart';
 export * from './DivergingBarChart';
 export * from './WaterfallChart';
 export * from './MultiScenarioComparisonChart';
+export * from './managementChartTheme';
+export * from './ManagementChart';
+export * from './ManagementChartTooltip';
+export * from './ManagementChartState';
