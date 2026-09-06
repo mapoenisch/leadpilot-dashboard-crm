@@ -255,6 +255,17 @@ assert(JSON.stringify(switchNode.parameters).includes('accepted'), 'Switch handl
 assert(JSON.stringify(switchNode.parameters).includes('duplicate'), 'Switch handles duplicate path');
 assert(JSON.stringify(switchNode.parameters).includes('rejected'), 'Switch handles rejected path');
 
+const nodeNames = new Set(workflowJson.nodes.map((n: any) => n.name));
+for (const [sourceNodeName, connObj] of Object.entries(workflowJson.connections || {})) {
+  assert(nodeNames.has(sourceNodeName), `Workflow connection source "${sourceNodeName}" exists in nodes list`);
+  const connList = (connObj as any).main || [];
+  for (const group of connList) {
+    for (const target of group) {
+      assert(nodeNames.has(target.node), `Workflow connection target "${target.node}" exists in nodes list`);
+    }
+  }
+}
+
 
 // -------------------------------------------------------------
 // 6. Differenzierter Secret-Audit

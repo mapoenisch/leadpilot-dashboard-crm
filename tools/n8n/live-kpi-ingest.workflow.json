@@ -16,7 +16,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// LeadPilot live-kpi-event/v1 Raw Payload Pass-Through Node\n// Das eingehende Webhook-Payload wird unverändert und ohne Typ-Coercion oder Defaults weitergereicht.\nconst item = $input.first().json;\nconst rawPayload = (item && typeof item === 'object' && 'body' in item && item.body !== null && typeof item.body === 'object')\n  ? item.body\n  : item;\n\nreturn [{\n  json: {\n    rawPayload: JSON.stringify(rawPayload)\n  }\n}];"
+        "jsCode": "// LeadPilot live-kpi-event/v1 Raw Payload Pass-Through Node\n// Das eingehende Webhook-Payload wird unverändert und ohne Typ-Coercion oder Defaults weitergereicht.\nconst item = $input.first().json;\nconst rawPayload = (item && typeof item === 'object' && 'body' in item)\n  ? item.body\n  : item;\n\nconst payloadString = (typeof rawPayload === 'string')\n  ? rawPayload\n  : JSON.stringify(rawPayload);\n\nreturn [{\n  json: {\n    rawPayload: payloadString\n  }\n}];"
       },
       "id": "validate-prepare-node",
       "name": "Pass-Through Raw Contract Payload",
@@ -162,14 +162,14 @@
       "main": [
         [
           {
-            "node": "Prepare Contract Parameters",
+            "node": "Pass-Through Raw Contract Payload",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Prepare Contract Parameters": {
+    "Pass-Through Raw Contract Payload": {
       "main": [
         [
           {
