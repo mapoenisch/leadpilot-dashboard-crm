@@ -169,6 +169,12 @@ Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzw
 - **Unabhängig erneut bestanden:** G21-Audit (12/12), G18–G20-Regressionstests, TypeScript, Integrity-Suiten (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- sowie beide Schutzbereichs-Diffs gegen `3f1f9b4`.
 - **Status Gate G21:** **FREIGEGEBEN**.
 
+### 10. Statuskorrektur — visuelle Nacharbeit verbindlich
+
+- Die Freigabe `a66fc9a` wird nicht aus der Historie entfernt, aber fachlich **ersetzt**: Die Abnahme bewertete technische Gates und Screenshot-Struktur stärker als die verbindliche sichtbare Referenzwirkung.
+- Der sichtbare V2-Stand erreicht nicht die geforderte räumliche Enterprise-Inszenierung. Team und Roadmap bleiben in ihrer Wirkung zu nah an herkömmlichen Karten beziehungsweise einer Timeline mit Hintergrundtextur.
+- **Status Gate G21:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Ausschließlich der neue Auftrag `ANTIGRAVITY_AUFTRAG_037B_EXECUTIVE_COCKPIT_VISUELLES_REDESIGN.md` darf die Nacharbeit bestimmen.
+
 ---
 
 ## 2026-09-06 — V2-Branch-Basis
