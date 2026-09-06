@@ -174,6 +174,7 @@ Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzw
 - Die Freigabe `a66fc9a` wird nicht aus der Historie entfernt, aber fachlich **ersetzt**: Die Abnahme bewertete technische Gates und Screenshot-Struktur stärker als die verbindliche sichtbare Referenzwirkung.
 - Der sichtbare V2-Stand erreicht nicht die geforderte räumliche Enterprise-Inszenierung. Team und Roadmap bleiben in ihrer Wirkung zu nah an herkömmlichen Karten beziehungsweise einer Timeline mit Hintergrundtextur.
 - **Status Gate G21:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Ausschließlich der neue Auftrag `ANTIGRAVITY_AUFTRAG_037B_EXECUTIVE_COCKPIT_VISUELLES_REDESIGN.md` darf die Nacharbeit bestimmen.
+- **Unverhandelbares Abnahmekriterium:** Die vom Auftraggeber bereitgestellten Team-, Roadmap-, HR- und Executive-Referenzen sind sichtbarer Stilmaßstab. Grüne technische Gates, Screenshot-Hashes oder dekorative Assets ersetzen keine visuelle Abnahme. Bis das Cockpit diesem Maßstab entspricht, erfolgt weder Freigabe noch Merge noch Veröffentlichung.
 
 ---
 

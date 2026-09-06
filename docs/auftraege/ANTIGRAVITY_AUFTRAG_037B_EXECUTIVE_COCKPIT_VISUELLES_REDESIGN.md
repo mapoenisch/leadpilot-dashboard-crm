@@ -16,7 +16,13 @@ Die funktionierenden echten Stammdaten bleiben erhalten. Es werden keine Dummy-W
 
 ## 2. Verbindliche visuelle Zielwirkung
 
-Maßstab sind die gelieferten Referenzen: dunkles blaugrünes Enterprise-Cockpit, sichtbare Cyan-/Mint-Lichtarchitektur, Orange nur für Risiken, hohe Informationsdichte und klar räumliche Datenwelten.
+Maßstab sind die vom Auftraggeber gelieferten Referenzen. Sie sind **Stilvorgabe, kein übernehmbares App-Asset**: Die Dateien enthalten Texte, Zahlen und UI-Inhalte und dürfen deshalb nicht in die Anwendung kopiert oder als Hintergrund verwendet werden.
+
+- **`34Teamstruktur & Engpässe.png`** ist die verbindliche Kompositionsreferenz für Team: CEO-/Ops-Root oben, vier große räumliche Bereichsboxen darunter, sichtbare geschwungene Cyan-Verbindungen, Cyan für stabile Einheiten und Orange für Engpässe.
+- **`17Releases & Roadmap.png`** ist die verbindliche Kompositionsreferenz für Roadmap: vertikale Timeline links, eine sichtbare Neon-Route in einer Landschafts-/Verlaufsebene rechts sowie eine klare Zielkarte.
+- **`33HR-Kennzahlen.png`** und die Executive-/CRM-Entwürfe sind verbindliche Stilreferenzen für Informationsdichte, Rahmen, Typografie, Glows, dreidimensional wirkende Diagramme und den kontrollierten Orange-Einsatz.
+
+Ein Hash-Unterschied, vorhandene WebP-Dateien oder grüne technische Tests reichen ausdrücklich nicht zur Abnahme. **Bis die Sichtprüfung den Referenzen stilistisch entspricht, darf G21B nicht freigegeben, gemergt oder veröffentlicht werden.**
 
 Das Ergebnis muss auf den ersten Blick anders wirken als `a66fc9a`:
 
@@ -68,8 +74,8 @@ Das Ergebnis muss auf den ersten Blick anders wirken als `a66fc9a`:
 ## 6. Sichtbare Abnahmekriterien
 
 1. Der 1440px-Vollseiten-Screenshot zeigt sofort ein räumliches Cockpit mit klarer Hierarchie. Team und Roadmap wirken als dominierende Datenwelten, nicht als normale Listen vor Hintergrundtextur.
-2. Ein fokussierter Team-Ausschnitt zeigt CEO-/Ops-Root, vier räumliche Bereichsknoten und sichtbare Verbindungen. Keine vertikale Standard-Kartenliste.
-3. Ein fokussierter Roadmap-Ausschnitt zeigt eine erkennbare leuchtende Route, an der die echten Releases semantisch geführt werden. Keine lineare Standard-Timeline vor generischem Muster.
+2. Ein fokussierter Team-Ausschnitt entspricht in seiner Komposition sichtbar `34Teamstruktur & Engpässe.png`: CEO-/Ops-Root, vier räumliche Bereichsknoten auf einer Ebene darunter und klar erkennbare Verbindungen. Keine vertikale Standard-Kartenliste.
+3. Ein fokussierter Roadmap-Ausschnitt entspricht in seiner Komposition sichtbar `17Releases & Roadmap.png`: links die Timeline, rechts die leuchtende Route und die Zielkarte. Keine lineare Standard-Timeline vor generischem Muster.
 4. Alle Werte, Namen, FTE, Releases, Status und Pipeline-Werte bleiben echte DOM-Daten und stimmen mit den bestehenden Quellen überein.
 5. Auf 768px und 375px sind alle Inhalte lesbar, ohne überlagerte Texte, abgeschnittene Knoten oder horizontalen Overflow.
 6. `prefers-reduced-motion` bleibt respektiert; in diesem Auftrag sind keine neuen Animationen erforderlich.
@@ -94,3 +100,5 @@ node scripts/generateAuftrag037ScreenshotMatrix.mjs
 ```
 
 Nach der automatischen Verifikation ergänzt Antigravity den Builder-Bericht in `docs/BUILD_LOG.md`. Die Übergabe an Codex enthält Commit-ID und fokussierte Screenshots für Team und Roadmap. Kein Push.
+
+Die formale Übergabe enthält zusätzlich eine kurze Gegenüberstellung: Welche Elemente der Team- und Roadmap-Referenz durch welche DOM- und Asset-Ebene umgesetzt wurden. Erst danach erfolgt die visuelle Codex-Abnahme.
