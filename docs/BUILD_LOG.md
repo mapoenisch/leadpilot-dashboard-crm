@@ -7,7 +7,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G18 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_034_DATENVERTRAG_SCHEMA_SCHREIBPIPELINE.md` (Stand nach Spec-Commit `124057c`).
-- **Status**: **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
+- **Status**: **FREIGEGEBEN** (Review-Freigabe durch Codex in Commit `4336d9c`).
 - **Baseline-Commit**: `1cd0539` (`docs(build-log): approve Gate G17 after independent review`).
 - **Auftrags-Commit**: `124057c` (`docs(auftrag): specify Gate G18 live KPI contract and ingest pipeline`).
 - **Planquelle**: `docs/BUILD_PLAN_V2.0.0.md`, Phase 4, Auftrag 034 / Gate G18.
