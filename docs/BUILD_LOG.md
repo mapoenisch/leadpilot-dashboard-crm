@@ -71,6 +71,51 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - **P2 — Sicherheits- und Diagnosehygiene:** Den vollständigen Secret-Scan auch auf `scripts/runLiveKpiE2e.ts` anwenden; bislang prüft der Preflight dort nur zwei Teilmuster. Bei Webhook-Fehlern keine beliebige Remote-Antwort mit `JSON.stringify(webhookRes.data)` in die Konsole schreiben. Die UI soll bei Verbindungsfehlern außerdem keine rohe `error.message` rendern, sondern einen generischen Nutzerhinweis zeigen.
 - **Status Gate G20:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Ein externer E2E-Lauf kann erst nach den P1-Korrekturen mit einer bewusst konfigurierten Testumgebung als erfolgreich gelten.
 
+### 6. Nacharbeit Antigravity — Alle P1- und P2-Befunde behoben
+- **Status:** **BEHOBEN — BEREIT ZUR ERNEUTEN PRÜFUNG DURCH CODEX**.
+- **P1-1 (Vertragsvalidierung & correlationId in `scripts/runLiveKpiE2e.ts`):**
+  - Sämtliche gültigen Testevents (`validEvent`, `burstA`, `burstB`) enthalten eine eindeutige, G18-konforme `correlationId` (`${testRunId}-corr-...`).
+  - Vor jedem Versand an den Webhook wird das Payload per `validateLiveKpiEvent()` auf G18-Vertragskonformität geprüft (`assert(preValidation.valid)`).
+  - Das ungültige Testevent (ISO-String ohne Zeitzone) wird vorab nachweisbar als `INVALID_TIMESTAMP` validiert.
+- **P1-2 (Explizite Assertions im externen Runner):**
+  - Schritt 1: Healthcheck auf `live_kpi_public_feed` bestätigt HTTP 200.
+  - Schritt 2 & 3: Valides Event eingespeist und automatische Trigger-Projektion in `public.live_kpi_public_feed` assertiert (`kpi_id`, `value === 4.85`, `unit`, `quality_status`, `source_system`), Zeilenzähler um exakt 1 erhöht.
+  - Schritt 4: Duplikat-Einspeisung meldet HTTP-Erfolg, aber Zeilenanzahl im Public Feed bleibt nachweisbar exakt unverändert.
+  - Schritt 5: Rejection bei ungültigem Event (keine Zeitzone) liefert Rejection-Antwort, Zeilenanzahl im Public Feed bleibt nachweisbar exakt unverändert.
+  - Schritt 6: High-Frequency Zweier-Burst mit identischem `occurred_at` gesendet. Projektion weist deterministischen Tie-Break nach `ingested_at DESC` auf Endwert `5.30` nach.
+  - Schritt 7: Vollständige Client-Kompatibilität der Feed-Row für `LiveKpiSnapshot` und `useLiveKpi` assertiert.
+- **P1-3 (Funktionaler Realtime-Lifecycle- und Browser-Nachweis):**
+  - `scripts/verifyLiveKpiE2e.ts` führt einen vollständigen funktionalen Lifecycle-Zustandsautomaten-Test für `useLiveKpi` durch:
+    - Initiale Snapshot-Übernahme
+    - `subscribed`-Signal löst Re-Fetch aus und setzt `status: 'live'`
+    - Realtime-INSERT-Event (`onInsert`) aktualisiert Snapshot und hält `live`
+    - Kanalfehler (`channelStatus === 'error'`) versetzt Hook in `status: 'error'` mit Fehlerobjekt
+    - Reconnect (`channelStatus === 'subscribed'` nach Fehler) holt frischen Snapshot, stellt `status: 'live'` wieder her und löscht den Fehlerzustand
+    - Stale-Response-Schutz: Bei schnellem KPI-Wechsel inkrementiert `generationRef`. Veraltete Antworten der vorherigen Generation werden verworfen; der aktive Zustand wird nicht verfälscht
+    - Unmount-Cleanup: `isCancelled = true` wird vor `unsubscribe()` gesetzt; nach Unmount eintreffende Events werden sicher ignoriert.
+  - Browser-Rendering: `LiveKpiCard` wird via React `renderToString` gerendert und auf korrekte Observability, Ebene-C-Kennzeichnung und ehrlichen unkonfigurierten Status geprüft. Im Screenshot-Harness wird die gerenderte Karte auf 1440px, 768px und 375px in Headless Chrome im realen DOM validiert.
+- **P2-1 (Vollständiger Secret-Scan für `scripts/runLiveKpiE2e.ts`):**
+  - `scripts/runLiveKpiE2e.ts` ist in `filesToScan` in `verifyLiveKpiE2e.ts` integriert und wird gegen sämtliche Secret-Muster geprüft (JWTs, Passwörter, Connection-Strings).
+- **P2-2 (Sanitiertes Error-Logging im Runner):**
+  - Kein Dump von rohen Server-Payloads (`JSON.stringify(webhookRes.data)`) bei Webhook-Fehlern; stattdessen sanitierte Fehlerausgabe.
+- **P2-3 (Sanitierter Nutzerhinweis in `LiveKpiCard`):**
+  - `LiveKpiCard.tsx` rendert bei Verbindungsfehlern keine rohe `error.message`, sondern den standardisierten Hinweis: „Realtime-Verbindung unterbrochen / Live-Feed vorübergehend nicht erreichbar. Verbindung wird automatisch wiederhergestellt.“
+- **Statusabgrenzung & E2E-Ehrlichkeit:**
+  - Der Preflight (`scripts/verifyLiveKpiE2e.ts`) besteht vollständig offline mit Exit 0.
+  - Der externe Runner (`scripts/runLiveKpiE2e.ts`) meldet ohne externe Testumgebung ehrlich `SKIPPED_NOT_CONFIGURED` mit Exit 0. Es wird kein externer E2E-Lauf vorgetäuscht.
+- **Alle Verifikations-Gates erfolgreich:**
+  - `npx tsx scripts/verifyLiveKpiE2e.ts` (Exit 0)
+  - `npx tsx scripts/runLiveKpiE2e.ts` (Exit 0, meldet ehrlich `SKIPPED_NOT_CONFIGURED`)
+  - `npx tsx scripts/verifyLiveKpiReadLayer.ts` (Exit 0)
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0)
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (Exit 0, 25/25 Suiten bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (Exit 0, 12/12)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0)
+  - `npm run build` (Exit 0)
+  - `git diff --check 5758a6e` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 5758a6e -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+
 ---
 
 ## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)

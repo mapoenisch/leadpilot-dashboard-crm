@@ -160,7 +160,7 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
               Realtime-Verbindung unterbrochen
             </div>
             <div style={{ color: 'var(--color-text-muted)', fontSize: '11px', marginTop: '2px' }}>
-              {error?.message || 'Prüfe Datenbank- und Netzwerkanbindung'}
+              Live-Feed vorübergehend nicht erreichbar. Verbindung wird automatisch wiederhergestellt.
             </div>
           </div>
         ) : snapshot ? (

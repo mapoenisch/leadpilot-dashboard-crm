@@ -17,7 +17,7 @@
 
 | Viewport | Vorher-Größe | Nachher-Größe | SHA-256 (Vorher) | SHA-256 (Nachher) | Status |
 |---|---|---|---|---|---|
-| 1440px | 556.2 kB | 616.4 kB | `90b05ceaec71...` | `df8dadba177b...` | DISTINCT ✅ |
+| 1440px | 556.2 kB | 615.7 kB | `90b05ceaec71...` | `e819376aebf7...` | DISTINCT ✅ |
 | 768px | 408.0 kB | 445.9 kB | `365c040ddb6a...` | `81f1d33e611a...` | DISTINCT ✅ |
 | 375px | 374.5 kB | 408.0 kB | `8d4e3fb781cf...` | `1695d2ebf4cc...` | DISTINCT ✅ |
 
