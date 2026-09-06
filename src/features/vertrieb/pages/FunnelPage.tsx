@@ -31,7 +31,7 @@ export function FunnelPage() {
         subtitle="Durchlaufende Leads, Stufen-Conversion und Engpass-Erkennung"
         sourceLabel="CRM Funnel 2025"
       >
-        <div className="funnel-chart-responsive">
+        <div className="fachbereiche-v2-funnel-chart-responsive">
           <SteppedFunnelChart stages={funnelStages} unit="Leads" />
         </div>
       </ChartFrame>

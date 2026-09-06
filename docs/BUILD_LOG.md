@@ -147,6 +147,25 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 - **Status Gate G17**: **BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
 
+### 10. Unabhängiger Codex-Review — CSS-Namensraum nacharbeiten
+- **Review-Commit:** `42d06de`, geprüft am 2026-09-06.
+- **Bestanden:** Der gehärtete Harness wurde frisch gegen seinen eigenen Preview-Prozess auf Port `4193` (PID `36116`) ausgeführt und bestand 72 Zielseiten ohne Body- oder Container-Überlauf, drei Video-Modal-Screenshots, 41/41 Deep-Links sowie vollständiges Prozess-Cleanup. Matrix: 69 DISTINCT, 3 UNCHANGED, 3 Video-only, 0 fehlend. TypeScript, 25/25 Integrity-Suiten, Button-/A11y-Test, Moduldelegation, Produktions-Build, Whitespace und Schutzbereichs-Diff bestanden ebenfalls.
+- **P1 — Neuer globaler CSS-Selektor ohne vorgeschriebenen Präfix:** G17 verlangt ausdrücklich, dass *jede neue Regel* in `src/styles/global.css` ausschließlich den Präfix `fachbereiche-v2-` erhält. Die in diesem Commit ergänzte Klasse `.funnel-chart-responsive` und ihre Selektoren verletzen diese Regel. Sie muss in `fachbereiche-v2-funnel-chart-responsive` umbenannt und die Referenz in `FunnelPage.tsx` entsprechend angepasst werden. Es ist keine Funktions- oder Layoutänderung erforderlich.
+- **Status Gate G17:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Alle technischen und visuellen Gates sind grün; offen ist ausschließlich die formale, verbindliche CSS-Namensraumregel.
+
+### 11. Nacharbeit nach 4. Codex-Review — CSS-Namensraumkonformität (Bereit für finale Prüfung)
+- **Behobener Review-Befund**:
+  - **P1 — CSS-Selektor mit verbindlichem Präfix versehen**:
+    - Die Klasse `.funnel-chart-responsive` in `src/styles/global.css` wurde gemäß G17-Namensraumvorgabe in `.fachbereiche-v2-funnel-chart-responsive` umbenannt (inklusive aller Kind-Selektoren).
+    - In `src/features/vertrieb/pages/FunnelPage.tsx` wurde die Wrapper-Klasse exakt auf `fachbereiche-v2-funnel-chart-responsive` angepasst.
+    - Keine sonstigen Produkt-, Layout-, Daten- oder Schutzbereichsänderungen.
+- **Erneute Gate-Verifikation**:
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run build` (Exit 0)
+  - `git diff --check 015ddcf..HEAD` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Status Gate G17**: **BEREIT FÜR FINALE CODEX-PRÜFUNG**.
+
 
 ## 2026-09-06 — AUFTRAG 032 — CRM-Listen, Pipeline und Aktivitäten (Gate G16)
 

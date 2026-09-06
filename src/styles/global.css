@@ -469,24 +469,24 @@ input[type="number"].no-spinner {
    Alle Klassen mit Präfix fachbereiche-v2-
    ========================================================================== */
 
-.funnel-chart-responsive {
+.fachbereiche-v2-funnel-chart-responsive {
   width: 100%;
   min-width: 0;
 }
 
 @media (max-width: 640px) {
-  .funnel-chart-responsive [style*="display: flex"][style*="gap: 12px"] {
+  .fachbereiche-v2-funnel-chart-responsive [style*="display: flex"][style*="gap: 12px"] {
     flex-direction: column !important;
     align-items: flex-start !important;
     gap: var(--space-2) !important;
   }
-  .funnel-chart-responsive [style*="width: 120px"] {
+  .fachbereiche-v2-funnel-chart-responsive [style*="width: 120px"] {
     width: 100% !important;
   }
-  .funnel-chart-responsive [style*="padding-left: 130px"] {
+  .fachbereiche-v2-funnel-chart-responsive [style*="padding-left: 130px"] {
     padding-left: 0 !important;
   }
-  .funnel-chart-responsive [style*="gap: 10px"] {
+  .fachbereiche-v2-funnel-chart-responsive [style*="gap: 10px"] {
     width: 100% !important;
     flex-wrap: wrap !important;
   }
