@@ -106,6 +106,15 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --check 63e0c8b` (Exit 0, 0 Whitespace-Fehler)
   - `git diff --exit-code 63e0c8b -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0)
 
+### 7. Unabhängiger Codex-Review — Freigabe
+- **Review-Commit:** `c748179`, geprüft am 2026-09-06.
+- **P1-Befunde vollständig behoben:** Der Hook bezieht seine Konfiguration nur noch über den Read-Adapter; Effect-Generationen und Cancellation verhindern veraltete Responses bei KPI-Wechseln. Query-Fehler bleiben als Fehler sichtbar. Die Projektion übernimmt `NEW.ingested_at` ohne eigenen Zeitstempel und der Abruf verwendet den deterministischen Tie-Break nach `ingested_at`.
+- **Sicherheitsgrenze bestätigt:** Der Browser liest ausschließlich `public.live_kpi_public_feed`; der Zugriff auf Roh-Events und Rejections bleibt ausgeschlossen. Triggerrechte, RLS und Realtime-Publication entsprechen dem Auftrag.
+- **Screenshots bestätigt:** Die Ebene-C-Karte ist in den vollständigen Nachher-Screenshots auf 1440px, 768px und 375px sichtbar. Die Matrix weist 3/3 unterschiedliche Paare und 0 px horizontalen Überlauf aus.
+- **Unabhängig bestandene Gates:** `verifyLiveKpiReadLayer`, `verifyLiveKpiContract`, TypeScript, `npm run verify` (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace-Check und Schutzbereichs-Diff gegen `63e0c8b` jeweils mit Exit 0.
+- **Ehrliche Scope-Grenze:** Ohne konfigurierte Supabase-/n8n-Instanz wurde kein externer E2E-Lauf behauptet. Die UI zeigt in diesem Zustand korrekt den unkonfigurierten Ebene-C-Status.
+- **Status Gate G19:** **FREIGEGEBEN**.
+
 ---
 
 ## 2026-09-06 — AUFTRAG 034 — Datenvertrag, Schema und sichere Live-KPI-Schreibpipeline (Gate G18)
