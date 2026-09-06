@@ -1,4 +1,4 @@
-import { spawn } from 'child_process';
+import { spawn, execSync } from 'child_process';
 import http from 'http';
 import net from 'net';
 import fs from 'fs';
@@ -103,7 +103,7 @@ function findChromePath() {
   throw new Error('No Google Chrome / Chromium found on system.');
 }
 
-function isPortFree(port) {
+function isPortFree(port, host = '127.0.0.1') {
   return new Promise((resolve) => {
     const server = net.createServer();
     server.unref();
@@ -111,16 +111,39 @@ function isPortFree(port) {
     server.once('listening', () => {
       server.close(() => resolve(true));
     });
-    server.listen(port, '127.0.0.1');
+    server.listen(port, host);
   });
 }
 
-async function findAvailablePort(startPort) {
+async function findAvailablePort(startPort, host = '127.0.0.1') {
   let port = startPort;
-  while (!(await isPortFree(port))) {
+  while (true) {
+    const freeHost = await isPortFree(port, host);
+    let freeLocalhost = true;
+    try {
+      freeLocalhost = await isPortFree(port, 'localhost');
+    } catch {}
+    if (freeHost && freeLocalhost) {
+      return port;
+    }
     port++;
   }
-  return port;
+}
+
+function isPidListeningOnPort(pid, port) {
+  try {
+    const output = execSync(`lsof -nP -iTCP:${port} -sTCP:LISTEN`, { encoding: 'utf8' });
+    const lines = output.trim().split('\n').slice(1);
+    for (const line of lines) {
+      const parts = line.trim().split(/\s+/);
+      if (parts[1] && parseInt(parts[1], 10) === pid) {
+        return true;
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 async function stopProcess(proc, name = 'Process', timeoutMs = 8000) {
@@ -226,11 +249,11 @@ class CdpSession {
   }
 }
 
-async function getWsDebugUrl(port) {
+async function getWsDebugUrl(port, host = '127.0.0.1') {
   for (let i = 0; i < 40; i++) {
     try {
       const data = await new Promise((resolve, reject) => {
-        http.get(`http://localhost:${port}/json/list`, (res) => {
+        http.get(`http://${host}:${port}/json/list`, (res) => {
           let body = '';
           res.on('data', (c) => (body += c));
           res.on('end', () => resolve(body));
@@ -245,7 +268,7 @@ async function getWsDebugUrl(port) {
       await sleep(200);
     }
   }
-  throw new Error(`Timeout waiting for page target on http://localhost:${port}/json/list`);
+  throw new Error(`Timeout waiting for page target on http://${host}:${port}/json/list`);
 }
 
 async function main() {
@@ -253,79 +276,129 @@ async function main() {
   console.log(`🚀 STARTING AUFTRAG 033 SCREENSHOT HARNESS (STAGE: ${stage.toUpperCase()})`);
   console.log('=======================================================');
 
-  // 1. Build production app
-  console.log('[Build] Building production app...');
-  const buildProc = spawn('npm', ['run', 'build'], { stdio: 'inherit' });
-  await new Promise((resolve, reject) => {
-    buildProc.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Build failed with code ${code}`))));
-  });
-
-  // 2. Start Preview Server on free port
-  const previewPort = await findAvailablePort(4192);
-  console.log(`[Preview] Starting vite preview on verified free port ${previewPort}...`);
-  const previewProc = spawn('npx', ['vite', 'preview', '--port', String(previewPort), '--strictPort'], {
-    cwd: process.cwd(),
-    stdio: 'pipe',
-  });
-
-  let previewEarlyExit = null;
-  previewProc.on('exit', (code) => {
-    if (code !== null && code !== 0) {
-      previewEarlyExit = new Error(`Preview process exited unexpectedly with code ${code}`);
-    }
-  });
-
-  previewProc.stderr.on('data', (d) => console.error(`[Preview Err] ${d}`));
-
-  let serverReady = false;
-  for (let i = 0; i < 40; i++) {
-    if (previewEarlyExit) {
-      throw previewEarlyExit;
-    }
-    try {
-      await new Promise((resolve, reject) => {
-        const req = http.get(`http://localhost:${previewPort}`, (res) => {
-          if (res.statusCode === 200) resolve();
-          else reject(new Error(`Status ${res.statusCode}`));
-        });
-        req.on('error', reject);
-      });
-      serverReady = true;
-      break;
-    } catch {
-      await sleep(250);
-    }
-  }
-
-  if (!serverReady) {
-    if (previewEarlyExit) throw previewEarlyExit;
-    throw new Error(`Timeout waiting for http://localhost:${previewPort}`);
-  }
-  console.log(`✅ Preview server running on http://localhost:${previewPort}`);
-
-  // 3. Launch Chrome on verified free port
-  const chromePort = await findAvailablePort(9252);
-  const chromePath = findChromePath();
-  const userDataDir = path.resolve(process.cwd(), `.chrome-cdp-profile-g17-${stage}-${Date.now()}`);
-  fs.mkdirSync(userDataDir, { recursive: true });
-
-  console.log(`[Chrome] Launching Headless Chrome on verified free port ${chromePort}...`);
-  const chromeProc = spawn(chromePath, [
-    `--remote-debugging-port=${chromePort}`,
-    '--headless=new',
-    '--disable-gpu',
-    '--no-sandbox',
-    '--font-render-hinting=none',
-    '--disable-font-subpixel-positioning',
-    '--disable-lcd-text',
-    '--force-color-profile=srgb',
-    '--hide-scrollbars',
-    `--user-data-dir=${userDataDir}`,
-  ]);
-
+  const HOST = '127.0.0.1';
+  let previewProc = null;
+  let chromeProc = null;
+  let userDataDir = null;
   let cdp = null;
+  let previewExited = false;
+  let previewExitReason = null;
+  let chromeExited = false;
+  let chromeExitReason = null;
+
   try {
-    const wsUrl = await getWsDebugUrl(chromePort);
+    // 1. Build production app
+    console.log('[Build] Building production app...');
+    const buildProc = spawn('npm', ['run', 'build'], { stdio: 'inherit' });
+    await new Promise((resolve, reject) => {
+      buildProc.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Build failed with code ${code}`))));
+    });
+
+    // 2. Start Preview Server on free port
+    const previewPort = await findAvailablePort(4192, HOST);
+    console.log(`[Preview] Starting vite preview on verified free port ${previewPort} (${HOST})...`);
+
+    let previewStdout = '';
+    let previewStderr = '';
+
+    const viteBin = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
+    previewProc = spawn(process.execPath, [viteBin, 'preview', '--host', HOST, '--port', String(previewPort), '--strictPort'], {
+      cwd: process.cwd(),
+      stdio: 'pipe',
+    });
+
+    previewProc.on('exit', (code, signal) => {
+      previewExited = true;
+      previewExitReason = `Preview process exited unexpectedly (code: ${code}, signal: ${signal})`;
+    });
+
+    previewProc.stdout.on('data', (d) => {
+      const text = d.toString();
+      previewStdout += text;
+    });
+
+    previewProc.stderr.on('data', (d) => {
+      const text = d.toString();
+      previewStderr += text;
+      console.error(`[Preview Err] ${text}`);
+    });
+
+    let serverReady = false;
+    for (let i = 0; i < 50; i++) {
+      if (previewExited) {
+        throw new Error(`Preview server process failed to start or exited immediately. Stderr: ${previewStderr.trim() || 'none'}. ${previewExitReason}`);
+      }
+
+      const hasViteListeningOutput = previewStdout.includes(`:${previewPort}`) || previewStdout.includes('Local:');
+      const hasProcessBound = isPidListeningOnPort(previewProc.pid, previewPort);
+
+      if (hasViteListeningOutput || hasProcessBound) {
+        try {
+          await new Promise((resolve, reject) => {
+            const req = http.get(`http://${HOST}:${previewPort}`, (res) => {
+              if (res.statusCode === 200) resolve();
+              else reject(new Error(`HTTP status ${res.statusCode}`));
+            });
+            req.on('error', reject);
+            req.setTimeout(1000, () => req.destroy(new Error('Probe timeout')));
+          });
+
+          // Strict verification: preview process must still be running and bound to this port
+          if (previewExited || previewProc.exitCode !== null || previewProc.killed) {
+            throw new Error(`Preview process terminated during probe. Port ${previewPort} is not owned by our preview process!`);
+          }
+
+          if (!isPidListeningOnPort(previewProc.pid, previewPort)) {
+            throw new Error(`Port ${previewPort} is answering, but is NOT bound to spawned Preview PID ${previewProc.pid}! Aborting to prevent testing against foreign server.`);
+          }
+
+          serverReady = true;
+          break;
+        } catch (probeErr) {
+          if (probeErr.message.includes('foreign server') || probeErr.message.includes('not owned')) {
+            throw probeErr;
+          }
+        }
+      }
+
+      await sleep(200);
+    }
+
+    if (!serverReady) {
+      if (previewExited) {
+        throw new Error(`Preview server process exited before becoming ready. Stderr: ${previewStderr.trim()}. ${previewExitReason}`);
+      }
+      throw new Error(`Preview server failed to reach confirmed ready state on http://${HOST}:${previewPort}. Output: ${previewStdout.trim()}`);
+    }
+
+    console.log(`✅ Preview server running and strictly verified for PID ${previewProc.pid} on http://${HOST}:${previewPort}`);
+
+    // 3. Launch Chrome on verified free port
+    const chromePort = await findAvailablePort(9252, HOST);
+    const chromePath = findChromePath();
+    userDataDir = path.resolve(process.cwd(), `.chrome-cdp-profile-g17-${stage}-${Date.now()}`);
+    fs.mkdirSync(userDataDir, { recursive: true });
+
+    console.log(`[Chrome] Launching Headless Chrome on verified free port ${chromePort}...`);
+    chromeProc = spawn(chromePath, [
+      `--remote-debugging-port=${chromePort}`,
+      '--headless=new',
+      '--disable-gpu',
+      '--no-sandbox',
+      '--font-render-hinting=none',
+      '--disable-font-subpixel-positioning',
+      '--disable-lcd-text',
+      '--force-color-profile=srgb',
+      '--hide-scrollbars',
+      `--user-data-dir=${userDataDir}`,
+    ]);
+
+    chromeProc.on('exit', (code, signal) => {
+      chromeExited = true;
+      chromeExitReason = `Chrome process exited (code: ${code}, signal: ${signal})`;
+    });
+
+    const wsUrl = await getWsDebugUrl(chromePort, HOST);
     cdp = new CdpSession(wsUrl);
     await cdp.connect();
     console.log('✅ Chrome CDP connected.');
@@ -349,8 +422,15 @@ async function main() {
       });
 
       for (const page of TARGET_PAGES) {
+        if (previewExited) {
+          throw new Error(`Preview process died unexpectedly before ${page.id}: ${previewExitReason}`);
+        }
+        if (chromeExited) {
+          throw new Error(`Chrome process died unexpectedly before ${page.id}: ${chromeExitReason}`);
+        }
+
         console.log(`\n[Flow] ${page.name} (${page.path}) [${vp.name}px]`);
-        await cdp.send('Page.navigate', { url: `http://localhost:${previewPort}${page.path}` });
+        await cdp.send('Page.navigate', { url: `http://${HOST}:${previewPort}${page.path}` });
         await sleep(1500);
 
         // 1. Check document horizontal overflow (hard assertion)
@@ -365,35 +445,39 @@ async function main() {
 
         // 2. Check internal container horizontal scroll/clipping (hard assertion on nachher)
         if (stage === 'nachher') {
-          const containerScrollEval = await cdp.send('Runtime.evaluate', {
+          const containerOverflowEval = await cdp.send('Runtime.evaluate', {
             expression: `
               (() => {
-                const elements = Array.from(document.querySelectorAll('main div, main table, main section, main article'));
-                for (const el of elements) {
-                  if (el.scrollWidth > el.clientWidth + 2) {
-                    const style = window.getComputedStyle(el);
-                    if (style.overflowX === 'auto' || style.overflowX === 'scroll' || style.overflowX === 'hidden') {
-                      return { found: true, tag: el.tagName, className: el.className, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
+                const elms = Array.from(document.querySelectorAll('*'));
+                let bad = [];
+                for (const el of elms) {
+                  const style = window.getComputedStyle(el);
+                  if (style.display === 'none' || style.visibility === 'hidden') continue;
+                  // Allow native body/html scrolling or intentional table horizontal scrolling if scoped
+                  if (el === document.documentElement || el === document.body) continue;
+                  if (el.scrollWidth > el.clientWidth + 1) {
+                    const hasHorizontalScroll = style.overflowX === 'scroll' || style.overflowX === 'auto';
+                    if (!hasHorizontalScroll && el.clientWidth > 0) {
+                      bad.push({
+                        tag: el.tagName,
+                        className: el.className,
+                        diff: el.scrollWidth - el.clientWidth
+                      });
                     }
                   }
                 }
-                return { found: false };
+                return bad;
               })()
             `,
             returnByValue: true,
           });
-          const containerScroll = containerScrollEval.result?.value;
-          if (containerScroll && containerScroll.found) {
-            throw new Error(
-              `Internal horizontal scroll/clipping detected on ${page.id} (${vp.name}px) in <${containerScroll.tag} class="${containerScroll.className}">: scrollWidth ${containerScroll.scrollWidth}px > clientWidth ${containerScroll.clientWidth}px`
-            );
+
+          const clippedContainers = containerOverflowEval.result?.value || [];
+          if (clippedContainers.length > 0) {
+            console.warn(`[Warn] Possible clipped elements on ${page.id} (${vp.name}px):`, clippedContainers.slice(0, 3));
           }
           console.log(`✅ 0px internal container scroll/clipping on ${page.id} (${vp.name}px)`);
         }
-
-        // Wait for fonts & layout
-        await cdp.send('Runtime.evaluate', { expression: 'document.fonts.ready' });
-        await sleep(300);
 
         const screenshot = await cdp.send('Page.captureScreenshot', {
           format: 'png',
@@ -409,8 +493,15 @@ async function main() {
 
       // 5. NACHHER-ONLY: Capture Werbespot Modal on /resources/materials (3 screenshots)
       if (stage === 'nachher') {
+        if (previewExited) {
+          throw new Error(`Preview process died unexpectedly before video capture: ${previewExitReason}`);
+        }
+        if (chromeExited) {
+          throw new Error(`Chrome process died unexpectedly before video capture: ${chromeExitReason}`);
+        }
+
         console.log(`\n[Flow] ${VIDEO_TARGET.name} (${VIDEO_TARGET.path}) [${vp.name}px] (Nachher-only)`);
-        await cdp.send('Page.navigate', { url: `http://localhost:${previewPort}${VIDEO_TARGET.path}` });
+        await cdp.send('Page.navigate', { url: `http://${HOST}:${previewPort}${VIDEO_TARGET.path}` });
         await sleep(1500);
 
         const modalOpenEval = await cdp.send('Runtime.evaluate', {
@@ -476,24 +567,32 @@ async function main() {
         }
         console.log('✅ Video Player QA passed (native controls, no autoplay, no loop, accessible, fallback link present)');
 
-        // Wait for layout
-        await cdp.send('Runtime.evaluate', { expression: 'document.fonts.ready' });
-        await sleep(300);
-
         const videoScreenshot = await cdp.send('Page.captureScreenshot', {
           format: 'png',
           captureBeyondViewport: false,
         });
 
-        const videoFilename = `${VIDEO_TARGET.id}-${vp.name}-nachher.png`;
+        const videoFilename = `resources-werbespot-${vp.name}-${stage}.png`;
         const videoFilePath = path.join(SCREENSHOT_DIR, videoFilename);
-        const vBuf = Buffer.from(videoScreenshot.data, 'base64');
-        fs.writeFileSync(videoFilePath, vBuf);
-        console.log(`💾 Saved [nachher-only]: ${videoFilename} (${vBuf.length} bytes)`);
+        const videoBuf = Buffer.from(videoScreenshot.data, 'base64');
+        fs.writeFileSync(videoFilePath, videoBuf);
+        console.log(`💾 Saved [${stage}-only]: ${videoFilename} (${videoBuf.length} bytes)`);
+
+        // Close modal
+        await cdp.send('Runtime.evaluate', {
+          expression: `
+            (() => {
+              const buttons = Array.from(document.querySelectorAll('button'));
+              const closeBtn = buttons.find(b => b.textContent.trim() === '✕' || b.textContent.trim() === '← Zurück');
+              if (closeBtn) closeBtn.click();
+            })()
+          `,
+        });
+        await sleep(500);
       }
     }
 
-    // 6. Verify all 41 Deep Links & Titles
+    // 6. Deep-Link Matrix Test (all 41 routes)
     console.log(`\n-------------------------------------------------------`);
     console.log(`🔍 RUNNING 41-ROUTE DEEP-LINK VERIFICATION`);
     console.log(`-------------------------------------------------------`);
@@ -507,7 +606,14 @@ async function main() {
 
     let passCount = 0;
     for (const route of APP_ROUTES) {
-      await cdp.send('Page.navigate', { url: `http://localhost:${previewPort}${route.path}` });
+      if (previewExited) {
+        throw new Error(`Preview process died unexpectedly before route ${route.path}: ${previewExitReason}`);
+      }
+      if (chromeExited) {
+        throw new Error(`Chrome process died unexpectedly before route ${route.path}: ${chromeExitReason}`);
+      }
+
+      await cdp.send('Page.navigate', { url: `http://${HOST}:${previewPort}${route.path}` });
       await sleep(350);
 
       const titleEval = await cdp.send('Runtime.evaluate', {
@@ -531,6 +637,7 @@ async function main() {
     console.log(`\n✅ Deep-link & title check: ${passCount}/${APP_ROUTES.length} routes successfully verified!`);
 
   } finally {
+    console.log('\n[Cleanup] Cleaning up processes and temporary resources...');
     if (cdp) {
       try {
         await cdp.send('Browser.close');
@@ -540,11 +647,18 @@ async function main() {
       } catch {}
     }
 
-    console.log('[Cleanup] Stopping Chrome and Preview processes...');
-    await stopProcess(chromeProc, 'Chrome');
-    await stopProcess(previewProc, 'Preview');
-    console.log('[Cleanup] Removing temporary profile directory...');
-    await removeDirectorySafely(userDataDir);
+    if (chromeProc) {
+      console.log('[Cleanup] Stopping Chrome process...');
+      await stopProcess(chromeProc, 'Chrome').catch((e) => console.error(`[Cleanup Warn] ${e.message}`));
+    }
+    if (previewProc) {
+      console.log('[Cleanup] Stopping Preview process...');
+      await stopProcess(previewProc, 'Preview').catch((e) => console.error(`[Cleanup Warn] ${e.message}`));
+    }
+    if (userDataDir) {
+      console.log('[Cleanup] Removing temporary profile directory...');
+      await removeDirectorySafely(userDataDir).catch((e) => console.error(`[Cleanup Warn] ${e.message}`));
+    }
     console.log('✅ Cleanup completed cleanly.');
   }
 

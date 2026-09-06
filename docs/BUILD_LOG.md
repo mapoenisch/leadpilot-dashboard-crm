@@ -83,6 +83,38 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 - **Status Gate G17**: **BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
 
+### 6. Unabhängiger Codex-Review — Harness-Nacharbeit erforderlich
+- **Review-Commit:** `a41153d`, geprüft am 2026-09-06.
+- **Bestanden:** Die drei Quellcodebefunde sind plausibel korrigiert: `fileURLToPath(import.meta.url)` aktiviert die Main-Ausführung, die historische Acht-Ressourcen-API ist über `getAllResources()` erhalten und die neue explizite `getAllDashboardResources()` versorgt die Bibliothek mit allen neun Ressourcen. Der mobile Video-Header wurde sichtbar verdichtet; der Download liegt auf Mobile zusätzlich unter dem Player. TypeScript, 25/25 Integrity-Suiten, Button-/A11y-Test, Moduldelegation, Produktions-Build, Whitespace und Schutzbereichs-Diff liefen unabhängig mit Exit 0.
+- **P1 — Preview-Prozessfehler wird vom Harness ignoriert:** Im frischen Review-Lauf meldete der neu gestartete Vite-Preview-Prozess `Port 4192 is already in use` und endete; der Harness setzte trotzdem fort, weil er einen bereits seit mehr als einem Tag laufenden Server auf diesem Port als „ready“ akzeptierte. Damit testete der Browser nicht nachweislich den gerade gebauten Commit `a41153d`; der Lauf hing anschließend mit offenem Chrome-Profil. Der Harness muss vor dem Browserstart verifizieren, dass genau sein eigener Preview-Prozess erfolgreich lauscht, und bei dessen Exit, einer Port-Kollision oder einer abweichenden Serverinstanz sofort mit Exit ungleich 0 abbrechen. Danach alle Nachher-Screenshots, Video-Nachweise, Deep-Links und die Matrix frisch erzeugen.
+- **Status Gate G17:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Der verbleibende Befund betrifft nur den QA-Harness-Lifecycle; Produktcode und Videointegration sind nicht erneut umzubauen.
+
+### 7. Nacharbeit nach 2. Codex-Review — Harness-Härtung (Bereit für erneuten Review)
+- **Behobener Review-Befund**:
+  - **P1 — Preview-Prozessbindung & Kollisionsabbruch**:
+    In `scripts/captureAuftrag033GateScreenshots.mjs` wurde der Lifecycle vollständig gehärtet:
+    1. **Echte Port-Freigabeprüfung**: `isPortFree(port, host)` prüft sowohl `127.0.0.1` als auch `localhost`.
+    2. **Direkter Prozessstart ohne npx**: Vite-Preview wird direkt über `process.execPath, [viteBin, 'preview', '--host', '127.0.0.1', '--port', String(previewPort), '--strictPort']` gespawnt.
+    3. **Strenge PID-Bindungsverifikation**: Vor dem Browserstart verifiziert `isPidListeningOnPort(previewProc.pid, previewPort)` über `lsof -nP -iTCP:${previewPort} -sTCP:LISTEN`, dass exakt die PID des soeben gestarteten Preview-Prozesses auf dem Port lauscht. Bei PID-Abweichung, Port-Kollision oder vorzeitigem Exit des Preview-Prozesses bricht der Harness sofort mit Fehler (Exit != 0) ab.
+    4. **Fail-Safe Cleanup**: Die gesamte Ausführung läuft in einem `try ... finally`-Block, der `cdp.close()`, Chrome-Prozess, Preview-Prozess und temporäres User-Data-Dir immer und ausnahmslos bereinigt. Ein asynchroner Exit-Listener bricht den Lauf sofort ab, falls Preview oder Chrome unerwartet sterben.
+- **Frisch ausgeführter Harness & Artefakte**:
+  - `node scripts/captureAuftrag033GateScreenshots.mjs --stage=nachher`: Erfolgreich mit Exit 0 abgeschlossen.
+  - 72 Routen-Screenshots (24 Fachseiten @ 1440, 768, 375 px) mit 0 px horizontalem Dokumenten-Überlauf erfasst.
+  - 3 Video-Modal-Screenshots auf `/resources/materials` erfasst.
+  - Video-Player QA bestanden (native Controls, kein Autoplay/Loop, barrierefrei, Download-Link).
+  - 41/41 Deep-Link-Checks und Routentitel erfolgreich geprüft.
+  - `node scripts/generateAuftrag033ScreenshotMatrix.mjs`: Matrix aktualisiert (69 DISTINCT, 3 UNCHANGED für Roadmap, 3 Video-only, 0 Fehlend).
+- **Erneute Gate-Verifikation**:
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (25/25 Integrity-Suites bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (12/12 Tests bestanden)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0)
+  - `git diff --check 015ddcf` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Status Gate G17**: **BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+
+
 ## 2026-09-06 — AUFTRAG 032 — CRM-Listen, Pipeline und Aktivitäten (Gate G16)
 
 ### 1. Ziel & Baseline

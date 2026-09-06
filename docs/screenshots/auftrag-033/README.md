@@ -97,8 +97,8 @@
 
 | Feature / Ansicht | Viewport | Dateigröße | Status | Screenshot |
 |---|---|---|---|---|
-| Werbespot Viewer (Modal) (/resources/materials) | 1440px | 377.8 kB | ✅ NACHHER-ONLY (Werbespot Video-Player) | [Screenshot](resources-werbespot-1440-nachher.png) |
-| Werbespot Viewer (Modal) (/resources/materials) | 768px | 258.1 kB | ✅ NACHHER-ONLY (Werbespot Video-Player) | [Screenshot](resources-werbespot-768-nachher.png) |
+| Werbespot Viewer (Modal) (/resources/materials) | 1440px | 378.0 kB | ✅ NACHHER-ONLY (Werbespot Video-Player) | [Screenshot](resources-werbespot-1440-nachher.png) |
+| Werbespot Viewer (Modal) (/resources/materials) | 768px | 258.3 kB | ✅ NACHHER-ONLY (Werbespot Video-Player) | [Screenshot](resources-werbespot-768-nachher.png) |
 | Werbespot Viewer (Modal) (/resources/materials) | 375px | 84.6 kB | ✅ NACHHER-ONLY (Werbespot Video-Player) | [Screenshot](resources-werbespot-375-nachher.png) |
 
 ---
