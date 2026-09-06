@@ -45,8 +45,11 @@ for (const [name, sql] of [['Migration', migrationSql], ['Schema', schemaSql]]) 
   assert(!/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+public\.live_kpi_public_feed\s*\([^)]*\bevent_id\b/i.test(sql), `${name} excludes event_id from live_kpi_public_feed`);
   assert(!/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+public\.live_kpi_public_feed\s*\([^)]*\bcorrelation_id\b/i.test(sql), `${name} excludes correlation_id from live_kpi_public_feed`);
 
-  // C. Index für kpi_id und occurred_at DESC
-  assert(sql.includes('idx_live_kpi_public_feed_kpi_occurred'), `${name} creates index on kpi_id and occurred_at DESC`);
+  // C. Index für kpi_id und occurred_at DESC, ingested_at DESC
+  assert(sql.includes('idx_live_kpi_public_feed_kpi_occurred'), `${name} creates index on kpi_id`);
+  assert(sql.includes('occurred_at DESC, ingested_at DESC'), `${name} index orders by occurred_at DESC, ingested_at DESC for deterministic tie-breaking`);
+  assert(!sql.includes('DEFAULT clock_timestamp()'), `${name} forbids DEFAULT clock_timestamp() on ingested_at`);
+  assert(sql.includes('NEW.ingested_at'), `${name} maps NEW.ingested_at explicitly in trigger function`);
 
   // D. Triggerfunktion als SECURITY DEFINER mit pg_catalog
   assert(sql.includes('FUNCTION public.project_live_kpi_to_public_feed()'), `${name} defines project_live_kpi_to_public_feed()`);
@@ -89,9 +92,14 @@ assert(!adapterContent.includes('live_kpi_events'), 'liveKpiReadAdapter never re
 assert(!adapterContent.includes('live_kpi_rejections'), 'liveKpiReadAdapter never references live_kpi_rejections');
 assert(adapterContent.includes('export async function fetchLatestLiveKpi'), 'liveKpiReadAdapter exports fetchLatestLiveKpi');
 assert(adapterContent.includes('export function subscribeToLiveKpi'), 'liveKpiReadAdapter exports subscribeToLiveKpi');
+assert(adapterContent.includes('export function isLiveKpiReadConfigured'), 'liveKpiReadAdapter exports isLiveKpiReadConfigured');
+assert(adapterContent.includes(".order('occurred_at', { ascending: false })"), 'liveKpiReadAdapter orders by occurred_at DESC');
+assert(adapterContent.includes(".order('ingested_at', { ascending: false })"), 'liveKpiReadAdapter orders by ingested_at DESC');
+assert(adapterContent.includes('throw new Error('), 'liveKpiReadAdapter rethrows errors on query failure');
 
 // Prüfe alle in G19 geänderten/neuen UI-Dateien: keine darf direkt den Supabase-Client importieren
 const forbiddenUiFiles = [
+  path.join(ROOT_DIR, 'src', 'hooks', 'useLiveKpi.ts'),
   path.join(ROOT_DIR, 'src', 'components', 'liveKpi', 'LiveKpiCard.tsx'),
   path.join(ROOT_DIR, 'src', 'features', 'overview', 'pages', 'ExecutiveDashboardPage.tsx'),
 ];
@@ -101,6 +109,7 @@ for (const f of forbiddenUiFiles) {
   const content = fs.readFileSync(f, 'utf8');
   assert(!content.includes("from '@/services/db/supabaseClient'"), `${path.basename(f)} does not import supabaseClient directly`);
   assert(!content.includes('from "../services/db/supabaseClient"'), `${path.basename(f)} does not import supabaseClient relatively`);
+  assert(!content.includes('from "../../services/db/supabaseClient"'), `${path.basename(f)} does not import supabaseClient relatively`);
 }
 
 // -------------------------------------------------------------
@@ -112,16 +121,21 @@ assert(fs.existsSync(hookPath), 'src/hooks/useLiveKpi.ts exists');
 
 const hookContent = fs.readFileSync(hookPath, 'utf8');
 assert(hookContent.includes('export function useLiveKpi'), 'useLiveKpi hook exported');
+assert(hookContent.includes('isLiveKpiReadConfigured'), 'useLiveKpi uses isLiveKpiReadConfigured');
+assert(hookContent.includes('generationRef'), 'useLiveKpi guards against stale response race conditions using generation counter');
+assert(hookContent.includes('isCancelled'), 'useLiveKpi tracks local effect cancellation');
+assert(/isCancelled\s*=\s*true;\s*subscription\.unsubscribe\(\);/.test(hookContent), 'useLiveKpi invalidates running effect BEFORE unsubscribe()');
 assert(hookContent.includes("'unconfigured'"), 'useLiveKpi handles unconfigured status');
 assert(hookContent.includes("'loading'"), 'useLiveKpi handles loading status');
 assert(hookContent.includes("'live'"), 'useLiveKpi handles live status');
 assert(hookContent.includes("'offline'"), 'useLiveKpi handles offline status');
 assert(hookContent.includes("'error'"), 'useLiveKpi handles error status');
 assert(hookContent.includes("channelStatus === 'subscribed'"), 'useLiveKpi handles SUBSCRIBED channel event');
-assert(hookContent.includes('loadSnapshot'), 'useLiveKpi re-fetches snapshot upon SUBSCRIBED status');
+assert(hookContent.includes("fetchLatestLiveKpi(kpiId)"), 'useLiveKpi re-fetches snapshot upon SUBSCRIBED status');
 assert(hookContent.includes("channelStatus === 'error'"), 'useLiveKpi handles CHANNEL_ERROR / TIMED_OUT status');
 assert(hookContent.includes("channelStatus === 'offline'"), 'useLiveKpi handles CLOSED channel status');
 assert(hookContent.includes('subscription.unsubscribe()'), 'useLiveKpi executes unsubscribe() on unmount/KPI change');
+assert(hookContent.includes('setError('), 'useLiveKpi populates error object on failure');
 
 // -------------------------------------------------------------
 // 4. UI-Komponentenbindung & Dashboard-Audit
@@ -131,6 +145,7 @@ const cardPath = path.join(ROOT_DIR, 'src', 'components', 'liveKpi', 'LiveKpiCar
 assert(fs.existsSync(cardPath), 'src/components/liveKpi/LiveKpiCard.tsx exists');
 
 const cardContent = fs.readFileSync(cardPath, 'utf8');
+assert(cardContent.includes('data-testid="live-kpi-card"'), 'LiveKpiCard defines data-testid="live-kpi-card"');
 assert(cardContent.includes('React.memo'), 'LiveKpiCard is wrapped in React.memo for isolated renders');
 assert(cardContent.includes('useLiveKpi'), 'LiveKpiCard uses useLiveKpi hook');
 assert(cardContent.includes('Ebene C'), 'LiveKpiCard renders Ebene C badge');

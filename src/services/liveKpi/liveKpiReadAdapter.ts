@@ -51,38 +51,38 @@ function mapRowToSnapshot(row: any): LiveKpiSnapshot | null {
   };
 }
 
+export function isLiveKpiReadConfigured(): boolean {
+  return Boolean(supabase);
+}
+
 /**
  * Liest den neuesten Live-KPI-Wert für eine gegebene kpiId aus public.live_kpi_public_feed.
- * Gibt null zurück, falls Supabase nicht konfiguriert ist oder noch kein Datensatz existiert.
+ * Gibt nur bei unkonfiguriertem Supabase oder ohne vorhandene Zeile null zurück.
+ * Wirft bei Datenbank- oder Netzwerkfehlern einen Error weiter.
  */
 export async function fetchLatestLiveKpi(kpiId: string): Promise<LiveKpiSnapshot | null> {
   if (!supabase) {
     return null;
   }
 
-  try {
-    const { data, error } = await supabase
-      .from('live_kpi_public_feed')
-      .select('id, kpi_id, value, unit, occurred_at, quality_status, source_system, ingested_at')
-      .eq('kpi_id', kpiId)
-      .order('occurred_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+  const { data, error } = await supabase
+    .from('live_kpi_public_feed')
+    .select('id, kpi_id, value, unit, occurred_at, quality_status, source_system, ingested_at')
+    .eq('kpi_id', kpiId)
+    .order('occurred_at', { ascending: false })
+    .order('ingested_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
-    if (error) {
-      console.warn(`[LiveKpiReadAdapter] Error fetching live KPI "${kpiId}":`, error.message);
-      return null;
-    }
+  if (error) {
+    throw new Error(`[LiveKpiReadAdapter] Failed to fetch live KPI "${kpiId}": ${error.message}`);
+  }
 
-    if (!data) {
-      return null;
-    }
-
-    return mapRowToSnapshot(data);
-  } catch (err) {
-    console.warn(`[LiveKpiReadAdapter] Unexpected exception fetching live KPI "${kpiId}":`, err);
+  if (!data) {
     return null;
   }
+
+  return mapRowToSnapshot(data);
 }
 
 /**

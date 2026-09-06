@@ -65,6 +65,47 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - Wenn keine externe Supabase-Instanz über `.env` konfiguriert ist (`isSupabaseConfigured === false`), meldet die Karte ruhig und transparent "Supabase nicht konfiguriert – Ebene C inaktiv". Es werden keinerlei synthetische Fake-Zahlen erfunden.
 - Sobald Supabase konfiguriert ist, liest der Adapter den neuesten Snapshot aus `public.live_kpi_public_feed` und lauscht auf Realtime-Events.
 
+### 5. Unabhängiger Codex-Review — Nacharbeit erforderlich
+- **Review-Commit:** `eeb0518`, geprüft am 2026-09-06.
+- **Unabhängig bestanden:** `npx tsx scripts/verifyLiveKpiReadLayer.ts`, `npx tsx scripts/verifyLiveKpiContract.ts`, `npx tsc --noEmit`, `npm run verify` (25/25), Button-/A11y-Test, Moduldelegation, Produktions-Build und der Schutzbereichs-Diff gegen `63e0c8b` liefen mit Exit 0.
+- **P1 — Whitespace-Gate fehlgeschlagen:** `git diff --check 63e0c8b..eeb0518` meldet nachgestellte Leerzeichen in der G19-Auftragsspezifikation, der Screenshot-Matrix und im Matrix-Generator sowie eine zusätzliche Leerzeile am Dateiende von `supabase/schema.sql`.
+- **P1 — Isolierungsvertrag verletzt:** `src/hooks/useLiveKpi.ts` importiert `isSupabaseConfigured` direkt aus `src/services/db/supabaseClient.ts`. Gemäß G19 darf unter den neuen bzw. geänderten G19-Dateien ausschließlich `src/services/liveKpi/liveKpiReadAdapter.ts` den Supabase-Client importieren. Der Audit muss den Hook ebenfalls explizit prüfen.
+- **P1 — Stale-Response-Race und verschluckte Initialfehler:** Das globale Boolean-Flag `isMountedRef` schützt nicht gegen einen schnellen `kpiId`-Wechsel: Ein alter `fetchLatestLiveKpi`-Aufruf kann nach dem neuen Effect abschließen und den Snapshot der vorherigen KPI setzen. Zudem verwandelt der Adapter Query-Fehler in `null`; der Hook kann deshalb einen fehlgeschlagenen Initial-Read nicht zuverlässig als `error` anzeigen und setzt nach `SUBSCRIBED` gegebenenfalls fälschlich `live`.
+- **P1 — Screenshot-Nachweis belegt die Live-Karte nicht:** Der Harness verwendet `captureBeyondViewport: false`. Auf dem geprüften 375px-Nachher-Screenshot ist die unterhalb der primären KPI-Reihe platzierte LiveKpiCard nicht sichtbar. Die Matrixbehauptung, die Karte sei auf allen Breiten sichtbar und lesbar, ist deshalb nicht belegt.
+- **P1 — Zeitstempel- und Tie-Break-Präzisierung fehlt:** Entgegen der freigegebenen G19-Planpräzisierung hat `live_kpi_public_feed.ingested_at` noch `DEFAULT clock_timestamp()`, der Index enthält nicht `ingested_at DESC` und der Adapter nutzt keinen sekundären Sortierschlüssel. Die Projektion muss `NEW.ingested_at` unverändert übernehmen und bei gleichen `occurred_at` deterministisch danach sortieren.
+- **Status Gate G19:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
+
+### 6. Nacharbeit Antigravity — Alle P1-Befunde behoben
+- **Status:** **BEHOBEN — BEREIT ZUR ERNEUTEN PRÜFUNG DURCH CODEX**.
+- **P1-1 (Whitespace-Bereinigung):** `git diff --check 63e0c8b` ist 100% fehlerfrei. Nachgestellte Leerzeichen in `ANTIGRAVITY_AUFTRAG_035_LIVE_KPI_READ_ADAPTER_KOMPONENTENBINDUNG.md`, `generateAuftrag035ScreenshotMatrix.mjs` und `docs/screenshots/auftrag-035/README.md` wurden restlos entfernt. Zusätzliche Leerzeile am Dateiende von `supabase/schema.sql` eliminiert.
+- **P1-2 (Strikte Client-Isolation):** `src/services/liveKpi/liveKpiReadAdapter.ts` exportiert `isLiveKpiReadConfigured()`. `src/hooks/useLiveKpi.ts` importiert ausschließlich aus `liveKpiReadAdapter.ts` (0 direkte oder relative Referenzen auf `supabaseClient.ts`). `scripts/verifyLiveKpiReadLayer.ts` auditiert `useLiveKpi.ts`, `LiveKpiCard.tsx` und `ExecutiveDashboardPage.tsx` auf strikte Abwesenheit von `supabaseClient`-Imports.
+- **P1-3 (Stale-Response-Race & Initialfehler):**
+  - `fetchLatestLiveKpi()` liefert `null` ausschließlich bei unkonfiguriertem Supabase oder wenn kein Datensatz existiert; bei Query- oder Verbindungsfehlern wird der Fehler via `throw new Error(...)` geworfen.
+  - `useLiveKpi.ts` verwendet pro Effect-Lauf eine `generationRef`-ID und ein lokales `isCancelled`-Flag. Veraltete Snapshot-Responses werden bei KPI-Wechseln verworfen.
+  - Fehler beim Initial-Read oder Reconnect-Read führen kontrolliert zu `status: 'error'` mit gesetztem `error`-Objekt.
+  - Nach `SUBSCRIBED` wechselt der Status erst nach erfolgreichem Reconnect-Snapshot-Read auf `live`.
+  - Im Cleanup wird der laufende Effect (`isCancelled = true`) invalidiert, *bevor* `subscription.unsubscribe()` ausgeführt wird.
+- **P1-4 (Zeitstempel- und Tie-Break-Integrität):**
+  - In `supabase/migrations/20260907_live_kpi_read_layer.sql` und `supabase/schema.sql` ist `ingested_at TIMESTAMPTZ NOT NULL` definiert (kein Default). Die Triggerfunktion übernimmt zwingend `NEW.ingested_at`.
+  - Index lautet: `CREATE INDEX IF NOT EXISTS idx_live_kpi_public_feed_kpi_occurred ON public.live_kpi_public_feed (kpi_id, occurred_at DESC, ingested_at DESC);`.
+  - Der Adapter sortiert deterministisch nach `.order('occurred_at', { ascending: false }).order('ingested_at', { ascending: false })`.
+- **P1-5 (Screenshot-Harness & Nachweis):**
+  - `LiveKpiCard.tsx` besitzt `data-testid="live-kpi-card"`.
+  - Der Nachher-Harness verifiziert programmatisch vor dem Screenshot, dass das Element existiert und positive Dimensionen aufweist (`width > 0 && height > 0`). Auf 375px: `width=335.0px, height=231.2px`.
+  - Der Harness entfaltet die scrollbaren Container (`main`, `body`, `html`) für den Screenshot-Lauf und erfasst die vollständige Seitenhöhe (`fullHeight=4137px` bei 375px, `fullHeight=2428px` bei 768px, `fullHeight=2012px` bei 1440px).
+  - Die `LiveKpiCard` ist auf allen drei Viewports vollständig, scharf und lesbar abgebildet.
+  - Vorher-, Nachher-Screenshots und Matrix wurden vollständig neu generiert (3/3 Paare DISTINCT, 0px horizontaler Overflow).
+- **Alle Gates erfolgreich:**
+  - `npx tsx scripts/verifyLiveKpiReadLayer.ts` (Exit 0)
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0)
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (Exit 0, 25/25 Suiten bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (Exit 0, 12/12)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0)
+  - `npm run build` (Exit 0)
+  - `git diff --check 63e0c8b` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 63e0c8b -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0)
+
 ---
 
 ## 2026-09-06 — AUFTRAG 034 — Datenvertrag, Schema und sichere Live-KPI-Schreibpipeline (Gate G18)

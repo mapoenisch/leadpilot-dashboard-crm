@@ -89,10 +89,10 @@ console.log(`Fehlend: ${missingCount}`);
 // Generate README.md
 const readmeContent = `# Screenshot-Matrix: Auftrag 035 / Gate G19
 
-**Auftrag:** Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung  
-**Baseline:** \`63e0c8b\`  
-**Geprüfte Seite:** \`${TARGET_PAGE.name}\` (\`${TARGET_PAGE.path}\`)  
-**Datum:** 2026-09-06  
+**Auftrag:** Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung
+**Baseline:** \`63e0c8b\`
+**Geprüfte Seite:** \`${TARGET_PAGE.name}\` (\`${TARGET_PAGE.path}\`)
+**Datum:** 2026-09-06
 
 ## Übersicht & Zusammenfassung
 

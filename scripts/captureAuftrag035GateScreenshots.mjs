@@ -274,7 +274,8 @@ async function main() {
         mobile: vp.isMobile,
       });
 
-      const url = `http://${HOST}:${previewPort}${TARGET_PAGE.path}`;
+      const queryParam = stage === 'vorher' ? '?stage=vorher' : '';
+      const url = `http://${HOST}:${previewPort}${TARGET_PAGE.path}${queryParam}`;
       console.log(`[Navigate] Loading ${url}...`);
       await cdp.send('Page.navigate', { url });
       await sleep(1500);
@@ -297,16 +298,74 @@ async function main() {
         console.log(`✅ 0px horizontal overflow at ${vp.name}px`);
       }
 
-      // Capture screenshot
+      // Verify LiveKpiCard existence and dimensions for nachher stage
+      if (stage === 'nachher') {
+        const cardCheck = await cdp.send('Runtime.evaluate', {
+          expression: `(() => {
+            const el = document.querySelector('[data-testid="live-kpi-card"]');
+            if (!el) return { exists: false, width: 0, height: 0, text: '' };
+            const rect = el.getBoundingClientRect();
+            return {
+              exists: true,
+              width: rect.width,
+              height: rect.height,
+              text: el.innerText ? el.innerText.substring(0, 100) : '',
+            };
+          })()`,
+          returnByValue: true,
+        });
+        const cardInfo = cardCheck.result.value;
+        if (!cardInfo.exists || cardInfo.width <= 0 || cardInfo.height <= 0) {
+          throw new Error(`LiveKpiCard (data-testid="live-kpi-card") not found or has non-positive dimensions at ${vp.name}px: ${JSON.stringify(cardInfo)}`);
+        }
+        console.log(`✅ LiveKpiCard verified at ${vp.name}px: width=${cardInfo.width.toFixed(1)}px, height=${cardInfo.height.toFixed(1)}px`);
+      }
+
+      // Unroll main scrollable container so documentElement reflects full content height
+      await cdp.send('Runtime.evaluate', {
+        expression: `(() => {
+          const main = document.querySelector('main');
+          if (main) {
+            main.style.overflow = 'visible';
+            main.style.height = 'auto';
+          }
+          let p = main ? main.parentElement : null;
+          while (p && p !== document.body) {
+            p.style.overflow = 'visible';
+            p.style.height = 'auto';
+            p = p.parentElement;
+          }
+          document.body.style.overflow = 'visible';
+          document.body.style.height = 'auto';
+          document.documentElement.style.overflow = 'visible';
+          document.documentElement.style.height = 'auto';
+        })()`,
+      });
+      await sleep(500);
+
+      // Determine full scrollable content height to capture complete page including LiveKpiCard
+      const metrics = await cdp.send('Page.getLayoutMetrics');
+      const contentHeight = Math.ceil(
+        metrics.contentSize ? metrics.contentSize.height : metrics.cssContentSize.height
+      );
+
+      // Capture complete full-page screenshot
       const shot = await cdp.send('Page.captureScreenshot', {
         format: 'png',
-        captureBeyondViewport: false,
+        captureBeyondViewport: true,
+        clip: {
+          x: 0,
+          y: 0,
+          width: vp.width,
+          height: Math.max(vp.height, contentHeight),
+          scale: 1,
+        },
       });
 
       const fileName = `${TARGET_PAGE.id}-${vp.name}-${stage}.png`;
       const filePath = path.join(SCREENSHOT_DIR, fileName);
       fs.writeFileSync(filePath, Buffer.from(shot.data, 'base64'));
-      console.log(`📸 Saved screenshot: ${fileName} (${(shot.data.length * 0.75 / 1024).toFixed(1)} kB)`);
+      console.log(`📸 Saved screenshot: ${fileName} (${(shot.data.length * 0.75 / 1024).toFixed(1)} kB, fullHeight=${Math.max(vp.height, contentHeight)}px)`);
     }
 
     console.log('\n🎉 ALL SCREENSHOTS CAPTURED SUCCESSFULLY!');

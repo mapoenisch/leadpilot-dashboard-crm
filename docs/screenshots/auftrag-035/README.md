@@ -1,9 +1,9 @@
 # Screenshot-Matrix: Auftrag 035 / Gate G19
 
-**Auftrag:** Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung  
-**Baseline:** `63e0c8b`  
-**Geprüfte Seite:** `Executive Dashboard (Ebene A & C)` (`/dashboard`)  
-**Datum:** 2026-09-06  
+**Auftrag:** Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung
+**Baseline:** `63e0c8b`
+**Geprüfte Seite:** `Executive Dashboard (Ebene A & C)` (`/dashboard`)
+**Datum:** 2026-09-06
 
 ## Übersicht & Zusammenfassung
 
@@ -16,9 +16,9 @@
 
 | Viewport | Vorher-Größe | Nachher-Größe | SHA-256 (Vorher) | SHA-256 (Nachher) | Status |
 |---|---|---|---|---|---|
-| 1440px | 327.5 kB | 308.5 kB | `dc9a0df2993b…` | `27677baadff5…` | ✅ DISTINCT (Ebene C Live-Ist hinzugefügt) |
-| 768px | 225.1 kB | 211.8 kB | `3e1cd4bc962a…` | `44465cfd19e4…` | ✅ DISTINCT (Ebene C Live-Ist hinzugefügt) |
-| 375px | 119.3 kB | 119.3 kB | `89d6d14330c3…` | `321d01c75d04…` | ✅ DISTINCT (Ebene C Live-Ist hinzugefügt) |
+| 1440px | 556.2 kB | 615.7 kB | `7268baed45c6…` | `f5f1ab66514b…` | ✅ DISTINCT (Ebene C Live-Ist hinzugefügt) |
+| 768px | 407.7 kB | 445.9 kB | `7312b0a04d5e…` | `c991cc75879b…` | ✅ DISTINCT (Ebene C Live-Ist hinzugefügt) |
+| 375px | 377.7 kB | 413.3 kB | `7d1b66d30967…` | `7de41711c717…` | ✅ DISTINCT (Ebene C Live-Ist hinzugefügt) |
 
 ## Screenshot-Dateien
 

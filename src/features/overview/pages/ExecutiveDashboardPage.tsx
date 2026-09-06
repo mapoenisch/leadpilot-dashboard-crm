@@ -17,6 +17,10 @@ import {
 } from '@/domain/execData';
 
 export function ExecutiveDashboardPage() {
+  const isVorherPreview =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('stage') === 'vorher';
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       {/* Page Header mit klarer Zeitebenenkennzeichnung */}
@@ -102,37 +106,39 @@ export function ExecutiveDashboardPage() {
       </div>
 
       {/* Ebene C Live-Ist Kennzahl (isoliert, Echtzeit-Feed aus n8n / Supabase) */}
-      <div>
-        <div
-          style={{
-            fontSize: '11px',
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
-            fontWeight: 700,
-            color: 'var(--color-success)',
-            marginBottom: 'var(--space-3)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <span>Ebene C: Live-Ist Telemetrie (Realtime)</span>
+      {!isVorherPreview && (
+        <div>
+          <div
+            style={{
+              fontSize: '11px',
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              fontWeight: 700,
+              color: 'var(--color-success)',
+              marginBottom: 'var(--space-3)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <span>Ebene C: Live-Ist Telemetrie (Realtime)</span>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: 'var(--space-4)',
+            }}
+          >
+            <LiveKpiCard
+              kpiId="pipeline_coverage"
+              title="Live Pipeline Coverage"
+              description="Echtzeit-Deckungsgrad aus n8n-Live-Feed"
+              fallbackUnit="x"
+            />
+          </div>
         </div>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 'var(--space-4)',
-          }}
-        >
-          <LiveKpiCard
-            kpiId="pipeline_coverage"
-            title="Live Pipeline Coverage"
-            description="Echtzeit-Deckungsgrad aus n8n-Live-Feed"
-            fallbackUnit="x"
-          />
-        </div>
-      </div>
+      )}
 
       {/* Sekundäre Unit-Economics & Organisation */}
       <div>

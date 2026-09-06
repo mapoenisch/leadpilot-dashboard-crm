@@ -72,6 +72,7 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
 
   return (
     <Card
+      data-testid="live-kpi-card"
       variant="glass"
       className={className}
       style={{

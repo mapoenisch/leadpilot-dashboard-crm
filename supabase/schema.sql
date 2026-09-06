@@ -346,12 +346,12 @@ CREATE TABLE IF NOT EXISTS public.live_kpi_public_feed (
   occurred_at TIMESTAMPTZ NOT NULL,
   quality_status TEXT NOT NULL,
   source_system TEXT NOT NULL,
-  ingested_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+  ingested_at TIMESTAMPTZ NOT NULL
 );
 
 -- Index für performante Snapshot-Abfragen: neuester Wert je KPI
 CREATE INDEX IF NOT EXISTS idx_live_kpi_public_feed_kpi_occurred
-  ON public.live_kpi_public_feed (kpi_id, occurred_at DESC);
+  ON public.live_kpi_public_feed (kpi_id, occurred_at DESC, ingested_at DESC);
 
 -- 2. Gehärtete Triggerfunktion zur automatischen Projektion nach INSERT auf live_kpi_events
 CREATE OR REPLACE FUNCTION public.project_live_kpi_to_public_feed()
@@ -420,4 +420,3 @@ BEGIN
   END IF;
 END;
 $$;
-
