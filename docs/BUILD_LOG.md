@@ -188,6 +188,14 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --check 5758a6e` (Exit 0, 0 Whitespace-Fehler)
   - `git diff --exit-code 5758a6e -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 
+### 11. Unabhängiger Codex-Review — Freigabe
+- **Review-Commit:** `43605a4`, geprüft am 2026-09-06 auf Branch `codex/v2.0.0`.
+- **P1/P2-Befunde vollständig behoben:** Assertions werfen nun Fehler; dadurch wird der Browser-`finally`-Block auf Erfolg und Fehler stets ausgeführt. CDP, Chrome, Preview, temporäres Profil und der testkonfigurierte Build werden bereinigt, bevor der äußere Catch mit Exit 1 endet. Das Remount-Event wird vor Versand gegen G18 validiert und seine Webhook-Antwort assertiert.
+- **Browser-E2E-Harness bestätigt:** Der aktivierte Runner baut die App mit der Test-Supabase-Konfiguration, prüft die echte Karte im DOM, sendet Live-Events über n8n, erwartet die DOM-Aktualisierung, testet Offline/Online-Reconnect und die Navigation `/crm` ↔ `/dashboard` mit einem weiteren Event nach Remount.
+- **Unabhängig bestandene Gates:** `verifyLiveKpiE2e`, `runLiveKpiE2e` mit ehrlichem `SKIPPED_NOT_CONFIGURED`, G18-/G19-Audits, TypeScript, `npm run verify` (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace-Check und Schutzbereichs-Diff gegen `5758a6e` jeweils mit Exit 0.
+- **Ehrliche Scope-Grenze:** Es wurde mangels bewusst konfigurierter n8n-/Supabase-Testinstanz kein externer Erfolg behauptet. Vor produktiver Aktivierung oder dem V2-Release ist der vorhandene aktivierte Browser-E2E-Runner einmal gegen diese Testinstanz auszuführen und sein Ergebnis zu dokumentieren.
+- **Status Gate G20:** **FREIGEGEBEN**.
+
 ---
 
 ## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)
