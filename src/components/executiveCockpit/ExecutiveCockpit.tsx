@@ -9,7 +9,6 @@ import { CockpitPanel } from './CockpitPanel';
 import { TeamHrSnapshot } from './TeamHrSnapshot';
 import { RoadmapSnapshot } from './RoadmapSnapshot';
 import { PipelineSnapshot } from './PipelineSnapshot';
-import { ActivitySnapshot } from './ActivitySnapshot';
 import { ManagementChart } from '@/components/ui/charts/ManagementChart';
 import { LiveKpiCard } from '@/components/liveKpi/LiveKpiCard';
 
@@ -52,12 +51,12 @@ export const ExecutiveCockpit: React.FC<ExecutiveCockpitProps> = ({ liveKpiCard 
 
         .cockpit-grid-sales {
           display: grid;
-          grid-template-columns: 1.2fr 1fr;
+          grid-template-columns: 1fr;
           gap: var(--space-5, 20px);
           width: 100%;
         }
 
-        /* 768px Tablet Breakpoint: 2 Spalten, ausgewogenes Layout */
+        /* 768px Tablet Breakpoint: 2 Spalten */
         @media (max-width: 1024px) and (min-width: 768px) {
           .cockpit-grid-main {
             grid-template-columns: 1fr;
@@ -68,12 +67,9 @@ export const ExecutiveCockpit: React.FC<ExecutiveCockpitProps> = ({ liveKpiCard 
           .cockpit-ops-live {
             grid-column: span 2;
           }
-          .cockpit-grid-sales {
-            grid-template-columns: 1fr;
-          }
         }
 
-        /* 375px Mobile Breakpoint: 1 Spalte mit strikter Reihenfolge */
+        /* 375px Mobile Breakpoint: 1 Spalte mit strikter Priorisierung */
         @media (max-width: 767px) {
           .executive-cockpit-container {
             display: flex !important;
@@ -85,22 +81,21 @@ export const ExecutiveCockpit: React.FC<ExecutiveCockpitProps> = ({ liveKpiCard 
             display: contents !important;
           }
 
-          /* Verbindliche Reihenfolge für Mobile gem. Auftrag 037 Variante B:
+          /* Verbindliche Reihenfolge für Mobile gem. Auftrag 037:
              1. Executive-KPIs
              2. Live-KPI-Status
-             3. Finanzentwicklung
+             3. Finanzentwicklung & Portfolio
              4. Pipeline-Snapshot
              5. Team & HR
              6. Roadmap
-             7. Aktivitäten/CRM-Status
           */
           .cockpit-slot-kpis     { order: 1; }
           .cockpit-slot-live     { order: 2; }
           .cockpit-slot-finance  { order: 3; }
-          .cockpit-slot-pipeline { order: 4; }
-          .cockpit-slot-team     { order: 5; }
-          .cockpit-slot-roadmap  { order: 6; }
-          .cockpit-slot-activity { order: 7; }
+          .cockpit-slot-mrr      { order: 4; }
+          .cockpit-slot-pipeline { order: 5; }
+          .cockpit-slot-team     { order: 6; }
+          .cockpit-slot-roadmap  { order: 7; }
         }
       `}</style>
 
@@ -220,25 +215,15 @@ export const ExecutiveCockpit: React.FC<ExecutiveCockpitProps> = ({ liveKpiCard 
         </div>
       </div>
 
-      {/* 4. Vertriebsüberblick: Pipeline-Snapshot & Aktivitäten */}
+      {/* 4. Vertriebsüberblick: Pipeline-Snapshot (aggregiert aus 40 realen CRM-Deals) */}
       <div className="cockpit-grid-sales">
         <div className="cockpit-slot-pipeline" style={{ minWidth: 0, width: '100%' }}>
           <CockpitPanel
             title="Vertriebspipeline Snapshot"
-            subtitle="Struktur und Volumina aus 40 CRM-Deals"
+            subtitle="Struktur und Volumina aus 40 realen CRM-Deals"
             sourceLabel="CRM Baseline"
           >
             <PipelineSnapshot />
-          </CockpitPanel>
-        </div>
-
-        <div className="cockpit-slot-activity" style={{ minWidth: 0, width: '100%' }}>
-          <CockpitPanel
-            title="Jüngste CRM-Aktivitäten"
-            subtitle="Letzte Kundenkontakte, Demos und Qualifikationen"
-            sourceLabel="CRM Audit"
-          >
-            <ActivitySnapshot />
           </CockpitPanel>
         </div>
       </div>

@@ -9,7 +9,6 @@ export interface CockpitKpiItem {
   label: string;
   value: string;
   rawValue: number;
-  unit?: string;
   delta?: string;
   deltaType?: 'positive' | 'negative' | 'neutral';
   note: string;
@@ -43,30 +42,38 @@ export interface PipelineOverview {
   stages: PipelineStageSummary[];
 }
 
-export interface CockpitActivityItem {
-  id: string;
-  date: string;
-  type: string;
-  actor: string;
-  entityName: string;
-  details: string;
-  status: 'COMPLETED' | 'SCHEDULED' | string;
+/**
+ * Parst einen formatierten Währungs-/Zahlen-String exakt in eine Zahl (ohne Schätzwerte).
+ */
+function parseExactNumber(str: string): number {
+  const isNeg = str.includes('−') || str.includes('-');
+  const digits = str.replace(/[^\d]/g, '');
+  const num = parseInt(digits, 10);
+  return isNeg ? -num : num;
 }
 
 /**
  * Leitet die 4 primären Executive-KPIs unverändert aus EXEC_KPIS_1 ab.
- * Keine Scheinwerte, keine Interpolation.
+ * Keine Scheinwerte, keine Interpolation, exakte Übereinstimmung mit den Stammdaten.
  */
 export function getExecutiveCockpitKpis(): CockpitKpiItem[] {
   const [arr, revenue, ebitda, customers] = EXEC_KPIS_1;
+
+  // ARR YoY Wachstum mathematisch exakt aus CHART_ARR hergeleitet (Q4/24: 207.792 € ➔ Q4/25: 411.840 €)
+  const q4_24 = CHART_ARR.datasets[0]?.data?.[3];
+  const q4_25 = CHART_ARR.datasets[0]?.data?.[7];
+  const arrDelta =
+    typeof q4_24 === 'number' && typeof q4_25 === 'number' && q4_24 > 0
+      ? `+${(((q4_25 - q4_24) / q4_24) * 100).toFixed(1).replace('.', ',')} % YoY`
+      : undefined;
 
   return [
     {
       id: 'arr',
       label: arr.label,
       value: arr.value,
-      rawValue: 428220,
-      delta: '+38,1 % ggü. 2024',
+      rawValue: parseExactNumber(arr.value), // 411840
+      delta: arrDelta,
       deltaType: 'positive',
       note: arr.note,
     },
@@ -74,8 +81,8 @@ export function getExecutiveCockpitKpis(): CockpitKpiItem[] {
       id: 'revenue',
       label: revenue.label,
       value: revenue.value,
-      rawValue: 520000,
-      delta: '82 % ARR-Anteil',
+      rawValue: parseExactNumber(revenue.value), // 336000
+      delta: undefined, // Kein erfundenes Delta
       deltaType: 'neutral',
       note: revenue.note,
     },
@@ -83,18 +90,18 @@ export function getExecutiveCockpitKpis(): CockpitKpiItem[] {
       id: 'ebitda',
       label: ebitda.label,
       value: ebitda.value,
-      rawValue: -145000,
-      delta: 'Marge: −27,9 % (Investitionsphase)',
+      rawValue: parseExactNumber(ebitda.value), // -309000
+      delta: undefined, // Kein erfundenes Delta
       deltaType: 'negative',
       note: ebitda.note,
-      isNegativeAlert: true, // Signalisiert Risiko/Warnung (Orange)
+      isNegativeAlert: true, // Signalisiert Risiko/Warnung (Orange) für negatives EBITDA
     },
     {
       id: 'customers',
       label: customers.label,
       value: customers.value,
-      rawValue: 47,
-      delta: '+19 Netto-Neukunden',
+      rawValue: parseExactNumber(customers.value), // 66
+      delta: undefined, // Kein erfundenes Delta
       deltaType: 'positive',
       note: customers.note,
     },
@@ -103,25 +110,47 @@ export function getExecutiveCockpitKpis(): CockpitKpiItem[] {
 
 /**
  * Recharts-kompatible Datenpunkte für die ARR-Entwicklung aus CHART_ARR.
+ * Keine künstlichen Ersatzwerte. Bei fehlerhaften Daten greift der Empty-State.
  */
 export function getArrTrendData(): ArrTimeSeriesPoint[] {
-  const dataset = CHART_ARR.datasets[0];
+  const dataset = CHART_ARR.datasets?.[0];
+  if (!dataset || !Array.isArray(dataset.data) || dataset.data.length !== CHART_ARR.labels.length) {
+    return [];
+  }
+
+  for (const val of dataset.data) {
+    if (typeof val !== 'number' || isNaN(val)) {
+      return []; // Ehrlicher Empty-State bei defekten Daten
+    }
+  }
+
   return CHART_ARR.labels.map((period, idx) => ({
     period,
-    arr: dataset.data[idx] || 0,
-    label: `${(dataset.data[idx] / 1000).toFixed(0)} k€`,
+    arr: dataset.data[idx],
+    label: `${(dataset.data[idx] / 1000).toLocaleString('de-DE', { maximumFractionDigits: 0 })} k€`,
   }));
 }
 
 /**
  * Recharts-kompatible Datenpunkte für die MRR-Verteilung nach Paketen aus CHART_MRR.
+ * Keine künstlichen Ersatzwerte. Bei fehlerhaften Daten greift der Empty-State.
  */
 export function getMrrTierData(): MrrTierPoint[] {
-  const dataset = CHART_MRR.datasets[0];
+  const dataset = CHART_MRR.datasets?.[0];
+  if (!dataset || !Array.isArray(dataset.data) || dataset.data.length !== CHART_MRR.labels.length) {
+    return [];
+  }
+
+  for (const val of dataset.data) {
+    if (typeof val !== 'number' || isNaN(val)) {
+      return [];
+    }
+  }
+
   const total = dataset.data.reduce((acc, v) => acc + v, 0);
 
   return CHART_MRR.labels.map((tier, idx) => {
-    const mrr = dataset.data[idx] || 0;
+    const mrr = dataset.data[idx];
     return {
       tier,
       mrr,
@@ -172,7 +201,7 @@ export async function getPipelineOverview(): Promise<PipelineOverview> {
   const stageMap = new Map<string, { count: number; volume: number }>();
 
   for (const deal of deals) {
-    const amt = deal.amount || 0;
+    const amt = typeof deal.amount === 'number' && !isNaN(deal.amount) ? deal.amount : 0;
     totalVolume += amt;
     const stage = deal.stage || 'Unbekannt';
 
@@ -206,68 +235,4 @@ export async function getPipelineOverview(): Promise<PipelineOverview> {
     openVolume,
     stages,
   };
-}
-
-/**
- * Kanonische Aktivitätenliste aus den realen CRM-Baseline-Stammdaten.
- */
-export const CANONICAL_ACTIVITIES: CockpitActivityItem[] = [
-  {
-    id: 'act-1',
-    date: '26.08. 14:30',
-    type: 'Meeting Booked',
-    actor: 'Sales Team',
-    entityName: 'Auto Vogel – Projekt',
-    details: 'Live-Präsentation LeadPilot Connect & KI-Scoring durchgeführt.',
-    status: 'COMPLETED',
-  },
-  {
-    id: 'act-2',
-    date: '26.08. 11:15',
-    type: 'Qualification',
-    actor: 'Account Executive',
-    entityName: 'Bergmann Handel – Projekt',
-    details: 'Erstgespräch zur ICP-Qualifikation & Bedarfsanalyse im Großhandel.',
-    status: 'COMPLETED',
-  },
-  {
-    id: 'act-3',
-    date: '21.08. 09:45',
-    type: 'Meeting Booked',
-    actor: 'Sales Team',
-    entityName: 'Reinigung Klar – Projekt',
-    details: 'Online-Termin zur Abstimmung der Lizenzanzahl vereinbart.',
-    status: 'SCHEDULED',
-  },
-  {
-    id: 'act-4',
-    date: '14.08. 16:00',
-    type: 'Proposal Sent',
-    actor: 'Marc Pönisch (CEO)',
-    entityName: 'Sporthaus Degen – Projekt',
-    details: 'Vertragsangebot über 12 Lizenzen Growth übermittelt.',
-    status: 'COMPLETED',
-  },
-  {
-    id: 'act-5',
-    date: '07.08. 10:20',
-    type: 'Inbound Ingestion',
-    actor: 'Marketing',
-    entityName: 'Druckerei Pfeil – Projekt',
-    details: 'Automatisiertes Nurturing-Whitepaper versendet.',
-    status: 'COMPLETED',
-  },
-  {
-    id: 'act-6',
-    date: '05.08. 15:10',
-    type: 'Scoring Update',
-    actor: 'System / KI 1.5',
-    entityName: 'Studio Neun – Projekt',
-    details: 'Lead-Score erreichte 82 Punkte ➔ Statuswechsel von MQL zu SQL.',
-    status: 'COMPLETED',
-  },
-];
-
-export function getRecentActivities(): CockpitActivityItem[] {
-  return CANONICAL_ACTIVITIES;
 }

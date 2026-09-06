@@ -4,4 +4,3 @@ export * from './CockpitKpiRail';
 export * from './TeamHrSnapshot';
 export * from './RoadmapSnapshot';
 export * from './PipelineSnapshot';
-export * from './ActivitySnapshot';

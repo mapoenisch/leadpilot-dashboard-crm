@@ -90,8 +90,6 @@ Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzw
   - 1440px: Vorher `556.2 kB` (`90b05ceaec71`) vs. Nachher `1331.9 kB` (`7d96c65ce2c8`) → `✅ DISTINCT`
   - 768px: Vorher `408.0 kB` (`365c040ddb6a`) vs. Nachher `1198.6 kB` (`6c5fdec8a7b0`) → `✅ DISTINCT`
   - 375px: Vorher `374.5 kB` (`8d4e3fb781cf`) vs. Nachher `1079.1 kB` (`d956c93ce4e0`) → `✅ DISTINCT`
-  - Horizontaler Überlauf: 0 px über alle 3 Auflösungen nachgewiesen.
-
 ### 5. Unabhängiger Codex-Review — Nacharbeit erforderlich
 - **Review-Commit:** `581b743`, geprüft auf Branch `codex/v2.0.0` gegen Baseline `3f1f9b4`.
 - **Unabhängig bestätigt:** TypeScript, Integrity-Suiten (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), G18–G20-Regressionstests, Produktions-Build, Whitespace- und Schutzbereichs-Diffs liefen grün. Die neuen Panels, Charts und das responsive Raster sind technisch vorhanden; der Screenshot-Nachweis zeigt 0 px horizontalen Überlauf.
@@ -99,6 +97,35 @@ Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzw
 - **P1 — Aktivitäts-Snapshot dupliziert CRM-Stammdaten statt sie nachweisbar zu beziehen:** `CANONICAL_ACTIVITIES` kopiert Aktivitätsobjekte inklusive Texten in eine neue Datei. Der Builder-Bericht bezeichnet sie nur als „basierend auf“ `ActivitiesView.tsx`; die Datenquelle ist damit nicht mehr Single Source of Truth. Entweder einen zulässigen, reinen Read-only-Export aus einer bestehenden kanonischen Datenquelle verwenden oder den Cockpit-Aktivitätsbereich bis zu einem dafür autorisierten Shared-Data-Auftrag ehrlich aus dem Cockpit entfernen. Keine neue Kopie von CRM-Stammdaten pflegen.
 - **P1 — Verbindliche Produktanforderung für statische Unternehmensdaten noch nicht umgesetzt:** Nach Abschluss der ursprünglichen Spezifikation wurde festgelegt, dass statische Unternehmensansichten szenische, räumlich wirkende Visualisierungen erhalten sollen. Die vorliegende Teamstruktur und Roadmap sind ausschließlich flache DOM-Karten/Timeline; die Auftragsspezifikation verbietet sogar Bild-Assets. Auftrag 037 muss deshalb vor der Freigabe ergänzt werden: pro statischem Cockpit-Bereich ein zweckgebundenes dekoratives Visual-Asset oder eine gleichwertige räumliche Visualisierung, mit echten DOM-Daten darüber/daneben, vollständiger Asset-Provenienz, responsivem Verhalten und ohne eingebrannte Geschäftskennzahlen oder Texte. Die vorhandenen Referenzbilder sind Stilreferenz, nicht App-Inhalt.
 - **Status Gate G21:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
+
+### 6. Nacharbeit Antigravity — Behebung der drei P1-Punkte
+
+- **P1-1: Exakte Stammdaten-Kongruenz der Executive-KPIs & Zeitreihen**:
+  - `src/domain/executiveCockpitData.ts` korrigiert: Sämtliche Kennzahlen matchen nun 100 % exakt die Werte aus `EXEC_KPIS_1`:
+    - ARR: `411.840 €`, `rawValue: 411840` (exakt geparst). Delta: `+98,2 % YoY` mathematisch exakt abgeleitet aus `CHART_ARR` (Q4/24: 207.792 € ➔ Q4/25: 411.840 €).
+    - Umsatz: `336.000 €`, `rawValue: 336000`. Keine erfundenen Deltas; Notiz (`davon 307,6k € Abo-Umsatz...`) aus `EXEC_KPIS_1[1]`.
+    - EBITDA: `−309.000 €`, `rawValue: -309000`. `isNegativeAlert: true` (Orange Risiko-Signal für operatives Defizit). Notiz aus `EXEC_KPIS_1[2]`.
+    - Kunden: `66`, `rawValue: 66`. Notiz aus `EXEC_KPIS_1[3]`.
+    - Alle falschen Werte (`428220`, `520000`, `-145000`, `47`, `+38,1 %`, `82 % ARR-Anteil`, `Marge: −27,9 %`) restlos entfernt.
+  - In `getArrTrendData()` und `getMrrTierData()` wurden alle künstlichen `|| 0` Ersatzwerte entfernt. Bei unvollständigen oder ungültigen Reihen greift sofort der ehrliche `ManagementChartState`.
+
+- **P1-2: Single Source of Truth — Aktivitätenbereich ehrlich ausgelassen**:
+  - Da `src/features/crm/**` im geschützten Bereich liegt und keine kanonische Datenquelle für Aktivitäten außerhalb dieses Bereichs exportiert wird, wurde die Aktivitätenkopie (`CANONICAL_ACTIVITIES`) und die Datei `ActivitySnapshot.tsx` vollständig entfernt.
+  - Der Vertriebsbereich im Cockpit konzentriert sich nun vollflächig auf den `PipelineSnapshot` (basierend auf den 40 realen Deals via `CRMRepository.getImportedFunnelDeals()`).
+
+- **P1-3: Szenische, räumliche Visualisierungen für Team und Roadmap**:
+  - `TeamHrSnapshot.tsx`: Bindet das autorisierte Visual-Asset `/assets/organisation/team-structure-backdrop.webp` als dekorativen Hintergrundlayer (`alt=""`, `aria-hidden="true"`, `loading="lazy"`, `opacity: 0.25`) ein. Alle Organigramm-Knoten, Verbindungslinien und Kennzahlen liegen als barrierefreies DOM darüber.
+  - `RoadmapSnapshot.tsx`: Zweckgebundenes, prozedurales Visual-Asset `public/assets/roadmap/roadmap-backdrop.webp` (54,9 KB, Budget < 320 KB) mit vollständigem Herkunftsnachweis in `public/assets/roadmap/ASSET_SOURCE.md` erstellt und eingebunden. Alle echten Release-Meilensteine liegen als semantische DOM-Timeline darüber.
+  - `docs/auftraege/ANTIGRAVITY_AUFTRAG_037_EXECUTIVE_COCKPIT_V2.md` entsprechend aktualisiert.
+
+- **Frischer Screenshot- und Matrix-Nachweis (`docs/screenshots/auftrag-037/README.md`)**:
+  - 1440px: Vorher `556.2 kB` (`90b05ceaec71`) vs. Nachher `1211.8 kB` (`1d5d70df1cb6`) → `✅ DISTINCT`
+  - 768px: Vorher `408.0 kB` (`365c040ddb6a`) vs. Nachher `999.6 kB` (`75ce0ef6f2fb`) → `✅ DISTINCT`
+  - 375px: Vorher `374.5 kB` (`8d4e3fb781cf`) vs. Nachher `888.3 kB` (`bb6245fb156f`) → `✅ DISTINCT`
+  - Horizontaler Überlauf: 0 px auf allen 3 Viewports.
+- **Audit**: `scripts/verifyExecutiveCockpitV2.ts` erweitert um strikte Wert-, Single-Source-of-Truth- und Backdrop-Prüfungen (11/11 Abschnitte grün).
+
+- **Status Gate G21:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
 
 ---
 

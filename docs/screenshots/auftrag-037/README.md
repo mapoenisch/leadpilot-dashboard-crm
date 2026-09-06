@@ -2,9 +2,9 @@
 
 | Viewport | Vorher-Größe | Nachher-Größe | SHA-256 (Vorher) | SHA-256 (Nachher) | Status |
 |---|---|---|---|---|---|
-| 1440px | 556.2 kB | 1331.8 kB | `90b05ceaec71` | `7d96c65cf9a6` | ✅ DISTINCT |
-| 768px | 408.0 kB | 1198.6 kB | `365c040ddb6a` | `6c5fdec89703` | ✅ DISTINCT |
-| 375px | 374.5 kB | 1079.1 kB | `8d4e3fb781cf` | `d956c93c3b60` | ✅ DISTINCT |
+| 1440px | 556.2 kB | 1211.8 kB | `90b05ceaec71` | `1d5d70df69f7` | ✅ DISTINCT |
+| 768px | 408.0 kB | 999.6 kB | `365c040ddb6a` | `75ce0ef60f32` | ✅ DISTINCT |
+| 375px | 374.5 kB | 888.3 kB | `8d4e3fb781cf` | `bb6245fba209` | ✅ DISTINCT |
 
 ## Zusammenfassung
 - **Geprüfte Viewports:** 3 (1440px Desktop, 768px Tablet, 375px Mobile)

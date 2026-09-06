@@ -14,9 +14,41 @@ export const RoadmapSnapshot: React.FC = () => {
         gap: '12px',
         width: '100%',
         position: 'relative',
+        overflow: 'hidden',
+        borderRadius: '6px',
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', position: 'relative', paddingLeft: '8px' }}>
+      {/* Szenisches, dekoratives Visual-Asset für räumliche Horizont- und Tiefenwirkung */}
+      <img
+        src="/assets/roadmap/roadmap-backdrop.webp"
+        alt=""
+        aria-hidden="true"
+        width={1600}
+        height={900}
+        loading="lazy"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          opacity: 0.28,
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      />
+
+      {/* Semantische Timeline-Ebene über dem szenischen Backdrop */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '14px',
+          paddingLeft: '8px',
+        }}
+      >
         {/* Vertikale Verbindungslinie */}
         <div
           style={{
@@ -34,15 +66,15 @@ export const RoadmapSnapshot: React.FC = () => {
           const isInDev = rel.status === 'In Entwicklung';
           const dotColor = isReleased ? '#00D9C6' : isInDev ? '#7CEFE6' : '#8FA3A1';
           const badgeBg = isReleased
-            ? 'rgba(0, 217, 198, 0.12)'
+            ? 'rgba(0, 217, 198, 0.15)'
             : isInDev
-            ? 'rgba(124, 239, 230, 0.15)'
-            : 'rgba(255, 255, 255, 0.06)';
+            ? 'rgba(124, 239, 230, 0.18)'
+            : 'rgba(255, 255, 255, 0.08)';
           const badgeBorder = isReleased
-            ? 'rgba(0, 217, 198, 0.25)'
+            ? 'rgba(0, 217, 198, 0.3)'
             : isInDev
-            ? 'rgba(124, 239, 230, 0.3)'
-            : 'rgba(255, 255, 255, 0.1)';
+            ? 'rgba(124, 239, 230, 0.35)'
+            : 'rgba(255, 255, 255, 0.15)';
 
           return (
             <div
@@ -82,8 +114,9 @@ export const RoadmapSnapshot: React.FC = () => {
               {/* Release Box */}
               <div
                 style={{
-                  background: 'rgba(11, 30, 28, 0.4)',
-                  border: '1px solid rgba(0, 217, 198, 0.12)',
+                  background: 'rgba(5, 20, 19, 0.75)',
+                  backdropFilter: 'blur(8px)',
+                  border: '1px solid rgba(0, 217, 198, 0.15)',
                   borderRadius: '6px',
                   padding: '8px 12px',
                   flex: 1,
