@@ -139,6 +139,13 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --exit-code 1cd0539..HEAD -- src/simulation src/context src/services/data src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 - **Status Gate G18:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
 
+### 10. Unabhängiger Codex-Review — Freigabe
+- **Review-Commit:** `400ffb4`, geprüft am 2026-09-06.
+- **P1 vollständig behoben:** Der Rejection-Insert in Migration und Schema setzt `sanitized_context` ausnahmslos auf `'{}'::jsonb`; die frühere Blacklist sowie jede Übernahme von `v_raw_ctx` oder `p_event->'context'` in die Rejection-Struktur sind entfernt. Die zugehörige Dokumentation und der statische Audit sind vorhanden.
+- **Unabhängig bestandene Gates:** `npx tsx scripts/verifyLiveKpiContract.ts`, `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts` (12/12), `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run build`, `git diff --check 1cd0539..400ffb4` sowie der Schutzbereichs-Diff für `src/simulation`, `src/context`, `src/services/data` und `src/features/resources` gegen `1cd0539` liefen mit Exit 0.
+- **Abgrenzung:** Ein echter Supabase-/n8n-End-to-End-Lauf wurde mangels konfigurierter lokaler Instanz nicht behauptet; dieser Stand ist im Build-Log und der n8n-Dokumentation korrekt als offen gekennzeichnet.
+- **Status Gate G18:** **FREIGEGEBEN**.
+
 ---
 
 ## 2026-09-06 — AUFTRAG 033 — Fachbereiche V2-Konsistenz & Werbespot (Gate G17)
