@@ -119,3 +119,42 @@ In `tools/n8n/live-kpi-replay.fixture.json` sind deterministische, rein syntheti
 **Ehrlicher Statusnachweis:**
 Wenn lokal keine aktive PostgreSQL-/Supabase-Instanz mit konfigurierter `n8n_ingest`-Rolle läuft, wird kein vorgetäuschter End-to-End-Erfolg dokumentiert. Die vollständige funktionale Validierung, Idempotenzlogik, Fehlercode-Parität und der statische Sicherheits-Audit werden offline und reproduzierbar über das Verifikationsskript `scripts/verifyLiveKpiContract.ts` nachgewiesen.
 
+---
+
+## 4. End-to-End Realtime-Härtung & Runner (Gate G20)
+
+Für die Überprüfung des vollständigen Datenflusses von n8n über Supabase bis zum öffentlichen Projektions-Feed existiert der dedizierte E2E-Runner `scripts/runLiveKpiE2e.ts`.
+
+### A. Funktionsweise & Schutz gegen Scheinerfolg
+
+- **Kein Scheinerfolg:** Ohne gesetzte Umgebungsvariablen beendet sich der Runner mit dem klaren Status `SKIPPED_NOT_CONFIGURED`.
+- **Lokaler Preflight:** Die deterministische Verifikation aller Logikpfade, Tie-Breaks, Race-Condition-Schutzmechanismen und Rejections erfolgt offline über `npx tsx scripts/verifyLiveKpiE2e.ts`.
+
+### B. Operator-Anleitung für den realen E2E-Lauf
+
+Um einen echten Test gegen eine bereitgestellte Staging- oder Testumgebung auszuführen:
+
+1. In n8n sicherstellen, dass der Workflow `tools/n8n/live-kpi-ingest.workflow.json` aktiv ist und der Webhook-Pfad bereitsteht.
+2. In der lokalen Shell folgende Umgebungsvariablen setzen (KEINESFALLS in `.env` oder ins Repository committen):
+
+```bash
+export LIVE_KPI_E2E_ENABLE=true
+export LIVE_KPI_E2E_N8N_WEBHOOK_URL="https://<deine-n8n-instanz>/webhook/live-kpi-ingest"
+export LIVE_KPI_E2E_SUPABASE_URL="https://<deine-supabase-instanz>.supabase.co"
+export LIVE_KPI_E2E_SUPABASE_ANON_KEY="<dein-öffentlicher-anon-key>"
+```
+
+3. Den kontrollierten Runner ausführen:
+
+```bash
+npx tsx scripts/runLiveKpiE2e.ts
+```
+
+Der Runner prüft:
+- Erreichbarkeit des öffentlichen Supabase-Feeds (`public.live_kpi_public_feed`).
+- Erfolgreichen Ingest eines validen Events via HTTP POST an n8n.
+- Automatische Projektion in den öffentlichen Feed innerhalb von 5 Sekunden.
+- Idempotentes Duplikat-Handling.
+- Sichere Rejection bei ungültigen Payloads (ohne Datenleck).
+
+Nach Abschluss die exportierten Variablen mit `unset LIVE_KPI_E2E_ENABLE` wieder zurücksetzen.

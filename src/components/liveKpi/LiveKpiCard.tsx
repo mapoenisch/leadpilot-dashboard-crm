@@ -29,6 +29,26 @@ function formatTimestamp(isoString: string): string {
 }
 
 /**
+ * Errechnet eine kompakte relative Zeitangabe für die Observability-Frischeanzeige.
+ */
+function formatRelativeTime(isoString: string): string {
+  try {
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return '';
+    const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diffSec < 5) return 'gerade eben';
+    if (diffSec < 60) return `vor ${diffSec}s`;
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `vor ${diffMin}m`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `vor ${diffHours}h`;
+    return formatTimestamp(isoString);
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Isolierte V2-Kennzahlkarte für Ebene C (Live-Ist).
  *
  * Durch React.memo vollständig vom Renderzyklus übergeordneter Dashboards
@@ -182,7 +202,7 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
         )}
       </div>
 
-      {/* Footer-Zeile: Metadaten & Provenienz */}
+      {/* Footer-Zeile: Metadaten & Observability */}
       <div
         style={{
           display: 'flex',
@@ -199,8 +219,13 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
         <span>
           {snapshot ? `Quelle: ${snapshot.sourceSystem}` : 'Quelle: n8n / Live-Feed'}
         </span>
-        <span>
-          {snapshot ? `Zuletzt: ${formatTimestamp(snapshot.occurredAt)}` : 'Stand: Ausstehend'}
+        <span
+          title={snapshot ? `Exakter Zeitstempel: ${snapshot.occurredAt}` : undefined}
+          style={{ cursor: snapshot ? 'help' : 'default' }}
+        >
+          {snapshot
+            ? `Aktualisiert: ${formatRelativeTime(snapshot.occurredAt) || formatTimestamp(snapshot.occurredAt)}`
+            : 'Stand: Ausstehend'}
         </span>
       </div>
     </Card>

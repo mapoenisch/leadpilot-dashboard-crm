@@ -8,6 +8,62 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - **Basis:** Der Branch `codex/v2.0.0` baut auf dem veröffentlichten `main` auf, einschließlich des per Merge integrierten Git-Tags `v1.3.0` (`352893b`) und der sichtbaren v1.3.0-Korrektur (`0a90600`).
 - **Abgrenzung:** Die nachfolgenden Gate-Einträge G14 bis G19 bleiben unverändert als geprüfter V2-Entwicklungsstand erhalten. Eine spätere v2.0.0-Release-Freigabe erfolgt separat.
 
+## 2026-09-06 — AUFTRAG 036 — End-to-End-Realtime-Härtung (Gate G20)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G20 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_036_END_TO_END_REALTIME_HAERTUNG.md`.
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Branch**: `codex/v2.0.0` (Arbeit erfolgte ausschließlich auf diesem Branch, `main` blieb vollständig unberührt).
+- **Baseline-Commit**: `5758a6e` (`merge: integrate reviewed G14-G19 work into v2.0.0 branch`).
+- **Planquelle**: `docs/BUILD_PLAN_V2.0.0.md`, Phase 4, Auftrag 036 / Gate G20.
+- **Architektur**: `ARCHITECTURE_DECISIONS.md` (Ebene A: historisch, read-only; Ebene B: Simulation, deterministisch; Ebene C: Live-Ist, getrennt).
+- **Verifikations-Gates**:
+  - `npx tsx scripts/verifyLiveKpiE2e.ts` (Exit 0, Preflight: Secret-Scan, Projektions-Isolation, Tie-Break, Rejections, Hook-Races, Runner-Integrität)
+  - `npx tsx scripts/runLiveKpiE2e.ts` (Exit 0, meldet ehrlich `SKIPPED_NOT_CONFIGURED`, kein Scheinerfolg ohne externe Testinstanz)
+  - `npx tsx scripts/verifyLiveKpiReadLayer.ts` (Exit 0, G19 Read-Layer, RLS, Trigger & Index intakt)
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0, G18 Ingest-Pipeline & Rejections intakt)
+  - `npx tsc --noEmit` (Exit 0, 0 TypeScript-Fehler)
+  - `npm run verify` (Exit 0, 25/25 Integrity-Suites bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (Exit 0, 12/12 Tests)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0, Vite Produktions-Build in 1.38s erfolgreich)
+  - `git diff --check 5758a6e` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 5758a6e -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Screenshot-Matrix**:
+  - 3/3 Vorher-/Nachher-Paare erfasst für `/dashboard` (1440px, 768px, 375px) via `scripts/captureAuftrag036GateScreenshots.mjs`.
+  - 3/3 Paare sind `DISTINCT` (SHA-256 Hashes unterscheiden sich kontrolliert durch die gehärtete LiveKpiCard).
+  - 0 px horizontaler Überlauf auf allen 3 Viewports nachgewiesen.
+
+### 2. Geänderte & neue Dateien
+- **Spezifikation & Dokumentation**:
+  - `docs/auftraege/ANTIGRAVITY_AUFTRAG_036_END_TO_END_REALTIME_HAERTUNG.md`: Verbindliche Spezifikation.
+  - `tools/n8n/README.md`: Um Abschnitt 4 („End-to-End Realtime-Härtung & Runner (Gate G20)“) mit Operator-Anleitung und ENV-Variablen erweitert.
+  - `docs/BUILD_LOG.md`: Dieser Builder-Bericht.
+- **Preflight & E2E-Runner**:
+  - `scripts/verifyLiveKpiE2e.ts`: Deterministischer lokaler Preflight (Secret-Scan, Projektions-Isolation, Bursts/Tie-Breaking, Rejection-Parität, Hook-Lifecycle).
+  - `scripts/runLiveKpiE2e.ts`: Kontrollierter externer Runner; meldet ohne gesetzte ENV-Variablen ehrlich `SKIPPED_NOT_CONFIGURED` und maskiert Secrets.
+- **Observability in der Oberfläche**:
+  - `src/components/liveKpi/LiveKpiCard.tsx`: Erweiterte Observability (relative Frische `formatRelativeTime` mit Hover-Zeitstempel, Qualitäts-Zustand, Quellsystem, Status).
+- **Screenshots & Matrix**:
+  - `scripts/captureAuftrag036GateScreenshots.mjs`: Screenshot-Harness für Auftrag 036 mit Scroll-Unroll und Element-Verifikation.
+  - `scripts/generateAuftrag036ScreenshotMatrix.mjs`: SHA-256 Matrix-Generator.
+  - `docs/screenshots/auftrag-036/README.md`: Screenshot-Dokumentation & Matrix.
+
+### 3. Schutzbereichs-Prüfung
+- `src/simulation/**`: 0 Zeilen Diff gegen Baseline `5758a6e`
+- `src/types/**`: 0 Zeilen Diff gegen Baseline `5758a6e`
+- `src/context/**`: 0 Zeilen Diff gegen Baseline `5758a6e`
+- `src/services/data/**`: 0 Zeilen Diff gegen Baseline `5758a6e`
+- `src/services/db/supabaseClient.ts`: 0 Zeilen Diff gegen Baseline `5758a6e`
+- `src/features/resources/**`: 0 Zeilen Diff gegen Baseline `5758a6e`
+- Branch `main`: 0 Änderungen
+
+### 4. Ehrlicher Status zum E2E-Lauf
+- Der lokale Preflight (`scripts/verifyLiveKpiE2e.ts`) weist die funktionale Integrität, Idempotenz, Tie-Breaking und Rejection-Schutz vollständig offline nach.
+- Der externe Runner (`scripts/runLiveKpiE2e.ts`) meldet ohne explizit konfigurierte externe n8n-/Supabase-Testumgebung transparent `SKIPPED_NOT_CONFIGURED`. Es wird kein Scheinerfolg behauptet.
+
+---
+
 ## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)
 
 ### 1. Ziel & Baseline
