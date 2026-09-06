@@ -212,7 +212,7 @@ export function Sidebar({
 
       <div style={{ padding: 'var(--space-3) var(--space-4)', borderTop: '1px solid var(--color-border-soft)', fontSize: '11px', color: 'var(--color-text-muted)' }}>
         <div>LeadPilot GmbH © 2026</div>
-        <div style={{ color: 'var(--color-primary)' }}>Simulation Engine v1.2.0</div>
+        <div style={{ color: 'var(--color-primary)' }}>Simulation Engine v1.3.0</div>
       </div>
     </>
   );

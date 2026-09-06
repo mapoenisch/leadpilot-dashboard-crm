@@ -3,6 +3,13 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-06 — Release-Korrektur v1.3.0
+
+- **Release-Basis:** Git-Tag `v1.3.0` wurde per normalem Merge in `main` integriert; nach dem vorgesehenen Push ist der Tag damit Teil der öffentlichen `main`-Historie.
+- **Korrektur:** `package.json` und `package-lock.json` tragen bereits `1.3.0`. Die sichtbare Produktkennung in der Sidebar wurde von `Simulation Engine v1.2.0` auf `Simulation Engine v1.3.0` angeglichen.
+- **Abgrenzung:** Kein Tag wurde verschoben oder neu erzeugt. v2.0.0 bleibt ein separater Entwicklungszweig.
+- **Verifikation:** TypeScript, Integrity-Suiten, Produktions-Build, Whitespace-Check und Schutzbereichs-Diff gegen den v1.3.0-Tag werden vor der Veröffentlichung ausgeführt.
+
 ## 2026-09-04 — RELEASE v1.3.0 — Facelift Release
 
 - **Umfang:** Vollständiges Dashboard-Facelift der Aufträge 1–12 über alle 9 Inhaltsbereiche in sämtlichen 29 Subviews.
