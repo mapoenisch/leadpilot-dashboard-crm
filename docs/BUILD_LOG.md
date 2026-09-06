@@ -161,6 +161,14 @@ Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzw
 
 - **Status Gate G21:** **ZWEITE NACHARBEIT ABGESCHLOSSEN — BEREIT ZUR REVIEW-ÜBERGABE AN CODEX**.
 
+### 9. Freigabe durch unabhängigen Codex-Review
+
+- **Review-Commit:** `dca47f4`, geprüft auf Branch `codex/v2.0.0` gegen Baseline `3f1f9b4`.
+- **P1-Nacharbeit bestätigt:** Die Teamstruktur erhält eine sichtbare räumliche Root-/Bereichs-Hierarchie; die Roadmap eine klar wahrnehmbare neonartige Verlaufsebene. Beide Assets sind rein dekorativ, dokumentiert, budgetkonform und werden von semantischen DOM-Daten überlagert. Die Sichtprüfung der 1440px-, 768px- und 375px-Nachweise bestätigt die beabsichtigte Wirkung ohne horizontalen Überlauf.
+- **Datenintegrität bestätigt:** Ungültige Deal-Beträge oder fehlende Funnel-Stufen lösen in der Pipeline-Ableitung einen ehrlichen Fehlerzustand aus. Es existieren keine stillen Ersatzwerte (`0`, `Unbekannt`) mehr.
+- **Unabhängig erneut bestanden:** G21-Audit (12/12), G18–G20-Regressionstests, TypeScript, Integrity-Suiten (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- sowie beide Schutzbereichs-Diffs gegen `3f1f9b4`.
+- **Status Gate G21:** **FREIGEGEBEN**.
+
 ---
 
 ## 2026-09-06 — V2-Branch-Basis
