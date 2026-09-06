@@ -116,6 +116,14 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --check 5758a6e` (Exit 0, 0 Whitespace-Fehler)
   - `git diff --exit-code 5758a6e -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 
+### 7. Unabhängiger Codex-Review — weiterer P1-Befund
+- **Review-Commit:** `1de926c`, geprüft am 2026-09-06 auf Branch `codex/v2.0.0`.
+- **Erneut unabhängig bestanden:** `verifyLiveKpiE2e`, der ehrliche Runner-Skip `SKIPPED_NOT_CONFIGURED`, G18-/G19-Audits, TypeScript, Integrity-Suiten (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- und Schutzbereichs-Diff gegen `5758a6e`.
+- **Behobene Befunde bestätigt:** Der Runner erzeugt jetzt vertragsgültige Events mit `correlationId`, validiert sie vor dem Versand, assertiert Feed-Zähler für Duplikat/Rejection, enthält den Burst-/Tie-Break-Ablauf und protokolliert keine rohe Remote-Antwort. Der Secret-Scan umfasst den Runner; die Karte zeigt keine rohe technische Fehlermeldung.
+- **P1 — Kontrollierter E2E-Nachweis endet weiterhin vor dem tatsächlichen Hook und der Karte:** `scripts/verifyLiveKpiE2e.ts` importiert und führt `useLiveKpi` nicht aus. Der neue `SimulatedLiveKpiHookController` ist eine zweite, lokale Implementierung der Zustandslogik; Statuswechsel werden darin direkt gesetzt und können daher keine Regression im echten Hook erkennen. `renderToString` und der Screenshot-Harness belegen ausschließlich die unkonfigurierte Karte, nicht ein vom Realtime-Event aktualisiertes Widget. Damit bleibt die verbindliche G20-Abnahme aus `BUILD_PLAN_V2.0.0.md` offen: „n8n → Supabase → Hook → Karte“ sowie Netzwerkunterbrechung, Wiederverbindung und Browser-Navigation müssen kontrolliert am echten Pfad nachgewiesen werden.
+- **Erforderliche Nacharbeit:** Einen aktivierten Browser-E2E-Modus ergänzen, der die App mit einer bewusst konfigurierten Test-Supabase-Umgebung startet, ein Event über den n8n-Runner sendet und im tatsächlichen DOM der `LiveKpiCard` den neuen Wert abwartet. Anschließend Browser offline/online schalten bzw. die Realtime-Verbindung kontrolliert unterbrechen, Reconnect und Snapshot-Reload nachweisen sowie Navigation weg/zurück ohne Subscription-Leak prüfen. Ohne diese Umgebung bleibt `SKIPPED_NOT_CONFIGURED` korrekt, darf aber nicht als erfüllter E2E-Nachweis gelten.
+- **Status Gate G20:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
+
 ---
 
 ## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)
