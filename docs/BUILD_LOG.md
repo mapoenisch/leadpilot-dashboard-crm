@@ -156,6 +156,15 @@ Alle vier Ansichten wurden von flachen Standardkarten auf eine eigenständige, r
 
 ---
 
+### 9. Unabhängiger Codex-Review — Freigabe Gate G21B
+- **Review-Commit:** `8fbb37f`, geprüft auf Branch `codex/v2.0.0` gegen Baseline `44b5684`.
+- **Visuelle Abnahme:** Die vier vereinbarten Unternehmen-Ansichten folgen sichtbar der Cyberpunk-Fintech-Referenzsprache. Die Standortansicht zeigt die vier unveränderbaren Augustusplatz-Fotos als echte Inhalte: außen als Leitbild sowie drei Innenansichten. Sie sind auf Desktop und Mobile klar sichtbar, jeweils als `FIKTIVE VISUALISIERUNG` gekennzeichnet und vom UI-Stil lediglich umrahmt. Sidebar und Simulationssteuerungsleiste blieben unverändert.
+- **Daten- und Bildwahrheit:** Fachliche Inhalte stammen aus `IDEE`, `VALUE`, `HISTORIE` und `STANDORT`; die zuvor beanstandeten Standort-, Garantie-, SLA-, ROI- und Wettbewerbsbehauptungen sind entfernt. Die Standortfotos haben natürliche Höhe (`height: auto`), verwenden keinen festen 16:9-Zuschnitt und erhalten weder CSS-Filter noch Masken oder Clip-Pfade.
+- **Unabhängig bestätigte Gates:** G21B-Audit, `npx tsc --noEmit`, `npm run verify` (25/25), Button-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- sowie Schutzbereichs-Diff gegen `44b5684` sind grün. Die Screenshot-Matrix bestätigt 0 px horizontalen Überlauf bei 1440 px, 768 px und 375 px.
+- **Status Gate G21B:** **FREIGEGEBEN**. Kein Push erfolgt; `main` und `.claude/` blieben unberührt.
+
+---
+
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G21 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_037_EXECUTIVE_COCKPIT_V2.md`.
