@@ -2,11 +2,11 @@
 
 > **Für ausführende Agenten:** Dieser Auftrag wird seriell bearbeitet. Ausschließlich die hier benannten Dateien dürfen verändert oder neu angelegt werden. Nach jeder Änderung gelten die in Abschnitt „Verifikation“ aufgeführten Gates. Der abschließende Builder-Bericht wird in `docs/BUILD_LOG.md` festgehalten; erst danach erfolgt der unabhängige Codex-Review.
 
-**Phase:** Phase 4 – Reale Integrationen & Live-Datenfluss  
-**Gate:** G18  
-**Status:** BEREIT ZUR AUSFÜHRUNG  
-**Baseline:** `1cd0539` (`docs(build-log): approve Gate G17 after independent review`)  
-**Planquelle:** `docs/BUILD_PLAN_V2.0.0.md`, Phase 4, Auftrag 034 / Gate G18  
+**Phase:** Phase 4 – Reale Integrationen & Live-Datenfluss
+**Gate:** G18
+**Status:** BEREIT ZUR AUSFÜHRUNG
+**Baseline:** `1cd0539` (`docs(build-log): approve Gate G17 after independent review`)
+**Planquelle:** `docs/BUILD_PLAN_V2.0.0.md`, Phase 4, Auftrag 034 / Gate G18
 **Architektur:** `ARCHITECTURE_DECISIONS.md` (Ebene A: historisch, read-only; Ebene B: Simulation, deterministisch; Ebene C: Live-Ist, getrennt)
 
 ---

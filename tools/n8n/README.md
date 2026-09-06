@@ -79,3 +79,42 @@ Dieses Verzeichnis enthält die Konfiguration und Vorlagen für die n8n-Offline-
 4. Output-Envelope validieren und als `src/features/crm/data/baselines/baseline-hubspot-<datum>.json` speichern.
 5. In `src/services/data/sources/hubSpotBaselineSource.ts` in der `FILES`-Map registrieren.
 
+---
+
+## 3. Live-KPI Ingest Pipeline (Gate G18 — Ebene C)
+
+Die Live-KPI-Pipeline verarbeitet Live-Ist-Ereignisse nach dem standardisierten Contract `live-kpi-event/v1` (`src/types/liveKpi.ts`) und schreibt sie idempotent über die Ingest-RPC `public.ingest_live_kpi_event` in Supabase.
+
+### A. Architektur & Sicherheitsprinzip
+- **Keine Laufzeit-Kopplung der Webanwendung**: Die App ruft n8n niemals zur Laufzeit auf. n8n ist eine reine Offline-/Batch-Integrationsschicht.
+- **Minimal privilegierte Datenbankrolle**: Der Workflow verbindet sich über einen nativen PostgreSQL-Node (`n8n-nodes-base.postgres`) mit der dedizierten Datenbankrolle `n8n_ingest`.
+- **Kein `service_role`-Key**: Der Workflow verwendet niemals den überprivilegierten Service-Role-Key.
+- **Keine Tabellengrants**: Die Rolle `n8n_ingest` besitzt keinerlei direkte Tabellenberechtigungen (`REVOKE ALL`), sondern ausschließlich `GRANT USAGE ON SCHEMA public` und `GRANT EXECUTE ON FUNCTION public.ingest_live_kpi_event`.
+- **Search-Path-Härtung**: Die `SECURITY DEFINER`-Funktion nutzt `SET search_path = pg_catalog;` und greift nur über vollqualifizierte Tabellennamen zu.
+- **Kanonische Idempotenz**: `${sourceSystem}:${eventId}` nach strikter Validierung (`^[a-zA-Z0-9._-]{1,128}$`).
+
+### B. Sichere Credential-Einrichtung in n8n (`http://localhost:5678`)
+- **Credential-Typ:** *Postgres*
+- **Credential-Name:** `LeadPilot PostgreSQL (n8n_ingest role)`
+- **Host / Port / Database:** Entsprechend der lokalen oder Staging-Supabase-Instanz.
+- **User:** `n8n_ingest`
+- **Passwort:** Der Operator setzt das Passwort außerhalb des Repositories über die Supabase-/PostgreSQL-Administration und speichert es anschließend ausschließlich als n8n-Credential.
+- **SSL:** `require` (oder `disable` für rein lokale Docker-Umgebungen).
+
+### C. Import & Ausführung des Ingest-Workflows
+1. Workflow `tools/n8n/live-kpi-ingest.workflow.json` in n8n importieren.
+2. Dem PostgreSQL-Node das Credential `LeadPilot PostgreSQL (n8n_ingest role)` zuweisen.
+3. Der Workflow nimmt Events via Webhook (`POST /webhook/live-kpi-ingest`) oder Manual Trigger entgegen, ruft parametrisiert `SELECT public.ingest_live_kpi_event(...)` auf und verzweigt strikt nach:
+   - **Accepted (201):** Event neu angelegt.
+   - **Duplicate (200):** Idempotent erkannt, kein zweiter Eintrag erzeugt.
+   - **Rejected (422):** Validierungsfehler, sicher in `public.live_kpi_rejections` protokolliert.
+
+### D. Lokaler Replay- & Staging-Ablauf mit Test-Fixtures
+In `tools/n8n/live-kpi-replay.fixture.json` sind deterministische, rein synthetische Testfälle hinterlegt:
+- `valid_event_1` & `valid_event_2`: Gültige synthetische Test-Payloads.
+- `duplicate_event`: Duplikat zur Verifikation der Idempotenz.
+- `invalid_*`: Systematische Negativtests (falsche Version, ungültige Zeitstempel wie `"tomorrow"` oder `"invalid-date"`, ungültige Typen, falsche Herkunft).
+
+**Ehrlicher Statusnachweis:**
+Wenn lokal keine aktive PostgreSQL-/Supabase-Instanz mit konfigurierter `n8n_ingest`-Rolle läuft, wird kein vorgetäuschter End-to-End-Erfolg dokumentiert. Die vollständige funktionale Validierung, Idempotenzlogik, Fehlercode-Parität und der statische Sicherheits-Audit werden offline und reproduzierbar über das Verifikationsskript `scripts/verifyLiveKpiContract.ts` nachgewiesen.
+

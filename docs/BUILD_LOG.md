@@ -3,6 +3,77 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-06 — AUFTRAG 034 — Datenvertrag, Schema und sichere Live-KPI-Schreibpipeline (Gate G18)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G18 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_034_DATENVERTRAG_SCHEMA_SCHREIBPIPELINE.md` (Stand nach Spec-Commit `124057c`).
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Baseline-Commit**: `1cd0539` (`docs(build-log): approve Gate G17 after independent review`).
+- **Auftrags-Commit**: `124057c` (`docs(auftrag): specify Gate G18 live KPI contract and ingest pipeline`).
+- **Planquelle**: `docs/BUILD_PLAN_V2.0.0.md`, Phase 4, Auftrag 034 / Gate G18.
+- **Architektur**: `ARCHITECTURE_DECISIONS.md` (Ebene A: historisch/read-only; Ebene B: Simulation/deterministisch; Ebene C: Live-Ist/getrennt).
+- **Verifikations-Gates**:
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0, umfassende Ingest-Pipeline- & Paritätsverifikation)
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (Exit 0, 25/25 Integrity-Suites bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (Exit 0, 12/12 Tests)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0, Vite Produktions-Build erfolgreich in 1.54s)
+  - `git diff --check 1cd0539` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 1cd0539 -- src/simulation src/context src/services/data src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+
+### 2. Geänderte & neue Dateien
+- **Typen & Validierung (Single Source of Truth im Frontend-Service)**:
+  - `src/types/liveKpi.ts`: Vollständige Typdefinitionen für Contract V1 (`LiveKpiEventV1`, `LiveKpiValidationResult`, `LiveKpiIngestStatus`, `LiveKpiIngestResult`, `LiveKpiRejectionRecord`, `LiveKpiErrorReason`).
+  - `src/services/liveKpi/liveKpiContract.ts`: Reines TypeScript-Validierungsmodul (`validateLiveKpiEvent`, `buildIdempotencyKey`). Prüft Contract-Version (`1.0`), Provenance (`live`), QualityStatus (`valid` | `degraded`), Identifikatoren via Regex `^[a-zA-Z0-9._-]{1,128}$`, ISO-8601-Zeitstempel (ohne Date-Objekt-Lockerheit) und endliche numerische Werte (Ablehnung von `NaN`, `Infinity`, `-Infinity`).
+- **Supabase-Schema, Migration & Least-Privilege**:
+  - `supabase/migrations/20260906_live_kpi_pipeline.sql`:
+    - Erstellung der minimal privilegierten Datenbank-Rolle `n8n_ingest` (`LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION`). Passwort wird manuell durch den Operator gesetzt, niemals im Code/Repo.
+    - Tabellen `public.live_kpi_events` und `public.live_kpi_rejections` mit Primärschlüsseln, Indexen und kanonischem Idempotency-Key `concat(p_source_system, ':', p_event_id)`.
+    - RLS auf beiden Tabellen aktiviert. Keine Policies für `anon`, `authenticated` oder `PUBLIC` in G18 (Read-Adapter folgt erst in G19).
+    - `REVOKE ALL` auf beiden Tabellen für Browser-Rollen und `n8n_ingest`.
+    - `GRANT USAGE ON SCHEMA public TO n8n_ingest;`.
+    - Ingest-Funktion `public.ingest_live_kpi_event(...)` als `SECURITY DEFINER` mit striktem `SET search_path = pg_catalog;` und vollqualifizierten Tabellenreferenzen.
+    - 1:1 Server-Contract-Parität in der RPC: Parallele Validierung aller Fehlercodes (`INVALID_CONTRACT_VERSION`, `INVALID_PROVENANCE`, `INVALID_QUALITY_STATUS`, `INVALID_SOURCE_SYSTEM`, `INVALID_EVENT_ID`, `INVALID_KPI_ID`, `INVALID_UNIT`, `INVALID_CORRELATION_ID`, `INVALID_VALUE` inklusive `NaN`/`+/-Infinity`, `INVALID_TIMESTAMP`, `INVALID_CONTEXT`).
+    - `REVOKE EXECUTE` von `PUBLIC`, `anon`, `authenticated`.
+    - `GRANT EXECUTE` ausschließlich an `n8n_ingest`.
+  - `supabase/schema.sql`: Um dieselben Schema- und Ingest-Pipeline-Definitionen am Dateiende synchronisiert.
+- **n8n-Workflow & Replay-Fixtures**:
+  - `tools/n8n/live-kpi-ingest.workflow.json`: Exportierter n8n-Workflow mit Webhook-Trigger, Contract-Parameteraufbereitung, nativem PostgreSQL-Node (`n8n-nodes-base.postgres`) mit `n8n_ingest`-Credentials und parametrisiertem RPC-Aufruf (`SELECT public.ingest_live_kpi_event(...)`) sowie Verzweigung per Switch-Node auf getrennte Ergebnis-Knoten (`accepted`, `duplicate`, `rejected`). Kein `service_role`-Key.
+  - `tools/n8n/live-kpi-replay.fixture.json`: Synthetische, JSON-konforme Test-Events (`valid_event_1`, `valid_event_2`, `duplicate_event` und diverse fachliche Negativfälle).
+  - `tools/n8n/README.md`: Umfassender Abschnitt 3 mit Architekturüberblick, Operator-Hinweis zur Passwortvergabe (ohne SQL-Snippets), Import-Anleitung, Testlauf-Schritten und ehrlicher Dokumentation des Umsetzungsstands.
+- **Verifikations- & Audit-Suite**:
+  - `scripts/verifyLiveKpiContract.ts`: Umfassende automatisierte Testsuite:
+    1. Validierung aller Fixtures aus `live-kpi-replay.fixture.json`.
+    2. In-Memory TypeScript-Tests für `NaN`, `Infinity`, `-Infinity`.
+    3. Idempotenz- und Duplikaterkennung.
+    4. Statischer SQL-Sicherheits- und Paritäts-Audit (RLS, search_path, Least Privilege, Fehlercodes).
+    5. Statische n8n-Workflow-Integritätsprüfung.
+    6. Differenzierter Secret-Audit (keine JWTs, keine Passwörter, keine Connection-Strings mit Credentials, kein `service_role` in Workflows/Schemas/Code).
+- **Auftragsdokumentation**:
+  - `docs/auftraege/ANTIGRAVITY_AUFTRAG_034_DATENVERTRAG_SCHEMA_SCHREIBPIPELINE.md`: Vollständige Spezifikation mit allen Anforderungen, Whitespace-bereinigt.
+
+### 3. Einhaltung der Schutzbereiche (Zero-Diff)
+- `src/simulation/`: 0 Zeilen Diff (`git diff --exit-code 1cd0539 -- src/simulation`)
+- `src/context/`: 0 Zeilen Diff (`git diff --exit-code 1cd0539 -- src/context`)
+- `src/services/data/`: 0 Zeilen Diff (`git diff --exit-code 1cd0539 -- src/services/data`)
+- `src/features/resources/`: 0 Zeilen Diff (`git diff --exit-code 1cd0539 -- src/features/resources`)
+- `src/app/routes.tsx`: 0 Zeilen Diff (keine UI-Änderung)
+- Keine Änderungen an bestehenden Tabellen oder Seed-Daten in Supabase.
+
+### 4. Ehrlicher Status zum Live-Lauf
+- Die Pipeline ist lokal, statisch und deterministisch vollständig verifiziert.
+- Da im lokalen Entwicklungs-/Build-Kontext keine Live-Supabase-Instanz und kein extern laufender n8n-Container mit aktiven Netzwerk-Credentials verbunden sind, wurde kein Scheinerfolg vorgetäuscht.
+- Die Ausführung gegen eine reale Datenbank erfolgt über die bereitgestellte Migration `supabase/migrations/20260906_live_kpi_pipeline.sql` und das Hinterlegen der Verbindung in n8n gemäß `tools/n8n/README.md`.
+
+### 5. Bewusst nicht umgesetzt (Scope-Grenzen)
+- Keine UI-Komponenten oder Dashboard-Widgets (gehört nicht zu G18).
+- Kein Live-Read-Adapter oder React-Query-Hook im Frontend (ausschließlich Gegenstand von Auftrag 035 / Gate G19).
+- Keine RLS-Read-Policies für Endanwenderrollen (folgt erst in G19 mit dem Read-Adapter).
+- Kein HTTP-REST-Endpunkt mit `service_role`-Key.
+
+---
+
 ## 2026-09-06 — AUFTRAG 033 — Fachbereiche V2-Konsistenz & Werbespot (Gate G17)
 
 ### 1. Ziel & Baseline

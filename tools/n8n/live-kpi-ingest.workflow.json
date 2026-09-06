@@ -1,0 +1,220 @@
+{
+  "name": "LeadPilot Live KPI Ingest Pipeline (Gate G18)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "live-kpi-ingest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Ingest Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// LeadPilot live-kpi-event/v1 Preparation Node\nconst input = $input.first().json;\n\n// Sicherstellung der Basistypen und Vorbereitung für parametrisierte SQL-Query\nconst contractVersion = String(input.contractVersion || '1.0');\nconst eventId = String(input.eventId || '');\nconst kpiId = String(input.kpiId || '');\nconst value = input.value !== undefined && input.value !== null ? Number(input.value) : null;\nconst unit = String(input.unit || '');\nconst occurredAt = String(input.occurredAt || '');\nconst sourceSystem = String(input.sourceSystem || '');\nconst sourceReference = input.sourceReference ? String(input.sourceReference) : null;\nconst qualityStatus = String(input.qualityStatus || 'valid');\nconst correlationId = String(input.correlationId || '');\nconst context = input.context && typeof input.context === 'object' ? JSON.stringify(input.context) : '{}';\nconst provenance = String(input.provenance || 'live');\n\nreturn [{\n  json: {\n    contractVersion,\n    eventId,\n    kpiId,\n    value,\n    unit,\n    occurredAt,\n    sourceSystem,\n    sourceReference,\n    qualityStatus,\n    correlationId,\n    context,\n    provenance\n  }\n}];"
+      },
+      "id": "validate-prepare-node",
+      "name": "Prepare Contract Parameters",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT public.ingest_live_kpi_event(\n  $1::text,\n  $2::text,\n  $3::text,\n  $4::numeric,\n  $5::text,\n  $6::text,\n  $7::text,\n  $8::text,\n  $9::text,\n  $10::text,\n  $11::jsonb,\n  $12::text\n) AS result;",
+        "additionalFields": {
+          "queryParams": "={{ [ $json.contractVersion, $json.eventId, $json.kpiId, $json.value, $json.unit, $json.occurredAt, $json.sourceSystem, $json.sourceReference, $json.qualityStatus, $json.correlationId, $json.context, $json.provenance ] }}"
+        }
+      },
+      "id": "postgres-rpc-node",
+      "name": "Execute Ingest RPC (Postgres)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [640, 300],
+      "credentials": {
+        "postgres": {
+          "id": "n8n_ingest_postgres",
+          "name": "LeadPilot PostgreSQL (n8n_ingest role)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.status }}",
+                    "rightValue": "accepted",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.status }}",
+                    "rightValue": "duplicate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.status }}",
+                    "rightValue": "rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "switch-status-node",
+      "name": "Switch by Ingest Status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'accepted', message: 'Event successfully ingested', result: $json.result } }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "id": "response-accepted",
+      "name": "Respond Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1120, 180]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'duplicate', message: 'Event already exists, idempotently acknowledged', result: $json.result } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "response-duplicate",
+      "name": "Respond Duplicate",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'rejected', message: 'Event rejected by contract validation', result: $json.result } }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "response-rejected",
+      "name": "Respond Rejected",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1120, 420]
+    }
+  ],
+  "connections": {
+    "Webhook Ingest Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Contract Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Contract Parameters": {
+      "main": [
+        [
+          {
+            "node": "Execute Ingest RPC (Postgres)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Ingest RPC (Postgres)": {
+      "main": [
+        [
+          {
+            "node": "Switch by Ingest Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch by Ingest Status": {
+      "main": [
+        [
+          {
+            "node": "Respond Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
