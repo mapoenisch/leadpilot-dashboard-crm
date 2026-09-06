@@ -67,6 +67,21 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - Restliche Fachbereiche (Gate G17 / Auftrag 033).
 - Phase 4 Echtzeit-Datenschicht mit Supabase und n8n (Gate G18–G20 / Aufträge 034–036).
 
+### 6. Unabhängiger Codex-Review — Nacharbeit erforderlich
+- **Review-Commit:** `15c4b12`, geprüft am 2026-09-06.
+- **Frisch bestandene Gates:** `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts` (12/12), `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run build`, `git diff --check c51c904..15c4b12` und der Schutzbereichs-Diff gegen `c51c904` liefen unabhängig mit Exit 0. Ein frischer Browser-Harness bestätigte 12/12 Ansichten ohne Dokument- oder internen Listenüberlauf; die Matrix ergibt 12/12 `DISTINCT`. Chrome, Preview und das temporäre Profil wurden nach dem Lauf bereinigt.
+- **P1 — Reihenfolge der mobilen Aktivitätenkarte:** `ActivitiesView.tsx` zeigt in `renderMobileCard` zuerst den Projekt-/Leadnamen und erst danach den Zeitpunkt. Auftrag 032 verlangt verbindlich die mobile Reihenfolge „Zeitpunkt & Typ → Bezug/Akteur → Details → Status“. Der Kopf der Karte muss daher zuerst Zeitpunkt und Aktivitätstyp zeigen; Projekt/Lead gehört zusammen mit dem Akteur in den anschließenden Bezugskontext. Daten, Filterlogik und der Simulationskontext bleiben unverändert.
+- **Status Gate G16:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Nach der Korrektur sind die vollständigen Gates einschließlich eines frischen Screenshot-Harness-Laufs erneut vorzulegen.
+
+### 7. Nacharbeit & Fehlerbehebung (Antigravity)
+- **P1 — Reihenfolge der mobilen Aktivitätenkarte (`ActivitiesView.tsx`)**:
+  - `renderMobileCard` angepasst: Der Kopf der Karte (`.crm-v2-mobile-card-header`) zeigt nun zuerst den Zeitpunkt (`r.date` in `var(--font-mono)`) und den Aktivitätstyp (`r.type` Badge).
+  - Unmittelbar danach folgt der Bezugskontext: Zeile mit Projekt / Lead (`r.entityName`) und Zeile mit Akteur (`r.actor`).
+  - Details (`r.details`) und Status (`r.status` Badge) bleiben unverändert nachgestellt.
+  - Die mobile DOM-Reihenfolge entspricht damit exakt der Vorgabe „Zeitpunkt & Typ → Bezug/Akteur → Details → Status“.
+  - Keine Daten, Filterlogik oder Simulationsanbindungen wurden verändert.
+- **Status Gate G16:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
+
 ---
 
 ## 2026-09-05 — AUFTRAG 031 — Organisation, Team, HR und Roadmap (Gate G15)

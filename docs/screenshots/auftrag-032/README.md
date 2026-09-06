@@ -1,6 +1,6 @@
 # Screenshot-Verifikation Auftrag 032 / Gate G16 (CRM-Listen, Pipeline und Aktivitäten)
 
-**Datum:** 2026-09-05
+**Datum:** 2026-09-06
 **Baseline:** `c51c904` (Gate G15 Freigabe)
 **Auftrag:** [ANTIGRAVITY_AUFTRAG_032_CRM_LISTEN_PIPELINE_AKTIVITAETEN.md](../../auftraege/ANTIGRAVITY_AUFTRAG_032_CRM_LISTEN_PIPELINE_AKTIVITAETEN.md)
 **Akzeptanzkriterium:** Erwartungsgemäß **DISTINCT** (V2-Listenarchitektur, GlassCards, responsive Karten auf 375 px), **0 px horizontaler Überlauf**, **0 px interner Tabellenscroll**, **41/41 Deep-Link-Routen intakt**.

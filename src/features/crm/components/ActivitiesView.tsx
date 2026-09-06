@@ -326,16 +326,21 @@ export function ActivitiesView() {
               <div className="crm-v2-mobile-card">
                 {/* Priorisierung gemäß Spezifikation: Zeitpunkt & Typ, Bezug/Akteur, Details, Status */}
                 <div className="crm-v2-mobile-card-header">
-                  <span className="crm-v2-mobile-card-title">{r.entityName}</span>
+                  <span
+                    className="crm-v2-mobile-card-title"
+                    style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: 'var(--color-primary)' }}
+                  >
+                    {r.date}
+                  </span>
                   <Badge variant={isWon ? 'cyan' : isCall ? 'orange' : 'neutral'}>
                     {r.type}
                   </Badge>
                 </div>
                 <div className="crm-v2-mobile-card-row">
-                  <span className="crm-v2-mobile-card-label">Zeitpunkt</span>
-                  <span className="crm-v2-mobile-card-value" style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--color-text-muted)' }}>
-                    {r.date}
-                  </span>
+                  <span className="crm-v2-mobile-card-label">Projekt / Lead</span>
+                  <strong className="crm-v2-mobile-card-value" style={{ color: 'var(--color-text)' }}>
+                    {r.entityName}
+                  </strong>
                 </div>
                 <div className="crm-v2-mobile-card-row">
                   <span className="crm-v2-mobile-card-label">Akteur</span>
