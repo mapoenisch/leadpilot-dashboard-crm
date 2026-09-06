@@ -44,12 +44,31 @@ assert(
   'IdeaPage replaces plain bullet list with structured cyberpunk benefit nodes'
 );
 
-// 3. Value Proposition – Command Statement & Benefit-Deck
+// 3. Value Proposition – Command Statement & Benefit-Deck + Datenwahrheit (P1-2)
 console.log('\n--- 3. Value Proposition – Command Statement & Benefit-Deck (/company/value-proposition) ---');
 assert(valueContent.includes('data-testid="value-command-statement"'), 'ValuePropositionPage renders command statement block');
 assert(valueContent.includes('data-testid="value-benefit-deck"'), 'ValuePropositionPage renders benefit deck');
 assert(valueContent.includes('VALUE.heroStatement'), 'ValuePropositionPage binds VALUE.heroStatement');
 assert(valueContent.includes('VALUE.coreBenefits'), 'ValuePropositionPage binds VALUE.coreBenefits');
+
+// P1-2: Keine erfundenen Garantien, SLA, ROI- oder Wettbewerbsaussagen
+const forbiddenValueTerms = [
+  'SLA',
+  'TIME-TO-VALUE < 30 MIN',
+  'Garantie',
+  'quantifizierbare Hebel',
+  'CONVERSION BOOST',
+  '100% ECHTZEIT',
+  'SOFORTIGER ROI',
+  'Nachweisbarer Wettbewerbsvorteil',
+  'Wettbewerbsvorteil',
+];
+for (const term of forbiddenValueTerms) {
+  assert(
+    !valueContent.includes(term),
+    `ValuePropositionPage strictly does not contain invented claim: "${term}"`
+  );
+}
 
 // 4. Gründung und Entwicklung – Leuchtende Zeitachse
 console.log('\n--- 4. Gründung & Entwicklung – Leuchtende Zeitachse (/company/history) ---');
@@ -57,15 +76,80 @@ assert(historyContent.includes('data-testid="history-timeline"'), 'HistoryPage r
 assert(historyContent.includes('HISTORIE.events'), 'HistoryPage binds HISTORIE.events');
 assert(historyContent.includes('FF7A3D') || historyContent.includes('color-warning') || historyContent.includes('orange'), 'HistoryPage highlights capital/financing events with subtle orange accent');
 
-// 5. Sitz & Räumlichkeiten – Headquarters-Ansicht
+// 5. Sitz & Räumlichkeiten – Headquarters-Ansicht + Datenwahrheit (P1-1) + Standortbilder (P1-4)
 console.log('\n--- 5. Sitz & Räumlichkeiten – Headquarters-Ansicht (/company/location) ---');
 assert(locationContent.includes('data-testid="location-headquarters"'), 'LocationPage renders data-testid="location-headquarters"');
 assert(locationContent.includes('STANDORT.address'), 'LocationPage binds STANDORT.address');
 assert(locationContent.includes('STANDORT.details'), 'LocationPage binds STANDORT.details');
-assert(!locationContent.includes('<Table'), 'LocationPage strictly does not use a plain Table component');
+assert(!locationContent.includes('<Table') && !locationContent.includes('<table'), 'LocationPage strictly does not use a plain Table component');
 
-// 6. Asset-Hygiene in public/assets/unternehmen/
-console.log('\n--- 6. Asset-Hygiene & Dokumentation ---');
+// P1-1: Keine erfundenen Koordinaten, ICE-/Nahverkehrs- oder Standortangaben
+const forbiddenLocationTerms = [
+  '51.3397',
+  '12.3811',
+  '53°',
+  '9°',
+  'Speicherstadt',
+  'Herzen von Leipzig',
+  'ICE',
+  'Nahverkehr',
+  'Nahverkehrsnetze',
+  'ZENTRALE INNENSTADT',
+  'CAMPUS AUGUSTUSPLATZ',
+];
+for (const term of forbiddenLocationTerms) {
+  assert(
+    !locationContent.includes(term),
+    `LocationPage strictly does not contain ungrounded fact: "${term}"`
+  );
+}
+
+// P1-4: Unveränderbare Augustusplatz-Standortbilder und Logo-Overlay eingebunden
+const requiredImages = [
+  'unternehmen-aussen-augustusplatz.png',
+  'unternehmen-innen-besprechung.png',
+  'unternehmen-innen-workspace.png',
+  'unternehmen-innen-empfang.png',
+];
+for (const imgName of requiredImages) {
+  const assetPath = path.resolve('assets/facelift/unternehmen', imgName);
+  assert(fs.existsSync(assetPath), `Asset file exists on disk: ${imgName}`);
+  assert(locationContent.includes(imgName), `LocationPage imports and renders: ${imgName}`);
+}
+assert(locationContent.includes('leadpilot-logo-full.png'), 'LocationPage imports and renders genuine leadpilot-logo-full.png');
+assert(locationContent.includes('FIKTIVE VISUALISIERUNG'), 'LocationPage visibly displays "FIKTIVE VISUALISIERUNG" badge');
+
+// 6. Datenquellen-Isolation: Nur unternehmenData.ts als Fachdatenquelle
+console.log('\n--- 6. Datenquellen-Isolation & Secret Audit ---');
+const UNTERNEHMEN_FILES = [ideaFile, valueFile, historyFile, locationFile];
+const FORBIDDEN_DOMAIN_IMPORTS = [
+  'execData',
+  'organisationData',
+  'produktData',
+  'marktData',
+  'kundenData',
+  'vertriebData',
+  'finanzenData',
+  'strategieData',
+  'rechtData',
+  'geschaeftsmodellData',
+  'crmData',
+];
+
+for (const f of UNTERNEHMEN_FILES) {
+  const basename = path.basename(f);
+  const content = fs.readFileSync(f, 'utf-8');
+  assert(!content.includes('supabaseClient'), `No supabaseClient import in ${basename}`);
+  for (const forbiddenDomain of FORBIDDEN_DOMAIN_IMPORTS) {
+    assert(
+      !content.includes(forbiddenDomain),
+      `${basename} does not import foreign domain data from "${forbiddenDomain}"`
+    );
+  }
+}
+
+// 7. Asset-Hygiene in public/assets/unternehmen/
+console.log('\n--- 7. Asset-Hygiene & Dokumentation ---');
 const unternehmenAssetsDir = path.resolve('public/assets/unternehmen');
 if (fs.existsSync(unternehmenAssetsDir)) {
   const assets = fs.readdirSync(unternehmenAssetsDir);
@@ -79,14 +163,6 @@ if (fs.existsSync(unternehmenAssetsDir)) {
     const sourceMd = path.join(unternehmenAssetsDir, 'ASSET_SOURCE.md');
     assert(fs.existsSync(sourceMd), 'public/assets/unternehmen/ASSET_SOURCE.md exists');
   }
-}
-
-// 7. Isolation & Secret Audit
-console.log('\n--- 7. Isolation & Secret Audit ---');
-const UNTERNEHMEN_FILES = [ideaFile, valueFile, historyFile, locationFile];
-for (const f of UNTERNEHMEN_FILES) {
-  const content = fs.readFileSync(f, 'utf-8');
-  assert(!content.includes('supabaseClient'), `No supabaseClient import in ${path.basename(f)}`);
 }
 
 // 8. Schutzbereichs-Integrität gegen Baseline 44b5684

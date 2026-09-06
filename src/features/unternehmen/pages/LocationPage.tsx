@@ -3,16 +3,20 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { STANDORT } from '@/domain/unternehmenData';
 import {
   MapPin,
-  Building,
   Maximize2,
   FileText,
   Coins,
   ShieldCheck,
   Home,
-  Compass,
-  CheckCircle2,
+  Building,
   type LucideIcon,
 } from 'lucide-react';
+
+import heroImage from '../../../../assets/facelift/unternehmen/unternehmen-aussen-augustusplatz.png';
+import receptionImage from '../../../../assets/facelift/unternehmen/unternehmen-innen-empfang.png';
+import meetingImage from '../../../../assets/facelift/unternehmen/unternehmen-innen-besprechung.png';
+import workspaceImage from '../../../../assets/facelift/unternehmen/unternehmen-innen-workspace.png';
+import logoImage from '../../../../assets/logo/leadpilot-logo-full.png';
 
 const DETAIL_ICONS: Record<string, LucideIcon> = {
   Standort: MapPin,
@@ -23,28 +27,312 @@ const DETAIL_ICONS: Record<string, LucideIcon> = {
   Eigentum: Home,
 };
 
-const DETAIL_TAGS: Record<string, string> = {
-  Standort: 'ZENTRALE INNENSTADT',
-  Fläche: 'BÜROFLÄCHE',
-  Mietvertrag: 'BIS 31.08.2027',
-  'Mietkosten 2025': 'OPEX 2025',
-  Mietkaution: '3 MONATSMIETEN',
-  Eigentum: 'ASSET-LIGHT',
-};
+const DETAIL_STRUCTURAL_TAGS: readonly string[] = [
+  'DETAIL 01 // STANDORT',
+  'DETAIL 02 // MIETOBJEKT',
+  'DETAIL 03 // VERTRAGSDATEN',
+  'DETAIL 04 // OPEX',
+  'DETAIL 05 // KAUTION',
+  'DETAIL 06 // STATUS',
+];
+
+const SUB_STATIONS = [
+  {
+    id: 'empfang',
+    title: 'Empfangsbereich',
+    src: receptionImage,
+    alt: 'Fiktive Visualisierung: Empfangsbereich der LeadPilot Geschäftsräume',
+  },
+  {
+    id: 'besprechung',
+    title: 'Besprechungsraum',
+    src: meetingImage,
+    alt: 'Fiktive Visualisierung: Besprechungsraum in den LeadPilot Geschäftsräumen',
+  },
+  {
+    id: 'workspace',
+    title: 'Arbeitsbereich',
+    src: workspaceImage,
+    alt: 'Fiktive Visualisierung: Arbeitsbereich in den LeadPilot Geschäftsräumen',
+  },
+];
 
 export function LocationPage() {
   return (
     <div
       className="unternehmen-v2-container"
-      style={{ display: 'flex', flexDirection: 'column', gap: '24px', width: '100%' }}
+      style={{ display: 'flex', flexDirection: 'column', gap: '28px', width: '100%' }}
     >
       <SectionHeader
-        eyebrow="Unternehmen · Infrastruktur"
+        eyebrow="Unternehmen · Standort"
         title={STANDORT.title}
-        description="Offizieller Firmensitz und Büroinfrastruktur der LeadPilot GmbH im Herzen von Leipzig."
+        description={STANDORT.address}
       />
 
-      {/* DOMINANTE HEADQUARTERS STANDORT-FLÄCHE */}
+      {/* GROSSES LEITBILD (HERO STATION): AUSSENANSICHT AUGUSTUSPLATZ */}
+      <div
+        style={{
+          borderRadius: '10px',
+          overflow: 'hidden',
+          backgroundColor: '#04100F',
+          border: '1px solid rgba(0, 217, 198, 0.35)',
+          boxShadow: '0 12px 40px -8px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 217, 198, 0.12)',
+        }}
+      >
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            aspectRatio: '16 / 9',
+            backgroundColor: '#081C1A',
+            overflow: 'hidden',
+          }}
+        >
+          <img
+            src={heroImage}
+            alt="Fiktive Visualisierung: Außenansicht des Unternehmenssitzes am Augustusplatz in Leipzig"
+            width={1672}
+            height={941}
+            fetchPriority="high"
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+            }}
+          />
+
+          {/* Overline-Label: FIKTIVE VISUALISIERUNG */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '14px',
+              left: '14px',
+              backgroundColor: 'rgba(3, 12, 11, 0.92)',
+              border: '1px solid rgba(0, 217, 198, 0.45)',
+              borderRadius: '4px',
+              padding: '4px 9px',
+              fontFamily: 'monospace',
+              fontSize: '11px',
+              fontWeight: 700,
+              color: '#00D9C6',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              zIndex: 2,
+            }}
+          >
+            FIKTIVE VISUALISIERUNG
+          </div>
+
+          {/* LeadPilot-Logo-Overlay (dekorativ) */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '14px',
+              right: '14px',
+              backgroundColor: 'rgba(3, 12, 11, 0.92)',
+              border: '1px solid rgba(0, 217, 198, 0.3)',
+              borderRadius: '4px',
+              padding: '6px 12px',
+              display: 'flex',
+              alignItems: 'center',
+              zIndex: 2,
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.6)',
+            }}
+          >
+            <img
+              src={logoImage}
+              alt=""
+              aria-hidden="true"
+              width={2431}
+              height={1093}
+              style={{
+                height: '18px',
+                width: 'auto',
+                display: 'block',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Bildunterschrift / Headerzeile */}
+        <div
+          style={{
+            padding: '16px 24px',
+            backgroundColor: 'rgba(6, 22, 20, 0.95)',
+            borderTop: '1px solid rgba(0, 217, 198, 0.2)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <div>
+            <h3
+              style={{
+                margin: 0,
+                fontFamily: 'var(--font-display, sans-serif)',
+                fontSize: '16px',
+                fontWeight: 700,
+                color: '#FFFFFF',
+              }}
+            >
+              Unternehmenssitz · Augustusplatz 9
+            </h3>
+            <p style={{ margin: '3px 0 0', fontSize: '13px', color: '#9BB2B0' }}>
+              {STANDORT.address}
+            </p>
+          </div>
+
+          <span
+            style={{
+              fontSize: '11px',
+              fontFamily: 'monospace',
+              padding: '3px 9px',
+              borderRadius: '4px',
+              backgroundColor: 'rgba(0, 217, 198, 0.1)',
+              color: '#00D9C6',
+              border: '1px solid rgba(0, 217, 198, 0.3)',
+              fontWeight: 700,
+            }}
+          >
+            MIETOBJEKT
+          </span>
+        </div>
+      </div>
+
+      {/* DREI INNENANSICHTEN (GRID) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+          gap: '16px',
+        }}
+      >
+        {SUB_STATIONS.map((station) => (
+          <div
+            key={station.id}
+            style={{
+              backgroundColor: '#04100F',
+              borderRadius: '8px',
+              border: '1px solid rgba(0, 217, 198, 0.25)',
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.35)',
+            }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                aspectRatio: '16 / 9',
+                backgroundColor: '#081C1A',
+                overflow: 'hidden',
+              }}
+            >
+              <img
+                src={station.src}
+                alt={station.alt}
+                width={1672}
+                height={941}
+                loading="lazy"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                }}
+              />
+
+              {/* Overline-Label */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '10px',
+                  left: '10px',
+                  backgroundColor: 'rgba(3, 12, 11, 0.92)',
+                  border: '1px solid rgba(0, 217, 198, 0.4)',
+                  borderRadius: '3px',
+                  padding: '3px 7px',
+                  fontFamily: 'monospace',
+                  fontSize: '9.5px',
+                  fontWeight: 700,
+                  color: '#00D9C6',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  zIndex: 2,
+                }}
+              >
+                FIKTIVE VISUALISIERUNG
+              </div>
+
+              {/* Logo-Overlay */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '10px',
+                  right: '10px',
+                  backgroundColor: 'rgba(3, 12, 11, 0.92)',
+                  border: '1px solid rgba(0, 217, 198, 0.25)',
+                  borderRadius: '3px',
+                  padding: '4px 8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  zIndex: 2,
+                }}
+              >
+                <img
+                  src={logoImage}
+                  alt=""
+                  aria-hidden="true"
+                  width={2431}
+                  height={1093}
+                  style={{
+                    height: '14px',
+                    width: 'auto',
+                    display: 'block',
+                  }}
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '12px 16px',
+                backgroundColor: 'rgba(6, 22, 20, 0.95)',
+                borderTop: '1px solid rgba(0, 217, 198, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <h4
+                style={{
+                  margin: 0,
+                  fontSize: '13.5px',
+                  fontWeight: 600,
+                  color: '#FFFFFF',
+                  fontFamily: 'var(--font-display, sans-serif)',
+                }}
+              >
+                {station.title}
+              </h4>
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontFamily: 'monospace',
+                  color: 'var(--color-text-muted)',
+                }}
+              >
+                FIKTIV
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* HEADQUARTERS STANDORT-FLÄCHE (MIT DEKORATIVEM GRID-BACKDROP DAHINTER) */}
       <div
         data-testid="location-headquarters"
         className="unternehmen-v2-hq-panel"
@@ -54,10 +342,10 @@ export function LocationPage() {
           overflow: 'hidden',
           border: '1px solid rgba(0, 217, 198, 0.35)',
           boxShadow: '0 12px 40px -8px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 217, 198, 0.12)',
-          background: 'linear-gradient(135deg, rgba(8, 28, 26, 0.95) 0%, rgba(4, 16, 15, 0.9) 100%)',
+          background: 'linear-gradient(135deg, rgba(8, 28, 26, 0.95) 0%, rgba(4, 16, 15, 0.92) 100%)',
         }}
       >
-        {/* Dekorative Koordinaten-/Grundriss-Hintergrundebene */}
+        {/* Ergänzender dekorativer Koordinaten-/Grundriss-Hintergrund */}
         <img
           src="/assets/unternehmen/location-grid-backdrop.webp"
           alt=""
@@ -71,7 +359,7 @@ export function LocationPage() {
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            opacity: 0.55,
+            opacity: 0.35,
             pointerEvents: 'none',
             zIndex: 0,
           }}
@@ -82,14 +370,14 @@ export function LocationPage() {
           style={{
             position: 'relative',
             zIndex: 1,
-            padding: '28px 32px',
+            padding: '24px 28px',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px',
             backdropFilter: 'blur(4px)',
           }}
         >
-          {/* Top Telemetrie-Bar */}
+          {/* Top Status-Bar mit neutralen Strukturkennzeichnungen */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span
@@ -102,15 +390,14 @@ export function LocationPage() {
                   boxShadow: '0 0 8px #00D9C6',
                 }}
               />
-              <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', color: '#00D9C6' }}>
-                HEADQUARTERS LEIPZIG · CAMPUS AUGUSTUSPLATZ
+              <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', color: '#00D9C6', fontFamily: 'monospace' }}>
+                HEADQUARTERS // STANDORTDATEN
               </span>
             </div>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
                 fontSize: '11px',
                 color: 'var(--color-text-muted)',
                 fontFamily: 'monospace',
@@ -120,36 +407,38 @@ export function LocationPage() {
                 borderRadius: '4px',
               }}
             >
-              <Compass size={12} color="#00D9C6" />
-              <span>51.3397° N · 12.3811° E</span>
+              VERTRAGSDATEN
             </div>
           </div>
 
-          {/* Hero Address */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
+          {/* Address Block */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
             <div
               style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '10px',
+                width: '44px',
+                height: '44px',
+                borderRadius: '8px',
                 background: 'rgba(0, 217, 198, 0.12)',
                 border: '1px solid rgba(0, 217, 198, 0.4)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#00D9C6',
-                boxShadow: '0 0 16px rgba(0, 217, 198, 0.25)',
+                boxShadow: '0 0 16px rgba(0, 217, 198, 0.2)',
                 flexShrink: 0,
               }}
             >
-              <Building size={24} />
+              <Building size={22} />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
+                OFFIZIELLE ANSCHRIFT
+              </div>
               <h3
                 style={{
                   margin: 0,
-                  fontSize: '22px',
+                  fontSize: '20px',
                   fontWeight: 700,
                   color: '#FFFFFF',
                   fontFamily: 'var(--font-display, sans-serif)',
@@ -158,15 +447,12 @@ export function LocationPage() {
               >
                 {STANDORT.address}
               </h3>
-              <p style={{ margin: 0, fontSize: '13.5px', color: '#C6D5D3' }}>
-                Zentraler Firmensitz im Stadtzentrum Leipzig mit Anbindung an alle ICE- und Nahverkehrsnetze.
-              </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 6 STRUKTURIERTE TECHNISCHE DATEN-PANELS */}
+      {/* 6 STRUKTURIERTE TECHNISCHE DATEN-PANELS AUS STANDORT.details */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <div>
@@ -182,7 +468,7 @@ export function LocationPage() {
                 fontFamily: 'var(--font-display, sans-serif)',
               }}
             >
-              Standortdetails & Liegenschaftsdaten
+              Standortdetails & Mietdaten
             </h3>
           </div>
           <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
@@ -198,9 +484,9 @@ export function LocationPage() {
             gap: '16px',
           }}
         >
-          {STANDORT.details.map(([key, val]) => {
+          {STANDORT.details.map(([key, val], idx) => {
             const Icon = DETAIL_ICONS[key] || Building;
-            const tag = DETAIL_TAGS[key] || 'STANDARD';
+            const tag = DETAIL_STRUCTURAL_TAGS[idx] || `DETAIL 0${idx + 1}`;
 
             return (
               <div

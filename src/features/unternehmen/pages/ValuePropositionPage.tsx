@@ -5,16 +5,10 @@ import {
   TrendingUp,
   Clock,
   Zap,
-  Target,
-  ShieldCheck,
-  CheckCircle2,
-  ChevronRight,
-  Flame,
 } from 'lucide-react';
 
 const BENEFIT_ICONS = [TrendingUp, Clock, Zap];
-const BENEFIT_METRICS = ['+ CONVERSION BOOST', '100% ECHTZEIT-BLICK', 'SOFORTIGER ROI'];
-const BENEFIT_NUMBERS = ['BENEFIT 01', 'BENEFIT 02', 'BENEFIT 03'];
+const BENEFIT_TAGS = ['BENEFIT 01', 'BENEFIT 02', 'BENEFIT 03'];
 
 export function ValuePropositionPage() {
   return (
@@ -25,7 +19,7 @@ export function ValuePropositionPage() {
       <SectionHeader
         eyebrow="Unternehmen · Positionierung"
         title={VALUE.title}
-        description="Kernvorteile und verbindliches Nutzenversprechen für mittelständische B2B-Vertriebsteams."
+        description="Positionierung und verbindliche Kernvorteile der LeadPilot Plattform."
       />
 
       {/* DOMINANTER "COMMAND STATEMENT" BLOCK */}
@@ -59,7 +53,7 @@ export function ValuePropositionPage() {
           }}
         />
 
-        {/* Status / Header Bar */}
+        {/* Status / Header Bar mit rein strukturellen Labels */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span
@@ -72,8 +66,8 @@ export function ValuePropositionPage() {
                 boxShadow: '0 0 8px #00D9C6',
               }}
             />
-            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', color: '#00D9C6' }}>
-              LEADPILOT MISSION STATEMENT & VALUE POSITIONING
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', color: '#00D9C6', fontFamily: 'monospace' }}>
+              LEADPILOT // POSITIONIERUNG
             </span>
           </div>
           <span
@@ -86,7 +80,7 @@ export function ValuePropositionPage() {
               borderRadius: '4px',
             }}
           >
-            SLA: TIME-TO-VALUE &lt; 30 MIN
+            VALUE PROP // 01
           </span>
         </div>
 
@@ -104,33 +98,9 @@ export function ValuePropositionPage() {
         >
           {VALUE.heroStatement}
         </div>
-
-        {/* Footer Metadata */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '10px',
-            paddingTop: '12px',
-            borderTop: '1px solid rgba(0, 217, 198, 0.15)',
-            fontSize: '11.5px',
-            color: 'var(--color-text-muted)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Target size={14} color="#00D9C6" />
-            <span>Fokus-Zielgruppe: <strong style={{ color: '#E2E8F0' }}>Vertriebsleitung & Geschäftsführung (B2B-Mittelstand)</strong></span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <ShieldCheck size={14} color="#7CEFE6" />
-            <span>Garantie: <strong style={{ color: '#E2E8F0' }}>Sofort einsatzbereit ohne IT-Projekt</strong></span>
-          </div>
-        </div>
       </div>
 
-      {/* DREIGETEILTES BENEFIT-DECK MIT GEMEINSAMER OPTISCHER VERBINDUNG */}
+      {/* DREIGETEILTES BENEFIT-DECK MIT REIN STRUKTURELLEN LABELS */}
       <div
         data-testid="value-benefit-deck"
         style={{ display: 'flex', flexDirection: 'column', gap: '16px', position: 'relative' }}
@@ -138,7 +108,7 @@ export function ValuePropositionPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <div>
             <div style={{ fontSize: '11px', fontWeight: 700, color: '#00D9C6', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-              Wirtschaftlicher Mehrwert
+              Kernvorteile
             </div>
             <h3
               style={{
@@ -149,7 +119,7 @@ export function ValuePropositionPage() {
                 fontFamily: 'var(--font-display, sans-serif)',
               }}
             >
-              Drei quantifizierbare Hebel für den Vertriebserfolg
+              Kernvorteile der LeadPilot Lösung
             </h3>
           </div>
         </div>
@@ -166,8 +136,7 @@ export function ValuePropositionPage() {
         >
           {VALUE.coreBenefits.map((benefit, idx) => {
             const Icon = BENEFIT_ICONS[idx] || TrendingUp;
-            const metric = BENEFIT_METRICS[idx] || '+ VALUE';
-            const number = BENEFIT_NUMBERS[idx] || `BENEFIT 0${idx + 1}`;
+            const tag = BENEFIT_TAGS[idx] || `BENEFIT 0${idx + 1}`;
 
             return (
               <div
@@ -217,12 +186,12 @@ export function ValuePropositionPage() {
                       fontFamily: 'monospace',
                     }}
                   >
-                    {metric}
+                    {tag}
                   </span>
                 </div>
 
-                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-text-muted)', letterSpacing: '0.06em' }}>
-                  {number}
+                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-text-muted)', letterSpacing: '0.06em', fontFamily: 'monospace' }}>
+                  {tag}
                 </div>
 
                 {/* Title */}
@@ -250,23 +219,6 @@ export function ValuePropositionPage() {
                 >
                   {benefit.desc}
                 </p>
-
-                <div
-                  style={{
-                    marginTop: 'auto',
-                    paddingTop: '14px',
-                    borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '11px',
-                    color: '#00D9C6',
-                    fontWeight: 600,
-                  }}
-                >
-                  <CheckCircle2 size={13} color="#00D9C6" />
-                  <span>Nachweisbarer Wettbewerbsvorteil</span>
-                </div>
               </div>
             );
           })}
