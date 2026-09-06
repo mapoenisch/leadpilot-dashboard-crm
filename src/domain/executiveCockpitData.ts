@@ -191,9 +191,22 @@ export function getRoadmapSnapshot(): {
 
 /**
  * Aggregiert die Pipeline-Stages und Volumina direkt aus den realen Deals des CRMRepository.
+ * Validiert Deals strikt ohne stille Fallbacks (keine künstlichen Ersatzwerte).
+ * Wirft bei fehlerhaften Deal-Daten einen expliziten Fehler, der im UI als ehrlicher
+ * Error-State visualisiert wird.
  */
 export async function getPipelineOverview(): Promise<PipelineOverview> {
   const deals: ImportedFunnelDeal[] = await CRMRepository.getImportedFunnelDeals();
+
+  if (!Array.isArray(deals) || deals.length === 0) {
+    return {
+      totalDeals: 0,
+      totalVolume: 0,
+      wonVolume: 0,
+      openVolume: 0,
+      stages: [],
+    };
+  }
 
   let totalVolume = 0;
   let wonVolume = 0;
@@ -201,9 +214,16 @@ export async function getPipelineOverview(): Promise<PipelineOverview> {
   const stageMap = new Map<string, { count: number; volume: number }>();
 
   for (const deal of deals) {
-    const amt = typeof deal.amount === 'number' && !isNaN(deal.amount) ? deal.amount : 0;
+    if (typeof deal.amount !== 'number' || isNaN(deal.amount) || deal.amount < 0) {
+      throw new Error(`Ungültiger Betrag in CRM-Deal ${deal.id || 'ohne ID'}: ${deal.amount}`);
+    }
+    if (!deal.stage || typeof deal.stage !== 'string' || deal.stage.trim() === '') {
+      throw new Error(`Fehlende Funnel-Stage in CRM-Deal ${deal.id || 'ohne ID'}`);
+    }
+
+    const amt = deal.amount;
     totalVolume += amt;
-    const stage = deal.stage || 'Unbekannt';
+    const stage = deal.stage.trim();
 
     const cur = stageMap.get(stage) || { count: 0, volume: 0 };
     cur.count += 1;

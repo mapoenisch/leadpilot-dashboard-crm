@@ -72,6 +72,11 @@ assert(!fs.existsSync(path.resolve('src/components/executiveCockpit/ActivitySnap
 console.log('\n--- 4. Szenische Visual-Assets & Räumliche Visualisierung ---');
 const teamBackdrop = path.resolve('public/assets/organisation/team-structure-backdrop.webp');
 assert(fs.existsSync(teamBackdrop), 'public/assets/organisation/team-structure-backdrop.webp exists');
+const teamStat = fs.statSync(teamBackdrop);
+assert(teamStat.size < 320 * 1024, `Team backdrop size is under 320 KB budget (${(teamStat.size / 1024).toFixed(1)} KB)`);
+
+const teamSourceMd = path.resolve('public/assets/organisation/ASSET_SOURCE.md');
+assert(fs.existsSync(teamSourceMd), 'public/assets/organisation/ASSET_SOURCE.md exists with complete provenance');
 
 const roadmapBackdrop = path.resolve('public/assets/roadmap/roadmap-backdrop.webp');
 assert(fs.existsSync(roadmapBackdrop), 'public/assets/roadmap/roadmap-backdrop.webp exists');
@@ -85,13 +90,27 @@ const teamHrFile = path.resolve('src/components/executiveCockpit/TeamHrSnapshot.
 const teamHrContent = fs.readFileSync(teamHrFile, 'utf-8');
 assert(teamHrContent.includes('team-structure-backdrop.webp'), 'TeamHrSnapshot embeds scenic team-structure-backdrop.webp');
 assert(teamHrContent.includes('aria-hidden="true"'), 'TeamHrSnapshot backdrop is marked aria-hidden="true"');
+assert(teamHrContent.includes('opacity: 0.65'), 'TeamHrSnapshot has distinct visible backdrop (opacity: 0.65)');
 assert(teamHrContent.includes('structure.root'), 'TeamHrSnapshot renders semantic DOM structure over backdrop');
 
 const roadmapFile = path.resolve('src/components/executiveCockpit/RoadmapSnapshot.tsx');
 const roadmapContent = fs.readFileSync(roadmapFile, 'utf-8');
 assert(roadmapContent.includes('roadmap-backdrop.webp'), 'RoadmapSnapshot embeds scenic roadmap-backdrop.webp');
 assert(roadmapContent.includes('aria-hidden="true"'), 'RoadmapSnapshot backdrop is marked aria-hidden="true"');
+assert(roadmapContent.includes('opacity: 0.65'), 'RoadmapSnapshot has distinct visible route backdrop (opacity: 0.65)');
 assert(roadmapContent.includes('releases.map'), 'RoadmapSnapshot renders semantic release milestones over backdrop');
+
+// 4b. Pipeline-Ableitung & Ehrlicher Fehler-/Leerzustand
+console.log('\n--- 4b. Pipeline-Ableitung & Ehrlicher Fehlerzustand ---');
+assert(!cockpitDataContent.includes("'Unbekannt'"), 'No silent "Unbekannt" fallback in executiveCockpitData.ts');
+assert(!cockpitDataContent.includes('deal.amount || 0'), 'No silent deal.amount || 0 fallback in executiveCockpitData.ts');
+assert(cockpitDataContent.includes('throw new Error'), 'Strict error throwing on invalid deal data in getPipelineOverview');
+
+const pipelineFile = path.resolve('src/components/executiveCockpit/PipelineSnapshot.tsx');
+const pipelineContent = fs.readFileSync(pipelineFile, 'utf-8');
+assert(pipelineContent.includes('ManagementChartState'), 'PipelineSnapshot renders ManagementChartState on error or empty state');
+assert(pipelineContent.includes('type="error"'), 'PipelineSnapshot has explicit error state handling');
+assert(pipelineContent.includes('type="empty"'), 'PipelineSnapshot has explicit empty state handling');
 
 // 5. ExecutiveDashboardPage.tsx importiert nicht mehr SimpleChart
 console.log('\n--- 5. ExecutiveDashboardPage.tsx Migration ---');

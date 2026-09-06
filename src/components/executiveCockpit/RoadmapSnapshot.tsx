@@ -32,7 +32,7 @@ export const RoadmapSnapshot: React.FC = () => {
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          opacity: 0.28,
+          opacity: 0.65,
           pointerEvents: 'none',
           zIndex: 0,
         }}
@@ -57,7 +57,8 @@ export const RoadmapSnapshot: React.FC = () => {
             top: '8px',
             bottom: '12px',
             width: '2px',
-            background: 'linear-gradient(180deg, #00D9C6 0%, rgba(0, 217, 198, 0.4) 60%, rgba(143, 163, 161, 0.2) 100%)',
+            background: 'linear-gradient(180deg, #00D9C6 0%, rgba(0, 217, 198, 0.6) 60%, rgba(143, 163, 161, 0.3) 100%)',
+            boxShadow: '0 0 10px rgba(0, 217, 198, 0.5)',
           }}
         />
 
@@ -114,9 +115,10 @@ export const RoadmapSnapshot: React.FC = () => {
               {/* Release Box */}
               <div
                 style={{
-                  background: 'rgba(5, 20, 19, 0.75)',
-                  backdropFilter: 'blur(8px)',
-                  border: '1px solid rgba(0, 217, 198, 0.15)',
+                  background: 'rgba(5, 20, 19, 0.45)',
+                  backdropFilter: 'blur(6px)',
+                  border: '1px solid rgba(0, 217, 198, 0.25)',
+                  boxShadow: '0 0 14px rgba(0, 217, 198, 0.10)',
                   borderRadius: '6px',
                   padding: '8px 12px',
                   flex: 1,

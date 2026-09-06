@@ -32,7 +32,7 @@ export const TeamHrSnapshot: React.FC = () => {
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          opacity: 0.25,
+          opacity: 0.65,
           pointerEvents: 'none',
           zIndex: 0,
         }}
@@ -62,10 +62,10 @@ export const TeamHrSnapshot: React.FC = () => {
           {/* CEO Root Node */}
           <div
             style={{
-              background: 'rgba(5, 20, 19, 0.85)',
-              backdropFilter: 'blur(8px)',
-              border: '1px solid rgba(0, 217, 198, 0.35)',
-              boxShadow: '0 0 16px rgba(0, 217, 198, 0.15)',
+              background: 'rgba(5, 20, 19, 0.55)',
+              backdropFilter: 'blur(6px)',
+              border: '1px solid rgba(0, 217, 198, 0.45)',
+              boxShadow: '0 0 20px rgba(0, 217, 198, 0.25)',
               borderRadius: '6px',
               padding: '10px 16px',
               textAlign: 'center',
@@ -85,8 +85,9 @@ export const TeamHrSnapshot: React.FC = () => {
           <div
             style={{
               width: '2px',
-              height: '12px',
-              background: 'linear-gradient(180deg, rgba(0, 217, 198, 0.5) 0%, rgba(0, 217, 198, 0.15) 100%)',
+              height: '14px',
+              background: 'linear-gradient(180deg, #00D9C6 0%, rgba(0, 217, 198, 0.4) 100%)',
+              boxShadow: '0 0 8px rgba(0, 217, 198, 0.4)',
             }}
           />
 
@@ -101,8 +102,8 @@ export const TeamHrSnapshot: React.FC = () => {
           >
             {structure.units.map((unit) => {
               const hasWarning = unit.staffing.includes('kritisch') || unit.staffing.includes('ausgereizt');
-              const borderColor = hasWarning ? 'rgba(255, 122, 61, 0.3)' : 'rgba(0, 217, 198, 0.18)';
-              const bgGlow = hasWarning ? 'rgba(255, 122, 61, 0.08)' : 'rgba(5, 20, 19, 0.75)';
+              const borderColor = hasWarning ? 'rgba(255, 122, 61, 0.4)' : 'rgba(0, 217, 198, 0.3)';
+              const bgGlow = hasWarning ? 'rgba(255, 122, 61, 0.12)' : 'rgba(5, 20, 19, 0.50)';
 
               return (
                 <div
@@ -111,6 +112,7 @@ export const TeamHrSnapshot: React.FC = () => {
                     background: bgGlow,
                     backdropFilter: 'blur(6px)',
                     border: `1px solid ${borderColor}`,
+                    boxShadow: hasWarning ? '0 0 12px rgba(255, 122, 61, 0.15)' : '0 0 12px rgba(0, 217, 198, 0.10)',
                     borderRadius: '6px',
                     padding: '10px 12px',
                     display: 'flex',
@@ -153,8 +155,9 @@ export const TeamHrSnapshot: React.FC = () => {
               alignItems: 'center',
               width: '100%',
               padding: '8px 12px',
-              background: 'rgba(5, 18, 17, 0.8)',
-              border: '1px solid rgba(0, 217, 198, 0.12)',
+              background: 'rgba(5, 18, 17, 0.55)',
+              backdropFilter: 'blur(6px)',
+              border: '1px solid rgba(0, 217, 198, 0.22)',
               borderRadius: '4px',
               marginTop: '2px',
             }}
@@ -175,12 +178,23 @@ export const TeamHrSnapshot: React.FC = () => {
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
             gap: '12px',
-            borderTop: '1px solid rgba(0, 217, 198, 0.08)',
+            borderTop: '1px solid rgba(0, 217, 198, 0.12)',
             paddingTop: '14px',
           }}
         >
           {/* Metriken */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+              background: 'rgba(5, 20, 19, 0.50)',
+              backdropFilter: 'blur(6px)',
+              border: '1px solid rgba(0, 217, 198, 0.18)',
+              borderRadius: '6px',
+              padding: '10px 12px',
+            }}
+          >
             <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Personal-Kennzahlen
             </div>
@@ -205,8 +219,9 @@ export const TeamHrSnapshot: React.FC = () => {
           {/* Kritische Engpässe */}
           <div
             style={{
-              background: 'rgba(255, 122, 61, 0.06)',
-              border: '1px solid rgba(255, 122, 61, 0.25)',
+              background: 'rgba(255, 122, 61, 0.08)',
+              backdropFilter: 'blur(6px)',
+              border: '1px solid rgba(255, 122, 61, 0.3)',
               borderRadius: '6px',
               padding: '10px 12px',
               display: 'flex',

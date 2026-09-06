@@ -1,20 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { getPipelineOverview, PipelineOverview } from '@/domain/executiveCockpitData';
 import { formatManagementMetric } from '@/components/ui/charts/managementChartTheme';
+import { ManagementChartState } from '@/components/ui/charts/ManagementChartState';
 import { Layers, CheckCircle2, Clock } from 'lucide-react';
 
 export const PipelineSnapshot: React.FC = () => {
   const [pipeline, setPipeline] = useState<PipelineOverview | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
     getPipelineOverview()
       .then((data) => {
-        if (isMounted) setPipeline(data);
+        if (isMounted) {
+          setPipeline(data);
+          setError(null);
+        }
       })
       .catch((err) => {
         console.error('Fehler beim Laden des Pipeline-Snapshots:', err);
+        if (isMounted) {
+          setError(err instanceof Error ? err.message : 'Fehler beim Laden der CRM-Deals');
+        }
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -25,11 +33,36 @@ export const PipelineSnapshot: React.FC = () => {
     };
   }, []);
 
-  if (loading || !pipeline) {
+  if (loading) {
     return (
-      <div style={{ padding: '24px', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '12px' }}>
-        Lade Pipeline-Daten aus CRM-Baseline...
-      </div>
+      <ManagementChartState
+        type="loading"
+        message="Lade Pipeline-Daten aus CRM-Baseline..."
+        sourceLabel="Ebene A CRM Funnel Deals"
+        height={220}
+      />
+    );
+  }
+
+  if (error) {
+    return (
+      <ManagementChartState
+        type="error"
+        message={`Integritätsfehler: ${error}`}
+        sourceLabel="Ebene A CRM Funnel Deals"
+        height={220}
+      />
+    );
+  }
+
+  if (!pipeline || pipeline.totalDeals === 0 || pipeline.stages.length === 0) {
+    return (
+      <ManagementChartState
+        type="empty"
+        message="Keine aktiven Deals in der CRM-Pipeline erfasst"
+        sourceLabel="Ebene A CRM Funnel Deals"
+        height={220}
+      />
     );
   }
 

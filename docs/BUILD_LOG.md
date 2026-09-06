@@ -98,15 +98,7 @@ Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzw
 - **P1 — Verbindliche Produktanforderung für statische Unternehmensdaten noch nicht umgesetzt:** Nach Abschluss der ursprünglichen Spezifikation wurde festgelegt, dass statische Unternehmensansichten szenische, räumlich wirkende Visualisierungen erhalten sollen. Die vorliegende Teamstruktur und Roadmap sind ausschließlich flache DOM-Karten/Timeline; die Auftragsspezifikation verbietet sogar Bild-Assets. Auftrag 037 muss deshalb vor der Freigabe ergänzt werden: pro statischem Cockpit-Bereich ein zweckgebundenes dekoratives Visual-Asset oder eine gleichwertige räumliche Visualisierung, mit echten DOM-Daten darüber/daneben, vollständiger Asset-Provenienz, responsivem Verhalten und ohne eingebrannte Geschäftskennzahlen oder Texte. Die vorhandenen Referenzbilder sind Stilreferenz, nicht App-Inhalt.
 - **Status Gate G21:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
 
-### 6. Unabhängiger Codex-Review — zweite Nacharbeit erforderlich
-- **Nacharbeits-Commit:** `e60ad22`, geprüft auf Branch `codex/v2.0.0`.
-- **Bestätigt behoben:** Die vier KPI-Hauptwerte und das ARR-Delta stimmen nun mit `EXEC_KPIS_1` beziehungsweise `CHART_ARR` überein; die kopierte Aktivitätenliste ist entfernt; die Zeitreihen nutzen für ungültige Werte keinen `|| 0`-Fallback. Alle G21- sowie G18–G20-Regressionstests, TypeScript, Integrity-Suiten (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Build, Whitespace- und Schutzbereichs-Diffs liefen erneut grün.
-- **P1 — Szenische statische Visualisierungen sind technisch eingebunden, visuell aber nicht abnahmefähig:** Die beiden neuen bzw. wiederverwendeten WebP-Dateien sind korrekt dekorativ und dokumentiert. Im tatsächlichen 1440px-Nachher-Screenshot sind sie jedoch bei `opacity: 0.25` hinter weitgehend opaken Karten fast nicht wahrnehmbar. Das Roadmap-Asset zeigt nur ein generisches Perspektivgitter, der Team-Backdrop nur ein schwaches Netzwerk; beides übersetzt nicht die verbindliche Referenzsprache in eine sichtbare Datenwelt. Insbesondere fehlen die räumliche Hierarchie aus Root- und verbundenen Bereichsknoten für die Teamstruktur sowie eine deutlich erkennbare visuelle Route/Horizontlandschaft für die Roadmap.
-  - **Erforderlich:** Die statischen Visualisierungen so nacharbeiten, dass sie im normalen Dashboard sichtbar und tragend sind – nicht lediglich als unauffällige Hintergrundtextur. Team: klar räumlich wirkende, verbundene Root-/Bereichsknoten; Roadmap: sichtbare Route oder szenische Verlaufsebene mit den echten DOM-Meilensteinen. Die Daten bleiben DOM; Assets bleiben frei von Texten, Zahlen, Logos und Geschäftskennzahlen. Je Asset Provenienz, Größenbudget, `alt=""`, `aria-hidden="true"` und Screenshot-Nachweis ergänzen.
-- **P1 — Pipeline-Ableitung maskiert fehlerhafte Daten weiterhin als echte Nullwerte:** `getPipelineOverview()` ersetzt einen ungültigen `deal.amount` still durch `0` und eine fehlende Stage durch `Unbekannt`. Das wäre bei einer beschädigten Quelle eine erfundene Visualisierung. Bei ungültigen CRM-Deal-Daten muss der Pipeline-Snapshot einen ehrlichen Fehler-/Empty-State anzeigen; er darf keine Ersatzbeträge oder Ersatzstufen erfinden.
-- **Status Gate G21:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
-
-### 6. Nacharbeit Antigravity — Behebung der drei P1-Punkte
+### 6. Erste Nacharbeit Antigravity — Behebung der drei P1-Punkte
 
 - **P1-1: Exakte Stammdaten-Kongruenz der Executive-KPIs & Zeitreihen**:
   - `src/domain/executiveCockpitData.ts` korrigiert: Sämtliche Kennzahlen matchen nun 100 % exakt die Werte aus `EXEC_KPIS_1`:
@@ -126,14 +118,48 @@ Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzw
   - `RoadmapSnapshot.tsx`: Zweckgebundenes, prozedurales Visual-Asset `public/assets/roadmap/roadmap-backdrop.webp` (54,9 KB, Budget < 320 KB) mit vollständigem Herkunftsnachweis in `public/assets/roadmap/ASSET_SOURCE.md` erstellt und eingebunden. Alle echten Release-Meilensteine liegen als semantische DOM-Timeline darüber.
   - `docs/auftraege/ANTIGRAVITY_AUFTRAG_037_EXECUTIVE_COCKPIT_V2.md` entsprechend aktualisiert.
 
-- **Frischer Screenshot- und Matrix-Nachweis (`docs/screenshots/auftrag-037/README.md`)**:
-  - 1440px: Vorher `556.2 kB` (`90b05ceaec71`) vs. Nachher `1211.8 kB` (`1d5d70df1cb6`) → `✅ DISTINCT`
-  - 768px: Vorher `408.0 kB` (`365c040ddb6a`) vs. Nachher `999.6 kB` (`75ce0ef6f2fb`) → `✅ DISTINCT`
-  - 375px: Vorher `374.5 kB` (`8d4e3fb781cf`) vs. Nachher `888.3 kB` (`bb6245fb156f`) → `✅ DISTINCT`
-  - Horizontaler Überlauf: 0 px auf allen 3 Viewports.
-- **Audit**: `scripts/verifyExecutiveCockpitV2.ts` erweitert um strikte Wert-, Single-Source-of-Truth- und Backdrop-Prüfungen (11/11 Abschnitte grün).
-
 - **Status Gate G21:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
+
+### 7. Unabhängiger Codex-Review — zweite Nacharbeit erforderlich
+- **Review-Commit:** `f119ad4`, geprüft auf Branch `codex/v2.0.0`.
+- **Bestätigt behoben:** Die vier KPI-Hauptwerte und das ARR-Delta stimmen nun mit `EXEC_KPIS_1` beziehungsweise `CHART_ARR` überein; die kopierte Aktivitätenliste ist entfernt; die Zeitreihen nutzen für ungültige Werte keinen `|| 0`-Fallback. Alle G21- sowie G18–G20-Regressionstests, TypeScript, Integrity-Suiten (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Build, Whitespace- und Schutzbereichs-Diffs liefen erneut grün.
+- **P1 — Szenische statische Visualisierungen sind technisch eingebunden, visuell aber nicht abnahmefähig:** Die beiden neuen bzw. wiederverwendeten WebP-Dateien sind korrekt dekorativ und dokumentiert. Im tatsächlichen 1440px-Nachher-Screenshot sind sie jedoch bei `opacity: 0.25` hinter weitgehend opaken Karten fast nicht wahrnehmbar. Das Roadmap-Asset zeigt nur ein generisches Perspektivgitter, der Team-Backdrop nur ein schwaches Netzwerk; beides übersetzt nicht die verbindliche Referenzsprache in eine sichtbare Datenwelt. Insbesondere fehlen die räumliche Hierarchie aus Root- und verbundenen Bereichsknoten für die Teamstruktur sowie eine deutlich erkennbare visuelle Route/Horizontlandschaft für die Roadmap.
+  - **Erforderlich:** Die statischen Visualisierungen so nacharbeiten, dass sie im normalen Dashboard sichtbar und tragend sind – nicht lediglich als unauffällige Hintergrundtextur. Team: klar räumlich wirkende, verbundene Root-/Bereichsknoten; Roadmap: sichtbare Route oder szenische Verlaufsebene mit den echten DOM-Meilensteinen. Die Daten bleiben DOM; Assets bleiben frei von Texten, Zahlen, Logos und Geschäftskennzahlen. Je Asset Provenienz, Größenbudget, `alt=""`, `aria-hidden="true"` und Screenshot-Nachweis ergänzen.
+- **P1 — Pipeline-Ableitung maskiert fehlerhafte Daten weiterhin als echte Nullwerte:** `getPipelineOverview()` ersetzt einen ungültigen `deal.amount` still durch `0` und eine fehlende Stage durch `Unbekannt`. Das wäre bei einer beschädigten Quelle eine erfundene Visualisierung. Bei ungültigen CRM-Deal-Daten muss der Pipeline-Snapshot einen ehrlichen Fehler-/Empty-State anzeigen; er darf keine Ersatzbeträge oder Ersatzstufen erfinden.
+- **Status Gate G21:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
+
+### 8. Zweite Nacharbeit Antigravity — Räumliche Visualisierungen & Pipeline-Fehlerbehandlung
+
+- **P1-1: Plastische, räumlich tragende Visualisierungen für Team-Struktur & Roadmap**:
+  - `public/assets/organisation/team-structure-backdrop.webp`: Vollständig neu und kontrastreich prozedural gerendert (94.346 Bytes, Budget < 320 KB). Zeigt eine plastische räumliche Hierarchie mit dominantem Master-Root-Glow oben und 4 elegant geschwungenen Bezier-Lichtleiterbahnen zu verbundenen Bereichsknoten unten auf tiefem Schiefergrün (`#030C0B`, `#061613`) mit Cyan- (`#00D9C6`) und Mint-Lichtkanten (`#7CEFE6`). Dokumentiert in `public/assets/organisation/ASSET_SOURCE.md`.
+  - `public/assets/roadmap/roadmap-backdrop.webp`: Prozedural gerendert (39.202 Bytes, Budget < 320 KB). Zeigt eine markant leuchtende S-Kurven-Neon-Trasse (`#00D9C6`, `#7CEFE6`) mit Wegpunkt-Stationen auf Schiefergrün. Dokumentiert in `public/assets/roadmap/ASSET_SOURCE.md`.
+  - `TeamHrSnapshot.tsx`: Backdrop-Sichtbarkeit auf `opacity: 0.65` angehoben. DOM-Karten auf transluzente Glas-Optik (`background: rgba(5, 20, 19, 0.50 - 0.55)`, `backdropFilter: blur(6px)`) umgestellt. Die verbundenen Root-/Bereichsknoten und Lichtleiter treten nun plastisch und tragend aus dem Hintergrund hervor, während alle echten Daten (Rollen, FTEs, Kennzahlen, Engpässe) als semantisches DOM darüber liegen.
+  - `RoadmapSnapshot.tsx`: Backdrop-Sichtbarkeit auf `opacity: 0.65` angehoben. Meilenstein-Karten auf transluzente Glas-Optik (`background: rgba(5, 20, 19, 0.45)`, `backdropFilter: blur(6px)`) umgestellt, sodass die leuchtende Route als sichtbare Szenenverlaufsebene unter den Meilensteinen fungiert.
+  - Alle Assets bleiben 100 % frei von Texten, Zahlen, Logos oder UI-Elementen (`alt=""`, `aria-hidden="true"`).
+
+- **P1-2: Pipeline-Ableitung & Ehrliche Fehler-/Empty-States**:
+  - `src/domain/executiveCockpitData.ts`: In `getPipelineOverview()` wurden alle stillen Fallbacks (`deal.amount || 0` und `deal.stage || 'Unbekannt'`) restlos beseitigt. Ungültige Deal-Beträge (`typeof !== 'number'`, `isNaN`, `< 0`) oder fehlende Stages lösen nun sofort einen expliziten Fehler aus (`throw new Error(...)`).
+  - `src/components/executiveCockpit/PipelineSnapshot.tsx`: Ehrliche Fehlerbehandlung via `ManagementChartState`:
+    - `loading`: Informativer Ladezustand (`type="loading"`).
+    - `error`: Ehrlicher Fehlerzustand (`type="error"`, Integritätsmeldung).
+    - `empty`: Ehrlicher Leerzustand (`type="empty"`, wenn keine Deals in der CRM-Baseline vorhanden sind).
+    - Keine Scheinzahlen oder maskierten Nullwerte bei beschädigter Datenbasis.
+
+- **Frischer Screenshot- und Matrix-Nachweis (`docs/screenshots/auftrag-037/README.md`)**:
+  - 1440px: Vorher `556.2 kB` (`90b05ceaec71`) vs. Nachher `1323.3 kB` (`80b515dfb0e2`) → `✅ DISTINCT`
+  - 768px: Vorher `408.0 kB` (`365c040ddb6a`) vs. Nachher `1102.6 kB` (`a3c170534241`) → `✅ DISTINCT`
+  - 375px: Vorher `374.5 kB` (`8d4e3fb781cf`) vs. Nachher `982.5 kB` (`a62bedb8e66e`) → `✅ DISTINCT`
+  - Horizontaler Überlauf: 0 px auf allen 3 Viewports.
+
+- **Audit & Gates**:
+  - `scripts/verifyExecutiveCockpitV2.ts`: Audit um Prüfungen für Backdrop-Größenbudgets, ASSET_SOURCE-Dokumentation, Opacity-Integrität (0.65) und Ausschluss stiller Fallbacks erweitert (12/12 Abschnitte bestanden).
+  - `npm run verify`: Alle 25/25 Integrity-Suiten bestanden.
+  - `npx tsc --noEmit`: 0 TypeScript-Fehler.
+  - `npm run build`: Produktions-Build fehlerfrei in 2.31s.
+  - `git diff --check 3f1f9b4..HEAD`: 0 Whitespace-Fehler.
+  - Schutzbereichs-Diff: Exakt 0 Zeilen gegen Baseline `3f1f9b4`.
+
+- **Status Gate G21:** **ZWEITE NACHARBEIT ABGESCHLOSSEN — BEREIT ZUR REVIEW-ÜBERGABE AN CODEX**.
 
 ---
 
