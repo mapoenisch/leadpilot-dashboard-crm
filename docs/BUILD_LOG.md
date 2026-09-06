@@ -82,6 +82,13 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - Keine Daten, Filterlogik oder Simulationsanbindungen wurden verändert.
 - **Status Gate G16:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
 
+### 8. Unabhängiger Codex-Review — Freigabe
+- **Review-Commit:** `3728e45`, geprüft am 2026-09-06.
+- **P1 behoben:** Die mobile Aktivitätenkarte entspricht jetzt der verbindlichen Reihenfolge „Zeitpunkt & Typ → Bezug/Akteur → Details → Status“: Kopf mit `r.date` und `r.type`, anschließend `r.entityName` und `r.actor`, danach Details und Status.
+- **Frisch bestandene Gates:** `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts` (12/12), `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run build`, `git diff --check c51c904..3728e45` sowie der Schutzbereichs-Diff gegen `c51c904` liefen unabhängig mit Exit 0.
+- **Browser- und Screenshot-Nachweis:** Der frische Harness erfasste alle 12 Zielansichten bei 1440 px, 768 px und 375 px ohne Dokument- oder internen Listenüberlauf. Die 41 Deep-Links liefen im Harness ohne Fehler durch. Die Screenshot-Matrix bestätigt 12/12 `DISTINCT`-Paare.
+- **Status Gate G16:** **FREIGEGEBEN**. Gate G17 darf auf diesem Stand aufbauen.
+
 ---
 
 ## 2026-09-05 — AUFTRAG 031 — Organisation, Team, HR und Roadmap (Gate G15)
