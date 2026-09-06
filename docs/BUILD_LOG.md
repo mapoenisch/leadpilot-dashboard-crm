@@ -151,6 +151,14 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --check 5758a6e` (Exit 0, 0 Whitespace-Fehler)
   - `git diff --exit-code 5758a6e -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 
+### 9. Unabhängiger Codex-Review — weiterer P1-Befund
+- **Review-Commit:** `d6eca55`, geprüft am 2026-09-06 auf Branch `codex/v2.0.0`.
+- **Erneut unabhängig bestanden:** Preflight, der ehrliche Runner-Skip `SKIPPED_NOT_CONFIGURED`, G18-/G19-Audits, TypeScript, Integrity-Suiten (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- und Schutzbereichs-Diff gegen `5758a6e`.
+- **Browser-Pfad bestätigt:** Der Runner enthält einen aktivierten CDP-Browsermodus mit Vite-Testkonfiguration, DOM-Nachweis nach Webhook-Event, Offline/Online-Prüfung und Navigation `/crm` ↔ `/dashboard`. Ohne konfigurierte externe Umgebung wurde dieser Pfad korrekt nicht als ausgeführt ausgegeben.
+- **P1 — Fehler-Assertions umgehen das garantierte Teardown:** `assert()` ruft bei jedem Fehlbefund unmittelbar `process.exit(1)` auf. Scheitert eine Assertion innerhalb der Browser-`try`-Sektion, wird der `finally`-Block nicht mehr ausgeführt: Headless Chrome und Vite Preview können weiterlaufen, das temporäre Chrome-Verzeichnis bleibt bestehen und der mit Test-Variablen gebaute `dist/`-Stand wird nicht in den unkonfigurierten Standardzustand zurückgesetzt. Assertions müssen stattdessen werfen (oder einen Fehler rückgeben), damit `finally` immer Ressourcen bereinigt; erst außerhalb von `runExternalSuite()` darf der Prozess mit Exit 1 enden.
+- **P2 — Vollständigkeit des Remount-Events:** `secondBrowserEvent` vor dem Navigation-/Leak-Nachweis ebenfalls lokal gegen den G18-Vertrag validieren und dessen Webhook-Antwort explizit assertieren.
+- **Status Gate G20:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
+
 ---
 
 ## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)
