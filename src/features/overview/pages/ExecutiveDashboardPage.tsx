@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { SimpleChart, ChartFrame } from '@/components/ui/Charts';
+import { LiveKpiCard } from '@/components/liveKpi/LiveKpiCard';
 import {
   HERO,
   EXEC_KPIS_1,
@@ -97,6 +98,39 @@ export function ExecutiveDashboardPage() {
               </div>
             </Card>
           ))}
+        </div>
+      </div>
+
+      {/* Ebene C Live-Ist Kennzahl (isoliert, Echtzeit-Feed aus n8n / Supabase) */}
+      <div>
+        <div
+          style={{
+            fontSize: '11px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.06em',
+            fontWeight: 700,
+            color: 'var(--color-success)',
+            marginBottom: 'var(--space-3)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+          }}
+        >
+          <span>Ebene C: Live-Ist Telemetrie (Realtime)</span>
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gap: 'var(--space-4)',
+          }}
+        >
+          <LiveKpiCard
+            kpiId="pipeline_coverage"
+            title="Live Pipeline Coverage"
+            description="Echtzeit-Deckungsgrad aus n8n-Live-Feed"
+            fallbackUnit="x"
+          />
         </div>
       </div>
 

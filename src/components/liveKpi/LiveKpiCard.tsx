@@ -1,0 +1,207 @@
+import React from 'react';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { useLiveKpi } from '@/hooks/useLiveKpi';
+
+export interface LiveKpiCardProps {
+  kpiId: string;
+  title: string;
+  description?: string;
+  fallbackUnit?: string;
+  className?: string;
+}
+
+/**
+ * Formatierungshelfer für den Zeitstempel (ISO-8601 -> lokalisierte Zeitanzeige).
+ */
+function formatTimestamp(isoString: string): string {
+  try {
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return isoString;
+    return d.toLocaleTimeString('de-DE', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  } catch {
+    return isoString;
+  }
+}
+
+/**
+ * Isolierte V2-Kennzahlkarte für Ebene C (Live-Ist).
+ *
+ * Durch React.memo vollständig vom Renderzyklus übergeordneter Dashboards
+ * entkoppelt: Nur diese Karte re-rendert bei eintreffenden Realtime-Events.
+ */
+export const LiveKpiCard = React.memo(function LiveKpiCard({
+  kpiId,
+  title,
+  description,
+  fallbackUnit = '',
+  className,
+}: LiveKpiCardProps) {
+  const { snapshot, status, error } = useLiveKpi(kpiId);
+
+  // Status-Badge Konfiguration
+  let statusBadgeVariant: 'mint' | 'orange' | 'neutral' | 'red' = 'neutral';
+  let statusBadgeLabel = 'Initialisiere';
+
+  switch (status) {
+    case 'live':
+      statusBadgeVariant = 'mint';
+      statusBadgeLabel = 'Live Realtime';
+      break;
+    case 'loading':
+      statusBadgeVariant = 'neutral';
+      statusBadgeLabel = 'Lädt...';
+      break;
+    case 'offline':
+      statusBadgeVariant = 'orange';
+      statusBadgeLabel = 'Warte auf Feed';
+      break;
+    case 'error':
+      statusBadgeVariant = 'red';
+      statusBadgeLabel = 'Verbindungsfehler';
+      break;
+    case 'unconfigured':
+      statusBadgeVariant = 'neutral';
+      statusBadgeLabel = 'Offline (Lokal)';
+      break;
+  }
+
+  return (
+    <Card
+      variant="glass"
+      className={className}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        minHeight: '140px',
+        border: status === 'live' ? '1px solid var(--color-success)' : '1px solid var(--color-border-glass)',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Header-Zeile: Titel, Ebene-C-Kennzeichnung und Verbindungs-Badge */}
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: '12.5px', fontWeight: 600 }}>
+              {title}
+            </span>
+            <Badge variant="mint" style={{ padding: '2px 8px', fontSize: '9.5px' }}>
+              Ebene C
+            </Badge>
+          </div>
+          <Badge variant={statusBadgeVariant} style={{ padding: '2px 8px', fontSize: '9.5px' }}>
+            {statusBadgeLabel}
+          </Badge>
+        </div>
+
+        {/* Beschreibung falls übergeben */}
+        {description && (
+          <div style={{ color: 'var(--color-text-dim)', fontSize: '11px', marginBottom: '8px' }}>
+            {description}
+          </div>
+        )}
+
+        {/* Hauptwertanzeige je nach Status */}
+        {status === 'unconfigured' ? (
+          <div
+            style={{
+              padding: '12px',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(255, 255, 255, 0.02)',
+              border: '1px dashed var(--color-border)',
+              margin: '8px 0',
+            }}
+          >
+            <div style={{ color: 'var(--color-text)', fontSize: '12px', fontWeight: 500, marginBottom: '2px' }}>
+              Supabase nicht konfiguriert
+            </div>
+            <div style={{ color: 'var(--color-text-dim)', fontSize: '11px', lineHeight: 1.4 }}>
+              Ebene C Live-Ist inaktiv. Keine synthetischen Fake-Werte erfunden.
+            </div>
+          </div>
+        ) : status === 'error' ? (
+          <div
+            style={{
+              padding: '12px',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(239, 68, 68, 0.05)',
+              border: '1px solid var(--color-error)',
+              margin: '8px 0',
+            }}
+          >
+            <div style={{ color: 'var(--color-error)', fontSize: '12px', fontWeight: 500 }}>
+              Realtime-Verbindung unterbrochen
+            </div>
+            <div style={{ color: 'var(--color-text-muted)', fontSize: '11px', marginTop: '2px' }}>
+              {error?.message || 'Prüfe Datenbank- und Netzwerkanbindung'}
+            </div>
+          </div>
+        ) : snapshot ? (
+          <div>
+            <div
+              style={{
+                color: snapshot.qualityStatus === 'degraded' ? 'var(--color-accent)' : 'var(--color-success)',
+                fontFamily: 'var(--font-display)',
+                fontSize: '32px',
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                lineHeight: 1.15,
+                margin: '8px 0 4px',
+              }}
+            >
+              {snapshot.value.toLocaleString('de-DE')}
+              {snapshot.unit ? ` ${snapshot.unit}` : fallbackUnit ? ` ${fallbackUnit}` : ''}
+            </div>
+
+            {snapshot.qualityStatus === 'degraded' && (
+              <div style={{ display: 'inline-block', marginBottom: '4px' }}>
+                <Badge variant="orange" style={{ padding: '1px 6px', fontSize: '9px' }}>
+                  Qualität eingeschränkt (Degraded)
+                </Badge>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div
+            style={{
+              color: 'var(--color-text-muted)',
+              fontSize: '13px',
+              fontStyle: 'italic',
+              margin: '16px 0 10px',
+            }}
+          >
+            {status === 'loading' ? 'Lade aktuellen Snapshot...' : 'Warte auf Live-Events (Ebene C)...'}
+          </div>
+        )}
+      </div>
+
+      {/* Footer-Zeile: Metadaten & Provenienz */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          color: 'var(--color-text-muted)',
+          fontSize: '11px',
+          lineHeight: 1.4,
+          borderTop: '1px solid var(--color-border-soft)',
+          paddingTop: '6px',
+          marginTop: '6px',
+        }}
+      >
+        <span>
+          {snapshot ? `Quelle: ${snapshot.sourceSystem}` : 'Quelle: n8n / Live-Feed'}
+        </span>
+        <span>
+          {snapshot ? `Zuletzt: ${formatTimestamp(snapshot.occurredAt)}` : 'Stand: Ausstehend'}
+        </span>
+      </div>
+    </Card>
+  );
+});

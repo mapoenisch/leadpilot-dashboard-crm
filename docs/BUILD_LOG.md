@@ -3,6 +3,70 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G19 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_035_LIVE_KPI_READ_ADAPTER_KOMPONENTENBINDUNG.md`.
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Baseline-Commit**: `63e0c8b` (`docs(build-log): set Gate G18 top status to approved (4336d9c)`).
+- **Planquelle**: `docs/BUILD_PLAN_V2.0.0.md`, Phase 4, Auftrag 035 / Gate G19.
+- **Architektur**: `ARCHITECTURE_DECISIONS.md` (Ebene A: historisch, read-only; Ebene B: Simulation, deterministisch; Ebene C: Live-Ist, getrennt).
+- **Verifikations-Gates**:
+  - `npx tsx scripts/verifyLiveKpiReadLayer.ts` (Exit 0, G19-Projektion, RLS, Client-Isolation & Hook-Audit)
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0, G18 Ingest-Pipeline & Rejection-Parität)
+  - `npx tsc --noEmit` (Exit 0, 0 TypeScript-Fehler)
+  - `npm run verify` (Exit 0, 25/25 Integrity-Suites bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (Exit 0, 12/12 Tests)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0, Vite Produktions-Build erfolgreich in 1.44s)
+  - `git diff --check 63e0c8b` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 63e0c8b -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Screenshot-Matrix**:
+  - 3/3 Vorher-/Nachher-Paare erfasst für `/dashboard` (1440px, 768px, 375px).
+  - 3/3 Paare sind `DISTINCT` (SHA-256 Hashes unterscheiden sich durch die neue Ebene-C-Karte kontrolliert).
+  - 0 px horizontaler Dokumenten- und Container-Überlauf auf allen 3 Viewports nachgewiesen.
+
+### 2. Geänderte & neue Dateien
+- **Spezifikation & Dokumentation**:
+  - `docs/auftraege/ANTIGRAVITY_AUFTRAG_035_LIVE_KPI_READ_ADAPTER_KOMPONENTENBINDUNG.md`: Vollständige Auftragsspezifikation.
+  - `docs/BUILD_LOG.md`: Dieser Builder-Bericht.
+- **Sichere Projektionsschicht & Realtime-Publication (Supabase)**:
+  - `supabase/migrations/20260907_live_kpi_read_layer.sql`:
+    - Projektionstabelle `public.live_kpi_public_feed` mit minimierten Spalten (`id`, `kpi_id`, `value`, `unit`, `occurred_at`, `quality_status`, `source_system`, `ingested_at`). Explizit kein `context`, kein `event_id`, kein `correlation_id` und keine Rejection-Felder.
+    - Index auf `(kpi_id, occurred_at DESC)`.
+    - Gehärtete Triggerfunktion `public.project_live_kpi_to_public_feed()` als `SECURITY DEFINER` mit `SET search_path = pg_catalog;` und vollqualifizierten Tabellen.
+    - Zwingender Rechteentzug: `REVOKE EXECUTE ON FUNCTION public.project_live_kpi_to_public_feed() FROM PUBLIC, anon, authenticated, n8n_ingest;`.
+    - Trigger `trg_project_live_kpi_event` auf `public.live_kpi_events` (`AFTER INSERT`).
+    - RLS aktiviert: `REVOKE ALL` gefolgt von `GRANT SELECT` ausschließlich an `anon, authenticated`. Schreibverbot für Browserrollen.
+    - Idempotente Realtime-Publication via `supabase_realtime`.
+  - `supabase/schema.sql`: Synchron um dieselben Definitionen ergänzt.
+- **Frontend Live-Read-Adapter & Hook**:
+  - `src/services/liveKpi/liveKpiReadAdapter.ts`: Einzige Datei unter allen neuen/geänderten G19-Dateien mit Supabase-Import. Typen (`LiveKpiReadStatus`, `LiveKpiSnapshot`, `LiveKpiSubscription`), Snapshot-Abfrage `fetchLatestLiveKpi` und Subscription `subscribeToLiveKpi` auf `public.live_kpi_public_feed`.
+  - `src/hooks/useLiveKpi.ts`: Reaktivität, Snapshot-Reload bei `SUBSCRIBED`, Fehlerbehandlung bei `CHANNEL_ERROR`/`TIMED_OUT`, `offline` bei `CLOSED`, deterministischer Cleanup via `unsubscribe()`.
+- **UI & Dashboard-Komponentenbindung**:
+  - `src/components/liveKpi/LiveKpiCard.tsx`: Isolierte Ebene-C-Karte (`Card variant="glass"`), entkoppelt via `React.memo`, mit Status-Badge, Live-Wert, Metadaten und ehrlichem, nicht-alarmistischem Fallback ("Supabase nicht konfiguriert – Ebene C inaktiv").
+  - `src/features/overview/pages/ExecutiveDashboardPage.tsx`: Ebene-C-Sektion mit `LiveKpiCard` für `pipeline_coverage` integriert. Alle historischen Karten unverändert.
+- **Audit & Screenshots**:
+  - `scripts/verifyLiveKpiReadLayer.ts`: Umfassender Audit-Test (Schema, RLS, Trigger, Grants, Import-Isolation, Hook-Lifecycle, Secret-Scan).
+  - `scripts/captureAuftrag035GateScreenshots.mjs`: Standalone Screenshot- & Overflow-Harness.
+  - `scripts/generateAuftrag035ScreenshotMatrix.mjs`: SHA-256 Hash-Matrix-Generator.
+  - `docs/screenshots/auftrag-035/README.md`: Screenshot-Dokumentation & Matrix.
+
+### 3. Schutzbereichs-Prüfung
+- `src/simulation/**`: 0 Zeilen Diff
+- `src/types/**`: 0 Zeilen Diff
+- `src/context/**`: 0 Zeilen Diff
+- `src/services/data/**`: 0 Zeilen Diff
+- `src/services/db/supabaseClient.ts`: 0 Zeilen Diff
+- `src/features/resources/**`: 0 Zeilen Diff
+- G18-Migration (`supabase/migrations/20260906_live_kpi_pipeline.sql`): 0 Zeilen Diff
+
+### 4. Ehrlicher Status zum Live-Lauf
+- Wenn keine externe Supabase-Instanz über `.env` konfiguriert ist (`isSupabaseConfigured === false`), meldet die Karte ruhig und transparent "Supabase nicht konfiguriert – Ebene C inaktiv". Es werden keinerlei synthetische Fake-Zahlen erfunden.
+- Sobald Supabase konfiguriert ist, liest der Adapter den neuesten Snapshot aus `public.live_kpi_public_feed` und lauscht auf Realtime-Events.
+
+---
+
 ## 2026-09-06 — AUFTRAG 034 — Datenvertrag, Schema und sichere Live-KPI-Schreibpipeline (Gate G18)
 
 ### 1. Ziel & Baseline
