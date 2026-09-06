@@ -132,6 +132,16 @@ Alle vier Ansichten wurden von flachen Standardkarten auf eine eigenständige, r
 
 ---
 
+### 7. Unabhängiger Codex-Review — letzte Bildintegritäts-Nacharbeit erforderlich
+- **Review-Commit:** `0397a3f`, geprüft auf Branch `codex/v2.0.0` gegen Baseline `44b5684`.
+- **Unabhängig bestätigt:** P1-1 bis P1-3 sind behoben. Alle sichtbaren fachlichen Werte der Standort- und Value-Seite sind wieder an `STANDORT` beziehungsweise `VALUE` gebunden; die unzulässigen Standort-, Garantie-, SLA-, ROI- und Wettbewerbsbehauptungen sind entfernt. Die vier unveränderbaren Augustusplatz-Bilder werden tatsächlich auf Desktop und Mobile gerendert, jedes mit sichtbarer Fiktionskennzeichnung und Logo-Overlay. Die Fotos erhalten keinen CSS-Filter. Der Cyberpunk-Fintech-Rahmen ist sichtbar, Sidebar und Simulationssteuerung bleiben unverändert. Der G21B-Audit, TypeScript, Integrity-Suiten (25/25), Button-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- und Schutzbereichs-Diffs liefen unabhängig grün.
+- **P1 — Zuschnitt der unveränderbaren Standortbilder:** In `LocationPage.tsx` werden alle vier Fotos innerhalb eines festen `aspectRatio: '16 / 9'`-Containers mit `objectFit: 'cover'` gerendert. Das kann Bildpixel abschneiden und steht im direkten Widerspruch zur verbindlichen Vorgabe „nicht zugeschnitten“. Dass die Quellbilder zufällig fast dasselbe Seitenverhältnis haben, ersetzt keine zuschnittsfreie Implementierung.
+  - **Erforderlich:** Die Bildfläche an das natürliche Seitenverhältnis der Originaldateien koppeln oder die Bilder mit `width: 100%` und `height: auto` darstellen. `objectFit: 'cover'` darf für diese vier Bilder nicht verwendet werden. Ein eventuell verbleibender neutraler Hintergrundrand ist zulässig; keine Bildpixel dürfen beschnitten werden.
+  - **Audit:** Ergänzen, dass `LocationPage.tsx` für die vier unveränderbaren Bilder weder `objectFit: 'cover'` noch CSS-Filter, CSS-Masken, Clip-Paths oder feste zuschneidende Bildcontainer verwendet.
+- **Status Gate G21B:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Diese letzte Korrektur betrifft ausschließlich die vier Standortbild-Container und den G21B-Audit; keine Datenquelle, Sidebar, Simulationssteuerung, Internal Resources oder Schutzbereiche verändern.
+
+---
+
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G21 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_037_EXECUTIVE_COCKPIT_V2.md`.
