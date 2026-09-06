@@ -42,7 +42,9 @@ export function SimulationBar() {
       aria-label="Simulation Command Strip"
       className="simulation-command-strip"
       style={{
-        background: 'var(--color-surface)',
+        background: 'rgba(18, 51, 48, 0.75)',
+        backdropFilter: 'var(--backdrop-blur-sm)',
+        WebkitBackdropFilter: 'var(--backdrop-blur-sm)',
         borderBottom: '1px solid var(--color-border)',
         padding: '8px var(--space-4)',
         display: 'flex',
@@ -53,6 +55,7 @@ export function SimulationBar() {
         fontSize: '13px',
         boxSizing: 'border-box',
         width: '100%',
+        zIndex: 5,
       }}
     >
       {/* 1. Primary Action & State */}

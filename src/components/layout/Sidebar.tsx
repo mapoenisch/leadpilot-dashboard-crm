@@ -1,13 +1,13 @@
 import React, { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { NAV_CATEGORIES } from '../../domain/navData';
 import { NavItem } from '../ui/NavItem';
 import { Icon } from '../ui/Icon';
 import { Badge } from '../ui/Badge';
 import { X } from 'lucide-react';
+import { routeForViewId, routeForPathname } from '@/app/routes';
 
 export interface SidebarProps {
-  activeView: string;
-  onSelectView: (viewId: string) => void;
   isMobile?: boolean;
   isMobileDrawerOpen?: boolean;
   onCloseMobileDrawer?: () => void;
@@ -29,17 +29,31 @@ const CATEGORY_ICONS: Record<string, string> = {
 };
 
 export function Sidebar({
-  activeView,
-  onSelectView,
   isMobile = false,
   isMobileDrawerOpen = false,
   onCloseMobileDrawer,
 }: SidebarProps) {
+  const location = useLocation();
+  const currentRoute = routeForPathname(location.pathname);
+
+  // Finde die Kategorie des aktuellen Pfads heraus
+  const currentCategory = NAV_CATEGORIES.find((cat) =>
+    cat.items.some((item) => item.id === currentRoute.id)
+  )?.id;
+
   const [openCategories, setOpenCategories] = React.useState<Record<string, boolean>>({
     uebersicht: true,
     crm: true,
     vertrieb: true,
+    ...(currentCategory ? { [currentCategory]: true } : {}),
   });
+
+  // Kategorie bei Routenwechsel automatisch öffnen falls noch nicht offen
+  useEffect(() => {
+    if (currentCategory) {
+      setOpenCategories((prev) => (prev[currentCategory] ? prev : { ...prev, [currentCategory]: true }));
+    }
+  }, [currentCategory]);
 
   const drawerRef = useRef<HTMLElement>(null);
   const leadCount = 0;
@@ -48,8 +62,7 @@ export function Sidebar({
     setOpenCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
   };
 
-  const handleItemClick = (id: string) => {
-    onSelectView(id);
+  const handleLinkClick = () => {
     if (isMobile && onCloseMobileDrawer) {
       onCloseMobileDrawer();
     }
@@ -99,7 +112,6 @@ export function Sidebar({
       };
     }
   }, [isMobile, isMobileDrawerOpen, onCloseMobileDrawer]);
-
 
   // If mobile and drawer is not open, do not render
   if (isMobile && !isMobileDrawerOpen) {
@@ -160,26 +172,34 @@ export function Sidebar({
         {NAV_CATEGORIES.map((cat) => {
           const isOpen = !!openCategories[cat.id];
           const iconName = CATEGORY_ICONS[cat.id] || 'layers';
-          const hasActiveChild = cat.items.some((item) => item.id === activeView);
+          const hasActiveChild = cat.items.some((item) => item.id === currentRoute.id);
 
           return (
             <div key={cat.id} style={{ marginBottom: '4px' }}>
-              <div
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`nav-category-items-${cat.id}`}
                 onClick={() => toggleCategory(cat.id)}
                 style={{
+                  width: '100%',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '8px 10px',
                   borderRadius: 'var(--radius-md)',
+                  border: 'none',
+                  background: 'transparent',
                   cursor: 'pointer',
                   color: hasActiveChild ? 'var(--color-primary)' : 'var(--color-text-muted)',
                   fontSize: '12.5px',
                   fontWeight: 600,
                   textTransform: 'uppercase',
                   letterSpacing: '0.04em',
+                  fontFamily: 'var(--font-body)',
                   userSelect: 'none',
-                  transition: 'background 150ms ease',
+                  textAlign: 'left',
+                  transition: 'background 150ms ease, color 150ms ease',
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-surface)')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
@@ -189,20 +209,30 @@ export function Sidebar({
                   <span>{cat.label}</span>
                 </div>
                 <span style={{ fontSize: '10px', opacity: 0.7 }}>{isOpen ? '▲' : '▼'}</span>
-              </div>
+              </button>
 
               {isOpen && (
-                <div style={{ paddingLeft: '12px', marginTop: '2px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  {cat.items.map((item) => (
-                    <NavItem
-                      key={item.id}
-                      dataTestId={`nav-item-${item.id}`}
-                      label={item.label}
-                      active={activeView === item.id}
-                      onClick={() => handleItemClick(item.id)}
-                      badge={item.id === 's-leads' ? <Badge variant="cyan">{leadCount}</Badge> : null}
-                    />
-                  ))}
+                <div
+                  id={`nav-category-items-${cat.id}`}
+                  style={{ paddingLeft: '12px', marginTop: '2px', display: 'flex', flexDirection: 'column', gap: '2px' }}
+                >
+                  {cat.items.map((item) => {
+                    const routeMeta = routeForViewId[item.id];
+                    const targetPath = routeMeta ? routeMeta.path : '/dashboard';
+                    const isItemActive = currentRoute.id === item.id;
+
+                    return (
+                      <NavItem
+                        key={item.id}
+                        to={targetPath}
+                        dataTestId={`nav-item-${item.id}`}
+                        label={item.label}
+                        active={isItemActive}
+                        onClick={handleLinkClick}
+                        badge={item.id === 's-leads' ? <Badge variant="cyan">{leadCount}</Badge> : null}
+                      />
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -269,7 +299,9 @@ export function Sidebar({
     <aside
       style={{
         width: '260px',
-        background: 'var(--color-bg-deep)',
+        background: 'rgba(6, 22, 19, 0.95)',
+        backdropFilter: 'var(--backdrop-blur)',
+        WebkitBackdropFilter: 'var(--backdrop-blur)',
         borderRight: '1px solid var(--color-border)',
         display: 'flex',
         flexDirection: 'column',

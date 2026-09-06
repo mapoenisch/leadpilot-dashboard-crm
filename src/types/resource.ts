@@ -1,4 +1,4 @@
-export type ResourceType = 'DOCUMENT' | 'SLIDE_DECK' | 'GRAPHIC' | 'INTERACTIVE_HTML';
+export type ResourceType = 'DOCUMENT' | 'SLIDE_DECK' | 'GRAPHIC' | 'INTERACTIVE_HTML' | 'VIDEO';
 
 export type ResourceCategory = 'MARKETING' | 'SALES' | 'PRODUCT' | 'OPERATIONS';
 

@@ -4,6 +4,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: 'primary' | 'secondary' | 'accent' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
+  loading?: boolean;
   fullWidth?: boolean;
   iconLeft?: React.ReactNode;
   iconRight?: React.ReactNode;
@@ -48,6 +49,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   disabled = false,
+  loading = false,
   fullWidth = false,
   iconLeft,
   iconRight,
@@ -58,6 +60,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const [hover, setHover] = React.useState(false);
+  const isInactive = disabled || loading;
   const base = variantStyle(variant);
   const sizeStyle = SIZES[size] || SIZES.md;
   const hoverBg = {
@@ -70,7 +73,8 @@ export function Button({
   return (
     <button
       type={type}
-      disabled={disabled}
+      disabled={isInactive}
+      aria-busy={loading ? 'true' : undefined}
       onClick={onClick}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
@@ -87,18 +91,41 @@ export function Button({
         fontFamily: 'var(--font-body)',
         fontWeight: 600,
         borderRadius: 'var(--radius-full)',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.45 : 1,
+        cursor: isInactive ? 'not-allowed' : 'pointer',
+        pointerEvents: isInactive ? 'none' : 'auto',
+        opacity: isInactive ? 0.5 : 1,
         transition: 'all var(--duration-fast, 150ms) ease-in-out',
         ...base,
-        background: !disabled && hover && hoverBg ? hoverBg : base.background,
+        background: !isInactive && hover && hoverBg ? hoverBg : base.background,
         ...style,
       }}
       {...rest}
     >
-      {iconLeft}
+      {loading ? (
+        <svg
+          role="status"
+          aria-label="Laden..."
+          style={{
+            width: size === 'sm' ? '13px' : '15px',
+            height: size === 'sm' ? '13px' : '15px',
+            animation: 'spin 1s linear infinite',
+            flexShrink: 0,
+          }}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+          <path d="M12 2a10 10 0 0 1 10 10" />
+        </svg>
+      ) : (
+        iconLeft
+      )}
       {children}
-      {iconRight}
+      {!loading && iconRight}
     </button>
   );
 }

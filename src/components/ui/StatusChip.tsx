@@ -1,4 +1,5 @@
 import React from 'react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export type StatusChipVariant = 'cyan' | 'orange' | 'mint' | 'neutral';
 
@@ -50,6 +51,8 @@ export function StatusChip({
   size = 'md',
   style,
 }: StatusChipProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const shouldPulse = pulse && !prefersReducedMotion;
   const v = VARIANTS[variant] || VARIANTS.neutral;
   const pad = size === 'sm' ? '3px 8px' : '4px 10px';
   const fontSize = size === 'sm' ? '11px' : '12px';
@@ -73,7 +76,7 @@ export function StatusChip({
         ...style,
       }}
     >
-      {pulse ? (
+      {shouldPulse ? (
         <span
           className="pulse-live"
           style={{

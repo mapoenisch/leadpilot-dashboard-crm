@@ -2,11 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Card } from '@/components/ui/Card';
-import { Table } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
 import { Select, SelectOption } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
 import { useSimulation } from '@/context/SimulationContext';
+import { CrmResponsiveList, CrmColumn } from './CrmResponsiveList';
 
 interface ActivityItem {
   id: string;
@@ -178,12 +178,12 @@ export function ActivitiesView() {
     });
   }, [combinedActivities, searchTerm, typeFilter]);
 
-  const columns = [
+  const columns: CrmColumn<ActivityItem>[] = [
     {
       key: 'date',
       label: 'Zeitpunkt / Datum',
-      render: (r: ActivityItem) => (
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: 'var(--color-text-muted)' }}>
+      render: (r) => (
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--color-text-muted)' }}>
           {r.date}
         </span>
       ),
@@ -191,7 +191,7 @@ export function ActivitiesView() {
     {
       key: 'type',
       label: 'Aktivitätstyp',
-      render: (r: ActivityItem) => {
+      render: (r) => {
         const isWon = r.type.includes('Won') || r.type === 'DEAL_WON';
         const isCall = r.type.includes('Meeting') || r.type.includes('Qualification') || r.type.includes('Call');
         return (
@@ -204,26 +204,26 @@ export function ActivitiesView() {
     {
       key: 'entityName',
       label: 'Betroffenes Projekt / Lead',
-      render: (r: ActivityItem) => <strong style={{ color: 'var(--color-text)' }}>{r.entityName}</strong>,
+      render: (r) => <strong style={{ color: 'var(--color-text)' }}>{r.entityName}</strong>,
     },
     {
       key: 'details',
       label: 'Beschreibung & Details',
-      render: (r: ActivityItem) => (
+      render: (r) => (
         <span style={{ fontSize: '13px', color: 'var(--color-text)' }}>{r.details}</span>
       ),
     },
     {
       key: 'actor',
       label: 'Ausgeführt durch',
-      render: (r: ActivityItem) => (
+      render: (r) => (
         <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>{r.actor}</span>
       ),
     },
     {
       key: 'status',
       label: 'Status',
-      render: (r: ActivityItem) => (
+      render: (r) => (
         <Badge variant={r.status === 'COMPLETED' ? 'cyan' : 'neutral'}>
           {r.status || 'OK'}
         </Badge>
@@ -232,16 +232,23 @@ export function ActivitiesView() {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      <SectionHeader
-        eyebrow="CRM & Pipeline"
-        title="Aktivitäten-Historie"
-        description="Lückenloser Aktivitäten- und Ereignisstrom für Lead-Interaktionen, Statusübergänge und Vertriebsaktivitäten."
-      />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '100%', minWidth: 0 }}>
+      {/* 1. Page Header */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+        <SectionHeader
+          eyebrow="CRM & Pipeline"
+          title="Aktivitäten-Historie"
+          description="Lückenloser Aktivitäten- und Ereignisstrom für Lead-Interaktionen, Statusübergänge und Vertriebsaktivitäten."
+        />
+        <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+          <Badge variant="cyan">Ebene A + Event Log</Badge>
+          <Badge variant="neutral">DSGVO-konform</Badge>
+        </div>
+      </div>
 
-      {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-4)' }}>
-        <Card featured>
+      {/* 2. KPI Cards */}
+      <div className="crm-v2-kpi-grid">
+        <Card variant="glass" featured>
           <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Aktivitäten erfasst</div>
           <div style={{ color: 'var(--color-primary)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 700, margin: '4px 0' }}>
             {combinedActivities.length}
@@ -249,7 +256,7 @@ export function ActivitiesView() {
           <div style={{ color: 'var(--color-success)', fontSize: '12px' }}>Vollständiger Audit-Trail</div>
         </Card>
 
-        <Card>
+        <Card variant="glass">
           <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Aktivste Kanäle</div>
           <div style={{ color: 'var(--color-text)', fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 600, margin: '4px 0' }}>
             Demo & Calls
@@ -257,7 +264,7 @@ export function ActivitiesView() {
           <div style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>Fokus auf ICP-Qualifizierung</div>
         </Card>
 
-        <Card>
+        <Card variant="glass">
           <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Aktivitätstypen</div>
           <div style={{ color: 'var(--color-text)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 600, margin: '4px 0' }}>
             {typeOptions.length - 1} Typen
@@ -265,7 +272,7 @@ export function ActivitiesView() {
           <div style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>Demos, Calls, Mails, Deals</div>
         </Card>
 
-        <Card>
+        <Card variant="glass">
           <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>Compliance & Log</div>
           <div style={{ color: 'var(--color-success)', fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 700, margin: '8px 0 4px' }}>
             100 % DSGVO-konform
@@ -274,16 +281,8 @@ export function ActivitiesView() {
         </Card>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div
-        style={{
-          display: 'flex',
-          gap: 'var(--space-4)',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-        }}
-      >
+      {/* 3. Filter & Search Bar */}
+      <div className="crm-v2-filter-bar">
         <div style={{ flex: '1 1 280px', maxWidth: '100%' }}>
           <Input
             type="search"
@@ -296,21 +295,72 @@ export function ActivitiesView() {
           />
         </div>
 
-        <div style={{ flex: '0 1 240px', minWidth: '200px', width: '100%' }}>
-          <Select
-            label="Typ:"
-            options={typeOptions}
-            value={typeFilter}
-            onChange={setTypeFilter}
-            sizeVariant="sm"
-            fullWidth
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap', flex: '0 1 auto' }}>
+          <div style={{ minWidth: '180px', width: '100%', maxWidth: '240px' }}>
+            <Select
+              label="Typ:"
+              options={typeOptions}
+              value={typeFilter}
+              onChange={setTypeFilter}
+              sizeVariant="sm"
+              fullWidth
+            />
+          </div>
+          <div className="crm-v2-result-count" aria-live="polite">
+            {filteredActivities.length} von {combinedActivities.length} Aktivitäten
+          </div>
         </div>
       </div>
 
-      {/* Table */}
-      <Card padding="0">
-        <Table columns={columns} rows={filteredActivities} />
+      {/* 4. Table & Cards */}
+      <Card variant="glass" padding="0">
+        <CrmResponsiveList
+          caption="Aktivitäten-Historie Tabelle"
+          columns={columns}
+          rows={filteredActivities}
+          keyExtractor={(r) => r.id}
+          renderMobileCard={(r) => {
+            const isWon = r.type.includes('Won') || r.type === 'DEAL_WON';
+            const isCall = r.type.includes('Meeting') || r.type.includes('Qualification') || r.type.includes('Call');
+            return (
+              <div className="crm-v2-mobile-card">
+                {/* Priorisierung gemäß Spezifikation: Zeitpunkt & Typ, Bezug/Akteur, Details, Status */}
+                <div className="crm-v2-mobile-card-header">
+                  <span
+                    className="crm-v2-mobile-card-title"
+                    style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: 'var(--color-primary)' }}
+                  >
+                    {r.date}
+                  </span>
+                  <Badge variant={isWon ? 'cyan' : isCall ? 'orange' : 'neutral'}>
+                    {r.type}
+                  </Badge>
+                </div>
+                <div className="crm-v2-mobile-card-row">
+                  <span className="crm-v2-mobile-card-label">Projekt / Lead</span>
+                  <strong className="crm-v2-mobile-card-value" style={{ color: 'var(--color-text)' }}>
+                    {r.entityName}
+                  </strong>
+                </div>
+                <div className="crm-v2-mobile-card-row">
+                  <span className="crm-v2-mobile-card-label">Akteur</span>
+                  <span className="crm-v2-mobile-card-value">{r.actor}</span>
+                </div>
+                <div style={{ fontSize: '12.5px', color: 'var(--color-text)', padding: '4px 0', borderTop: '1px dashed var(--color-border-soft)' }}>
+                  {r.details}
+                </div>
+                <div className="crm-v2-mobile-card-row">
+                  <span className="crm-v2-mobile-card-label">Status</span>
+                  <span className="crm-v2-mobile-card-value">
+                    <Badge variant={r.status === 'COMPLETED' ? 'cyan' : 'neutral'}>
+                      {r.status || 'OK'}
+                    </Badge>
+                  </span>
+                </div>
+              </div>
+            );
+          }}
+        />
       </Card>
     </div>
   );

@@ -21,7 +21,9 @@ export function Header({
       className="app-header"
       style={{
         minHeight: '56px',
-        background: 'var(--color-bg-deep)',
+        background: 'rgba(6, 22, 19, 0.85)',
+        backdropFilter: 'var(--backdrop-blur-sm)',
+        WebkitBackdropFilter: 'var(--backdrop-blur-sm)',
         borderBottom: '1px solid var(--color-border)',
         padding: '0 var(--space-4)',
         display: 'flex',
@@ -31,6 +33,7 @@ export function Header({
         gap: 'var(--space-3)',
         boxSizing: 'border-box',
         width: '100%',
+        zIndex: 10,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minWidth: 0, flex: '1 1 auto' }}>

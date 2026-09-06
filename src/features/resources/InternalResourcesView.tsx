@@ -12,7 +12,7 @@ export function InternalResourcesView() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeResource, setActiveResource] = useState<ResourceMetadata | null>(null);
 
-  const allResources = useMemo(() => ResourceRegistry.getAllResources(), []);
+  const allResources = useMemo(() => ResourceRegistry.getAllDashboardResources(), []);
 
   const filteredResources = useMemo(() => {
     return allResources.filter((res) => {

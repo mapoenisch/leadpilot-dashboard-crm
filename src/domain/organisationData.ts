@@ -34,3 +34,31 @@ export const TEAM = {
     'Maßnahme: Geplante Einstellung von 2 FTE in 2026 (Ziel: 12 FTE).',
   ],
 };
+
+export interface OrganisationUnit {
+  role: string;
+  fte: string;
+  staffing: string;
+  isRoot?: boolean;
+}
+
+/**
+ * Leitet die Organigramm-Einheiten typsicher und ohne Duplikation direkt aus HEADCOUNT.rows ab.
+ */
+export function getOrganisationStructure(): {
+  root: OrganisationUnit;
+  units: OrganisationUnit[];
+  total: OrganisationUnit;
+} {
+  const [ceo, eng, sales, cs, marketing, total] = HEADCOUNT.rows;
+  return {
+    root: { role: ceo[0], fte: ceo[1], staffing: ceo[2], isRoot: true },
+    units: [
+      { role: eng[0], fte: eng[1], staffing: eng[2] },
+      { role: sales[0], fte: sales[1], staffing: sales[2] },
+      { role: cs[0], fte: cs[1], staffing: cs[2] },
+      { role: marketing[0], fte: marketing[1], staffing: marketing[2] },
+    ],
+    total: { role: total[0], fte: total[1], staffing: total[2] },
+  };
+}

@@ -90,15 +90,14 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
     >
       {/* Top Controls Header */}
       <header
+        className="resource-viewer-header"
         style={{
           height: "60px",
-          padding: "0 var(--space-5)",
           background: "var(--color-bg-deep)",
           borderBottom: "1px solid var(--color-border)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "var(--space-4)",
         }}
       >
         {/* Left: Back button and Title */}
@@ -108,12 +107,12 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
           </Button>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <h3 style={{ margin: 0, fontSize: "15px", color: "var(--color-text)", fontFamily: "var(--font-display)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              <h3 className="resource-viewer-title-h3" style={{ margin: 0, fontSize: "15px", color: "var(--color-text)", fontFamily: "var(--font-display)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {resource.title}
               </h3>
-              <Badge variant="cyan">{resource.historicalId}</Badge>
+              <span className="resource-viewer-badge"><Badge variant="cyan">{resource.historicalId}</Badge></span>
             </div>
-            <div style={{ fontSize: "11.5px", color: "var(--color-text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div className="resource-viewer-title-sub" style={{ fontSize: "11.5px", color: "var(--color-text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {resource.originalSource}
             </div>
           </div>
@@ -170,7 +169,7 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
                 Mobile
               </button>
             </div>
-          ) : (
+          ) : resource.type === "VIDEO" ? null : (
             /* Standard Document Navigation */
             <>
               {totalPages > 1 && (
@@ -209,6 +208,28 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
 
         {/* Right: Actions */}
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+          {resource.type === "VIDEO" && (
+            <a
+              href={resource.assetPaths[0]}
+              download
+              className="resource-viewer-header-download"
+              style={{
+                textDecoration: "none",
+                padding: "6px 12px",
+                borderRadius: "var(--radius-md)",
+                background: "var(--color-surface-raised)",
+                color: "var(--color-primary)",
+                fontSize: "12px",
+                fontWeight: 600,
+                border: "1px solid var(--color-border)",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              Video herunterladen ↗
+            </a>
+          )}
           {resource.type === "INTERACTIVE_HTML" && (
             <a
               href="/resources/landingpage/index.html"
@@ -283,6 +304,91 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
                 style={{ width: "100%", height: "100%", border: "none" }}
                 sandbox="allow-scripts allow-same-origin"
               />
+            </div>
+          ) : resource.type === "VIDEO" ? (
+            <div
+              style={{
+                width: "100%",
+                maxWidth: "960px",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "var(--space-4)",
+              }}
+            >
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster={resource.thumbnailPath}
+                aria-label="LeadPilot Werbespot"
+                style={{
+                  width: "100%",
+                  maxHeight: "72vh",
+                  borderRadius: "var(--radius-md)",
+                  boxShadow: "0 10px 40px rgba(0,0,0,0.7)",
+                  background: "#000",
+                }}
+              >
+                <source src={resource.assetPaths[0]} type="video/webm" />
+                <p style={{ color: "var(--color-text-muted)", fontSize: "13px", padding: "16px", textAlign: "center" }}>
+                  Ihr Browser unterstützt kein HTML5-WebM-Video. Sie können die{" "}
+                  <a
+                    href={resource.assetPaths[0]}
+                    download
+                    style={{ color: "var(--color-primary)", textDecoration: "underline" }}
+                  >
+                    Videodatei direkt herunterladen ({resource.originalSource})
+                  </a>.
+                </p>
+              </video>
+              <div
+                style={{
+                  marginTop: "var(--space-4)",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "var(--space-2)",
+                  width: "100%",
+                }}
+              >
+                <a
+                  href={resource.assetPaths[0]}
+                  download
+                  style={{
+                    textDecoration: "none",
+                    padding: "8px 16px",
+                    borderRadius: "var(--radius-md)",
+                    background: "var(--color-surface-raised)",
+                    color: "var(--color-primary)",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    border: "1px solid var(--color-border)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                  }}
+                >
+                  <span>↓</span> Video herunterladen ({resource.originalSource})
+                </a>
+                <div
+                  style={{
+                    fontSize: "12px",
+                    color: "var(--color-text-muted)",
+                    textAlign: "center",
+                  }}
+                >
+                  Fallback-Option:{" "}
+                  <a
+                    href={resource.assetPaths[0]}
+                    download
+                    style={{ color: "var(--color-primary)", textDecoration: "underline" }}
+                  >
+                    leadpilot-werbespot.webm direkt herunterladen ({resource.originalSource})
+                  </a>
+                </div>
+              </div>
             </div>
           ) : (
             <div

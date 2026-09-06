@@ -1,0 +1,209 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Deterministische, rein synthetische Test-Fixtures für Gate G18 Live-KPI Contract & Replay",
+  "fixtures": {
+    "valid_event_1": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-001",
+      "kpiId": "test_flow_metric",
+      "value": 123.45,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "sourceReference": "ref-fixture-alpha",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-001",
+      "context": {
+        "isSyntheticTest": true,
+        "testRunId": "run-g18-001"
+      },
+      "provenance": "live"
+    },
+    "valid_event_2": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-002",
+      "kpiId": "test_conversion_rate",
+      "value": 15.5,
+      "unit": "percent",
+      "occurredAt": "2026-09-06T12:05:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "sourceReference": "ref-fixture-beta",
+      "qualityStatus": "degraded",
+      "correlationId": "corr-fixture-002",
+      "context": {
+        "isSyntheticTest": true,
+        "note": "sample degraded test reading"
+      },
+      "provenance": "live"
+    },
+    "duplicate_event": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-001",
+      "kpiId": "test_flow_metric",
+      "value": 123.45,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "sourceReference": "ref-fixture-alpha",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-001",
+      "context": {
+        "isSyntheticTest": true,
+        "testRunId": "run-g18-001"
+      },
+      "provenance": "live"
+    },
+    "invalid_contract_version": {
+      "contractVersion": "2.0",
+      "eventId": "evt-fixture-003",
+      "kpiId": "test_flow_metric",
+      "value": 100,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-003",
+      "provenance": "live"
+    },
+    "invalid_missing_fields": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-004",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-004",
+      "provenance": "live"
+    },
+    "invalid_timestamp_text": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-005",
+      "kpiId": "test_flow_metric",
+      "value": 50,
+      "unit": "EUR",
+      "occurredAt": "tomorrow",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-005",
+      "provenance": "live"
+    },
+    "invalid_timestamp_malformed": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-006",
+      "kpiId": "test_flow_metric",
+      "value": 50,
+      "unit": "EUR",
+      "occurredAt": "invalid-date",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-006",
+      "provenance": "live"
+    },
+    "invalid_timestamp_without_timezone": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-006b",
+      "kpiId": "test_flow_metric",
+      "value": 50,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:30:00",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-006b",
+      "provenance": "live"
+    },
+    "invalid_value_string": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-007",
+      "kpiId": "test_flow_metric",
+      "value": "not-a-number",
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-007",
+      "provenance": "live"
+    },
+    "invalid_value_null": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-008",
+      "kpiId": "test_flow_metric",
+      "value": null,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-008",
+      "provenance": "live"
+    },
+    "invalid_provenance": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-009",
+      "kpiId": "test_flow_metric",
+      "value": 50,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-009",
+      "provenance": "simulation"
+    },
+    "invalid_quality_status": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-010",
+      "kpiId": "test_flow_metric",
+      "value": 50,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "corrupted",
+      "correlationId": "corr-fixture-010",
+      "provenance": "live"
+    },
+    "invalid_source_system_chars": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-011",
+      "kpiId": "test_flow_metric",
+      "value": 50,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "bad system with spaces!",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-011",
+      "provenance": "live"
+    },
+    "invalid_contract_version_missing": {
+      "eventId": "evt-fixture-012",
+      "kpiId": "test_flow_metric",
+      "value": 100,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-012",
+      "provenance": "live"
+    },
+    "invalid_value_string_number": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-013",
+      "kpiId": "test_flow_metric",
+      "value": "123",
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-013",
+      "provenance": "live"
+    },
+    "invalid_context_string": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-014",
+      "kpiId": "test_flow_metric",
+      "value": 100,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-014",
+      "context": "invalid-context-not-an-object",
+      "provenance": "live"
+    }
+  }
+}

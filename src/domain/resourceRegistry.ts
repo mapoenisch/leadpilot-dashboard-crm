@@ -160,10 +160,47 @@ export const RESOURCE_REGISTRY: Record<string, ResourceMetadata> = {
     originalSource: 'LeadPilot - Leadqualifizierung.png',
     tags: ['SLA', 'Qualifizierung', 'Scoring', 'Matrix'],
   },
+
+  'res-leadpilot-werbespot': {
+    id: 'res-leadpilot-werbespot',
+    title: 'LeadPilot Werbespot',
+    subtitle: 'Offizieller Produkt- & Markenvideospot',
+    description: 'Offizieller Werbespot der LeadPilot GmbH zur B2B-Plattform und Lead-Generierung.',
+    category: 'MARKETING',
+    type: 'VIDEO',
+    pageCount: 1,
+    assetPaths: ['/resources/videos/leadpilot-werbespot.webm'],
+    thumbnailPath: '/resources/videos/leadpilot-werbespot-poster.png',
+    historicalId: 's-int-werbespot',
+    originalSource: 'LeadPilot - Werbespot.webm',
+    tags: ['Marketing', 'Werbespot', 'Video'],
+  },
 };
 
+const HISTORICAL_RESOURCE_IDS = new Set([
+  'res-roadmap-h2-2026',
+  'res-praesentation-h2-2026',
+  'res-kampagnenbrief-connect',
+  'res-leitfaden-lead-nachverfolgung',
+  'res-landingpage-live',
+  'res-pitch-autec',
+  'res-pitch-deubner',
+  'res-sla-lead-matrix',
+]);
+
 export class ResourceRegistry {
+  /**
+   * Kanonischer Baseline-Vertrag (Auftrag 015 / 016 Regressionsschutz):
+   * Liefert exakt die 8 historischen Primärressourcen.
+   */
   public static getAllResources(): ResourceMetadata[] {
+    return Object.values(RESOURCE_REGISTRY).filter((r) => HISTORICAL_RESOURCE_IDS.has(r.id));
+  }
+
+  /**
+   * Vollständige aktuelle Dashboard-Bibliothek inklusive des Werbespots (Auftrag 033 / Gate G17).
+   */
+  public static getAllDashboardResources(): ResourceMetadata[] {
     return Object.values(RESOURCE_REGISTRY);
   }
 

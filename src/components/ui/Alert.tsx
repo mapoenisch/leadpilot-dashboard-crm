@@ -19,6 +19,7 @@ export function Alert({ variant = 'info', title, children }: AlertProps) {
     <div
       style={{
         background: v.bg,
+        border: '1px solid var(--color-border-soft)',
         borderLeft: `4px solid ${v.border}`,
         borderRadius: 'var(--radius-md)',
         padding: 'var(--space-4)',
