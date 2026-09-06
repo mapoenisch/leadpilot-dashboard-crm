@@ -6,13 +6,16 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { SimpleChart, ChartFrame } from '../../components/ui/Charts';
 import { FUNKTION, PRICING, PERF, ROADMAP, INTEGR, CHART_PRODUKT, CHART_CHURN } from '../../domain/produktData';
+import { OperationsHub } from './components/OperationsHub';
+import { ProductHealth } from './components/ProductHealth';
+import { RoadmapHorizons } from './components/RoadmapHorizons';
 
 export function ProduktView({ activeSubView = 's-funktion' }: { activeSubView?: string }) {
   if (activeSubView === 's-pricing') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Produkt" title={PRICING.title} description="Transparente SaaS-Pakete für den B2B-Mittelstand." />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-5)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 'var(--space-5)' }}>
           {PRICING.tiers.map((t) => (
             <Card key={t.name} featured={t.featured} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
@@ -43,17 +46,10 @@ export function ProduktView({ activeSubView = 's-funktion' }: { activeSubView?: 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Produkt" title={PERF.title} description="System-Performanz & Verarbeitungsmetriken." />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-4)' }}>
-          {PERF.metrics.map((m) => (
-            <Card key={m.label}>
-              <div style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>{m.label}</div>
-              <div style={{ color: 'var(--color-primary)', fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 700, margin: '6px 0' }}>{m.val}</div>
-            </Card>
-          ))}
-        </div>
+        <ProductHealth />
 
         {/* Charts Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-5)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 'var(--space-5)' }}>
           <ChartFrame
             title="Produkt-Aktivierung & KI-Nutzung (2025)"
             subtitle="Nutzungsintensität nach Produktmodulen"
@@ -78,17 +74,7 @@ export function ProduktView({ activeSubView = 's-funktion' }: { activeSubView?: 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         <SectionHeader eyebrow="Produkt" title={ROADMAP.title} description="Produkt-Releases & geplante Features für 2026." />
-        <Card padding="0">
-          <Table 
-            columns={[
-              { key: 'quarter', label: 'Quartal' },
-              { key: 'title', label: 'Feature Release' },
-              { key: 'status', label: 'Status', render: (r: any) => <Badge variant={r.status === 'In Arbeit' ? 'orange' : 'neutral'}>{r.status}</Badge> },
-              { key: 'desc', label: 'Beschreibung' },
-            ]}
-            rows={ROADMAP.releases}
-          />
-        </Card>
+        <RoadmapHorizons />
       </div>
     );
   }
@@ -108,14 +94,7 @@ export function ProduktView({ activeSubView = 's-funktion' }: { activeSubView?: 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       <SectionHeader eyebrow="Produkt" title={FUNKTION.title} description="Die Kernmodule der LeadPilot Plattform." />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
-        {FUNKTION.modules.map((m) => (
-          <Card key={m.name} featured>
-            <h3 style={{ margin: '0 0 8px', fontFamily: 'var(--font-display)', color: 'var(--color-primary)' }}>{m.name}</h3>
-            <p style={{ margin: 0, color: 'var(--color-text)', fontSize: '14px', lineHeight: 1.5 }}>{m.desc}</p>
-          </Card>
-        ))}
-      </div>
+      <OperationsHub />
     </div>
   );
 }

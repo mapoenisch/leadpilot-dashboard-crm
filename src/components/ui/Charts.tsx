@@ -57,7 +57,7 @@ export function SimpleChart({
     const maxVal = Math.max(...allVals, 1);
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '6px 0', width: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '6px 0', width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <div
           style={{
             display: 'flex',
