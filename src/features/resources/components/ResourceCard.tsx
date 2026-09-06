@@ -20,6 +20,8 @@ export function ResourceCard({ resource, onOpen }: ResourceCardProps) {
         return <Badge variant="mint">Live Web App</Badge>;
       case 'GRAPHIC':
         return <Badge variant="cyan">1 Grafik</Badge>;
+      case 'VIDEO':
+        return <Badge variant="cyan">Video</Badge>;
     }
   };
 
@@ -92,6 +94,39 @@ export function ResourceCard({ resource, onOpen }: ResourceCardProps) {
               }}
               loading="lazy"
             />
+          )}
+
+          {resource.type === 'VIDEO' && (
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'rgba(0, 0, 0, 0.35)',
+                transition: 'background 200ms ease',
+              }}
+            >
+              <div
+                style={{
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '50%',
+                  background: 'rgba(0, 217, 198, 0.9)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 0 20px rgba(0, 217, 198, 0.5)',
+                  color: '#061613',
+                  fontSize: '20px',
+                  paddingLeft: '3px',
+                }}
+              >
+                ▶
+              </div>
+            </div>
           )}
 
           {/* Type Badge Overlay */}

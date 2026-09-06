@@ -3,6 +3,63 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-06 — AUFTRAG 033 — Fachbereiche V2-Konsistenz & Werbespot (Gate G17)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G17 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_033_FACHBEREICHE_V2_KONSISTENZ.md` (Stand nach Spec-Commit `015ddcf`).
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Baseline-Commit**: `90a4c19` (`docs(build-log): approve Gate G16 after review`).
+- **Auftrags-Commit**: `4ddc715` / `015ddcf` (`docs(auftrag): clarify G17 screenshot and unchanged page rules`).
+- **Verifikations-Gates**:
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (25/25 Integrity-Suites grün)
+  - `npx tsx scripts/testButtonLoading.ts` (Exit 0, 12/12 Tests)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0, 13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0, Vite Produktions-Build erfolgreich)
+  - `git diff --check 015ddcf` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Screenshot-Matrix & Deep Links**:
+  - 72 Vorher-/Nachher-Paare erfasst für 24 Fachseiten (1440px, 768px, 375px).
+  - 69 Paare sind `DISTINCT` (visuell und per SHA-256 überführt).
+  - 3 Paare sind `UNCHANGED` (`/product/roadmap` auf 1440, 768, 375 px; bereits in G15 vollständig V2-konform, bewusst nicht künstlich verändert).
+  - 3 zusätzliche `nachher-only` Screenshots für den geöffneten Werbespot-Player auf `/resources/materials` (1440, 768, 375 px).
+  - 0 px horizontaler Dokumenten- und Container-Überlauf auf allen 24 Fachseiten und allen 3 Viewports nachgewiesen.
+  - 41/41 Deep Links und Routentitel verifiziert.
+
+### 2. Geänderte & neue Dateien
+- **Fachbereiche V2-Überführung (23 Page-Komponenten)**:
+  - Produkt: `FeaturesPage.tsx`, `PricingPage.tsx`, `PerformancePage.tsx` (`RoadmapPage.tsx` bewusst unverändert)
+  - Markt: `MarketOverviewPage.tsx`, `CompetitionPage.tsx`, `SwotPage.tsx`
+  - Kunden: `IcpPage.tsx`, `PersonaPage.tsx`, `SegmentsPage.tsx`, `TopCustomersPage.tsx`
+  - Vertrieb: `FunnelPage.tsx`, `SlaPage.tsx`, `ChannelsPage.tsx`, `PlanningPage.tsx`
+  - Finanzen: `PnLPage.tsx`, `BalanceSheetPage.tsx`, `UnitEconomicsPage.tsx`
+  - Strategie: `OkrsPage.tsx`, `BalancedScorecardPage.tsx`, `GrowthDriversPage.tsx`
+  - Recht: `ArticlesPage.tsx`, `ShareholdersPage.tsx`, `CommercialRegisterPage.tsx`
+  - *Umsetzung*: Semantische V2-Desktop-Tabellen (`.fachbereiche-v2-desktop-table`) kombiniert mit mobilen Karten (`.fachbereiche-v2-mobile-cards` für `<= 640px`) zur Vermeidung horizontaler Scrollbalken auf 375 px; V2-Typografie, Tokens, Badges und SectionHeaders; vollständiger Erhalt aller bestehenden Daten, Kennzahlen und Tabelleninhalte.
+- **Werbespot & Internal Resources (Explizite Ausnahme gemäß Auftrag)**:
+  - `public/resources/videos/leadpilot-werbespot.webm`: Originaldatei byte-identisch aus Quellpfad übernommen (SHA-256: `146fd5ffb0f5a996bbf4b0b5ac4fdc8aefc9cb21b497e5214b3e246589662141`, 8.939.390 Bytes).
+  - `public/resources/videos/leadpilot-werbespot-poster.png`: Echtes Poster aus Videobild 2.0s per Frame-Export generiert (792.079 Bytes).
+  - `public/resources/videos/ASSET_SOURCE.md`: Vollständige Herkunfts- und Lizenzdokumentation.
+  - `src/types/resource.ts`: Ergänzung von `VIDEO` in `ResourceType`.
+  - `src/domain/resourceRegistry.ts`: Eintrag `res-leadpilot-werbespot` ergänzt; Regressionsschutz für historische Auftrag-015/016-Baseline gewahrt.
+  - `src/features/resources/components/ResourceCard.tsx`: Text-Badge `VIDEO`, zentriertes Play-Icon und Poster-Vorschau.
+  - `src/features/resources/components/ResourceViewer.tsx`: Nativer `<video>`-Player mit `controls`, `playsInline`, `preload="metadata"`, Poster, zugänglichem Label, barrierefreiem Fallback-Link; kein Autoplay, kein Looping.
+  - `src/features/resources/InternalResourcesView.tsx`: Ruft alle aktiven Ressourcen inklusive Werbespot ab.
+- **CSS & Styling**:
+  - `src/styles/global.css`: Ergänzung eng abgegrenzter Utility-Klassen mit Präfix `.fachbereiche-v2-` (`.fachbereiche-v2-desktop-table`, `.fachbereiche-v2-mobile-cards`, `.fachbereiche-v2-table`, `.fachbereiche-v2-mobile-card`, `.fachbereiche-v2-grid-2/3/4`).
+- **QA & Harness**:
+  - `scripts/captureAuftrag033GateScreenshots.mjs`: Robuster Capture-Harness für 24 Fachseiten × 3 Viewports + Werbespot-Player + 41 Deep Links.
+  - `scripts/generateAuftrag033ScreenshotMatrix.mjs`: SHA-256-Matrix-Generator gemäß Spec-Commit `015ddcf`.
+  - `docs/screenshots/auftrag-033/`: 72 Vorher-Screenshots, 72 Nachher-Screenshots, 3 Nachher-only Video-Screenshots, `README.md` (69 DISTINCT, 3 UNCHANGED, 3 Video-only).
+
+### 3. Einhaltung der Schutzbereiche
+- `src/simulation/`: 0 Zeilen Diff (`git diff --exit-code 90a4c19..HEAD -- src/simulation`)
+- `src/context/`: 0 Zeilen Diff (`git diff --exit-code 90a4c19..HEAD -- src/context`)
+- `src/services/data/`: 0 Zeilen Diff (`git diff --exit-code 90a4c19..HEAD -- src/services/data`)
+- `src/app/routes.tsx`: 0 Zeilen Diff (Routen und App-Schale unverändert)
+- Alle 13 Module-Views: unverändert (reine `SUBVIEW_MAP`-Delegation, 0 Kaskaden)
+- Bestehende Ressourcen: unverändert in Daten, Pfaden und Metadaten
+
 ## 2026-09-06 — AUFTRAG 032 — CRM-Listen, Pipeline und Aktivitäten (Gate G16)
 
 ### 1. Ziel & Baseline

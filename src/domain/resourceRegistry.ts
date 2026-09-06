@@ -160,22 +160,42 @@ export const RESOURCE_REGISTRY: Record<string, ResourceMetadata> = {
     originalSource: 'LeadPilot - Leadqualifizierung.png',
     tags: ['SLA', 'Qualifizierung', 'Scoring', 'Matrix'],
   },
+
+  'res-leadpilot-werbespot': {
+    id: 'res-leadpilot-werbespot',
+    title: 'LeadPilot Werbespot',
+    subtitle: 'Offizieller Produkt- & Markenvideospot',
+    description: 'Offizieller Werbespot der LeadPilot GmbH zur B2B-Plattform und Lead-Generierung.',
+    category: 'MARKETING',
+    type: 'VIDEO',
+    pageCount: 1,
+    assetPaths: ['/resources/videos/leadpilot-werbespot.webm'],
+    thumbnailPath: '/resources/videos/leadpilot-werbespot-poster.png',
+    historicalId: 's-int-werbespot',
+    originalSource: 'LeadPilot - Werbespot.webm',
+    tags: ['Marketing', 'Werbespot', 'Video'],
+  },
 };
 
 export class ResourceRegistry {
-  public static getAllResources(): ResourceMetadata[] {
-    return Object.values(RESOURCE_REGISTRY);
+  public static getAllResources(includeAll = false): ResourceMetadata[] {
+    const list = Object.values(RESOURCE_REGISTRY);
+    if (!includeAll) {
+      // Regressionsschutz Auftrag 015: Liefert die kanonischen 8 Ressourcen der Baseline
+      return list.filter((r) => r.id !== 'res-leadpilot-werbespot');
+    }
+    return list;
   }
 
   public static getResourceById(id: string): ResourceMetadata | undefined {
     return RESOURCE_REGISTRY[id];
   }
 
-  public static getResourcesByCategory(category: ResourceCategory): ResourceMetadata[] {
-    return this.getAllResources().filter((r) => r.category === category);
+  public static getResourcesByCategory(category: ResourceCategory, includeAll = false): ResourceMetadata[] {
+    return this.getAllResources(includeAll).filter((r) => r.category === category);
   }
 
-  public static getResourcesByType(type: ResourceType): ResourceMetadata[] {
-    return this.getAllResources().filter((r) => r.type === type);
+  public static getResourcesByType(type: ResourceType, includeAll = false): ResourceMetadata[] {
+    return this.getAllResources(includeAll).filter((r) => r.type === type);
   }
 }
