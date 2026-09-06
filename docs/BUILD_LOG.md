@@ -3,6 +3,23 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037C — P1-Nacharbeit: `/product/roadmap` ist nicht freigegeben
+
+### Unabhängiger visueller Codex-Befund zu Commit `d1505ba`
+- **Status:** **NICHT FREIGEGEBEN**. Die automatisierten Gates und ein `DISTINCT`-Screenshot-Hash sind kein Ersatz für den verbindlichen visuellen Vergleich.
+- **Verglichene Bindung:** `docs/references/auftrag-037c/07-releases-roadmap.png` gegen `docs/screenshots/auftrag-037c/roadmap-focused-nachher.png` (1440 px), jeweils sichtbar geprüft.
+- **Befund:** Die Referenz besitzt rechts eine dominante, räumliche Gebirgslandschaft mit deutlich erkennbaren Gipfeln, Bergrücken, Talraum, einer leuchtenden Route auf dem Gebirge und einer orangefarbenen Gipfelflagge. Die Umsetzung zeigt stattdessen eine flache, abstrakte Konturlinien-Grafik. Das vorhandene `public/assets/roadmap/roadmap-backdrop.webp` ist ebenfalls nur eine abstrakte Linien-/Routenfläche und enthält **keine** Berglandschaft. Die im Review vorgelegte Laufzeitaufnahme zeigt darüber hinaus einen Broken-Image-Marker. Damit ist weder die Motiv- noch die Ladeanforderung erfüllt.
+
+### Verbindliche P1-Nacharbeit an Antigravity
+1. **Echte Bergszene erstellen und sichtbar einsetzen:** Ersetze `public/assets/roadmap/roadmap-backdrop.webp` durch ein neues, textfreies WebP einer deutlich erkennbaren dunklen Gebirgslandschaft: mehrere räumliche Bergmassive und Bergrücken, Täler, sichtbarer Hauptgipfel rechts oben, Schiefergrün/Teal als Grundstimmung. Keine bloßen Höhenlinien, keine abstrakte Fläche, keine UI-Texte, Zahlen, Logos oder fachlichen Daten im Asset. Das Asset darf die Referenz nicht kopieren, muss deren Gebirgs-Motiv aber klar und auf den ersten Blick erfüllen. Maximal 320 KB und vollständig in `public/assets/roadmap/ASSET_SOURCE.md` (Quelle/Prompt, Maße, Größe) nachweisen.
+2. **Szene als Hauptmotiv, nicht als schwacher Hintergrund:** Das Gebirge füllt den visuellen Kern der rechten Desktop-Spalte. Es darf nicht hinter einer deckenden Fläche verschwinden oder mit `opacity` so stark abgeschwächt werden, dass nur Konturen übrig bleiben. Die SVG-/DOM-Neonroute läuft als helle S-Kurve über die tatsächlich sichtbaren Bergrücken zum Gipfel; die orange Gipfelflagge ist als dekoratives DOM-Element sichtbar am höchsten Punkt.
+3. **Daten ausschließlich im DOM und aus `ROADMAP.releases`:** Alle sechs sichtbaren Wegpunkte, Versionen, Titel und Status werden per `ROADMAP.releases.map(...)` gebunden. Entferne die zweite, hartcodierte Datenquelle `milestoneCoordinates`; die Zielkarte leitet Titel, Beschreibung und Status vollständig aus dem letzten Release ab oder entfällt. Dekoratives Asset bleibt textfrei.
+4. **Ladefehler ausschließen:** Prüfe die tatsächlich ausgelieferte Route `/assets/roadmap/roadmap-backdrop.webp` im laufenden Vite-Frontend. Kein Broken-Image-Marker in 1440-, 768- oder 375-px-Aufnahmen. Der Audit prüft zusätzlich Dateiexistenz, die exakt verwendete Asset-URL und die `<img>`-Einbindung.
+5. **Neue visuelle Beweise:** Erzeuge die vorhandene Screenshot-Matrix erneut. Der fokussierte 1440-px-Nachher-Ausschnitt zeigt eindeutig die vollständige Berglandschaft, Neonroute und Gipfelflagge. Aktualisiere die Hashes erst nach der manuellen Sichtprüfung des Bildes gegen `docs/references/auftrag-037c/07-releases-roadmap.png`.
+6. **Scope bleibt unverändert:** Ausschließlich die G21C-Dateien rund um `/product/roadmap`, den Roadmap-Asset-Nachweis, Audit, Screenshots und Build-Log ändern. Sidebar, Header, SimulationBar, Routing, `src/domain/**`, `src/features/unternehmen/**`, `Internal Resources` und alle sonstigen Schutzbereiche bleiben unangetastet.
+
+Erst nach dieser Nacharbeit erfolgt ein erneuter visueller Abgleich. Bis dahin ist G21C nicht freigegeben.
+
 ## 2026-09-07 — AUFTRAG 037C — Übersicht & Produkt Cyberpunk-Fintech Redesign (Gate G21C)
 
 ### 1. Ziel & Baseline
