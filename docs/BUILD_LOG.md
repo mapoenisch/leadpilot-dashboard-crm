@@ -62,6 +62,15 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - Der lokale Preflight (`scripts/verifyLiveKpiE2e.ts`) weist die funktionale Integrität, Idempotenz, Tie-Breaking und Rejection-Schutz vollständig offline nach.
 - Der externe Runner (`scripts/runLiveKpiE2e.ts`) meldet ohne explizit konfigurierte externe n8n-/Supabase-Testumgebung transparent `SKIPPED_NOT_CONFIGURED`. Es wird kein Scheinerfolg behauptet.
 
+### 5. Unabhängiger Codex-Review — Nacharbeit erforderlich
+- **Review-Commit:** `024ae85`, geprüft am 2026-09-06 auf Branch `codex/v2.0.0`.
+- **Unabhängig bestanden:** Preflight, G18-/G19-Audits, TypeScript, Integrity-Suiten (25/25), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- und Schutzbereichs-Diff gegen `5758a6e` liefen jeweils mit Exit 0. Der externe Runner meldete erwartungsgemäß `SKIPPED_NOT_CONFIGURED`; dies ist ein korrekter Skip, aber kein durchgeführter externer E2E-Nachweis.
+- **P1 — Der angeblich valide Testevent verletzt den Datenvertrag:** `scripts/runLiveKpiE2e.ts` sendet in `validEvent` keine verpflichtende `correlationId`. Der G18-Vertrag verwirft dieses Payload mit `INVALID_CORRELATION_ID`; ein aktivierter Runner kann damit weder erfolgreichen Ingest noch Projektion beweisen. Eine eindeutige, vertragsgültige `correlationId` muss für sämtliche gültigen Testevents gesetzt und vor dem Versand lokal validiert werden.
+- **P1 — Die behaupteten externen Prüfungen werden nicht assertiert:** Duplikat und Rejection werden nur mit HTTP-Status geloggt. Es fehlt jeweils der Nachweis, dass der Public Feed unverändert blieb. Der laut Auftrag verpflichtende schnelle Zweier-Burst mit gleichem `occurred_at` und deterministischem `ingested_at`-Tie-Break wird überhaupt nicht ausgeführt. Der Runner darf erst nach expliziten Assertions zu HTTP-Antworten, Feed-Anzahl/-Inhalt und Endwert Erfolg melden.
+- **P1 — Der E2E-Pfad endet vor Realtime-Hook und Karte:** Der Runner prüft ausschließlich REST-Polling des Public Feed. Für den in Auftrag 036 benannten Pfad bis `useLiveKpi` und `LiveKpiCard` fehlt ein kontrollierter Browser-/Realtime-Nachweis, einschließlich Reconnect nach Kanalfehler. Der Preflight enthält dafür derzeit nur String-Suchen und eine unabhängige In-Memory-Sortierung, keinen funktionalen Lifecycle-Test.
+- **P2 — Sicherheits- und Diagnosehygiene:** Den vollständigen Secret-Scan auch auf `scripts/runLiveKpiE2e.ts` anwenden; bislang prüft der Preflight dort nur zwei Teilmuster. Bei Webhook-Fehlern keine beliebige Remote-Antwort mit `JSON.stringify(webhookRes.data)` in die Konsole schreiben. Die UI soll bei Verbindungsfehlern außerdem keine rohe `error.message` rendern, sondern einen generischen Nutzerhinweis zeigen.
+- **Status Gate G20:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Ein externer E2E-Lauf kann erst nach den P1-Korrekturen mit einer bewusst konfigurierten Testumgebung als erfolgreich gelten.
+
 ---
 
 ## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)
