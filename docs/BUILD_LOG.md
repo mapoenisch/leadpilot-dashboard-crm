@@ -98,6 +98,17 @@ Alle vier Ansichten wurden von flachen Standardkarten auf eine eigenständige, r
 
 ---
 
+### 5. Unabhängiger Codex-Review — Nacharbeit erforderlich
+- **Review-Commit:** `f352a76`, geprüft auf Branch `codex/v2.0.0` gegen Baseline `44b5684`.
+- **Unabhängig bestätigt:** Der sichtbare Stilwechsel ist real: Alle vier vereinbarten `/company`-Ansichten wurden zu eigenständigen Cyberpunk-Fintech-Kompositionen umgebaut. Sidebar und Simulationssteuerungsleiste blieben unverändert. Die Vollseiten-Screenshots für 1440 px, 768 px und 375 px zeigen eine saubere lineare Mobilansicht ohne horizontalen Überlauf. TypeScript, Integrity-Suiten (25/25), Button-Test (12/12), Moduldelegation (13/13), der Produktions-Build, Whitespace- und Schutzbereichs-Diffs liefen erneut grün.
+- **P1 — Datenwahrheit in `/company/location` verletzt:** Die verbindliche Quelle `STANDORT` enthält ausschließlich Adresse und sechs Detailwerte. `LocationPage.tsx` ergänzt dagegen sichtbare, harte Tatsachen wie `51.3397° N · 12.3811° E`, „Offizieller Firmensitz … im Herzen von Leipzig“, eine ICE-/Nahverkehrsanbindung sowie abgeleitete Labels wie „ZENTRALE INNENSTADT“. Diese Informationen sind weder durch `STANDORT.address` noch durch `STANDORT.details` gedeckt. Entfernen oder ausschließlich durch neutrale Strukturkennzeichnungen ersetzen; jede sichtbare Geschäfts-/Standorttatsache muss exakt aus der unveränderten Datenquelle stammen.
+- **P1 — Neue Nutzenversprechen in `/company/value-proposition` nicht gedeckt:** Sichtbare Aussagen wie `SLA: TIME-TO-VALUE < 30 MIN`, „Garantie: Sofort einsatzbereit ohne IT-Projekt“, „Drei quantifizierbare Hebel“, `+ CONVERSION BOOST`, `100% ECHTZEIT-BLICK`, `SOFORTIGER ROI` und „Nachweisbarer Wettbewerbsvorteil“ sind keine Werte aus `VALUE.heroStatement` oder `VALUE.coreBenefits`. Sie erfinden Garantien, Quantifizierungen und ROI-/Wettbewerbsaussagen. Sie müssen vollständig entfernt oder durch rein strukturelle, nicht-faktische Labels (z. B. `BENEFIT 01`) ersetzt werden.
+- **P1 — Audit deckt die Vertragsverletzung nicht ab:** `verifyUnternehmenCyberpunkDesign.ts` prüft momentan nur, ob Datenbindungen textuell vorkommen. Das genügt nicht, um zusätzliche harte Behauptungen zu verhindern. Der Audit muss ergänzend sicherstellen, dass die oben genannten unzulässigen Literale nicht mehr vorkommen und dass die vier Seiten keine Datenquellen neben `unternehmenData.ts` verwenden beziehungsweise keine neuen fachlichen Fakten definieren.
+- **Weitere Korrektur:** Die Builder-Dokumentation in Abschnitt 2 beschreibt für die Standortseite bereits eine andere Datenbasis („Hamburger Speicherstadt“, Geokoordinaten sowie Arbeitsplätze, Meeting-Räume, Serverraum, ÖPNV, Parkplätze) als tatsächlich in `STANDORT` vorhanden. Diese falsche Gegenüberstellung nach der Nacharbeit ebenfalls korrigieren.
+- **Status Gate G21B:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Der Umfang bleibt unverändert: nur die vier `/company`-Ansichten, keine Änderung an Sidebar, Simulationssteuerung, Internal Resources, Routing, Datenquelle oder Schutzbereichen.
+
+---
+
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G21 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_037_EXECUTIVE_COCKPIT_V2.md`.
