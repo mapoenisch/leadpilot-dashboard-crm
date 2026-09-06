@@ -797,3 +797,183 @@ input[type="number"].no-spinner {
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Übersicht & Produkt Cyberpunk-Fintech V2 (Auftrag 037C / Gate G21C)
+   ========================================================================== */
+
+.overview-v2-container,
+.product-v2-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.overview-v2-panel,
+.product-v2-panel {
+  box-sizing: border-box;
+  background: rgba(12, 28, 24, 0.75);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Company Profile Matrix */
+.overview-v2-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  .overview-v2-profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Highlights Dual Deck */
+.overview-v2-highlights-deck {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  .overview-v2-highlights-deck {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Data Basis Pipeline Flow */
+.overview-v2-databasis-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.overview-v2-pipeline-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.overview-v2-pipeline-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  font-size: 18px;
+  opacity: 0.6;
+}
+
+@media (max-width: 899px) {
+  .overview-v2-pipeline-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+  .overview-v2-pipeline-connector {
+    transform: rotate(90deg);
+    padding: var(--space-1) 0;
+  }
+}
+
+/* Product Features Grid */
+.product-v2-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .product-v2-features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Product Pricing Deck */
+.product-v2-pricing-deck {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .product-v2-pricing-deck {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Product Performance Cockpit */
+.product-v2-performance-cockpit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.product-v2-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .product-v2-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .product-v2-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Product Roadmap Scene: Two-column desktop, single-column mobile */
+.product-v2-roadmap-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: var(--space-6);
+  align-items: start;
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  .product-v2-roadmap-scene {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Roadmap Visual Mountain Route */
+.product-v2-roadmap-route-canvas {
+  position: relative;
+  background: rgba(12, 28, 24, 0.8);
+  border: 1px solid rgba(0, 217, 198, 0.3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  overflow: hidden;
+  box-shadow: 0 0 24px rgba(0, 217, 198, 0.05);
+}
+
+/* Hover-Effekte auf Geräten mit Pointer */
+@media (hover: hover) and (pointer: fine) {
+  .overview-v2-panel:hover,
+  .product-v2-panel:hover {
+    border-color: rgba(0, 217, 198, 0.4) !important;
+  }
+}

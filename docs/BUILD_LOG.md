@@ -3,6 +3,127 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037C — Übersicht & Produkt Cyberpunk-Fintech Redesign (Gate G21C)
+
+### 1. Ziel & Baseline
+- **Auftrag**: Gate G21C gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_037C_UEBERSICHT_PRODUKT_CYBERPUNK.md`.
+- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Branch**: `codex/v2.0.0` (Arbeit erfolgte ausschließlich auf diesem Branch, `main` blieb vollständig unberührt).
+- **Baseline-Commit**: `8cb500d` (`docs(build-log): record G21B approval commit and finalize audit checks`).
+- **Scope**: Ausschließlich die 7 Ansichten aus Übersicht & Produkt:
+  1. `/company/profile` (`src/features/overview/pages/CompanyProfilePage.tsx`) -> `01-unternehmenssteckbrief.png`
+  2. `/company/highlights` (`src/features/overview/pages/YearHighlightsPage.tsx`) -> `02-jahres-highlights-2025.png`
+  3. `/company/data-basis` (`src/features/overview/pages/DataBasisPage.tsx`) -> `03-datenbasis-konsistenz.png`
+  4. `/product/features` (`src/features/produkt/pages/FeaturesPage.tsx`) -> `04-produkt-funktionsweise.png`
+  5. `/product/pricing` (`src/features/produkt/pages/PricingPage.tsx`) -> `05-preismodell.png`
+  6. `/product/performance` (`src/features/produkt/pages/PerformancePage.tsx`) -> `06-produkt-performance-2025.png`
+  7. `/product/roadmap` (`src/features/produkt/pages/RoadmapPage.tsx`) -> `07-releases-roadmap.png`
+- **Strikte Verbote & Schutzbereiche**:
+  - Sidebar, Header, `SimulationBar`, Layout-Shell, Routing, `Internal Resources`, CRM, Dashboard (`ExecutiveDashboardPage.tsx`) und alle anderen Fachmodule strikt unberührt.
+  - Exakt 0 Zeilen Diff gegen Baseline `8cb500d` in allen Schutzbereichen (`src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/services/db/supabaseClient.ts`, `src/features/resources/**`, `src/features/crm/**`, `src/domain/**`, `src/components/layout/**`, `src/components/ui/**`, `src/app/**`, `src/features/unternehmen/**` etc.).
+  - Keine neuen Packages installiert.
+  - `.claude/` bleibt untracked und unberührt.
+  - Kein Push auf Remotes.
+
+### 2. Gegenüberstellung: Referenzmerkmal → konkrete DOM-/Asset-Umsetzung je Seite
+Alle 7 Ansichten wurden von flachen Standardkarten zu eigenständigen, tiefen Cyberpunk-Fintech-Kompositionen umgebaut:
+
+1. **Unternehmenssteckbrief (`/company/profile`) — Referenz `01-unternehmenssteckbrief.png`**:
+   - *DOM-/Asset-Umsetzung*:
+     - Container mit `data-testid="company-profile-matrix"`.
+     - Telemetrie-Kopfleiste mit Firma, Rechtsform, Gründungsdatum und Status-Beacon (`Aktiv & Operativ`).
+     - 4 Cyberpunk-Panels im 2-Spalten-Raster (Desktop) bzw. 1-Spalten-Raster (Mobil):
+       1. Register- & Stammdaten (Firma, Rechtsform, Sitz & Adresse, Gründungsdatum, Gegenstand).
+       2. Kapitalstruktur & Vertretungsorgane (Stammkapital 31.250 € hervorgehoben in Cyan, Hinweis auf Kapitalerhöhung Q1 2024, Geschäftsführung Pönisch & Heine).
+       3. Gesellschafterkreis & Beteiligungen mit horizontalen Neon-Balken (Marc Pönisch 40%, Tobias Heine 40%, TGFS 12.5%, HTGF 5.0%, Business Angels 2.5%).
+       4. Governance & Audit-Pfad (Faktenblatt v1.1 als Single Source of Truth, Registergericht Leipzig).
+     - Vollständige Stammdatenliste unten als strukturierte responsive Key-Value-Matrix (ohne horizontales Clipping).
+     - **Datenwahrheit**: Keine künstlichen Fallbacks (`?? 'HRB 40912'` und `?? '31.250'` restlos entfernt); Werte werden direkt und unverfälscht aus `PROFILE_ROWS` bezogen.
+
+2. **Jahres-Highlights 2025 (`/company/highlights`) — Referenz `02-jahres-highlights-2025.png`**:
+   - *DOM-/Asset-Umsetzung*:
+     - Container mit `data-testid="year-highlights-deck"`.
+     - Dual-Deck: "Top Erfolge 2025" (Mint/Cyan Glow, Badge `Erreicht`) vs. "Operative Herausforderungen" (Amber/Orange Glow `#FF7A3D`, Badge `Fokus 2026`).
+     - Je 4 semantische Item-Knoten gebunden an `HIGHLIGHTS_GOOD_ROWS` bzw. `HIGHLIGHTS_BAD_ROWS`.
+     - **Barrierefreiheit & Icon-Hygiene**: Keine Emojis (`🎯`, `⚡`, `🚀`); stattdessen barrierefreie Lucide-Icons (`TrendingUp`, `Users`, `DollarSign`, `Activity`, `AlertTriangle`, `UserMinus`, `BarChart3`, `Clock`).
+     - Alert-Karte für strategisches Fazit (`NOTE_HIGHLIGHTS`) am Seitenende.
+
+3. **Datenbasis & Konsistenz (`/company/data-basis`) — Referenz `03-datenbasis-konsistenz.png`**:
+   - *DOM-/Asset-Umsetzung*:
+     - Container mit `data-testid="data-basis-flow"`.
+     - 3-stufiger End-to-End Datenarchitektur- und Pipelinefluss (`overview-v2-pipeline-grid`):
+       1. Primärquellen (`SOURCES_ROWS`: Faktenblatt v1.1, Jahresabschluss 2025, CRM-Export FY25).
+       2. Systembrücken (`BRIDGES_ROWS`: PostgreSQL Data Repository, Finanzbuchhaltung GuV/Bilanz, SaaS-Analytics).
+       3. Konsolidierungsebene (Single Source of Truth, Integritäts-Garantie, 100% Modulkonsistenz).
+     - Dynamische Zähler (`${BRIDGES_ROWS.length} Brücken · ${SOURCES_ROWS.length} Quellen`).
+     - Horizontale Signalkonnektoren mit Neon-Pfeilen auf Desktop; vertikale Staffelung auf Mobil/Tablet.
+     - Detaillierte Systembrücken- und Dokumentenkataloge im 2-Spalten-Raster.
+
+4. **Produkt & Funktionsweise (`/product/features`) — Referenz `04-produkt-funktionsweise.png`**:
+   - *DOM-/Asset-Umsetzung*:
+     - Container mit `data-testid="product-features-grid"`.
+     - 4 High-Tech-Kernelement-Panels im 2x2-Raster gebunden an `FUNKTION.modules` (Smart Lead Capture, KI Lead Scoring v1.5, Nurturing Sequenzen, Pipeline Cockpit).
+     - Spezifikations-Header mit Telemetrie-Codes (`CAP-01`, `ML-02`, `NUR-03`, `CRM-04`), thematischen Lucide-Icons (`Magnet`, `Cpu`, `Send`, `Kanban`) und Status-Badges.
+     - Architektur- und DSGVO-Positionierungsleiste am Seitenfuß gebunden an `INTEGR.stack`.
+
+5. **Preismodell & Editionen (`/product/pricing`) — Referenz `05-preismodell.png`**:
+   - *DOM-/Asset-Umsetzung*:
+     - Container mit `data-testid="product-pricing-deck"`.
+     - 3-Spalten-Tarifdeck gebunden an `PRICING.tiers` (Starter, Growth, Pro).
+     - **Farbsemantik-Integrität**: Growth-Tarif als Bestseller hervorgehoben mit Cyan/Mint-Glaskante (`border: 1px solid rgba(0, 217, 198, 0.5)`), Glow und Badge `variant="cyan"`. **Kein Orange** für Bestseller verwendet.
+     - Leistungs-Checkliste mit Lucide `Check`-Icons in Cyan/Mint.
+     - Keine Scheinknöpfe mit Fake-Alerts; semantische Buttons (`Paket wählen`, `Angebot anfragen`).
+     - Abrechnungs-, DSGVO- und Support-Konditionsleiste am Fuß.
+
+6. **Produkt-Performance 2025 (`/product/performance`) — Referenz `06-produkt-performance-2025.png`**:
+   - *DOM-/Asset-Umsetzung*:
+     - Container mit `data-testid="product-performance-cockpit"`.
+     - Dynamischer Zähler im Header: `${PERF.metrics.length} Kernmetriken` (das frühere, faktisch falsche Hardcoding `"4 Kernmetriken"` bei 6 vorhandenen Metriken wurde restlos eliminiert).
+     - 6 KPI-Kacheln aus `PERF.metrics` mit automatischer Status- und Schwellenwerterkennung:
+       - Status `erreicht` (Uptime 99,7 %, Time-to-First-Action 18 Min, Support-Tickets 14) -> Mint-Akzent `#00D9C6` und Badge `Erreicht`.
+       - Status `verfehlt` (Aktivierungsrate 58 %, WAU/MAU 59 %, KI-Scoring-Nutzung 47 %) -> Orange-Akzent `#FF7A3D` und Badge `Verfehlt`.
+     - Visualisierungs-Charts für Aktivierungsrate/KI-Scoring (`CHART_PRODUKT`) und Kündigungsursachen (`CHART_CHURN`) via `ChartFrame` und `SimpleChart`.
+
+7. **Releases & Roadmap (`/product/roadmap`) — Referenz `07-releases-roadmap.png`**:
+   - *DOM-/Asset-Umsetzung*:
+     - Container mit `data-testid="product-roadmap-scene"`.
+     - Auf Desktop (>= 900px) vollwertiges 2-Spalten-Layout:
+       - Links: Semantische DOM-Timeline mit allen 6 Releases aus `ROADMAP.releases` (v1.2 bis v2.1) mit Status-Badges (Mint für `Released`, Orange für `In Entwicklung`, Cyan für `Geplant`).
+       - Rechts: Visuelle Cyberpunk-Trassenszene (`product-v2-roadmap-route-canvas`) mit dem autorisierten Visual-Asset `roadmap-backdrop.webp`, geschwungener SVG-Neon-Trasse, Konturhöhenlinien, 6 DOM-Meilensteinknoten entlang der Route, Zielhorizont-Gipfelkarte (v2.1 Zapier) und Trassenlegende.
+     - Auf Mobil/Tablet (< 900px): Saubere einspaltige Staffelung (DOM-Timeline zuerst, topografische Trassenszene darunter). 0 px horizontaler Überlauf.
+
+### 3. Geänderte & neue Dateien
+- `src/features/overview/pages/CompanyProfilePage.tsx`: Neugestaltung mit 4 Panels, Anteilsbalken, Datenwahrheit ohne Fallbacks.
+- `src/features/overview/pages/YearHighlightsPage.tsx`: Neugestaltung als Dual-Deck, 0 Emojis, barrierefreie Icons.
+- `src/features/overview/pages/DataBasisPage.tsx`: Neugestaltung als 3-stufiger Architektur-Pipelinefluss.
+- `src/features/produkt/pages/FeaturesPage.tsx`: Neugestaltung als 4-Modul High-Tech Grid mit Telemetrie-Badges.
+- `src/features/produkt/pages/PricingPage.tsx`: Neugestaltung als 3-Tier Deck, Cyan Bestseller-Badge (kein Orange).
+- `src/features/produkt/pages/PerformancePage.tsx`: Neugestaltung mit dynamischer Metrikzählung und Ampel-Farbsemantik.
+- `src/features/produkt/pages/RoadmapPage.tsx`: Neugestaltung als 2-spaltige Desktop-Szene mit DOM-Timeline und Neon-Trasse.
+- `src/styles/global.css`: Scoped CSS-Klassen (`overview-v2-*`, `product-v2-*`).
+- `scripts/verifyOverviewProductCyberpunkDesign.ts`: Automatisierter G21C-Audit.
+- `scripts/captureAuftrag037cGateScreenshots.mjs`: Screenshot-Harness für alle 7 Routen bei 1440px, 768px, 375px und Fokus.
+- `scripts/generateAuftrag037cScreenshotMatrix.mjs`: Matrix-Generator mit SHA-256-Vergleich.
+- `docs/screenshots/auftrag-037c/**`: 28 Vorher-Screenshots, 28 Nachher-Screenshots und Matrix-Report.
+
+### 4. Verifikations-Gates & Screenshot-Matrix
+- **Automatisierte Gates**:
+  - `npx tsx scripts/verifyOverviewProductCyberpunkDesign.ts`: Exit 0 (Alle Prüfungen bestanden).
+  - `npx tsx scripts/verifyUnternehmenCyberpunkDesign.ts`: Exit 0 (Auftrag 037B Regressionstest grün).
+  - `npx tsc --noEmit`: Exit 0 (0 TypeScript-Fehler).
+  - `npm run verify`: Exit 0 (25/25 Integrity-Suiten grün).
+  - `npx tsx scripts/testButtonLoading.ts`: Exit 0 (12/12 Tests grün).
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts`: Exit 0 (13/13 Modul-Views rein delegierend).
+  - `npm run build`: Exit 0 (Vite Produktions-Build fehlerfrei in 1.98s).
+- **Schutzbereichs- & Diff-Prüfung**:
+  - `git diff --check 8cb500d..HEAD`: 0 Whitespace- oder Markierungsfehler.
+  - `git diff --exit-code 8cb500d..HEAD -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources src/features/crm src/domain src/components/layout src/components/ui src/app src/features/unternehmen src/features/markt src/features/kunden src/features/vertrieb src/features/finanzen src/features/organisation src/features/strategie src/features/recht src/features/geschaeftsmodell src/features/projektkontext src/features/overview/pages/ExecutiveDashboardPage.tsx`: Exakt 0 Zeilen Diff in allen Schutzbereichen.
+- **Screenshot-Matrix (`docs/screenshots/auftrag-037c/README.md`)**:
+  - 21 Vollseiten-Paare und 7 fokussierte Desktop-Paare nachgewiesen `✅ DISTINCT` (21/21).
+  - 0 px horizontaler Überlauf über alle 7 Routen und alle 3 Viewports nachgewiesen.
+
+---
+
 ## 2026-09-06 — AUFTRAG 037B — Unternehmen Cyberpunk-Fintech Redesign (Gate G21B)
 
 ### 1. Ziel & Baseline
