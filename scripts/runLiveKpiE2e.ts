@@ -111,10 +111,9 @@ async function sleep(ms: number) {
   return new Promise((res) => setTimeout(res, ms));
 }
 
-function assert(condition: boolean, message: string) {
+function assert(condition: boolean, message: string): asserts condition {
   if (!condition) {
-    console.error(`❌ ASSERTION FAILED: ${message}`);
-    process.exit(1);
+    throw new Error(`Assertion failed: ${message}`);
   }
   console.log(`✅ ${message}`);
 }
@@ -716,7 +715,14 @@ async function runExternalSuite() {
       occurredAt: new Date().toISOString(),
       qualityStatus: 'valid' as const,
     };
-    await sendJson(n8nWebhookUrl!, { method: 'POST', body: secondBrowserEvent });
+    const preValidationSecond = validateLiveKpiEvent(secondBrowserEvent);
+    assert(preValidationSecond.valid, 'Zweites Browser-Testevent entspricht G18-Vertrag');
+
+    const secondWebhookRes = await sendJson(n8nWebhookUrl!, { method: 'POST', body: secondBrowserEvent });
+    assert(
+      secondWebhookRes.status === 200 || secondWebhookRes.status === 201,
+      `n8n Webhook akzeptiert zweites Browser-Event (HTTP ${secondWebhookRes.status})`
+    );
 
     let secondUpdateReceived = false;
     for (let attempt = 1; attempt <= 20; attempt++) {

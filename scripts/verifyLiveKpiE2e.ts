@@ -576,6 +576,26 @@ assert(
   'Runner asserts absence of duplicate listeners / subscription leaks after remount'
 );
 assert(
+  runnerContent.includes('validateLiveKpiEvent(secondBrowserEvent)'),
+  'Runner validates secondBrowserEvent against G18 contract before sending'
+);
+assert(
+  runnerContent.includes('secondWebhookRes.status === 200 || secondWebhookRes.status === 201'),
+  'Runner explicitly asserts HTTP 200/201 on secondBrowserEvent webhook response'
+);
+assert(
+  runnerContent.includes('throw new Error(`Assertion failed: ${message}`);'),
+  'Runner assert throws Error so try/finally cleanly executes teardown'
+);
+assert(
+  runnerContent.includes('finally {'),
+  'Runner defines finally block for guaranteed teardown'
+);
+assert(
+  runnerContent.includes('runExternalSuite().catch('),
+  'Runner catches errors outside suite to guarantee teardown completion before exit 1'
+);
+assert(
   runnerContent.includes('zählt aber ausdrücklich NICHT'),
   'Runner explicitly states that SKIPPED_NOT_CONFIGURED does NOT count as passed external E2E run'
 );

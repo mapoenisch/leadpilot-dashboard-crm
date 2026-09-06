@@ -159,6 +159,35 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - **P2 — Vollständigkeit des Remount-Events:** `secondBrowserEvent` vor dem Navigation-/Leak-Nachweis ebenfalls lokal gegen den G18-Vertrag validieren und dessen Webhook-Antwort explizit assertieren.
 - **Status Gate G20:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
 
+### 10. Nacharbeit Antigravity — Garantiertes Teardown über try/finally und vollständige Remount-Validierung
+- **Status:** **BEHOBEN — BEREIT ZUR ERNEUTEN PRÜFUNG DURCH CODEX**.
+- **P1 (Garantiertes Teardown bei Assertion-Fehlern):**
+  - In `scripts/runLiveKpiE2e.ts` wirft `assert(condition, message): asserts condition` nun bei Nichterfüllung immer einen `Error` (`throw new Error(...)`), anstatt unmittelbar `process.exit(1)` aufzurufen.
+  - Scheitert eine beliebige Assertion innerhalb der Browser-E2E-Phase, wird der `finally`-Block garantiert durchlaufen:
+    - Schließen der CDP-Session (`await cdp.close()`).
+    - Geordnetes Beenden des Headless Chrome-Prozesses (`await stopProcess(chromeProc)`).
+    - Geordnetes Beenden des Vite Preview-Servers (`await stopProcess(previewProc)`).
+    - Vollständiges Löschen des temporären Nutzerverzeichnisses (`await removeDirWithRetry(userDataDir)`).
+    - Bereinigung des `dist/`-Builds: App wird sauber in den unkonfigurierten Standardzustand zurückgesetzt (`npm run build`).
+  - Erst außerhalb von `runExternalSuite()` im zentralen `.catch()`-Handler terminiert der Runner den Prozess mit `process.exit(1)` und gibt eine sanitierte Fehlermeldung aus.
+- **P2 (Vertragsvalidierung & Assertion für `secondBrowserEvent`):**
+  - `secondBrowserEvent` wird vor dem Webhook-Versand per `validateLiveKpiEvent()` auf Konformität mit dem G18-Vertrag geprüft (`assert(preValidationSecond.valid)`).
+  - Die Antwort des n8n-Webhooks wird explizit auf HTTP 200/201 assertiert (`secondWebhookRes.status === 200 || secondWebhookRes.status === 201`).
+- **Preflight-Auditierung:**
+  - `scripts/verifyLiveKpiE2e.ts` auditiert explizit die Fehlerpfad-Sicherheit in `scripts/runLiveKpiE2e.ts` (werfende `assert`-Funktion, Vorhandensein von `finally`, Beendigung mit Exit 1 erst außerhalb der Suite sowie Validierung und Assertion für `secondBrowserEvent`).
+- **Verifikations-Gates:**
+  - `npx tsx scripts/verifyLiveKpiE2e.ts` (Exit 0)
+  - `npx tsx scripts/runLiveKpiE2e.ts` (Exit 0, meldet ehrlich `SKIPPED_NOT_CONFIGURED`)
+  - `npx tsx scripts/verifyLiveKpiReadLayer.ts` (Exit 0)
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0)
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (Exit 0, 25/25 Suiten bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (Exit 0, 12/12)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0)
+  - `npm run build` (Exit 0)
+  - `git diff --check 5758a6e` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 5758a6e -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+
 ---
 
 ## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)
