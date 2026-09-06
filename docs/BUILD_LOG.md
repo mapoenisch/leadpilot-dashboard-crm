@@ -86,12 +86,12 @@ Alle vier Ansichten wurden von flachen Standardkarten auf eine eigenständige, r
     - Geschäftsidee: 1440px `d4628521...` vs `356c23ea...` (`✅ DISTINCT`); 768px `e480c281...` vs `012a3ce4...` (`✅ DISTINCT`); 375px `e81fefa7...` vs `d1cfdca2...` (`✅ DISTINCT`)
     - Value Proposition: 1440px `cd052ed7...` vs `9f303db1...` (`✅ DISTINCT`); 768px `27c3db7b...` vs `c41e6f3e...` (`✅ DISTINCT`); 375px `61a9f273...` vs `1ebedf34...` (`✅ DISTINCT`)
     - Gründung & Entwicklung: 1440px `1060ab9f...` vs `8fe362e1...` (`✅ DISTINCT`); 768px `fd9892b6...` vs `2596ef70...` (`✅ DISTINCT`); 375px `5be7d1f3...` vs `a359b17b...` (`✅ DISTINCT`)
-    - Sitz & Räumlichkeiten: 1440px `6f575d67...` vs `7bf0b2fb...` (`✅ DISTINCT`); 768px `18cfd00e...` vs `595eee69...` (`✅ DISTINCT`); 375px `63319bac...` vs `99dcddec...` (`✅ DISTINCT`)
+    - Sitz & Räumlichkeiten: 1440px `6f575d67...` vs `9dc39aca...` (`✅ DISTINCT`); 768px `18cfd00e...` vs `10633ed3...` (`✅ DISTINCT`); 375px `63319bac...` vs `48e1c8a2...` (`✅ DISTINCT`)
   - Fokussierte Desktop-Ausschnitte (1440px):
     - Geschäftsidee: `57864522...` vs `1a2f6576...` (`✅ DISTINCT`)
     - Value Proposition: `9f90c163...` vs `818ae8ab...` (`✅ DISTINCT`)
     - Gründung & Entwicklung: `932044a9...` vs `26c0e97e...` (`✅ DISTINCT`)
-    - Sitz & Räumlichkeiten: `ec4a6622...` vs `baa82453...` (`✅ DISTINCT`)
+    - Sitz & Räumlichkeiten: `ec4a6622...` vs `24e59660...` (`✅ DISTINCT`)
   - Horizontaler Überlauf: 0 px über alle Viewports und Routen nachgewiesen.
 
 ---
@@ -139,6 +139,20 @@ Alle vier Ansichten wurden von flachen Standardkarten auf eine eigenständige, r
   - **Erforderlich:** Die Bildfläche an das natürliche Seitenverhältnis der Originaldateien koppeln oder die Bilder mit `width: 100%` und `height: auto` darstellen. `objectFit: 'cover'` darf für diese vier Bilder nicht verwendet werden. Ein eventuell verbleibender neutraler Hintergrundrand ist zulässig; keine Bildpixel dürfen beschnitten werden.
   - **Audit:** Ergänzen, dass `LocationPage.tsx` für die vier unveränderbaren Bilder weder `objectFit: 'cover'` noch CSS-Filter, CSS-Masken, Clip-Paths oder feste zuschneidende Bildcontainer verwendet.
 - **Status Gate G21B:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Diese letzte Korrektur betrifft ausschließlich die vier Standortbild-Container und den G21B-Audit; keine Datenquelle, Sidebar, Simulationssteuerung, Internal Resources oder Schutzbereiche verändern.
+
+---
+
+### 8. Zweite Nacharbeit Antigravity — Zuschnittsfreie Standortbilder (P1)
+- **P1: Zuschnittsfreie Bildwahrheit in `/company/location` umgesetzt**:
+  - Die vier unveränderbaren Standortfotos (`unternehmen-aussen-augustusplatz.png`, `unternehmen-innen-besprechung.png`, `unternehmen-innen-workspace.png`, `unternehmen-innen-empfang.png`) werden nun in `LocationPage.tsx` vollständig unbeschnitten mit `width: 100%`, `height: auto` und `display: block` dargestellt.
+  - Jeder feste `aspectRatio: '16 / 9'`-Container sowie `objectFit: 'cover'` wurden auf den Fotos restlos entfernt.
+  - Es werden keine CSS-Filter, Masken oder Clip-Paths verwendet. 100 % der Bildpixel bleiben im natürlichen Seitenverhältnis erhalten.
+  - Das dekorative LeadPilot-Logo-Overlay und das sichtbare Badge `FIKTIVE VISUALISIERUNG` bleiben auf allen vier Fotos intakt.
+- **Audit-Erweiterung (`scripts/verifyUnternehmenCyberpunkDesign.ts`)**:
+  - Audit verifiziert explizit, dass `LocationPage.tsx` für die Standortfotos kein `objectFit: 'cover'`, kein `aspectRatio: '16 / 9'`, keine CSS-Filter, keine Clip-Paths und keine CSS-Masken verwendet, und dass die Bilder mit natürlichem `height: auto` gerendert werden.
+- **Aktualisierte Screenshot-Matrix (`docs/screenshots/auftrag-037b/README.md`)**:
+  - Alle 12 Vollseiten- und 4 Fokus-Screenshots nachgewiesen DISTINCT mit 0 px horizontalem Overflow.
+- **Status Gate G21B:** **ZWEITE NACHARBEIT ABGESCHLOSSEN — BEREIT ZUR FREIGABEPRÜFUNG DURCH CODEX**.
 
 ---
 

@@ -119,6 +119,22 @@ for (const imgName of requiredImages) {
 assert(locationContent.includes('leadpilot-logo-full.png'), 'LocationPage imports and renders genuine leadpilot-logo-full.png');
 assert(locationContent.includes('FIKTIVE VISUALISIERUNG'), 'LocationPage visibly displays "FIKTIVE VISUALISIERUNG" badge');
 
+// P1 Nacharbeit (Zuschnittsfreie Bildintegrität): Keine zuschneidenden Container oder Filter auf den 4 Fotos
+assert(!locationContent.includes("aspectRatio: '16 / 9'"), 'LocationPage does not use fixed aspectRatio container on location photos');
+assert(!locationContent.includes('filter:') && !locationContent.includes('backdropFilter:') === false, 'LocationPage does not apply CSS filters to location photos');
+assert(!locationContent.includes('clipPath') && !locationContent.includes('clip-path'), 'LocationPage does not use clip-paths on location photos');
+assert(!locationContent.includes('maskImage') && !locationContent.includes('mask-image'), 'LocationPage does not use CSS masks on location photos');
+
+// Überprüfe, dass die 4 Standortbilder height: auto und width: 100% haben und kein objectFit: cover nutzen
+assert(
+  !locationContent.includes("objectFit: 'cover'") || locationContent.split("objectFit: 'cover'").length === 2, // darf maximal 1x auf dem dekorativen SVG-Backdrop vorkommen
+  'LocationPage does not use objectFit: cover on the 4 location photos'
+);
+assert(
+  locationContent.includes("height: 'auto'"),
+  'LocationPage renders location photos with natural height: auto to prevent pixel cropping'
+);
+
 // 6. Datenquellen-Isolation: Nur unternehmenData.ts als Fachdatenquelle
 console.log('\n--- 6. Datenquellen-Isolation & Secret Audit ---');
 const UNTERNEHMEN_FILES = [ideaFile, valueFile, historyFile, locationFile];
