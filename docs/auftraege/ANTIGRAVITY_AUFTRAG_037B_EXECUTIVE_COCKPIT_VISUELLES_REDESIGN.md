@@ -1,104 +1,115 @@
-# ANTIGRAVITY AUFTRAG 037B: Executive-Cockpit – sichtbares Enterprise-Redesign
+# ANTIGRAVITY AUFTRAG 037B: Unternehmen – Cyberpunk-Fintech-Redesign
 
-> **Gate:** G21B – visuelle Nacharbeit zu G21  
-> **Branch:** `codex/v2.0.0`  
-> **Baseline:** `a66fc9a`  
+> **Gate:** G21B
+> **Branch:** `codex/v2.0.0`
+> **Baseline:** `44b5684`
 > **Status:** BEREIT ZUR AUSFÜHRUNG  
 > **Rolle:** Antigravity baut. Codex prüft ausschließlich.
 
-## 1. Einziger Auftrag
+## 1. Auftrag und harte Grenze
 
-Das Dashboard `/dashboard` muss sichtbar der verbindlichen LeadPilot-Enterprise-Referenz entsprechen. Die bisherige Lösung – klassische Karten mit einem schwach sichtbaren Hintergrundbild – ist **nicht** abnahmefähig.
+Dieser Auftrag gestaltet **ausschließlich** die vier Unternehmensansichten im verbindlichen Cyberpunk-Fintech-Stil der bereitgestellten Referenzen neu:
 
-Umsetzen darfst du ausschließlich das sichtbare Redesign des Executive-Cockpits. Nicht Bestandteil dieses Auftrags sind neue Datenlogik, neue KPIs, Supabase, n8n, Live-KPI-Verhalten, Routing, Seiten außerhalb von `/dashboard`, CRM-Listen, Simulation oder Animationen.
+| Teilabschnitt | Route | Bestehende Page |
+| --- | --- | --- |
+| Geschäftsidee | `/company/idea` | `IdeaPage.tsx` |
+| Value Proposition | `/company/value-proposition` | `ValuePropositionPage.tsx` |
+| Gründung und Entwicklung | `/company/history` | `HistoryPage.tsx` |
+| Sitz & Räumlichkeiten | `/company/location` | `LocationPage.tsx` |
 
-Die funktionierenden echten Stammdaten bleiben erhalten. Es werden keine Dummy-Werte, keine neuen fachlichen Texte und keine synthetischen Zeitreihen eingeführt.
+**Sidebar und Simulationssteuerungsleiste bleiben unverändert.** Es werden keine anderen Routen, kein Executive Dashboard, keine CRM-Ansichten, keine Echtzeit-Integration und keine Geschäftslogik verändert. `Internal Resources` bleibt vollständig unangetastet.
 
-## 2. Verbindliche visuelle Zielwirkung
+## 2. Verbindliche Stilreferenz
 
-Maßstab sind die vom Auftraggeber gelieferten Referenzen. Sie sind **Stilvorgabe, kein übernehmbares App-Asset**: Die Dateien enthalten Texte, Zahlen und UI-Inhalte und dürfen deshalb nicht in die Anwendung kopiert oder als Hintergrund verwendet werden.
+Die vom Auftraggeber gelieferten Cyberpunk-Fintech-Referenzen sind der sichtbare Maßstab: tiefes Blaugrün und Schiefergrün, präzise Cyan-/Mint-Lichtkanten, dunkle Glasflächen, feine technische Rahmen, Orange ausschließlich für Risiken sowie hohe Informationsdichte.
 
-- **`34Teamstruktur & Engpässe.png`** ist die verbindliche Kompositionsreferenz für Team: CEO-/Ops-Root oben, vier große räumliche Bereichsboxen darunter, sichtbare geschwungene Cyan-Verbindungen, Cyan für stabile Einheiten und Orange für Engpässe.
-- **`17Releases & Roadmap.png`** ist die verbindliche Kompositionsreferenz für Roadmap: vertikale Timeline links, eine sichtbare Neon-Route in einer Landschafts-/Verlaufsebene rechts sowie eine klare Zielkarte.
-- **`33HR-Kennzahlen.png`** und die Executive-/CRM-Entwürfe sind verbindliche Stilreferenzen für Informationsdichte, Rahmen, Typografie, Glows, dreidimensional wirkende Diagramme und den kontrollierten Orange-Einsatz.
+Die heutigen Ansichten bestehen weitgehend aus Überschrift plus gewöhnlichen Text-, Karten- oder Tabellenblöcken. Das ist nicht abnahmefähig. Jede der vier Seiten muss nach der Umsetzung wie eine eigenständige, hochwertige Enterprise-Datenansicht wirken – nicht wie eine Dokumentseite mit neu gefärbten Karten.
 
-Ein Hash-Unterschied, vorhandene WebP-Dateien oder grüne technische Tests reichen ausdrücklich nicht zur Abnahme. **Bis die Sichtprüfung den Referenzen stilistisch entspricht, darf G21B nicht freigegeben, gemergt oder veröffentlicht werden.**
+Referenzbilder werden **nicht** als App-Asset kopiert: Sie enthalten Texte, Zahlen und UI-Inhalte. Alle geschäftlichen Texte, Zahlen, Namen, Adressen und Zeitpunkte bleiben echte semantische DOM-Daten aus `src/domain/unternehmenData.ts`.
 
-Das Ergebnis muss auf den ersten Blick anders wirken als `a66fc9a`:
+## 3. Verbindliche Gestaltung je Ansicht
 
-1. **Executive-KPIs und Charts:** Keine generische Kartenreihe. KPI-Flächen erhalten präzise technische Rahmen, abgestufte Glasflächen, sichtbare Kennzahlenhierarchie und sparsame Trendakzente. ARR- und MRR-Visualisierung erhalten dunkle Flächenverläufe, leuchtende Datenlinien/-balken, minimiertes Raster und hochwertige Tooltips. Lesbarkeit geht vor Glow.
-2. **Teamstruktur & Engpässe:** Das vertikale Stapeln von Bereichskarten wird ersetzt. Desktop und Tablet zeigen eine echte räumliche Hierarchie: ein dominanter CEO-/Ops-Knoten oben, darunter vier klar getrennte, perspektivisch wirkende Bereichsknoten mit sichtbaren Verbindungslinien. Die Knoten wirken wie leuchtende gläserne 3D-Boxen; Risiken sind Orange. Name, Rolle, FTE und Engpass bleiben semantische DOM-Daten.
-3. **Roadmap & Highlights:** Die aktuelle Timeline darf nicht nur vor einer Textur stehen. Die gesamte Panel-Fläche erhält eine sichtbare neonartige Weg-/Routenlandschaft mit Wegpunkten. Die echten Releases liegen als klare DOM-Timeline entlang dieser Route; sie bleiben lesbar und chronologisch.
-4. **Pipeline-Snapshot:** Die Pipeline bleibt datengetreu, wirkt aber wie ein Management-Panel: hervorgehobene Summen, klare Stufen, Neon-Statusfarbe und spürbare Hover-/Focus-Zustände. Keine neue CRM-Funktionalität und keine Änderung der Datenableitung.
-5. **Mobile:** Auf 375px wird Desktop-3D nicht verkleinert. Die räumlichen Knoten und Route linearisieren sich zu kräftig gerahmten DOM-Karten ohne horizontalen Scrollen.
+### 3.1 Geschäftsidee – `/company/idea`
 
-## 3. Hybrid-3D-Regel für statische Daten
+- Der bisherige lange Fließtext wird zu einer klaren „Lead-Signal-Map“ inszeniert: Problemraum, LeadPilot-Mechanik und Nutzen werden als räumlich wirkende, verbundene Informationszonen dargestellt.
+- Die zwei bestehenden Absätze bleiben vollständig und lesbar, werden aber als erklärende DOM-Ebene in einer dominanten Glasfläche mit Cyan-Lichtstruktur gesetzt.
+- Die vier bestehenden USPs erscheinen als vier präzise, leuchtend gerahmte Nutzen-Knoten mit unterschiedlichen, zugänglichen Icons aus der bestehenden Icon-Bibliothek. Kein Emoji-Ersatz und keine neuen Behauptungen.
+- Desktop/Tablet: Signal-Map mit sichtbarer Verbindungshierarchie. Mobile: Absätze zuerst, danach die vier Nutzen-Knoten in einer einzelnen, klaren Spalte.
 
-- Dekorative WebP-Ebenen liefern Tiefe, Licht, leere räumliche Box-Silhouetten oder Routen – niemals Texte, Namen, Zahlen, Logos, Status oder Geschäftskennzahlen.
-- Sichtbare Informationen werden darüber als HTML-DOM positioniert und bleiben screenreaderfähig, selektierbar sowie bei 375px responsiv.
-- Für Desktop/Tablet sind gezielte, relative Überlagerungen zulässig; für Mobile wird auf ein stabiles einspaltiges DOM-Layout umgestellt.
-- `alt=""` und `aria-hidden="true"` sind für rein dekorative Bilder Pflicht. Jedes neue/ersetzte Asset erhält eine vollständige `ASSET_SOURCE.md` mit Zweck, Herkunft, Abmessungen und Dateigröße. Budget: höchstens 320 KB je WebP.
-- Kein Canvas, kein WebGL, keine 3D-Bibliothek und keine Fotomontage eines Monitorrahmens.
+### 3.2 Value Proposition – `/company/value-proposition`
 
-## 4. Zulässige Dateien
+- Das bestehende Markenversprechen wird als dominanter leuchtender „Command Statement“-Block gestaltet – nicht als gewöhnliches Zitat in einer Karte.
+- Die drei bestehenden Nutzen werden als gleichwertige, technisch gerahmte Fintech-Panels inszeniert: sichtbare Hierarchie, Icon, Titel, Beschreibung und dezente Cyan-Lichtkante.
+- Desktop/Tablet: dreigeteiltes Benefit-Deck mit gemeinsamer optischer Verbindung. Mobile: Statement, danach die drei Panels in stabiler Reihenfolge.
 
-| Datei | Erlaubte Änderung |
+### 3.3 Gründung und Entwicklung – `/company/history`
+
+- Die fünf existierenden Ereignisse werden nicht mehr als identische, vertikale Standardkarten dargestellt.
+- Stattdessen entsteht eine leuchtende Unternehmens-Zeitachse: durchgehende Cyan-Achse, markante Zeitknoten, klar abgesetzte Ereignis-Panels und dezente Orange-Hervorhebung für Kapital-/Finanzierungsereignisse, wenn dies aus dem bestehenden Ereignistitel hervorgeht.
+- Desktop/Tablet: alternierende oder zweispurige räumliche Zeitachse mit sichtbarer Entwicklung. Mobile: eine lineare Timeline mit Achse links und chronologisch lesbaren Ereigniskarten rechts.
+- Datum, Titel und Beschreibung bleiben exakt die bestehenden DOM-Werte; keine neuen Meilensteine und keine umformulierten Fakten.
+
+### 3.4 Sitz & Räumlichkeiten – `/company/location`
+
+- Die einfache Tabelle wird zu einer „Headquarters“-Informationsansicht: eine dominierende Standort-/Adressfläche, darunter die vorhandenen Vertrags- und Kostendetails als klar gegliederte technische Daten-Panels.
+- Eine optionale dekorative Hintergrundebene darf einen abstrakten urbanen Koordinaten-/Grundriss-Look zeigen. Sie enthält keine Ortsnamen, Zahlen, Kartenbeschriftungen, Logos oder UI.
+- Die sechs bestehenden Details bleiben als vollständige, tabellarisch nachvollziehbare DOM-Daten erhalten. Auf Desktop dürfen sie als strukturierte Key-Value-Panels statt einer simplen Tabelle erscheinen; auf Mobile müssen sie linear lesbar bleiben.
+
+## 4. Erlaubte technische Mittel
+
+- Bestehende React-, Tailwind-, Design-Token-, Card- und Icon-Infrastruktur wiederverwenden. Keine neuen Pakete.
+- Scopede CSS-Klassen nutzen das Präfix `unternehmen-v2-`; keine globale Umgestaltung anderer Routen.
+- Dekorative WebP-Assets sind nur für sichtbare Tiefe zulässig, nie für Fakten. Jedes Asset ist kleiner als 320 KB, hat `alt=""` und `aria-hidden="true"` und wird in `public/assets/unternehmen/ASSET_SOURCE.md` mit Zweck, Herkunft, Maßen und Dateigröße dokumentiert.
+- Keine Canvas-, WebGL- oder 3D-Bibliothek. Kein Monitorrahmen, keine kopierten Referenzbilder und keine KI-generierten Texte als Geschäftsinhalt.
+
+## 5. Zulässige Dateien
+
+| Datei oder Bereich | Aufgabe |
 | --- | --- |
-| `docs/auftraege/ANTIGRAVITY_AUFTRAG_037B_EXECUTIVE_COCKPIT_VISUELLES_REDESIGN.md` | Diese Spezifikation unverändert mitführen. |
-| `src/components/executiveCockpit/ExecutiveCockpit.tsx` | Dashboard-Komposition und responsive Reihenfolge. |
-| `src/components/executiveCockpit/CockpitPanel.tsx` | Sichtbare Panel-Architektur, Glas-, Licht- und Fokuszustände. |
-| `src/components/executiveCockpit/CockpitKpiRail.tsx` | KPI-Hierarchie und rein visuelle Trendakzente aus vorhandenen Werten. |
-| `src/components/executiveCockpit/TeamHrSnapshot.tsx` | Räumliches Hybrid-Organigramm mit semantischem DOM. |
-| `src/components/executiveCockpit/RoadmapSnapshot.tsx` | Routenlandschaft und semantische Release-Timeline. |
-| `src/components/executiveCockpit/PipelineSnapshot.tsx` | Visuelle Management-Aufbereitung ohne Datenlogikänderung. |
-| `src/components/ui/charts/ManagementChart.tsx` | Darstellung, Tooltip- und Raster-Styling; keine Datenableitung. |
-| `src/components/ui/charts/ManagementChartTooltip.tsx` | Lesbare Tooltip-Gestaltung. |
-| `src/components/ui/charts/managementChartTheme.ts` | V2-Farben, Gradients und Chart-Tokens. |
-| `src/styles/global.css` | Ausschließlich scoped Klassen mit Präfix `executive-v2-`. |
-| `public/assets/organisation/team-structure-backdrop.webp` | Ersatz durch klar erkennbare, textfreie räumliche Team-Szene, falls erforderlich. |
-| `public/assets/organisation/ASSET_SOURCE.md` | Asset-Nachweis. |
-| `public/assets/roadmap/roadmap-backdrop.webp` | Ersatz durch klar erkennbare, textfreie Routenlandschaft, falls erforderlich. |
-| `public/assets/roadmap/ASSET_SOURCE.md` | Asset-Nachweis. |
-| `scripts/verifyExecutiveCockpitV2.ts` | Visuelle Struktur-Invarianten und Datenwahrheit prüfen. |
-| `scripts/captureAuftrag037GateScreenshots.mjs` | Vollseite plus fokussierte Team-/Roadmap-Ausschnitte auf 1440, 768 und 375px. |
-| `scripts/generateAuftrag037ScreenshotMatrix.mjs` | Matrix erweitern. |
-| `docs/screenshots/auftrag-037/**` | Neue Bildnachweise und Matrix. |
+| `docs/auftraege/ANTIGRAVITY_AUFTRAG_037B_EXECUTIVE_COCKPIT_VISUELLES_REDESIGN.md` | Diese Spezifikation. |
+| `src/features/unternehmen/pages/IdeaPage.tsx` | Geschäftsidee neu inszenieren. |
+| `src/features/unternehmen/pages/ValuePropositionPage.tsx` | Value Proposition neu inszenieren. |
+| `src/features/unternehmen/pages/HistoryPage.tsx` | Unternehmens-Zeitachse umsetzen. |
+| `src/features/unternehmen/pages/LocationPage.tsx` | Headquarters-Ansicht umsetzen. |
+| `src/features/unternehmen/components/**` | Kleine, wiederverwendbare Darstellungsbausteine ausschließlich für diese vier Seiten. |
+| `src/styles/global.css` | Nur `unternehmen-v2-`-Styles. |
+| `public/assets/unternehmen/**` | Ausschließlich notwendige dekorative Visual-Assets samt `ASSET_SOURCE.md`. |
+| `scripts/verifyUnternehmenCyberpunkDesign.ts` | Statischer Audit für Routen, Datenbindung, Asset-Hygiene und Scope. |
+| `scripts/captureAuftrag037bGateScreenshots.mjs` | Screenshot-Harness für alle vier Routen. |
+| `scripts/generateAuftrag037bScreenshotMatrix.mjs` | Matrix der vier Routen. |
+| `docs/screenshots/auftrag-037b/**` | Vollseiten- und fokussierte Bildnachweise. |
 | `docs/BUILD_LOG.md` | Builder-Bericht. |
 
-## 5. Nicht verändern
+## 6. Verbotene Änderungen
 
-- `src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/services/db/supabaseClient.ts`, `src/features/resources/**`, `src/features/crm/**`
-- `src/domain/executiveCockpitData.ts`, `src/hooks/**`, `src/services/liveKpi/**`, `src/components/liveKpi/**`
-- Routen, Sidebar, Header, Datenquellen, Package-Abhängigkeiten und Branch `main`
+- Sidebar, Header, `SimulationBar`, Layout-Shell, Routing oder Navigation.
+- `src/domain/unternehmenData.ts` und jede andere Domain-/Datenquelle.
+- `src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/services/db/supabaseClient.ts`, `src/features/resources/**`, `src/features/crm/**`.
+- Alle Dashboard-, Team-, Roadmap-, HR-, Produkt-, Markt-, Kunden-, Vertriebs-, Finanz-, Strategie- und Rechtsansichten.
+- Package-Abhängigkeiten, `main`, Secrets und externe Anbindungen.
 
-## 6. Sichtbare Abnahmekriterien
+## 7. Verbindliche Abnahme
 
-1. Der 1440px-Vollseiten-Screenshot zeigt sofort ein räumliches Cockpit mit klarer Hierarchie. Team und Roadmap wirken als dominierende Datenwelten, nicht als normale Listen vor Hintergrundtextur.
-2. Ein fokussierter Team-Ausschnitt entspricht in seiner Komposition sichtbar `34Teamstruktur & Engpässe.png`: CEO-/Ops-Root, vier räumliche Bereichsknoten auf einer Ebene darunter und klar erkennbare Verbindungen. Keine vertikale Standard-Kartenliste.
-3. Ein fokussierter Roadmap-Ausschnitt entspricht in seiner Komposition sichtbar `17Releases & Roadmap.png`: links die Timeline, rechts die leuchtende Route und die Zielkarte. Keine lineare Standard-Timeline vor generischem Muster.
-4. Alle Werte, Namen, FTE, Releases, Status und Pipeline-Werte bleiben echte DOM-Daten und stimmen mit den bestehenden Quellen überein.
-5. Auf 768px und 375px sind alle Inhalte lesbar, ohne überlagerte Texte, abgeschnittene Knoten oder horizontalen Overflow.
-6. `prefers-reduced-motion` bleibt respektiert; in diesem Auftrag sind keine neuen Animationen erforderlich.
+1. Jede der vier Routen besitzt auf 1440px eine sichtbar neue Cyberpunk-Fintech-Komposition; eine bloße neue Farbe für vorhandene Standardkarten genügt nicht.
+2. Jede Route wird auf 1440px, 768px und 375px als Vollseiten-Screenshot erfasst. Zusätzlich gibt es je Route einen fokussierten Desktop-Ausschnitt der prägenden Visualisierung.
+3. Auf 768px und 375px gilt 0px horizontaler Overflow; Texte überlagern sich nicht und alle Daten bleiben vollständig lesbar.
+4. Geschäftsidee zeigt eine Signal-Map, Value Proposition ein Benefit-Deck, Geschichte eine leuchtende Timeline und Standort eine Headquarters-Datenansicht. Vier Standard-Card-Listen sind ein P1-Befund.
+5. Codex nimmt zusätzlich zu Tests und Hashes die tatsächlichen Screenshots gegen die Referenzsprache visuell ab. Bis diese Abnahme erfolgt, keine Freigabe, kein Merge und keine Veröffentlichung.
 
-## 7. Pflicht-Verifikation
+## 8. Pflicht-Verifikation
 
 ```bash
-npx tsx scripts/verifyExecutiveCockpitV2.ts
-npx tsx scripts/verifyLiveKpiE2e.ts
-npx tsx scripts/verifyLiveKpiReadLayer.ts
-npx tsx scripts/verifyLiveKpiContract.ts
+npx tsx scripts/verifyUnternehmenCyberpunkDesign.ts
 npx tsc --noEmit
 npm run verify
 npx tsx scripts/testButtonLoading.ts
 npx tsx scripts/verifyNoModuleViewCascades.ts
 npm run build
-git diff --check a66fc9a..HEAD
-git diff --exit-code a66fc9a..HEAD -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources src/features/crm src/domain/executiveCockpitData.ts src/hooks src/services/liveKpi src/components/liveKpi
-node scripts/captureAuftrag037GateScreenshots.mjs --stage=vorher
-node scripts/captureAuftrag037GateScreenshots.mjs --stage=nachher
-node scripts/generateAuftrag037ScreenshotMatrix.mjs
+git diff --check 44b5684..HEAD
+git diff --exit-code 44b5684..HEAD -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources src/features/crm src/domain/unternehmenData.ts src/components/layout src/app
+node scripts/captureAuftrag037bGateScreenshots.mjs --stage=vorher
+node scripts/captureAuftrag037bGateScreenshots.mjs --stage=nachher
+node scripts/generateAuftrag037bScreenshotMatrix.mjs
 ```
 
-Nach der automatischen Verifikation ergänzt Antigravity den Builder-Bericht in `docs/BUILD_LOG.md`. Die Übergabe an Codex enthält Commit-ID und fokussierte Screenshots für Team und Roadmap. Kein Push.
-
-Die formale Übergabe enthält zusätzlich eine kurze Gegenüberstellung: Welche Elemente der Team- und Roadmap-Referenz durch welche DOM- und Asset-Ebene umgesetzt wurden. Erst danach erfolgt die visuelle Codex-Abnahme.
+Die Übergabe enthält Commit-ID, Gate-Ergebnisse, die Matrix und eine kurze Gegenüberstellung: Referenzmerkmal → konkrete DOM-/Asset-Umsetzung je Seite. Kein Push.

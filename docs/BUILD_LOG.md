@@ -176,6 +176,13 @@ Alle angezeigten Kennzahlen stammen ohne Interpolation oder synthetische Ersatzw
 - **Status Gate G21:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Ausschließlich der neue Auftrag `ANTIGRAVITY_AUFTRAG_037B_EXECUTIVE_COCKPIT_VISUELLES_REDESIGN.md` darf die Nacharbeit bestimmen.
 - **Unverhandelbares Abnahmekriterium:** Die vom Auftraggeber bereitgestellten Team-, Roadmap-, HR- und Executive-Referenzen sind sichtbarer Stilmaßstab. Grüne technische Gates, Screenshot-Hashes oder dekorative Assets ersetzen keine visuelle Abnahme. Bis das Cockpit diesem Maßstab entspricht, erfolgt weder Freigabe noch Merge noch Veröffentlichung.
 
+### 11. Scope-Korrektur G21B — Unternehmen zuerst
+
+- G21B ersetzt den zuvor zu eng formulierten Dashboard-Auftrag vollständig.
+- **Scope:** Ausschließlich `/company/idea`, `/company/value-proposition`, `/company/history` und `/company/location` werden im Cyberpunk-Fintech-Stil überarbeitet.
+- **Unverändert:** Sidebar, Simulationssteuerungsleiste, Layout-Shell, Routing, `Internal Resources`, alle Datenquellen sowie alle anderen Ansichten.
+- **Freigabe:** Erst nach einer visuellen Abnahme jeder einzelnen der vier Ansichten gegen die verbindliche Referenzsprache.
+
 ---
 
 ## 2026-09-06 — V2-Branch-Basis
