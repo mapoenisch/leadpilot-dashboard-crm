@@ -64,8 +64,8 @@ Die Referenz ersetzt keine Produktdaten. Farben tragen niemals Bedeutung allein:
 | `public/resources/videos/ASSET_SOURCE.md` | Herkunft, Original-Dateiname, Zielpfade, Erstellungsweg des Posters, Dateigrößen und Lizenz-/Nutzungshinweis dokumentieren. |
 | `src/styles/global.css` | Nur eng abgegrenzte Klassen mit Präfix `fachbereiche-v2-`; keine Token- oder App-Layout-Änderungen. |
 | `scripts/captureAuftrag033GateScreenshots.mjs` | Neuer robuster CDP-Harness für die 24 Zielrouten, alle drei Zielgrößen und die vollständige Routenprüfung. |
-| `scripts/generateAuftrag033ScreenshotMatrix.mjs` | SHA-256-Matrix für 72 Vorher-/Nachher-Paare erzeugen. |
-| `docs/screenshots/auftrag-033/` | 72 Vorher- und 72 Nachher-Screenshots sowie README-Matrix. |
+| `scripts/generateAuftrag033ScreenshotMatrix.mjs` | SHA-256-Matrix für 72 Vorher-/Nachher-Paare erzeugen und drei Nachher-only Video-Nachweise ausweisen. |
+| `docs/screenshots/auftrag-033/` | 72 Vorher- und 75 Nachher-Screenshots sowie README-Matrix. |
 | `docs/BUILD_LOG.md` | Builder-Bericht; später ergänzt Codex ausschließlich den unabhängigen Review-Befund. |
 
 ## Umsetzungsanforderungen
@@ -118,13 +118,14 @@ Die Referenz ersetzt keine Produktdaten. Farben tragen niemals Bedeutung allein:
 
 ## Screenshot- und Gate-Harness
 
-Vor der visuellen Umsetzung werden die 24 Zielrouten auf `90a4c19` als `vorher` erfasst. Danach erfasst der Harness dieselbe Matrix als `nachher`.
+Vor der visuellen Umsetzung werden die 24 Fachrouten auf `90a4c19` als `vorher` erfasst. Danach erfasst der Harness dieselbe 24-Routen-Matrix als `nachher`. Der Werbespot-Player ist eine neue Funktion und wird deshalb ausschließlich im Nachher-Stand auf allen drei Zielbreiten erfasst; auf der Baseline kann und darf kein nicht vorhandener Video-Modalzustand nachgestellt werden.
 
 | Matrix | Umfang |
 | --- | --- |
-| Zielseiten | 24 geroutete G17-Seiten sowie der Werbespot-Öffnungszustand auf `/resources/materials` |
+| Gepaarte Zielseiten | 24 geroutete G17-Fachseiten aus der Routentabelle oben |
+| Nachher-only Zusatzfluss | Werbespot öffnen auf `/resources/materials` |
 | Viewports | 1440 × 900, 768 × 1024, 375 × 812 |
-| Paare | 75 Vorher-/Nachher-Paare, alle SHA-256-verschieden |
+| Paare und Nachweise | 72 Vorher-/Nachher-Paare plus 3 Nachher-only Video-Screenshots |
 
 Der Harness orientiert sich am robusten Lebenszyklus von Gate G16:
 
@@ -133,8 +134,8 @@ Der Harness orientiert sich am robusten Lebenszyklus von Gate G16:
 - Preview und Chrome kontrolliert beenden, auf ihre Exit-Events warten und das Profil erst danach bereinigen;
 - bei Body-Overflow, internem horizontalen Tabellen-/Container-Scroll, abweichendem Seitentitel oder Prozessfehler mit Exit ungleich 0 abbrechen;
 - alle 41 Routen aus `APP_ROUTES` mit Routentitel und 0 px Body-Overflow prüfen;
-- Der Werbespot-Flow öffnet die Videokarte und prüft Player, sichtbaren Titel, `controls`, fehlendes `autoplay`, fehlendes `loop`, lokalen WebM-Pfad und sichtbaren Fallback-Link.
-- `generateAuftrag033ScreenshotMatrix.mjs` muss 75/75 `DISTINCT` melden und die Ergebnisse in `docs/screenshots/auftrag-033/README.md` dokumentieren.
+- Der Werbespot-Flow öffnet die Videokarte und prüft Player, sichtbaren Titel, `controls`, fehlendes `autoplay`, fehlendes `loop`, lokalen WebM-Pfad und sichtbaren Fallback-Link. Seine drei Screenshots sind als `nachher-only` zu kennzeichnen.
+- `generateAuftrag033ScreenshotMatrix.mjs` dokumentiert Hash, Größe und Erfassungsstatus aller 72 Paare sowie der drei Nachher-only Video-Screenshots. Nur Seiten, die nach dem vorangehenden V1-Audit tatsächlich verändert wurden, müssen als `DISTINCT` nachgewiesen werden. Eine nachweislich unveränderte, bereits V2-konforme Seite – insbesondere `/product/roadmap` – wird als `UNCHANGED` mit Begründung im Build-Log ausgewiesen; sie darf nicht für eine rein formale Hash-Änderung modifiziert werden.
 
 ## Verifikation und Abnahme
 
@@ -159,6 +160,6 @@ Die Abnahme setzt voraus:
 3. Status, Warnungen, Zeitbezüge und Quellen sind nicht nur farblich codiert.
 4. Der Werbespot ist als lokale, echte Marketing-Ressource sichtbar, öffnet mit zugänglichen nativen Controls, startet nicht automatisch und verfügt über einen Text-Fallback; Original, Poster und Provenienz sind dokumentiert.
 5. Alle 41 Deep-Links und Seitentitel bestehen; Routing, Adapter und Navigation bleiben unverändert.
-6. Die Screenshot-Matrix enthält 75/75 `DISTINCT`-Paare.
+6. Die Screenshot-Matrix enthält alle 72 Paare und drei Nachher-only Video-Screenshots. Jede veränderte Fachseite ist `DISTINCT`; jede bewusst unveränderte V2-Seite ist als `UNCHANGED` mit Begründung im Build-Log dokumentiert.
 7. Die Schutzbereichs-Prüfung liefert für `src/simulation`, `src/context` und `src/services/data` exakt 0 Zeilen Diff. Änderungen an `src/types/resource.ts`, `src/domain/resourceRegistry.ts` und den drei genannten Resources-Komponenten dürfen ausschließlich die Werbespot-Integration enthalten.
 8. Der Builder-Bericht steht im `docs/BUILD_LOG.md`; erst dann wird der Auftrag an Codex zur unabhängigen Prüfung übergeben.
