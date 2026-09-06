@@ -80,6 +80,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - **Status Gate G18:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
 
 ### 7. Nacharbeit nach 1. Codex-Review — Raw-Payload-Validierung & n8n Pass-Through
+- **Rework-Commits:** `23c320e`, `df6c306` (Vollständige Entkopplung, Raw JSONB Ingest & Connection-Integrität).
 - **Behobene Review-Befunde**:
   - **P1 — Umstellung der RPC auf unverändertes Rohpayload (`p_event JSONB`)**:
     - Die Ingest-RPC `public.ingest_live_kpi_event(p_event JSONB)` in `supabase/migrations/20260906_live_kpi_pipeline.sql` und `supabase/schema.sql` nimmt nun das vollständige, unveränderte Contract-JSONB-Payload entgegen. Es findet vor Eintritt in die Funktion kein Typ-Casting (`$4::numeric`) mehr statt.
