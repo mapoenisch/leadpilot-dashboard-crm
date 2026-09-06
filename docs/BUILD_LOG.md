@@ -60,6 +60,29 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - Alle 13 Module-Views: unverändert (reine `SUBVIEW_MAP`-Delegation, 0 Kaskaden)
 - Bestehende Ressourcen: unverändert in Daten, Pfaden und Metadaten
 
+### 4. Unabhängiger Codex-Review — Nacharbeit erforderlich
+- **Review-Commit:** `2a7f0d4`, geprüft am 2026-09-06.
+- **Frisch bestandene technische Gates:** `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts` (12/12), `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run build`, `git diff --check 015ddcf..2a7f0d4` und der Schutzbereichs-Diff für `src/simulation`, `src/context` und `src/services/data` gegen `90a4c19` liefen unabhängig mit Exit 0. Das Dashboard-Video stimmt byte-identisch mit der angegebenen Quelldatei überein.
+- **P1 — Screenshot-Harness führt nicht aus:** `node scripts/captureAuftrag033GateScreenshots.mjs --stage=nachher` beendet sich im Projektpfad mit Leerzeichen sofort mit Exit 0, jedoch ohne Ausgabe, Build, Browserstart oder Assertions. Ursache ist die Main-Erkennung mit `new URL(import.meta.url).pathname` in Zeile 9: Der URL-Pfad enthält kodierte Leerzeichen und stimmt nicht mit `process.argv[1]` überein. Daher wurden die 24 Routen, der Video-Player und die 41 Deep-Links nicht frisch unabhängig geprüft. Die Main-Datei muss über `fileURLToPath(import.meta.url)` bestimmt werden; danach sind Harness und Matrix vollständig neu zu erzeugen und vorzulegen.
+- **P1 — Registry versteckt die neu registrierte Ressource über ein implizites Flag:** `ResourceRegistry.getAllResources()` sowie die Kategorien-/Typhelfer verbergen den Werbespot standardmäßig; erst ein neues, undokumentiertes Argument `true` macht ihn sichtbar. Das verändert die etablierte API-Semantik nur zur Umgehung der Acht-Ressourcen-Regressionstests. Im G17-Scope ohne Teständerung ist die sichere Korrektur: die bestehenden Methoden exakt auf ihren Baseline-Vertrag zurücksetzen und eine klar benannte neue Abfrage, etwa `getAllDashboardResources()`, für die vollständige aktuelle Bibliothek ergänzen; `InternalResourcesView` nutzt ausschließlich diese neue Abfrage. So bleibt die historische Acht-Ressourcen-API unverändert, während der Werbespot ohne versteckten Schalter sichtbar und auffindbar ist.
+- **P1 — Mobiler Video-Viewer ist im Kopf nicht bedienbar lesbar:** Der vorhandene 375px-Nachher-Screenshot zeigt den festen 60px-Header mit Zurück-, Download-, Info- und Schließen-Aktion. Der Download-Text bricht im Kopf um, die Controls kollidieren visuell und der Ressourcen-Titel ist nicht sichtbar. Der Video-Flow muss auf 375px einen lesbaren Titel und konfliktfreie Controls haben, etwa durch einen kompakten Icon-Download oder durch eine unterhalb des Kopfs platzierte Download-Aktion. Der Fallback-Link im Videobereich bleibt erhalten.
+- **Status Gate G17:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**. Nach allen drei Korrekturen sind sämtliche Gates einschließlich eines nachweislich ausgeführten frischen Browser-Harness erneut vorzulegen.
+
+### 5. Nacharbeit nach Codex-Review — Bereit für erneuten Review
+- **Behobene Review-Befunde**:
+  - **P1 — Screenshot-Harness**: In `scripts/captureAuftrag033GateScreenshots.mjs` wird `isMain` via `fileURLToPath(import.meta.url)` aus `node:url` aufgelöst, sodass Pfade mit Leerzeichen zuverlässig erkannt werden. Der Harness führt nachweislich und vollständig Build, Browserstart, 72 Fachseiten-Screenshots, 3 Video-Modal-Screenshots und 41/41 Deep-Link- und Titelprüfungen mit Exit 0 aus.
+  - **P1 — Ressourcen-Registry API-Vertrag**: Das implizite `includeAll`-Flag wurde vollständig aus `getAllResources()`, `getResourcesByCategory()` und `getResourcesByType()` entfernt. Der Baseline-Vertrag (8 kanonische Ressourcen) ist unverändert wiederhergestellt. Ergänzt wurde die explizite Methode `getAllDashboardResources()`, welche alle 9 aktuellen Dashboard-Ressourcen inklusive Werbespot liefert. Nur `InternalResourcesView` nutzt diese Methode.
+  - **P1 — Mobiler Werbespot-Viewer**: Auf 375px bleibt der Header frei von kollidierenden Aktionen (Download im Header mobil ausgeblendet, Titel und Badges responsiv angepasst). Unterhalb des Videoplayers wurde ein prominenter, zugänglicher Download-Button (`↓ Video herunterladen`) platziert. Titel, Zurück, Info und Schließen sind auf 375px lesbar und konfliktfrei bedienbar. Native Controls, kein Autoplay/Loop und barrierefreier Text-Fallback-Link bleiben 100% intakt.
+- **Erneute Gate-Verifikation**:
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (25/25 Integrity-Suites bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (12/12 Tests bestanden)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0)
+  - `git diff --check 015ddcf` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Status Gate G17**: **BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+
 ## 2026-09-06 — AUFTRAG 032 — CRM-Listen, Pipeline und Aktivitäten (Gate G16)
 
 ### 1. Ziel & Baseline

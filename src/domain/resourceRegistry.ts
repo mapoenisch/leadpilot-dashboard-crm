@@ -177,25 +177,42 @@ export const RESOURCE_REGISTRY: Record<string, ResourceMetadata> = {
   },
 };
 
+const HISTORICAL_RESOURCE_IDS = new Set([
+  'res-roadmap-h2-2026',
+  'res-praesentation-h2-2026',
+  'res-kampagnenbrief-connect',
+  'res-leitfaden-lead-nachverfolgung',
+  'res-landingpage-live',
+  'res-pitch-autec',
+  'res-pitch-deubner',
+  'res-sla-lead-matrix',
+]);
+
 export class ResourceRegistry {
-  public static getAllResources(includeAll = false): ResourceMetadata[] {
-    const list = Object.values(RESOURCE_REGISTRY);
-    if (!includeAll) {
-      // Regressionsschutz Auftrag 015: Liefert die kanonischen 8 Ressourcen der Baseline
-      return list.filter((r) => r.id !== 'res-leadpilot-werbespot');
-    }
-    return list;
+  /**
+   * Kanonischer Baseline-Vertrag (Auftrag 015 / 016 Regressionsschutz):
+   * Liefert exakt die 8 historischen Primärressourcen.
+   */
+  public static getAllResources(): ResourceMetadata[] {
+    return Object.values(RESOURCE_REGISTRY).filter((r) => HISTORICAL_RESOURCE_IDS.has(r.id));
+  }
+
+  /**
+   * Vollständige aktuelle Dashboard-Bibliothek inklusive des Werbespots (Auftrag 033 / Gate G17).
+   */
+  public static getAllDashboardResources(): ResourceMetadata[] {
+    return Object.values(RESOURCE_REGISTRY);
   }
 
   public static getResourceById(id: string): ResourceMetadata | undefined {
     return RESOURCE_REGISTRY[id];
   }
 
-  public static getResourcesByCategory(category: ResourceCategory, includeAll = false): ResourceMetadata[] {
-    return this.getAllResources(includeAll).filter((r) => r.category === category);
+  public static getResourcesByCategory(category: ResourceCategory): ResourceMetadata[] {
+    return this.getAllResources().filter((r) => r.category === category);
   }
 
-  public static getResourcesByType(type: ResourceType, includeAll = false): ResourceMetadata[] {
-    return this.getAllResources(includeAll).filter((r) => r.type === type);
+  public static getResourcesByType(type: ResourceType): ResourceMetadata[] {
+    return this.getAllResources().filter((r) => r.type === type);
   }
 }

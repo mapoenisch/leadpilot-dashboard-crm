@@ -90,15 +90,14 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
     >
       {/* Top Controls Header */}
       <header
+        className="resource-viewer-header"
         style={{
           height: "60px",
-          padding: "0 var(--space-5)",
           background: "var(--color-bg-deep)",
           borderBottom: "1px solid var(--color-border)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "var(--space-4)",
         }}
       >
         {/* Left: Back button and Title */}
@@ -108,12 +107,12 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
           </Button>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <h3 style={{ margin: 0, fontSize: "15px", color: "var(--color-text)", fontFamily: "var(--font-display)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              <h3 className="resource-viewer-title-h3" style={{ margin: 0, fontSize: "15px", color: "var(--color-text)", fontFamily: "var(--font-display)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {resource.title}
               </h3>
-              <Badge variant="cyan">{resource.historicalId}</Badge>
+              <span className="resource-viewer-badge"><Badge variant="cyan">{resource.historicalId}</Badge></span>
             </div>
-            <div style={{ fontSize: "11.5px", color: "var(--color-text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div className="resource-viewer-title-sub" style={{ fontSize: "11.5px", color: "var(--color-text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {resource.originalSource}
             </div>
           </div>
@@ -213,6 +212,7 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
             <a
               href={resource.assetPaths[0]}
               download
+              className="resource-viewer-header-download"
               style={{
                 textDecoration: "none",
                 padding: "6px 12px",
@@ -345,20 +345,49 @@ export function ResourceViewer({ resource, onClose }: ResourceViewerProps) {
               </video>
               <div
                 style={{
-                  marginTop: "var(--space-3)",
-                  fontSize: "12.5px",
-                  color: "var(--color-text-muted)",
-                  textAlign: "center",
+                  marginTop: "var(--space-4)",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "var(--space-2)",
+                  width: "100%",
                 }}
               >
-                Fallback-Option:{" "}
                 <a
                   href={resource.assetPaths[0]}
                   download
-                  style={{ color: "var(--color-primary)", textDecoration: "underline" }}
+                  style={{
+                    textDecoration: "none",
+                    padding: "8px 16px",
+                    borderRadius: "var(--radius-md)",
+                    background: "var(--color-surface-raised)",
+                    color: "var(--color-primary)",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    border: "1px solid var(--color-border)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                  }}
                 >
-                  leadpilot-werbespot.webm direkt herunterladen ({resource.originalSource})
+                  <span>↓</span> Video herunterladen ({resource.originalSource})
                 </a>
+                <div
+                  style={{
+                    fontSize: "12px",
+                    color: "var(--color-text-muted)",
+                    textAlign: "center",
+                  }}
+                >
+                  Fallback-Option:{" "}
+                  <a
+                    href={resource.assetPaths[0]}
+                    download
+                    style={{ color: "var(--color-primary)", textDecoration: "underline" }}
+                  >
+                    leadpilot-werbespot.webm direkt herunterladen ({resource.originalSource})
+                  </a>
+                </div>
               </div>
             </div>
           ) : (

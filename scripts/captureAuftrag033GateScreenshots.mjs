@@ -3,10 +3,11 @@ import http from 'http';
 import net from 'net';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'node:url';
 
 const WebSocket = globalThis.WebSocket;
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const stageArg = args.find((a) => a.startsWith('--stage='));
 const stage = stageArg ? stageArg.split('=')[1] : null;
