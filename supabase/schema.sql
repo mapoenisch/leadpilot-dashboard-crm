@@ -124,20 +124,9 @@ REVOKE ALL ON TABLE public.live_kpi_events FROM anon, authenticated, PUBLIC, n8n
 REVOKE ALL ON TABLE public.live_kpi_rejections FROM anon, authenticated, PUBLIC, n8n_ingest;
 GRANT USAGE ON SCHEMA public TO n8n_ingest;
 
--- Secure Ingest RPC (SECURITY DEFINER, pg_catalog search_path)
+-- Secure Ingest RPC (SECURITY DEFINER, pg_catalog search_path, Raw JSONB Payload)
 CREATE OR REPLACE FUNCTION public.ingest_live_kpi_event(
-  p_contract_version TEXT,
-  p_event_id TEXT,
-  p_kpi_id TEXT,
-  p_value NUMERIC,
-  p_unit TEXT,
-  p_occurred_at TEXT,
-  p_source_system TEXT,
-  p_source_reference TEXT DEFAULT NULL,
-  p_quality_status TEXT DEFAULT 'valid',
-  p_correlation_id TEXT DEFAULT NULL,
-  p_context JSONB DEFAULT '{}'::jsonb,
-  p_provenance TEXT DEFAULT 'live'
+  p_event JSONB
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -147,59 +136,118 @@ AS $$
 DECLARE
   v_idempotency_key TEXT;
   v_occurred_at TIMESTAMPTZ;
+  v_num_value NUMERIC;
+  v_source_system TEXT;
+  v_event_id TEXT;
+  v_correlation_id TEXT;
+  v_raw_ctx JSONB;
+  v_sanitized_ctx JSONB;
   v_event_record public.live_kpi_events%ROWTYPE;
   v_error_code TEXT := NULL;
   v_error_message TEXT := NULL;
-  v_sanitized_ctx JSONB;
 BEGIN
-  v_sanitized_ctx := CASE
-    WHEN p_context IS NOT NULL AND jsonb_typeof(p_context) = 'object'
-    THEN p_context - ARRAY['secret', 'password', 'token', 'apiKey', 'authorization', 'credential']
-    ELSE '{}'::jsonb
-  END;
+  -- 0. Basis-Validierung: Muss ein nicht-leeres JSON-Objekt sein
+  IF p_event IS NULL OR jsonb_typeof(p_event) <> 'object' THEN
+    v_error_code := 'PAYLOAD_MALFORMED';
+    v_error_message := 'Payload must be a non-null JSON object';
+  END IF;
 
-  IF p_contract_version IS NULL OR p_contract_version <> '1.0' THEN
+  -- Sichere Kontext- und Metadaten-Extraktion für Rejections (ohne Typfehler)
+  IF v_error_code IS NULL THEN
+    v_source_system := CASE WHEN jsonb_typeof(p_event->'sourceSystem') = 'string' THEN p_event->>'sourceSystem' ELSE NULL END;
+    v_event_id := CASE WHEN jsonb_typeof(p_event->'eventId') = 'string' THEN p_event->>'eventId' ELSE NULL END;
+    v_correlation_id := CASE WHEN jsonb_typeof(p_event->'correlationId') = 'string' THEN p_event->>'correlationId' ELSE NULL END;
+
+    v_raw_ctx := CASE
+      WHEN (p_event ? 'context') AND jsonb_typeof(p_event->'context') = 'object'
+      THEN p_event->'context'
+      ELSE NULL
+    END;
+
+    v_sanitized_ctx := CASE
+      WHEN v_raw_ctx IS NOT NULL
+      THEN v_raw_ctx - ARRAY['secret', 'password', 'token', 'apiKey', 'authorization', 'credential']
+      ELSE '{}'::jsonb
+    END;
+  ELSE
+    v_source_system := NULL;
+    v_event_id := NULL;
+    v_correlation_id := NULL;
+    v_sanitized_ctx := '{}'::jsonb;
+  END IF;
+
+  -- 1. Validierung: Contract Version (muss existieren, String sein und exakt "1.0")
+  IF v_error_code IS NOT NULL THEN
+    NULL;
+  ELSIF NOT (p_event ? 'contractVersion') OR jsonb_typeof(p_event->'contractVersion') <> 'string' OR (p_event->>'contractVersion') <> '1.0' THEN
     v_error_code := 'INVALID_CONTRACT_VERSION';
     v_error_message := 'contractVersion must be exactly "1.0"';
-  ELSIF p_provenance IS NULL OR p_provenance <> 'live' THEN
+
+  -- 2. Validierung: Provenance (muss existieren, String sein und exakt "live")
+  ELSIF NOT (p_event ? 'provenance') OR jsonb_typeof(p_event->'provenance') <> 'string' OR (p_event->>'provenance') <> 'live' THEN
     v_error_code := 'INVALID_PROVENANCE';
     v_error_message := 'provenance must be exactly "live"';
-  ELSIF p_quality_status IS NULL OR p_quality_status NOT IN ('valid', 'degraded') THEN
+
+  -- 3. Validierung: Quality Status (muss existieren, String sein und in ('valid', 'degraded'))
+  ELSIF NOT (p_event ? 'qualityStatus') OR jsonb_typeof(p_event->'qualityStatus') <> 'string' OR (p_event->>'qualityStatus') NOT IN ('valid', 'degraded') THEN
     v_error_code := 'INVALID_QUALITY_STATUS';
     v_error_message := 'qualityStatus must be either "valid" or "degraded"';
-  ELSIF p_source_system IS NULL OR p_source_system !~ '^[a-zA-Z0-9._-]{1,128}$' THEN
+
+  -- 4. Validierung: Identifiers (sourceSystem, eventId, kpiId)
+  ELSIF NOT (p_event ? 'sourceSystem') OR jsonb_typeof(p_event->'sourceSystem') <> 'string' OR (p_event->>'sourceSystem') !~ '^[a-zA-Z0-9._-]{1,128}$' THEN
     v_error_code := 'INVALID_SOURCE_SYSTEM';
     v_error_message := 'sourceSystem must match ^[a-zA-Z0-9._-]{1,128}$';
-  ELSIF p_event_id IS NULL OR p_event_id !~ '^[a-zA-Z0-9._-]{1,128}$' THEN
+  ELSIF NOT (p_event ? 'eventId') OR jsonb_typeof(p_event->'eventId') <> 'string' OR (p_event->>'eventId') !~ '^[a-zA-Z0-9._-]{1,128}$' THEN
     v_error_code := 'INVALID_EVENT_ID';
     v_error_message := 'eventId must match ^[a-zA-Z0-9._-]{1,128}$';
-  ELSIF p_kpi_id IS NULL OR p_kpi_id !~ '^[a-zA-Z0-9._-]{1,128}$' THEN
+  ELSIF NOT (p_event ? 'kpiId') OR jsonb_typeof(p_event->'kpiId') <> 'string' OR (p_event->>'kpiId') !~ '^[a-zA-Z0-9._-]{1,128}$' THEN
     v_error_code := 'INVALID_KPI_ID';
     v_error_message := 'kpiId must match ^[a-zA-Z0-9._-]{1,128}$';
-  ELSIF p_unit IS NULL OR length(btrim(p_unit)) = 0 THEN
+
+  -- 5. Validierung: Value (muss existieren und echter JSON-Typ 'number' sein, keine Strings wie "123", endlich)
+  ELSIF NOT (p_event ? 'value') OR jsonb_typeof(p_event->'value') <> 'number' THEN
+    v_error_code := 'INVALID_VALUE';
+    v_error_message := 'value must be a finite numeric value (not null, not string, not NaN, not Infinity)';
+  ELSE
+    v_num_value := (p_event->>'value')::numeric;
+    IF v_num_value = 'NaN'::numeric OR v_num_value = 'Infinity'::numeric OR v_num_value = '-Infinity'::numeric THEN
+      v_error_code := 'INVALID_VALUE';
+      v_error_message := 'value must be a finite numeric value (not null, not NaN, not Infinity)';
+    END IF;
+  END IF;
+
+  -- 6. Validierung: Unit & Correlation ID
+  IF v_error_code IS NOT NULL THEN
+    NULL;
+  ELSIF NOT (p_event ? 'unit') OR jsonb_typeof(p_event->'unit') <> 'string' OR length(btrim(p_event->>'unit')) = 0 THEN
     v_error_code := 'INVALID_UNIT';
     v_error_message := 'unit must be a non-empty string';
-  ELSIF p_correlation_id IS NULL OR length(btrim(p_correlation_id)) = 0 THEN
+  ELSIF NOT (p_event ? 'correlationId') OR jsonb_typeof(p_event->'correlationId') <> 'string' OR length(btrim(p_event->>'correlationId')) = 0 THEN
     v_error_code := 'INVALID_CORRELATION_ID';
     v_error_message := 'correlationId must be a non-empty string';
-  ELSIF p_value IS NULL OR p_value = 'NaN'::numeric OR p_value = 'Infinity'::numeric OR p_value = '-Infinity'::numeric THEN
-    v_error_code := 'INVALID_VALUE';
-    v_error_message := 'value must be a finite numeric value (not null, not NaN, not Infinity)';
-  ELSIF p_occurred_at IS NULL OR p_occurred_at !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$' THEN
+
+  -- 7. Validierung: Occurred At (ISO-8601 mit zwingender Zeitzone Z oder +/-HH:MM)
+  ELSIF NOT (p_event ? 'occurredAt') OR jsonb_typeof(p_event->'occurredAt') <> 'string' OR (p_event->>'occurredAt') !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$' THEN
     v_error_code := 'INVALID_TIMESTAMP';
-    v_error_message := 'occurredAt must be a valid ISO-8601 timestamp string';
-  ELSIF p_context IS NOT NULL AND jsonb_typeof(p_context) <> 'object' THEN
-    v_error_code := 'INVALID_CONTEXT';
-    v_error_message := 'context must be a valid JSON object if provided';
+    v_error_message := 'occurredAt must be a valid ISO-8601 timestamp string with mandatory timezone';
   ELSE
     BEGIN
-      v_occurred_at := p_occurred_at::timestamptz;
+      v_occurred_at := (p_event->>'occurredAt')::timestamptz;
     EXCEPTION WHEN OTHERS THEN
       v_error_code := 'INVALID_TIMESTAMP';
       v_error_message := 'occurredAt must represent a valid calendar timestamp';
     END;
   END IF;
 
+  -- 8. Validierung: Context (optional, muss JSON-Objekt sein falls vorhanden)
+  IF v_error_code IS NOT NULL THEN
+    NULL;
+  ELSIF (p_event ? 'context') AND (p_event->'context') IS NOT NULL AND jsonb_typeof(p_event->'context') <> 'null' AND jsonb_typeof(p_event->'context') <> 'object' THEN
+    v_error_code := 'INVALID_CONTEXT';
+    v_error_message := 'context must be a valid JSON object if provided';
+  END IF;
+
+  -- Bei Validierungsfehler: In Rejections protokollieren und ablehnen
   IF v_error_code IS NOT NULL THEN
     INSERT INTO public.live_kpi_rejections (
       error_code,
@@ -211,9 +259,9 @@ BEGIN
     ) VALUES (
       v_error_code,
       v_error_message,
-      p_correlation_id,
-      p_source_system,
-      p_event_id,
+      v_correlation_id,
+      v_source_system,
+      v_event_id,
       v_sanitized_ctx
     );
 
@@ -224,8 +272,10 @@ BEGIN
     );
   END IF;
 
-  v_idempotency_key := concat(p_source_system, ':', p_event_id);
+  -- Kanonischer Idempotenzschlüssel: ${sourceSystem}:${eventId}
+  v_idempotency_key := concat(v_source_system, ':', v_event_id);
 
+  -- Idempotenter Insert
   INSERT INTO public.live_kpi_events (
     idempotency_key,
     contract_version,
@@ -242,22 +292,23 @@ BEGIN
     provenance
   ) VALUES (
     v_idempotency_key,
-    p_contract_version,
-    p_event_id,
-    p_kpi_id,
-    p_value,
-    btrim(p_unit),
+    p_event->>'contractVersion',
+    v_event_id,
+    p_event->>'kpiId',
+    v_num_value,
+    btrim(p_event->>'unit'),
     v_occurred_at,
-    p_source_system,
-    p_source_reference,
-    p_quality_status,
-    btrim(p_correlation_id),
-    COALESCE(p_context, '{}'::jsonb),
-    p_provenance
+    v_source_system,
+    CASE WHEN jsonb_typeof(p_event->'sourceReference') = 'string' THEN p_event->>'sourceReference' ELSE NULL END,
+    p_event->>'qualityStatus',
+    btrim(v_correlation_id),
+    COALESCE(v_raw_ctx, '{}'::jsonb),
+    p_event->>'provenance'
   )
   ON CONFLICT (idempotency_key) DO NOTHING
   RETURNING * INTO v_event_record;
 
+  -- Falls neu eingefügt: accepted
   IF v_event_record.id IS NOT NULL THEN
     RETURN jsonb_build_object(
       'status', 'accepted',
@@ -267,6 +318,7 @@ BEGIN
     );
   END IF;
 
+  -- Falls bereits vorhanden: duplicate (ohne zweiten Datensatz)
   SELECT * INTO v_event_record
   FROM public.live_kpi_events
   WHERE idempotency_key = v_idempotency_key;
@@ -280,5 +332,5 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.ingest_live_kpi_event FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.ingest_live_kpi_event TO n8n_ingest;
+REVOKE EXECUTE ON FUNCTION public.ingest_live_kpi_event(JSONB) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.ingest_live_kpi_event(JSONB) TO n8n_ingest;

@@ -7,7 +7,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ### 1. Ziel & Baseline
 - **Auftrag**: Gate G18 gemäß `docs/auftraege/ANTIGRAVITY_AUFTRAG_034_DATENVERTRAG_SCHEMA_SCHREIBPIPELINE.md` (Stand nach Spec-Commit `124057c`).
-- **Status**: **UMGESETZT — BEREIT FÜR UNABHÄNGIGEN CODEX-REVIEW**.
+- **Status**: **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
 - **Baseline-Commit**: `1cd0539` (`docs(build-log): approve Gate G17 after independent review`).
 - **Auftrags-Commit**: `124057c` (`docs(auftrag): specify Gate G18 live KPI contract and ingest pipeline`).
 - **Planquelle**: `docs/BUILD_PLAN_V2.0.0.md`, Phase 4, Auftrag 034 / Gate G18.
@@ -71,6 +71,46 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - Kein Live-Read-Adapter oder React-Query-Hook im Frontend (ausschließlich Gegenstand von Auftrag 035 / Gate G19).
 - Keine RLS-Read-Policies für Endanwenderrollen (folgt erst in G19 mit dem Read-Adapter).
 - Kein HTTP-REST-Endpunkt mit `service_role`-Key.
+
+### 6. Unabhängiger Codex-Review — Raw-Payload-Validierung erforderlich
+- **Review-Commit:** `e64c66b`, geprüft am 2026-09-06.
+- **Unabhängig bestanden:** `npx tsx scripts/verifyLiveKpiContract.ts`, `npx tsc --noEmit`, `npm run verify` (25/25), `npx tsx scripts/testButtonLoading.ts` (12/12), `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run build`, `git diff --check 1cd0539..e64c66b` sowie der Schutzbereichs-Diff gegen `1cd0539` liefen mit Exit 0.
+- **P1 — Die Datenbank-RPC erhält kein unverändertes Contract-Payload:** `p_value NUMERIC` und der n8n-Parameter `$4::numeric` erzwingen die PostgreSQL-Konvertierung vor Eintritt in den Funktionskörper. Ein Rohwert wie `"nicht-zahl"` kann deshalb nicht kontrolliert als `INVALID_VALUE` in `live_kpi_rejections` protokolliert werden. Der n8n-Code normalisiert zusätzlich Rohdaten (`Number(...)`, `String(...)`) und ersetzt fehlende oder falsche Werte durch gültig wirkende Defaults (`contractVersion: '1.0'`, `provenance: 'live'`, `qualityStatus: 'valid'`, `context: {}`). Damit werden beispielsweise eine fehlende Contract-Version oder ein String-Wert für `value` nicht mehr strikt gemäß Contract V1 abgelehnt.
+- **Erforderliche Nacharbeit:** Die RPC muss ein typ- und inhaltstreues Rohpayload erhalten (bevorzugt ein einzelnes `JSONB`-Event) und dieses innerhalb der `SECURITY DEFINER`-Funktion vollständig validieren. Der n8n-Workflow darf keinerlei Defaults oder coercions anwenden. Jede fachlich ungültige Eingabe muss mit dem passenden Fehlercode als `rejected` gespeichert werden, ohne Secrets zu protokollieren. Die Audit-Suite muss dies mindestens für fehlende Contract-Version, `value: "123"`, nichtnumerischen Wert, ungültigen Kontext und ungültigen Zeitstempel nachweisen; ein echter Supabase-Lauf bleibt nur dann als nicht ausgeführt zu kennzeichnen, wenn weiterhin keine Instanz bereitsteht.
+- **Status Gate G18:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
+
+### 7. Nacharbeit nach 1. Codex-Review — Raw-Payload-Validierung & n8n Pass-Through
+- **Behobene Review-Befunde**:
+  - **P1 — Umstellung der RPC auf unverändertes Rohpayload (`p_event JSONB`)**:
+    - Die Ingest-RPC `public.ingest_live_kpi_event(p_event JSONB)` in `supabase/migrations/20260906_live_kpi_pipeline.sql` und `supabase/schema.sql` nimmt nun das vollständige, unveränderte Contract-JSONB-Payload entgegen. Es findet vor Eintritt in die Funktion kein Typ-Casting (`$4::numeric`) mehr statt.
+    - Die `SECURITY DEFINER`-Funktion (`SET search_path = pg_catalog;`) validiert jedes Feld im JSONB strikt auf Typ, Vorhandensein und Inhalt:
+      1. `contractVersion`: zwingend vorhanden, String-Typ und exakt `'1.0'`, sonst `INVALID_CONTRACT_VERSION`.
+      2. `provenance`: zwingend vorhanden, String-Typ und exakt `'live'`, sonst `INVALID_PROVENANCE`.
+      3. `qualityStatus`: zwingend vorhanden, String-Typ und in `('valid', 'degraded')`, sonst `INVALID_QUALITY_STATUS`.
+      4. Identifiers (`sourceSystem`, `eventId`, `kpiId`): zwingend vorhanden, String-Typ und Regex `^[a-zA-Z0-9._-]{1,128}$`.
+      5. `value`: zwingend vorhanden, echter JSON-Zahlentyp (`jsonb_typeof(p_event->'value') = 'number'`), keine Strings wie `"123"`, keine nicht-finiten Werte (`NaN`, `+/-Infinity`), sonst kontrollierte Ablehnung mit `INVALID_VALUE`.
+      6. `unit` & `correlationId`: zwingend vorhanden, String-Typ und nicht-leer.
+      7. `occurredAt`: zwingend vorhanden, String-Typ, Regex-Vorprüfung mit verpflichtender Zeitzone (`...(\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$`) sowie geschützter Kalender-Cast `::timestamptz`, sonst `INVALID_TIMESTAMP`.
+      8. `context`: optional, aber falls vorhanden zwingend JSON-Objekttyp (`jsonb_typeof = 'object'`), sonst `INVALID_CONTEXT`.
+    - Alle Validierungsfehler werden kontrolliert in `public.live_kpi_rejections` mit Metadaten und bereinigtem Kontext (ohne Secrets) protokolliert und mit `status: "rejected"` zurückgegeben.
+  - **P1 — Beseitigung aller Vorab-Normalisierungen im n8n-Workflow (`tools/n8n/live-kpi-ingest.workflow.json`)**:
+    - Der Code-Node wendet keinerlei `Number(...)`, `String(...)` oder Default-Werte mehr an.
+    - Das eingehende Payload wird unverändert als JSON-String an den PostgreSQL-Node übergeben.
+    - Der PostgreSQL-Node führt parametrisiert `SELECT public.ingest_live_kpi_event($1::jsonb) AS result;` aus.
+    - Der Switch-Node verzweigt unverändert nach `result.status` auf `accepted`, `duplicate`, `rejected`.
+  - **Erweiterung der Test-Fixtures & Verifikationssuite**:
+    - `tools/n8n/live-kpi-replay.fixture.json` um `invalid_contract_version_missing` (fehlende Version), `invalid_value_string_number` (`value: "123"`), und `invalid_context_string` (`context: "invalid-string"`) ergänzt.
+    - `scripts/verifyLiveKpiContract.ts` weist die Ablehnung dieser Fälle mit den korrekten Fehlercodes (`INVALID_CONTRACT_VERSION`, `INVALID_VALUE`, `INVALID_CONTEXT`, `INVALID_TIMESTAMP`) sowie die statische Einhaltung der Rohpayload-Signatur und das Fehlen von n8n-Coercions nach.
+- **Erneute Gate-Verifikation**:
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0)
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (25/25 Suiten bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (12/12 Tests bestanden)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13 Module-Views rein delegierend)
+  - `npm run build` (Exit 0)
+  - `git diff --check 1cd0539..HEAD` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 1cd0539..HEAD -- src/simulation src/context src/services/data src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+- **Status Gate G18:** **NACHGEARBEITET — BEREIT FÜR REVIEW-WIEDERVORLAGE**.
 
 ---
 

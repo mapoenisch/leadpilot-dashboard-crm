@@ -168,6 +168,42 @@
       "qualityStatus": "valid",
       "correlationId": "corr-fixture-011",
       "provenance": "live"
+    },
+    "invalid_contract_version_missing": {
+      "eventId": "evt-fixture-012",
+      "kpiId": "test_flow_metric",
+      "value": 100,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-012",
+      "provenance": "live"
+    },
+    "invalid_value_string_number": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-013",
+      "kpiId": "test_flow_metric",
+      "value": "123",
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-013",
+      "provenance": "live"
+    },
+    "invalid_context_string": {
+      "contractVersion": "1.0",
+      "eventId": "evt-fixture-014",
+      "kpiId": "test_flow_metric",
+      "value": 100,
+      "unit": "EUR",
+      "occurredAt": "2026-09-06T12:00:00.000Z",
+      "sourceSystem": "fixture-test-system",
+      "qualityStatus": "valid",
+      "correlationId": "corr-fixture-014",
+      "context": "invalid-context-not-an-object",
+      "provenance": "live"
     }
   }
 }

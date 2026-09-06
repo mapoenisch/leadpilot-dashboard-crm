@@ -111,6 +111,18 @@ assert(resInvQual.valid === false && resInvQual.errorCode === 'INVALID_QUALITY_S
 const resInvSrc = validateLiveKpiEvent(fixtures.invalid_source_system_chars);
 assert(resInvSrc.valid === false && resInvSrc.errorCode === 'INVALID_SOURCE_SYSTEM', 'invalid_source_system_chars rejected with INVALID_SOURCE_SYSTEM');
 
+// M. Invalid Contract Version (missing contractVersion)
+const resInvVerMiss = validateLiveKpiEvent(fixtures.invalid_contract_version_missing);
+assert(resInvVerMiss.valid === false && resInvVerMiss.errorCode === 'INVALID_CONTRACT_VERSION', 'invalid_contract_version_missing rejected with INVALID_CONTRACT_VERSION');
+
+// N. Invalid Value (string number "123")
+const resInvValStrNum = validateLiveKpiEvent(fixtures.invalid_value_string_number);
+assert(resInvValStrNum.valid === false && resInvValStrNum.errorCode === 'INVALID_VALUE', 'invalid_value_string_number ("123") rejected with INVALID_VALUE');
+
+// O. Invalid Context (string instead of object)
+const resInvCtxStr = validateLiveKpiEvent(fixtures.invalid_context_string);
+assert(resInvCtxStr.valid === false && resInvCtxStr.errorCode === 'INVALID_CONTEXT', 'invalid_context_string rejected with INVALID_CONTEXT');
+
 
 // -------------------------------------------------------------
 // 2. In-Memory TypeScript Tests für numerische Sonderwerte (NaN, +/-Infinity)
@@ -183,15 +195,17 @@ for (const [name, sql] of [['Migration', migrationSql], ['Schema', schemaSql]]) 
   // E. Security Definer & search_path = pg_catalog
   assert(sql.includes('SECURITY DEFINER'), `${name} marks ingest_live_kpi_event as SECURITY DEFINER`);
   assert(sql.includes('SET search_path = pg_catalog'), `${name} strictly pins SET search_path = pg_catalog`);
+  assert(/FUNCTION\s+public\.ingest_live_kpi_event\(\s*p_event\s+JSONB\s*\)/i.test(sql), `${name} declares ingest_live_kpi_event with raw p_event JSONB parameter`);
 
   // F. Vollqualifizierte Tabellennamen
   assert(sql.includes('public.live_kpi_events') && sql.includes('public.live_kpi_rejections'), `${name} fully qualifies all public table references`);
 
   // G. RPC Rechte
-  assert(sql.includes('REVOKE EXECUTE ON FUNCTION public.ingest_live_kpi_event FROM PUBLIC, anon, authenticated;'), `${name} revokes RPC execute from PUBLIC and browser roles`);
-  assert(sql.includes('GRANT EXECUTE ON FUNCTION public.ingest_live_kpi_event TO n8n_ingest;'), `${name} grants RPC execute solely to n8n_ingest`);
+  assert(sql.includes('REVOKE EXECUTE ON FUNCTION public.ingest_live_kpi_event(JSONB) FROM PUBLIC, anon, authenticated;'), `${name} revokes RPC execute from PUBLIC and browser roles`);
+  assert(sql.includes('GRANT EXECUTE ON FUNCTION public.ingest_live_kpi_event(JSONB) TO n8n_ingest;'), `${name} grants RPC execute solely to n8n_ingest`);
 
   // H. Wortgleiche Server-Contract-Parität in der RPC
+  assert(sql.includes("NOT (p_event ? 'contractVersion')"), `${name} validates presence of contractVersion`);
   assert(sql.includes("'INVALID_CONTRACT_VERSION'"), `${name} handles INVALID_CONTRACT_VERSION`);
   assert(sql.includes("'INVALID_PROVENANCE'"), `${name} handles INVALID_PROVENANCE`);
   assert(sql.includes("'INVALID_QUALITY_STATUS'"), `${name} handles INVALID_QUALITY_STATUS`);
@@ -200,14 +214,16 @@ for (const [name, sql] of [['Migration', migrationSql], ['Schema', schemaSql]]) 
   assert(sql.includes("'INVALID_KPI_ID'"), `${name} handles INVALID_KPI_ID`);
   assert(sql.includes("'INVALID_UNIT'"), `${name} handles INVALID_UNIT`);
   assert(sql.includes("'INVALID_CORRELATION_ID'"), `${name} handles INVALID_CORRELATION_ID`);
-  assert(sql.includes("p_value = 'NaN'::numeric OR p_value = 'Infinity'::numeric OR p_value = '-Infinity'::numeric"), `${name} handles NaN and +/-Infinity rejection`);
+  assert(sql.includes("jsonb_typeof(p_event->'value') <> 'number'"), `${name} validates value as strict JSON number (rejects string values)`);
+  assert(sql.includes("v_num_value = 'NaN'::numeric OR v_num_value = 'Infinity'::numeric OR v_num_value = '-Infinity'::numeric"), `${name} handles NaN and +/-Infinity rejection`);
   assert(sql.includes("'INVALID_VALUE'"), `${name} handles INVALID_VALUE`);
   assert(sql.includes("'INVALID_TIMESTAMP'"), `${name} handles INVALID_TIMESTAMP`);
-  assert(sql.includes("p_occurred_at !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$\'"), `${name} enforces mandatory timezone in timestamp regex without trailing question mark`);
+  assert(sql.includes("(p_event->>'occurredAt') !~ '^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\\.[0-9]+)?(Z|([+-][0-9]{2}:[0-9]{2}))$\'"), `${name} enforces mandatory timezone in timestamp regex without trailing question mark`);
+  assert(sql.includes("jsonb_typeof(p_event->'context') <> 'object'"), `${name} validates context is JSON object if provided`);
   assert(sql.includes("'INVALID_CONTEXT'"), `${name} handles INVALID_CONTEXT`);
 
   // I. Kanonische Idempotenz
-  assert(sql.includes("concat(p_source_system, ':', p_event_id)"), `${name} generates canonical idempotency key via concat(source_system, ':', event_id)`);
+  assert(sql.includes("concat(v_source_system, ':', v_event_id)"), `${name} generates canonical idempotency key via concat(source_system, ':', event_id)`);
 }
 
 
@@ -221,10 +237,17 @@ assert(fs.existsSync(workflowPath), 'tools/n8n/live-kpi-ingest.workflow.json exi
 const workflowJson = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
 assert(Array.isArray(workflowJson.nodes), 'Workflow contains nodes array');
 
+const codeNode = workflowJson.nodes.find((n: any) => n.id === 'validate-prepare-node' || n.type === 'n8n-nodes-base.code');
+assert(!!codeNode, 'Workflow contains payload preparation node');
+assert(!codeNode.parameters?.jsCode?.includes('Number('), 'Workflow does not coerce value via Number()');
+assert(!codeNode.parameters?.jsCode?.includes("contractVersion || '1.0'"), 'Workflow does not default contractVersion');
+assert(!codeNode.parameters?.jsCode?.includes("qualityStatus || 'valid'"), 'Workflow does not default qualityStatus');
+assert(codeNode.parameters?.jsCode?.includes('rawPayload'), 'Workflow preserves and passes rawPayload');
+
 const postgresNode = workflowJson.nodes.find((n: any) => n.type === 'n8n-nodes-base.postgres');
 assert(!!postgresNode, 'Workflow uses native PostgreSQL node');
 assert(postgresNode.credentials?.postgres?.id === 'n8n_ingest_postgres', 'Postgres node uses n8n_ingest_postgres credentials');
-assert(postgresNode.parameters?.query?.includes('public.ingest_live_kpi_event'), 'Postgres node executes parameterized public.ingest_live_kpi_event');
+assert(postgresNode.parameters?.query?.includes('public.ingest_live_kpi_event($1::jsonb)'), 'Postgres node executes parameterized public.ingest_live_kpi_event($1::jsonb)');
 
 const switchNode = workflowJson.nodes.find((n: any) => n.type === 'n8n-nodes-base.switch');
 assert(!!switchNode, 'Workflow branches via Switch node');

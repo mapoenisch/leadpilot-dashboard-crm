@@ -16,10 +16,10 @@
     },
     {
       "parameters": {
-        "jsCode": "// LeadPilot live-kpi-event/v1 Preparation Node\nconst input = $input.first().json;\n\n// Sicherstellung der Basistypen und Vorbereitung für parametrisierte SQL-Query\nconst contractVersion = String(input.contractVersion || '1.0');\nconst eventId = String(input.eventId || '');\nconst kpiId = String(input.kpiId || '');\nconst value = input.value !== undefined && input.value !== null ? Number(input.value) : null;\nconst unit = String(input.unit || '');\nconst occurredAt = String(input.occurredAt || '');\nconst sourceSystem = String(input.sourceSystem || '');\nconst sourceReference = input.sourceReference ? String(input.sourceReference) : null;\nconst qualityStatus = String(input.qualityStatus || 'valid');\nconst correlationId = String(input.correlationId || '');\nconst context = input.context && typeof input.context === 'object' ? JSON.stringify(input.context) : '{}';\nconst provenance = String(input.provenance || 'live');\n\nreturn [{\n  json: {\n    contractVersion,\n    eventId,\n    kpiId,\n    value,\n    unit,\n    occurredAt,\n    sourceSystem,\n    sourceReference,\n    qualityStatus,\n    correlationId,\n    context,\n    provenance\n  }\n}];"
+        "jsCode": "// LeadPilot live-kpi-event/v1 Raw Payload Pass-Through Node\n// Das eingehende Webhook-Payload wird unverändert und ohne Typ-Coercion oder Defaults weitergereicht.\nconst item = $input.first().json;\nconst rawPayload = (item && typeof item === 'object' && 'body' in item && item.body !== null && typeof item.body === 'object')\n  ? item.body\n  : item;\n\nreturn [{\n  json: {\n    rawPayload: JSON.stringify(rawPayload)\n  }\n}];"
       },
       "id": "validate-prepare-node",
-      "name": "Prepare Contract Parameters",
+      "name": "Pass-Through Raw Contract Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 1,
       "position": [420, 300]
@@ -27,9 +27,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT public.ingest_live_kpi_event(\n  $1::text,\n  $2::text,\n  $3::text,\n  $4::numeric,\n  $5::text,\n  $6::text,\n  $7::text,\n  $8::text,\n  $9::text,\n  $10::text,\n  $11::jsonb,\n  $12::text\n) AS result;",
+        "query": "SELECT public.ingest_live_kpi_event($1::jsonb) AS result;",
         "additionalFields": {
-          "queryParams": "={{ [ $json.contractVersion, $json.eventId, $json.kpiId, $json.value, $json.unit, $json.occurredAt, $json.sourceSystem, $json.sourceReference, $json.qualityStatus, $json.correlationId, $json.context, $json.provenance ] }}"
+          "queryParams": "={{ [ $json.rawPayload ] }}"
         }
       },
       "id": "postgres-rpc-node",

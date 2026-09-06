@@ -104,7 +104,7 @@ Die Live-KPI-Pipeline verarbeitet Live-Ist-Ereignisse nach dem standardisierten 
 ### C. Import & Ausführung des Ingest-Workflows
 1. Workflow `tools/n8n/live-kpi-ingest.workflow.json` in n8n importieren.
 2. Dem PostgreSQL-Node das Credential `LeadPilot PostgreSQL (n8n_ingest role)` zuweisen.
-3. Der Workflow nimmt Events via Webhook (`POST /webhook/live-kpi-ingest`) oder Manual Trigger entgegen, ruft parametrisiert `SELECT public.ingest_live_kpi_event(...)` auf und verzweigt strikt nach:
+3. Der Workflow nimmt Events via Webhook (`POST /webhook/live-kpi-ingest`) oder Manual Trigger entgegen, leitet das Rohpayload ohne Defaults oder Typ-Coercion weiter, ruft parametrisiert `SELECT public.ingest_live_kpi_event($1::jsonb)` auf und verzweigt strikt nach:
    - **Accepted (201):** Event neu angelegt.
    - **Duplicate (200):** Idempotent erkannt, kein zweiter Eintrag erzeugt.
    - **Rejected (422):** Validierungsfehler, sicher in `public.live_kpi_rejections` protokolliert.
