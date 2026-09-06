@@ -166,6 +166,12 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - `git diff --exit-code 90a4c19..HEAD -- src/simulation src/context src/services/data` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
 - **Status Gate G17**: **BEREIT FÜR FINALE CODEX-PRÜFUNG**.
 
+### 12. Unabhängiger Codex-Review — Freigabe Gate G17
+- **Review-Commit:** `028a233`, geprüft am 2026-09-06.
+- **Befund:** Die CSS-Namensraumkorrektur ist vollständig: `FunnelPage.tsx` referenziert ausschließlich `fachbereiche-v2-funnel-chart-responsive`, und sämtliche zugehörigen Regeln in `global.css` verwenden diesen vorgeschriebenen Präfix.
+- **Unabhängige Verifikation:** TypeScript, 25/25 Integrity-Suiten, Button-/A11y-Test, Moduldelegation, Produktions-Build, Whitespace und Schutzbereichs-Diff bestanden mit Exit 0. Der frische Nachher-Harness lief gegen seinen eigenen, PID-verifizierten Preview-Prozess auf Port `4193` (PID `38014`) und bestätigte 72 Zielseiten ohne Body- oder Container-Überlauf, drei Video-Modal-Nachweise, 41/41 Deep-Links sowie vollständiges Cleanup. Die Matrix weist 69 DISTINCT, 3 begründete UNCHANGED-Roadmap-Ansichten, 3 Video-only und 0 fehlende Artefakte aus.
+- **Status Gate G17:** **FREIGEGEBEN**. Auftrag 033 ist abgeschlossen; als nächster serieller Schritt kann die Spezifikation für Auftrag 034 / Gate G18 erstellt werden.
+
 
 ## 2026-09-06 — AUFTRAG 032 — CRM-Listen, Pipeline und Aktivitäten (Gate G16)
 
