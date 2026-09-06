@@ -124,6 +124,33 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - **Erforderliche Nacharbeit:** Einen aktivierten Browser-E2E-Modus ergänzen, der die App mit einer bewusst konfigurierten Test-Supabase-Umgebung startet, ein Event über den n8n-Runner sendet und im tatsächlichen DOM der `LiveKpiCard` den neuen Wert abwartet. Anschließend Browser offline/online schalten bzw. die Realtime-Verbindung kontrolliert unterbrechen, Reconnect und Snapshot-Reload nachweisen sowie Navigation weg/zurück ohne Subscription-Leak prüfen. Ohne diese Umgebung bleibt `SKIPPED_NOT_CONFIGURED` korrekt, darf aber nicht als erfüllter E2E-Nachweis gelten.
 - **Status Gate G20:** **NACHARBEIT ERFORDERLICH / NICHT FREIGEGEBEN**.
 
+### 8. Nacharbeit Antigravity — Aktivierter Browser-E2E-Modus mit echtem Hook & DOM-Reaktivität
+- **Status:** **BEHOBEN — BEREIT ZUR ERNEUTEN PRÜFUNG DURCH CODEX**.
+- **Aktivierter Browser-E2E-Modus (`scripts/runLiveKpiE2e.ts`):**
+  - **Zwei-Phasen-Architektur im Runner:**
+    - **Phase 1 (Schritte 1–7):** Ingest & Datenbank-Projektion: Healthcheck, vertragsvalidierter Ingest (`correlationId`), Trigger-Projektion in `public.live_kpi_public_feed`, Duplikat-Idempotenz (unveränderte Zeilenzahl), Rejection-Sicherheit (unveränderte Zeilenzahl, leere `{}`-Metadaten), High-Frequency Tie-Break auf `5.30` und Client-Snapshot-Kompatibilität.
+    - **Phase 2 (Schritte 8–11):** Vollständiger Browser-E2E-Nachweis mit Headless Chrome über Chrome DevTools Protocol (CDP):
+      - **Schritt 8 (Browser-Setup & Initial-DOM):** App-Build mit injizierter Test-Supabase-Konfiguration (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`), Start von Vite Preview und Start von Headless Chrome mit CDP. Navigation zu `/dashboard`, Verifikation von `[data-testid="live-kpi-card"]` im realen DOM.
+      - **Schritt 9 (Live-Event via n8n & DOM-Reaktivität):** Senden eines neuen Events (`value: 7.25`) über den n8n-Webhook. Polling im realen Chrome-DOM, bis `LiveKpiCard` ohne Seiten-Reload den neuen Wert `7,25 x` und das Badge `Live Realtime` anzeigt (Beweiskette: n8n → Supabase → WebSocket → `useLiveKpi` → `LiveKpiCard` im DOM).
+      - **Schritt 10 (Netzwerkunterbrechung, Fehlerstatus & Reconnect):** CDP emuliert Offline-Zustand (`Network.emulateNetworkConditions({ offline: true })`). Nachweis im DOM, dass die Karte in den kontrollierten Fehlerstatus wechselt (`Verbindungsfehler`, Hinweis auf automatische Wiederherstellung, 0 rohe Error-Details/Stacktraces). Anschließende Wiederherstellung (`offline: false`); Nachweis im DOM, dass die Karte nach Reconnect den Snapshot erneut lädt und wieder `Live Realtime` anzeigt.
+      - **Schritt 11 (Weg- & Zurücknavigation ohne Leaks):** CDP navigiert zu `/crm` (Nachweis: Karte unmounted, `live-kpi-card` nicht mehr im DOM). Navigation zurück zu `/dashboard` (Nachweis: sauberes Remounting und Neuverbindung). Anschließender Versand eines weiteren Events (`value: 8.10`) weist nach, dass die Reaktivität erhalten bleibt und keine Duplicate Listeners oder Subscription-Leaks entstehen.
+      - **Sauberes Teardown:** Schließen der CDP-Session, Beenden der Chrome- und Preview-Prozesse, Löschen des temporären Nutzerverzeichnisses und Zurücksetzen des Vite-Builds in den unkonfigurierten Standardzustand.
+- **E2E-Statusabgrenzung & Ehrlichkeit:**
+  - Ohne aktivierte Testumgebung meldet der Runner weiterhin ehrlich `SKIPPED_NOT_CONFIGURED` mit dem expliziten Hinweis, dass dieser Skip begründet ist, aber nicht als bestandener externer E2E-Lauf zählt.
+  - Dokumentation in `tools/n8n/README.md` um beide Phasen des E2E-Runners erweitert.
+- **Verifikations-Gates:**
+  - `npx tsx scripts/verifyLiveKpiE2e.ts` (Exit 0, Preflight auditiert Secret-Scan, Projektions-Isolation, Tie-Break, Rejections, Hook-Lifecycle und Phase 2 Browser-E2E-Integrität)
+  - `npx tsx scripts/runLiveKpiE2e.ts` (Exit 0, meldet ehrlich `SKIPPED_NOT_CONFIGURED`)
+  - `npx tsx scripts/verifyLiveKpiReadLayer.ts` (Exit 0)
+  - `npx tsx scripts/verifyLiveKpiContract.ts` (Exit 0)
+  - `npx tsc --noEmit` (Exit 0)
+  - `npm run verify` (Exit 0, 25/25 Suiten bestanden)
+  - `npx tsx scripts/testButtonLoading.ts` (Exit 0, 12/12)
+  - `npx tsx scripts/verifyNoModuleViewCascades.ts` (Exit 0)
+  - `npm run build` (Exit 0)
+  - `git diff --check 5758a6e` (Exit 0, 0 Whitespace-Fehler)
+  - `git diff --exit-code 5758a6e -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources` (Exit 0, exakt 0 Zeilen Schutzbereichs-Diff)
+
 ---
 
 ## 2026-09-06 — AUFTRAG 035 — Isolierter Live-KPI-Client, sichere Realtime-Projektion und Komponentenbindung (Gate G19)

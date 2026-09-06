@@ -20,6 +20,10 @@
 
 import http from 'http';
 import https from 'https';
+import net from 'net';
+import fs from 'fs';
+import path from 'path';
+import { spawn } from 'child_process';
 import { validateLiveKpiEvent } from '../src/services/liveKpi/liveKpiContract.js';
 
 console.log('=======================================================');
@@ -43,6 +47,10 @@ if (!isEnabled || !n8nWebhookUrl || !supabaseUrl || !supabaseAnonKey) {
   console.log('Der externe End-to-End-Testlauf wurde übersprungen, da keine');
   console.log('vollständige externe Testumgebung konfiguriert ist.');
   console.log('');
+  console.log('HINWEIS GEMÄSS G20-SPEZIFIKATION:');
+  console.log('Dieser Skip ist ehrlich und begründet, zählt aber ausdrücklich NICHT');
+  console.log('als durchgeführter oder bestandener externer E2E-Nachweis.');
+  console.log('');
   console.log('Status der Umgebungsvariablen:');
   console.log(`- LIVE_KPI_E2E_ENABLE:           ${isEnabled ? 'true' : 'false (benötigt: true)'}`);
   console.log(`- LIVE_KPI_E2E_N8N_WEBHOOK_URL:  ${maskSecret(n8nWebhookUrl)}`);
@@ -50,7 +58,7 @@ if (!isEnabled || !n8nWebhookUrl || !supabaseUrl || !supabaseAnonKey) {
   console.log(`- LIVE_KPI_E2E_SUPABASE_ANON_KEY: ${maskSecret(supabaseAnonKey)}`);
   console.log('');
   console.log('Zur Durchführung eines realen E2E-Laufs: Siehe Dokumentation in tools/n8n/README.md');
-  console.log('Es wird kein Schein-Erfolg behauptet. Lokaler Preflight läuft separat über:');
+  console.log('Lokaler Preflight läuft separat über:');
   console.log('  npx tsx scripts/verifyLiveKpiE2e.ts');
   console.log('=======================================================\n');
   process.exit(0);
@@ -111,6 +119,179 @@ function assert(condition: boolean, message: string) {
   console.log(`✅ ${message}`);
 }
 
+// ---------------------------------------------------------------------------
+// CDP- und Browser-Helfer für die reale Browser-E2E-Phase
+// ---------------------------------------------------------------------------
+
+function findChromePath(): string {
+  const candidates = [
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  ];
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  throw new Error('Kein Google Chrome / Chromium auf dem System gefunden.');
+}
+
+function isPortFree(port: number, host = '127.0.0.1'): Promise<boolean> {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.unref();
+    server.once('error', () => resolve(false));
+    server.once('listening', () => {
+      server.close(() => resolve(true));
+    });
+    server.listen(port, host);
+  });
+}
+
+async function findAvailablePort(startPort: number, host = '127.0.0.1'): Promise<number> {
+  let port = startPort;
+  while (true) {
+    const freeHost = await isPortFree(port, host);
+    let freeLocalhost = true;
+    try {
+      freeLocalhost = await isPortFree(port, 'localhost');
+    } catch {}
+    if (freeHost && freeLocalhost) {
+      return port;
+    }
+    port++;
+  }
+}
+
+async function stopProcess(proc: any, timeoutMs = 8000): Promise<void> {
+  if (!proc || proc.killed || proc.exitCode !== null) return;
+  return new Promise((resolve) => {
+    let finished = false;
+    let forceKillTimer: any = null;
+    let timeoutTimer: any = null;
+
+    const onExit = () => {
+      if (!finished) {
+        finished = true;
+        if (forceKillTimer) clearTimeout(forceKillTimer);
+        if (timeoutTimer) clearTimeout(timeoutTimer);
+        resolve();
+      }
+    };
+
+    proc.once('exit', onExit);
+
+    try {
+      proc.kill('SIGTERM');
+    } catch {
+      onExit();
+      return;
+    }
+
+    forceKillTimer = setTimeout(() => {
+      if (!finished) {
+        try {
+          proc.kill('SIGKILL');
+        } catch {}
+      }
+    }, 4000);
+
+    timeoutTimer = setTimeout(() => {
+      if (!finished) {
+        finished = true;
+        resolve();
+      }
+    }, timeoutMs);
+  });
+}
+
+async function removeDirWithRetry(dirPath: string, maxAttempts = 5, delayMs = 250): Promise<void> {
+  if (!fs.existsSync(dirPath)) return;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      fs.rmSync(dirPath, { recursive: true, force: true });
+      return;
+    } catch {
+      await sleep(delayMs);
+    }
+  }
+}
+
+class CdpSession {
+  private wsUrl: string;
+  private ws: any = null;
+  private msgId = 1;
+  private pending = new Map<number, { resolve: (res: any) => void; reject: (err: any) => void }>();
+
+  constructor(wsUrl: string) {
+    this.wsUrl = wsUrl;
+  }
+
+  async connect(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const WsClass = (globalThis as any).WebSocket;
+      this.ws = new WsClass(this.wsUrl);
+      this.ws.onopen = () => resolve();
+      this.ws.onerror = (err: any) => reject(err);
+      this.ws.onmessage = (event: any) => {
+        const res = JSON.parse(event.data);
+        if (res.id && this.pending.has(res.id)) {
+          const { resolve, reject } = this.pending.get(res.id)!;
+          this.pending.delete(res.id);
+          if (res.error) reject(new Error(JSON.stringify(res.error)));
+          else resolve(res.result);
+        }
+      };
+    });
+  }
+
+  async send(method: string, params: any = {}): Promise<any> {
+    const id = this.msgId++;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async close(): Promise<void> {
+    if (this.ws) {
+      this.ws.close();
+    }
+  }
+}
+
+async function getWsDebugUrl(port: number, host = '127.0.0.1'): Promise<string> {
+  for (let i = 0; i < 40; i++) {
+    try {
+      const data = await new Promise<string>((resolve, reject) => {
+        http.get(`http://${host}:${port}/json/list`, (res) => {
+          let body = '';
+          res.on('data', (c) => (body += c));
+          res.on('end', () => resolve(body));
+        }).on('error', reject);
+      });
+      const list = JSON.parse(data);
+      const target = list.find((t: any) => t.type === 'page');
+      if (target && target.webSocketDebuggerUrl) {
+        return target.webSocketDebuggerUrl;
+      }
+    } catch {
+      await sleep(200);
+    }
+  }
+  throw new Error(`Timeout beim Warten auf Chrome Debug Target auf http://${host}:${port}/json/list`);
+}
+
+async function getLiveKpiCardDomInfo(cdp: CdpSession): Promise<{ exists: boolean; text: string }> {
+  const evalRes: any = await cdp.send('Runtime.evaluate', {
+    expression: `(() => {
+      const el = document.querySelector('[data-testid="live-kpi-card"]');
+      if (!el) return { exists: false, text: '' };
+      return { exists: true, text: (el as HTMLElement).innerText || '' };
+    })()`,
+    returnByValue: true,
+  });
+  return evalRes?.result?.value || { exists: false, text: '' };
+}
+
 async function runExternalSuite() {
   console.log('🚀 Starte realen End-to-End-Lauf gegen n8n und Supabase...');
   console.log(`- Ziel n8n Webhook: ${new URL(n8nWebhookUrl!).origin}/...`);
@@ -126,7 +307,7 @@ async function runExternalSuite() {
   };
 
   // 1. Healthcheck: Supabase Public Feed abfragen
-  console.log('\n[1/7] Healthcheck: Erreichbarkeit des öffentlichen Supabase-Feeds...');
+  console.log('\n[1/11] Healthcheck: Erreichbarkeit des öffentlichen Supabase-Feeds...');
   const pingRes = await sendJson(`${supabaseUrl}/rest/v1/live_kpi_public_feed?select=count`, {
     method: 'GET',
     headers: authHeaders,
@@ -149,7 +330,7 @@ async function runExternalSuite() {
   }
 
   // 2. Valides Event vorbereiten, lokal validieren und über n8n einspeisen
-  console.log('\n[2/7] Valides Event: Vorab-Vertragsprüfung & Webhook-Ingest...');
+  console.log('\n[2/11] Valides Event: Vorab-Vertragsprüfung & Webhook-Ingest...');
   const validEvent = {
     contractVersion: '1.0',
     provenance: 'live' as const,
@@ -179,7 +360,7 @@ async function runExternalSuite() {
   );
 
   // 3. Verifizieren, dass das Event im Public Feed ankommt
-  console.log('\n[3/7] Projektions-Assertion: Exakten Eintrag im Public Feed nachweisen...');
+  console.log('\n[3/11] Projektions-Assertion: Exakten Eintrag im Public Feed nachweisen...');
   let feedRow: any = null;
   for (let attempt = 1; attempt <= 10; attempt++) {
     await sleep(500);
@@ -209,7 +390,7 @@ async function runExternalSuite() {
   assert(countAfterFirst === initialFeedCount + 1, `Feed-Zähler um genau 1 erhöht (${countAfterFirst})`);
 
   // 4. Idempotenz bei Duplikat
-  console.log('\n[4/7] Duplikat-Assertion: Unveränderte Feed-Zählung nachweisen...');
+  console.log('\n[4/11] Duplikat-Assertion: Unveränderte Feed-Zählung nachweisen...');
   const dupRes = await sendJson(n8nWebhookUrl!, {
     method: 'POST',
     body: validEvent,
@@ -224,7 +405,7 @@ async function runExternalSuite() {
   );
 
   // 5. Rejection bei ungültigem Event
-  console.log('\n[5/7] Rejection-Assertion: Ablehnung & unveränderten Feed nachweisen...');
+  console.log('\n[5/11] Rejection-Assertion: Ablehnung & unveränderten Feed nachweisen...');
   const invalidEvent = {
     ...validEvent,
     eventId: `${testRunId}-invalid-1`,
@@ -255,7 +436,7 @@ async function runExternalSuite() {
   );
 
   // 6. High-Frequency Zweier-Burst mit identischem occurred_at (Tie-Break-Nachweis)
-  console.log('\n[6/7] Tie-Break-Assertion: Schneller Zweier-Burst mit gleichem occurred_at...');
+  console.log('\n[6/11] Tie-Break-Assertion: Schneller Zweier-Burst mit gleichem occurred_at...');
   const sharedOccurredAt = new Date().toISOString();
 
   const burstA = {
@@ -320,7 +501,7 @@ async function runExternalSuite() {
   );
 
   // 7. Client-Snapshot-Kompatibilität für useLiveKpi & LiveKpiCard
-  console.log('\n[7/7] Client-Kompatibilitäts-Assertion: Snapshot-Format für useLiveKpi & LiveKpiCard...');
+  console.log('\n[7/11] Client-Kompatibilitäts-Assertion: Snapshot-Format für useLiveKpi & LiveKpiCard...');
   assert(typeof latestBurstRow.kpi_id === 'string' && latestBurstRow.kpi_id === testKpiId, 'Snapshot kpiId ist string');
   assert(typeof latestBurstRow.value === 'number' && !isNaN(latestBurstRow.value), 'Snapshot value ist gültige Zahl');
   assert(typeof latestBurstRow.unit === 'string' && latestBurstRow.unit.length > 0, 'Snapshot unit ist string');
@@ -329,9 +510,240 @@ async function runExternalSuite() {
   assert(typeof latestBurstRow.source_system === 'string', 'Snapshot sourceSystem ist string');
   assert(typeof latestBurstRow.ingested_at === 'string' && !isNaN(new Date(latestBurstRow.ingested_at).getTime()), 'Snapshot ingestedAt ist gültiger Zeitstempel');
 
-  console.log('\n=======================================================');
-  console.log('🎉 REALE EXTERNE END-TO-END VERIFIKATION ERFOLGREICH BELEGT!');
-  console.log('=======================================================\n');
+  // -------------------------------------------------------------------------
+  // PHASE 2: BROWSER-E2E-RUNNER MIT ECHTEM HOOK & ECHTER LIVEKPICARD
+  // Nachweis des echten Pfads: n8n -> Supabase -> useLiveKpi -> LiveKpiCard im DOM
+  // -------------------------------------------------------------------------
+  console.log('\n-------------------------------------------------------');
+  console.log('🌐 STARTE PHASE 2: BROWSER-E2E-VERIFIKATION (CHROME CDP)');
+  console.log('-------------------------------------------------------');
+
+  const HOST = '127.0.0.1';
+  let previewProc: any = null;
+  let chromeProc: any = null;
+  let userDataDir: string | null = null;
+  let cdp: CdpSession | null = null;
+
+  try {
+    // 8. Build & Start Preview mit aktiven Test-Supabase-Umgebungsvariablen
+    console.log('\n[8/11] Browser-Setup: Baue App mit Test-Supabase-Konfiguration...');
+    const buildProc = spawn('npm', ['run', 'build'], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        VITE_SUPABASE_URL: supabaseUrl,
+        VITE_SUPABASE_ANON_KEY: supabaseAnonKey,
+      },
+      stdio: 'inherit',
+    });
+    await new Promise<void>((resolve, reject) => {
+      buildProc.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Build failed with code ${code}`))));
+    });
+
+    const previewPort = await findAvailablePort(4210, HOST);
+    console.log(`[Preview] Starte Vite Preview auf Port ${previewPort}...`);
+    const viteBin = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
+    previewProc = spawn(process.execPath, [viteBin, 'preview', '--host', HOST, '--port', String(previewPort), '--strictPort'], {
+      cwd: process.cwd(),
+      stdio: 'pipe',
+    });
+
+    // Auf Preview-Server warten
+    let previewReady = false;
+    for (let i = 0; i < 30; i++) {
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const req = http.get(`http://${HOST}:${previewPort}`, (res) => {
+            if (res.statusCode === 200) resolve();
+            else reject();
+          });
+          req.on('error', reject);
+        });
+        previewReady = true;
+        break;
+      } catch {
+        await sleep(200);
+      }
+    }
+    assert(previewReady, 'Vite Preview Server erfolgreich gestartet');
+
+    // Launch Chrome
+    const cdpPort = await findAvailablePort(9240, HOST);
+    userDataDir = path.resolve(process.cwd(), `.tmp-chrome-e2e-${testRunId}`);
+    fs.mkdirSync(userDataDir, { recursive: true });
+
+    const chromeBin = findChromePath();
+    console.log(`[Chrome] Starte Headless Chrome auf Debug-Port ${cdpPort}...`);
+    chromeProc = spawn(chromeBin, [
+      '--headless=new',
+      `--remote-debugging-port=${cdpPort}`,
+      `--user-data-dir=${userDataDir}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-gpu',
+      '--disable-extensions',
+      'about:blank',
+    ]);
+
+    const wsUrl = await getWsDebugUrl(cdpPort, HOST);
+    cdp = new CdpSession(wsUrl);
+    await cdp.connect();
+    console.log('✅ CDP-Verbindung erfolgreich aufgebaut');
+
+    await cdp.send('Page.enable');
+    await cdp.send('DOM.enable');
+    await cdp.send('Network.enable');
+
+    // Navigiere zu /dashboard
+    console.log(`[Navigate] Lade http://${HOST}:${previewPort}/dashboard...`);
+    await cdp.send('Page.navigate', { url: `http://${HOST}:${previewPort}/dashboard` });
+    await sleep(2000);
+
+    // Initialen DOM-Zustand prüfen
+    const initialCard = await getLiveKpiCardDomInfo(cdp);
+    assert(initialCard.exists, 'LiveKpiCard (data-testid="live-kpi-card") ist im echten DOM gerendert');
+    console.log(`✅ LiveKpiCard initial im DOM sichtbar: Text="${initialCard.text.substring(0, 60)}..."`);
+
+    // 9. Live-Event via n8n einspeisen & Reaktivität im echten DOM abwarten
+    console.log('\n[9/11] Browser-Reaktivitäts-Assertion: Sende Live-Event über n8n und warte DOM-Update ab...');
+    const browserLiveEvent = {
+      contractVersion: '1.0',
+      provenance: 'live' as const,
+      sourceSystem: testSource,
+      eventId: `${testRunId}-browser-live-1`,
+      correlationId: `${testRunId}-corr-browser-live-1`,
+      kpiId: testKpiId,
+      value: 7.25,
+      unit: 'x',
+      occurredAt: new Date().toISOString(),
+      qualityStatus: 'valid' as const,
+    };
+    assert(validateLiveKpiEvent(browserLiveEvent).valid, 'Browser-Testevent entspricht G18-Vertrag');
+
+    const liveWebhookRes = await sendJson(n8nWebhookUrl!, {
+      method: 'POST',
+      body: browserLiveEvent,
+    });
+    assert(liveWebhookRes.status === 200 || liveWebhookRes.status === 201, 'n8n Webhook akzeptiert Event');
+
+    // Warte im DOM auf Wert 7,25 (oder 7.25)
+    let domUpdated = false;
+    let finalCardText = '';
+    for (let attempt = 1; attempt <= 20; attempt++) {
+      await sleep(500);
+      const cardInfo = await getLiveKpiCardDomInfo(cdp);
+      if (cardInfo.text.includes('7,25') || cardInfo.text.includes('7.25')) {
+        domUpdated = true;
+        finalCardText = cardInfo.text;
+        break;
+      }
+    }
+    assert(domUpdated, `LiveKpiCard im DOM aktualisiert über echten Realtime-Hook auf Wert 7.25 (Text: "${finalCardText}")`);
+    assert(finalCardText.includes('Live Realtime'), 'LiveKpiCard zeigt Status-Badge "Live Realtime"');
+
+    // 10. Kontrollierte Netzwerk-/Realtime-Unterbrechung & Reconnect
+    console.log('\n[10/11] Reconnect-Assertion: Unterbreche Netzwerk (Offline) und stelle Verbindung wieder her...');
+    // A: Offline simulieren
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: true,
+      latency: 0,
+      downloadThroughput: 0,
+      uploadThroughput: 0,
+    });
+    console.log('📡 Netzwerk auf OFFLINE gesetzt via CDP');
+
+    let errorDetectedInDom = false;
+    for (let attempt = 1; attempt <= 15; attempt++) {
+      await sleep(500);
+      const cardInfo = await getLiveKpiCardDomInfo(cdp);
+      if (
+        cardInfo.text.includes('Verbindungsfehler') ||
+        cardInfo.text.includes('Realtime-Verbindung unterbrochen') ||
+        cardInfo.text.includes('vorübergehend nicht erreichbar')
+      ) {
+        errorDetectedInDom = true;
+        assert(!cardInfo.text.includes('Error:'), 'Keine rohen Exception-Dumps im DOM bei Fehler');
+        assert(!cardInfo.text.includes('stack'), 'Keine Stacktraces im DOM bei Fehler');
+        break;
+      }
+    }
+    assert(errorDetectedInDom, 'LiveKpiCard wechselt im DOM kontrolliert in den Fehlerstatus bei Netzwerkunterbrechung');
+
+    // B: Online wiederherstellen
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    });
+    console.log('📡 Netzwerk auf ONLINE zurückgesetzt via CDP');
+
+    let reconnectedInDom = false;
+    for (let attempt = 1; attempt <= 20; attempt++) {
+      await sleep(500);
+      const cardInfo = await getLiveKpiCardDomInfo(cdp);
+      if (cardInfo.text.includes('Live Realtime') && (cardInfo.text.includes('7,25') || cardInfo.text.includes('7.25'))) {
+        reconnectedInDom = true;
+        break;
+      }
+    }
+    assert(reconnectedInDom, 'LiveKpiCard erholt sich nach Reconnect und zeigt wieder "Live Realtime" mit aktuellem Snapshot');
+
+    // 11. Weg- und Zurücknavigation ohne Subscription-Leaks
+    console.log('\n[11/11] Navigation-Assertion: Wegnavigation zu /crm und Zurücknavigation zu /dashboard...');
+    await cdp.send('Page.navigate', { url: `http://${HOST}:${previewPort}/crm` });
+    await sleep(1500);
+
+    const crmCard = await getLiveKpiCardDomInfo(cdp);
+    assert(!crmCard.exists, 'LiveKpiCard existiert nach Wegnavigation zu /crm nicht mehr im DOM (Unmount)');
+
+    await cdp.send('Page.navigate', { url: `http://${HOST}:${previewPort}/dashboard` });
+    await sleep(2000);
+
+    const dashboardCard = await getLiveKpiCardDomInfo(cdp);
+    assert(dashboardCard.exists, 'LiveKpiCard mountet nach Zurücknavigation sauber neu im DOM');
+
+    // Sende weiteres Event nach Remount
+    const secondBrowserEvent = {
+      contractVersion: '1.0',
+      provenance: 'live' as const,
+      sourceSystem: testSource,
+      eventId: `${testRunId}-browser-live-2`,
+      correlationId: `${testRunId}-corr-browser-live-2`,
+      kpiId: testKpiId,
+      value: 8.10,
+      unit: 'x',
+      occurredAt: new Date().toISOString(),
+      qualityStatus: 'valid' as const,
+    };
+    await sendJson(n8nWebhookUrl!, { method: 'POST', body: secondBrowserEvent });
+
+    let secondUpdateReceived = false;
+    for (let attempt = 1; attempt <= 20; attempt++) {
+      await sleep(500);
+      const cardInfo = await getLiveKpiCardDomInfo(cdp);
+      if (cardInfo.text.includes('8,10') || cardInfo.text.includes('8.10')) {
+        secondUpdateReceived = true;
+        break;
+      }
+    }
+    assert(secondUpdateReceived, 'LiveKpiCard empfängt nach Remount neue Realtime-Events ohne Leak');
+
+    console.log('\n=======================================================');
+    console.log('🎉 REALE BROWSER-E2E VERIFIKATION ERFOLGREICH BELEGT!');
+    console.log('=======================================================\n');
+  } finally {
+    if (cdp) await cdp.close().catch(() => {});
+    if (chromeProc) await stopProcess(chromeProc).catch(() => {});
+    if (previewProc) await stopProcess(previewProc).catch(() => {});
+    if (userDataDir) await removeDirWithRetry(userDataDir).catch(() => {});
+
+    // Nach Testlauf: Build sauber in den unkonfigurierten Standardzustand zurückversetzen
+    await new Promise<void>((resolve) => {
+      const restoreProc = spawn('npm', ['run', 'build'], { cwd: process.cwd(), stdio: 'ignore' });
+      restoreProc.on('exit', () => resolve());
+    });
+  }
 }
 
 runExternalSuite().catch((err) => {

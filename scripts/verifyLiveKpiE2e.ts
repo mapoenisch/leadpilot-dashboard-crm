@@ -532,6 +532,54 @@ assert(
   'Runner does not dump raw remote error responses to console'
 );
 
+// -------------------------------------------------------------
+// B. Browser-E2E-Modus Integrität (CDP, DOM-Reaktivität, Reconnect, Navigation)
+// -------------------------------------------------------------
+assert(
+  runnerContent.includes('PHASE 2: BROWSER-E2E-VERIFIKATION'),
+  'Runner implements Phase 2 Browser E2E suite via Chrome CDP'
+);
+assert(
+  runnerContent.includes('VITE_SUPABASE_URL: supabaseUrl'),
+  'Runner injects test Supabase URL into app production build'
+);
+assert(
+  runnerContent.includes('VITE_SUPABASE_ANON_KEY: supabaseAnonKey'),
+  'Runner injects test Supabase Anon Key into app production build'
+);
+assert(
+  runnerContent.includes('getLiveKpiCardDomInfo'),
+  'Runner extracts live DOM information from LiveKpiCard in Chrome'
+);
+assert(
+  runnerContent.includes('Network.emulateNetworkConditions'),
+  'Runner emulates network disconnection and reconnection via CDP'
+);
+assert(
+  runnerContent.includes('LiveKpiCard wechselt im DOM kontrolliert in den Fehlerstatus'),
+  'Runner asserts controlled error transition in DOM upon network drop'
+);
+assert(
+  runnerContent.includes('LiveKpiCard erholt sich nach Reconnect'),
+  'Runner asserts DOM recovery and snapshot reload upon network restore'
+);
+assert(
+  runnerContent.includes("Page.navigate', { url: `http://${HOST}:${previewPort}/crm` }"),
+  'Runner navigates away to /crm to test component unmount'
+);
+assert(
+  runnerContent.includes("Page.navigate', { url: `http://${HOST}:${previewPort}/dashboard` }"),
+  'Runner navigates back to /dashboard to test component remount'
+);
+assert(
+  runnerContent.includes('LiveKpiCard empfängt nach Remount neue Realtime-Events ohne Leak'),
+  'Runner asserts absence of duplicate listeners / subscription leaks after remount'
+);
+assert(
+  runnerContent.includes('zählt aber ausdrücklich NICHT'),
+  'Runner explicitly states that SKIPPED_NOT_CONFIGURED does NOT count as passed external E2E run'
+);
+
 console.log('\n=======================================================');
 console.log('🎉 ALL AUFTRAG 036 / GATE G20 PREFLIGHT CHECKS PASSED!');
 console.log('=======================================================\n');

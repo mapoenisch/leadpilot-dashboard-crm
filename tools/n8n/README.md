@@ -150,11 +150,22 @@ export LIVE_KPI_E2E_SUPABASE_ANON_KEY="<dein-öffentlicher-anon-key>"
 npx tsx scripts/runLiveKpiE2e.ts
 ```
 
-Der Runner prüft:
-- Erreichbarkeit des öffentlichen Supabase-Feeds (`public.live_kpi_public_feed`).
-- Erfolgreichen Ingest eines validen Events via HTTP POST an n8n.
-- Automatische Projektion in den öffentlichen Feed innerhalb von 5 Sekunden.
-- Idempotentes Duplikat-Handling.
-- Sichere Rejection bei ungültigen Payloads (ohne Datenleck).
+Der Runner prüft in zwei Phasen:
+- **Phase 1 (Ingest & Datenbank-Projektion):**
+  - Erreichbarkeit des öffentlichen Supabase-Feeds (`public.live_kpi_public_feed`).
+  - Vorab-Vertragsprüfung (G18) jedes Payloads inklusive `correlationId`.
+  - Erfolgreichen Ingest eines validen Events via HTTP POST an n8n.
+  - Automatische Trigger-Projektion in den öffentlichen Feed innerhalb von 5 Sekunden.
+  - Idempotentes Duplikat-Handling (Feed-Zeilenanzahl bleibt unverändert).
+  - Sichere Rejection bei ungültigen Payloads (Feed-Zeilenanzahl bleibt unverändert, leere `{}`-Metadaten).
+  - High-Frequency Zweier-Burst mit identischem `occurred_at` (deterministischer Tie-Break nach `ingested_at DESC` auf 5.30).
+  - Client-Snapshot-Kompatibilität für `useLiveKpi`.
+- **Phase 2 (Browser-E2E-Runner mit Headless Chrome & CDP):**
+  - Automatischer Vite-Build mit Test-Supabase-Konfiguration (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) und Start des Preview-Servers.
+  - Start von Headless Chrome und Verbindungsaufbau via Chrome DevTools Protocol (CDP).
+  - Navigation zu `/dashboard` und Prüfung des initialen Zustands im realen DOM (`[data-testid="live-kpi-card"]`).
+  - Event-Versand via n8n-Webhook und Abwarten des neuen Werts im realen DOM der `LiveKpiCard` (Beweis: n8n → Supabase → WebSocket → useLiveKpi → DOM-Reaktivität).
+  - Kontrollierte Netzwerkunterbrechung via CDP (`Network.emulateNetworkConditions({ offline: true })`), Nachweis des Fehlerstatus im DOM (ohne rohe `error.message`), anschließende Wiederherstellung und Nachweis des Snapshot-Reloads.
+  - Wegnavigation zu `/crm` (Unmount-Verifikation) und Zurücknavigation zu `/dashboard` (Remount-Verifikation) mit nachfolgendem Event zum Ausschluss von Subscription-Leaks.
 
 Nach Abschluss die exportierten Variablen mit `unset LIVE_KPI_E2E_ENABLE` wieder zurücksetzen.
