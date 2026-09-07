@@ -1,8 +1,8 @@
 # ANTIGRAVITY AUFTRAG 037C: Übersicht & Produkt – Cyberpunk-Fintech-Redesign
 
-> **Gate:** G21C  
-> **Branch:** `codex/v2.0.0`  
-> **Baseline:** `8cb500d`  
+> **Gate:** G21C
+> **Branch:** `codex/v2.0.0`
+> **Baseline:** `8cb500d`
 > **Rolle:** Antigravity baut. Codex prüft ausschließlich.
 
 ## 1. Verbindliche Bildreferenzen – zuerst öffnen

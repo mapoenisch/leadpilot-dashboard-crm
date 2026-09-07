@@ -19,7 +19,6 @@ export function PerformancePage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
             <Badge variant="cyan">Telemetrie 2025</Badge>
             <Badge variant="mint">{PERF.metrics.length} Kernmetriken</Badge>
-            <Badge variant="neutral">Audit: Q4 2025</Badge>
           </div>
         }
       />
@@ -118,7 +117,7 @@ export function PerformancePage() {
         <ChartFrame
           title="Kündigungsgründe & Churn-Ursachen (2025)"
           subtitle="Verteilung der Abwanderungsursachen (Account-Churn 2,8 %/Monat)"
-          sourceLabel="Customer Success Audit"
+          sourceLabel="GJ 2025"
         >
           <SimpleChart config={CHART_CHURN} />
         </ChartFrame>

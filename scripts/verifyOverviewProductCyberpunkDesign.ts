@@ -75,7 +75,7 @@ assert(!pricingContent.includes("badge-orange") && !pricingContent.includes("tex
 // Dynamische Zähler statt harter Textzahlen
 assert(!performanceContent.includes("'4 Kernmetriken'") && !performanceContent.includes('"4 Kernmetriken"'), 'PerformancePage derives metrics count dynamically');
 
-// P1-Nacharbeit: Roadmap Berglandschaft & Datenintegrität
+// P1-Nacharbeit: Roadmap Berglandschaft & Meilensteine
 console.log('\n--- 3b. P1-Nacharbeit: Roadmap Berglandschaft & Meilensteine ---');
 const roadmapAssetFile = path.resolve('public/assets/roadmap/roadmap-backdrop.webp');
 assert(fs.existsSync(roadmapAssetFile), 'Roadmap backdrop asset exists on disk (public/assets/roadmap/roadmap-backdrop.webp)');
@@ -87,12 +87,53 @@ assert(roadmapContent.includes('<img') && roadmapContent.includes('roadmap-backd
 assert(!roadmapContent.includes('milestoneCoordinates'), 'RoadmapPage strictly does NOT contain hardcoded milestoneCoordinates constant');
 assert(roadmapContent.includes('ROADMAP.releases.map'), 'RoadmapPage derives waypoints dynamically from ROADMAP.releases.map');
 assert(roadmapContent.includes('Flag') || roadmapContent.includes('Gipfelflagge'), 'RoadmapPage renders visible orange summit flag');
+assert(roadmapContent.includes('product-v2-waypoint-align'), 'RoadmapPage uses responsive waypoint alignment classes to prevent mobile clipping');
 
 const roadmapSourceMd = path.resolve('public/assets/roadmap/ASSET_SOURCE.md');
 assert(fs.existsSync(roadmapSourceMd), 'public/assets/roadmap/ASSET_SOURCE.md exists');
 const roadmapSourceContent = fs.readFileSync(roadmapSourceMd, 'utf-8');
 assert(roadmapSourceContent.includes('roadmap-backdrop.webp'), 'ASSET_SOURCE.md documents roadmap-backdrop.webp');
 assert(roadmapSourceContent.includes('Berglandschaft') || roadmapSourceContent.includes('mountain'), 'ASSET_SOURCE.md documents mountain landscape');
+
+// P1-Nacharbeit: Ausschluss nicht autorisierter fachlicher Zusätze (Datenwahrheit)
+console.log('\n--- 3c. Ausschluss nicht autorisierter fachlicher Zusätze (Datenwahrheit) ---');
+// 1. CompanyProfilePage
+assert(!profileContent.includes('Leipzig, Deutschland'), 'CompanyProfilePage does not contain unauthorized string "Leipzig, Deutschland"');
+assert(!profileContent.includes('Aktiv & Operativ'), 'CompanyProfilePage does not contain unauthorized string "Aktiv & Operativ"');
+assert(!profileContent.includes('Geschäftsjahr 2025/2026'), 'CompanyProfilePage does not contain unauthorized string "Geschäftsjahr 2025/2026"');
+assert(!profileContent.includes('vollumfänglich im Handelsregister'), 'CompanyProfilePage does not contain unauthorized governance claims');
+assert(!profileContent.includes('GmbH Leipzig'), 'CompanyProfilePage does not contain unauthorized "GmbH Leipzig" badge');
+
+// 2. DataBasisPage
+assert(!dataBasisContent.includes('100% Konsistenz'), 'DataBasisPage does not contain unauthorized "100% Konsistenz"');
+assert(!dataBasisContent.includes('über alle 12 Fachmodule'), 'DataBasisPage does not contain unauthorized "über alle 12 Fachmodule"');
+assert(!dataBasisContent.includes('Integritäts-Garantie'), 'DataBasisPage does not contain unauthorized "Integritäts-Garantie"');
+assert(!dataBasisContent.includes('Keine Differenzen zwischen CRM'), 'DataBasisPage does not contain unauthorized claims about missing differences');
+
+// 3. FeaturesPage
+assert(!featuresContent.includes('CAP-01') && !featuresContent.includes('ML-02') && !featuresContent.includes('NUR-03') && !featuresContent.includes('CRM-04'), 'FeaturesPage does not contain unauthorized telemetry codes');
+assert(!featuresContent.includes('Multi-Channel Inbound'), 'FeaturesPage does not contain unauthorized "Multi-Channel Inbound"');
+assert(!featuresContent.includes('Proprietäres Scoring v1.5'), 'FeaturesPage does not contain unauthorized "Proprietäres Scoring v1.5"');
+assert(!featuresContent.includes('Echtzeit-Pipeline Cockpit'), 'FeaturesPage does not contain unauthorized "Echtzeit-Pipeline Cockpit"');
+assert(!featuresContent.includes('ISO / DSGVO Standard'), 'FeaturesPage does not contain unauthorized "ISO / DSGVO Standard"');
+assert(!featuresContent.includes('INTEGR'), 'FeaturesPage does not import or use INTEGR stack');
+assert(featuresContent.includes('SmartLeadCaptureVisual') && featuresContent.includes('KiScoringVisual'), 'FeaturesPage renders spatial 3D isometric visuals');
+
+// 4. PricingPage
+assert(!pricingContent.includes('Keine Einrichtungsgebühr'), 'PricingPage does not contain unauthorized "Keine Einrichtungsgebühr"');
+assert(!pricingContent.includes('Rechtssicher & DSGVO-konform'), 'PricingPage does not contain unauthorized "Rechtssicher & DSGVO-konform"');
+assert(!pricingContent.includes('Transparente Abrechnung'), 'PricingPage does not contain unauthorized "Transparente Abrechnung"');
+assert(!pricingContent.includes('Persönlicher Onboarding-Support'), 'PricingPage does not contain unauthorized "Persönlicher Onboarding-Support"');
+assert(pricingContent.includes('StarterPedestal') && pricingContent.includes('GrowthPedestal') && pricingContent.includes('ProPedestal'), 'PricingPage renders 3D isometric pedestals');
+
+// 5. PerformancePage
+assert(!performanceContent.includes('Audit: Q4 2025'), 'PerformancePage does not contain unauthorized "Audit: Q4 2025"');
+assert(!performanceContent.includes('Customer Success Audit'), 'PerformancePage does not contain unauthorized "Customer Success Audit"');
+
+// 6. YearHighlightsPage
+assert(!highlightsContent.includes("'4 Fokus-Bereiche'") && !highlightsContent.includes('"4 Fokus-Bereiche"'), 'YearHighlightsPage derives focus areas count dynamically');
+assert(!highlightsContent.includes("'4 Top-Erfolge'") && !highlightsContent.includes('"4 Top-Erfolge"'), 'YearHighlightsPage derives top successes count dynamically');
+assert(!highlightsContent.includes('Ebene A Review'), 'YearHighlightsPage does not contain unauthorized "Ebene A Review"');
 
 // 4. Datenquellen-Isolation
 console.log('\n--- 4. Datenquellen-Isolation ---');

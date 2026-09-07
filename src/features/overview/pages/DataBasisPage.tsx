@@ -16,8 +16,7 @@ export function DataBasisPage() {
         actions={
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
             <Badge variant="cyan">Faktenblatt v1.1</Badge>
-            <Badge variant="mint">100% Konsistenz</Badge>
-            <Badge variant="neutral">Stand: 31.12.2025</Badge>
+            <Badge variant="mint">{NOTE_DATEN.title}</Badge>
           </div>
         }
       />
@@ -158,23 +157,9 @@ export function DataBasisPage() {
                   border: '1px solid rgba(0, 217, 198, 0.2)',
                 }}
               >
-                <div style={{ fontWeight: 600, color: 'var(--color-primary)', fontSize: '12.5px' }}>Single Source of Truth</div>
-                <div style={{ color: 'var(--color-text-muted)', fontSize: '11px', marginTop: '2px', lineHeight: 1.3 }}>
-                  Verbindlicher Datenstand über alle 12 Fachmodule hinweg synchronisiert
-                </div>
-              </div>
-
-              <div
-                style={{
-                  padding: 'var(--space-2) var(--space-3)',
-                  background: 'rgba(12, 28, 24, 0.8)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid rgba(0, 217, 198, 0.2)',
-                }}
-              >
-                <div style={{ fontWeight: 600, color: 'var(--color-primary)', fontSize: '12.5px' }}>Integritäts-Garantie</div>
-                <div style={{ color: 'var(--color-text-muted)', fontSize: '11px', marginTop: '2px', lineHeight: 1.3 }}>
-                  Keine Differenzen zwischen CRM, BWA, Bilanz und Executive Cockpit
+                <div style={{ fontWeight: 600, color: 'var(--color-primary)', fontSize: '12.5px' }}>{NOTE_DATEN.title}</div>
+                <div style={{ color: 'var(--color-text-muted)', fontSize: '11px', marginTop: '2px', lineHeight: 1.35 }}>
+                  {NOTE_DATEN.paragraphs[0]}
                 </div>
               </div>
             </div>

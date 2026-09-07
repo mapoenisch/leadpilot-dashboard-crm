@@ -3,6 +3,55 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037C — Antigravity-Nacharbeit zu Review ab1703c (Datenwahrheit, mobile Labels & Flaggenverankerung)
+
+### Status: NACHGEARBEITET — BEREIT ZUR ERNEUTEN PRÜFUNG (Gate G21C)
+
+#### 1. Behebung der visuellen & mobilen Mängel in `/product/roadmap`
+- **Mobile Roadmap-Wegpunktlabels (375px):**
+  - Problem: Labels bei Wegpunkt 0 (v1.2) links und Wegpunkt 5 (v2.1) rechts wurden am Displayrand abgeschnitten.
+  - Lösung: Wegpunkte in `TRAIL_POINTS` typisiert (`align: 'left' | 'center' | 'right'`). CSS-Klassen `.product-v2-waypoint-align-left`, `.product-v2-waypoint-align-center`, `.product-v2-waypoint-align-right` und responsive Wrapping-Regeln `.product-v2-waypoint-label` mit `@media (max-width: 899px)` (max-width 130px, flex-start/center/flex-end) eingeführt.
+  - Prüfung: In `roadmap-375-nachher.png` ist jeder Wegpunkt vollständig innerhalb des Viewports sichtbar (0 Überlauf, 0 Clipping).
+- **Gipfelflagge physisch im Fels verankert:**
+  - Fahnenmast bis `y=64` verlängert, Flaggenposition auf `top: 18%`, `left: 81%` exakt auf die Felskante des höchsten sichtbaren Gipfels abgesenkt.
+  - Felsverankerungs-Ellipse (`rx=5`, `ry=2`) am unteren Mastende optisch in den Fels eingelassen. Kein Freiraum, kein Schweben mehr (pixelgenau per PIL und Sichtprüfung verifiziert).
+
+#### 2. Strikte Datenwahrheit & Beseitigung unautorisierter Zusätze (6 Ansichten)
+- **`CompanyProfilePage.tsx`:**
+  - Fremdliterale `Leipzig, Deutschland`, `Aktiv & Operativ`, `Geschäftsjahr 2025/2026`, Handelsregister-/Governance-Absatz und `GmbH Leipzig` restlos entfernt.
+  - Ausschließlich an `PROFILE_ROWS` und `NOTE_PROFIL` gebunden.
+- **`DataBasisPage.tsx`:**
+  - `100% Konsistenz`, `über alle 12 Fachmodule`, `Integritäts-Garantie` und Differenzen-Behauptung restlos entfernt.
+  - Konsolidierungsstufe 3 direkt an `NOTE_DATEN.title` und `NOTE_DATEN.paragraphs[0]` gebunden.
+- **`FeaturesPage.tsx`:**
+  - Telemetrie-Codes (`CAP-01`, `ML-02`, `NUR-03`, `CRM-04`), `Multi-Channel Inbound`, `Proprietäres Scoring v1.5`, `Echtzeit-Pipeline Cockpit`, `ISO / DSGVO Standard` und das `INTEGR`-Panel entfernt.
+  - Gemäß Referenz `04-produkt-funktionsweise.png` räumliche 3D-isometrische Modulvisuals mit geschwungenen Cyan-Leuchtspuren und Sockeln implementiert.
+- **`PricingPage.tsx`:**
+  - `Keine Einrichtungsgebühr` sowie das nicht in der Referenz enthaltene 3-Versprechen-Abschluss-Panel (`Rechtssicher & DSGVO-konform`, `Transparente Abrechnung`, `Persönlicher Onboarding-Support`) restlos entfernt.
+  - 3D-isometrische Sockelgrafiken (Starter, Growth, Pro) integriert.
+- **`PerformancePage.tsx`:**
+  - `Audit: Q4 2025` und `Customer Success Audit` entfernt; `GJ 2025` als SourceLabel.
+- **`YearHighlightsPage.tsx`:**
+  - Zähler dynamisch aus `HIGHLIGHTS_GOOD_ROWS.length` und `HIGHLIGHTS_BAD_ROWS.length` abgeleitet; `Ebene A Review` entfernt.
+- **`verifyOverviewProductCyberpunkDesign.ts`:**
+  - Abschnitt 3c um 25 explizite Negativ-Assertions ergänzt, die alle vorgenannten Fremdliterale und unautorisierten Zusätze statisch verbieten.
+
+#### 3. Formales Gate & Whitespace-Bereinigung
+- `docs/auftraege/ANTIGRAVITY_AUFTRAG_037C_UEBERSICHT_PRODUKT_CYBERPUNK.md`: Trailing Whitespaces in Zeilen 3–5 entfernt.
+- `git diff --check 8cb500d` meldet 0 Whitespace-Fehler (Exit-Code 0).
+
+#### 4. Vollständige Gate-Ergebnisse
+- **Audit Übersicht & Produkt:** `npx tsx scripts/verifyOverviewProductCyberpunkDesign.ts` -> PASSED (0 Fehler)
+- **Audit Unternehmen:** `npx tsx scripts/verifyUnternehmenCyberpunkDesign.ts` -> PASSED (0 Fehler)
+- **TypeScript:** `npx tsc --noEmit` -> PASSED (0 Fehler)
+- **Gesamte Verifikationssuite:** `npm run verify` -> PASSED (alle Suites 001 bis 025 grün)
+- **Button Loading & A11y:** `npx tsx scripts/testButtonLoading.ts` -> PASSED
+- **Architektur-Integrität:** `npx tsx scripts/verifyNoModuleViewCascades.ts` -> PASSED (13/13 Module pure delegates)
+- **Production Build:** `npm run build` -> PASSED (built in 2.49s)
+- **Whitespace-Check:** `git diff --check 8cb500d` -> PASSED (0 Fehler)
+- **Schutzbereichs-Integrität:** `git diff --exit-code 8cb500d -- src/simulation src/types src/context src/services/data src/services/db/supabaseClient.ts src/features/resources src/features/crm src/domain src/components/layout src/components/ui src/app src/features/unternehmen src/features/markt src/features/kunden src/features/vertrieb src/features/finanzen src/features/organisation src/features/strategie src/features/recht src/features/geschaeftsmodell src/features/projektkontext src/features/overview/pages/ExecutiveDashboardPage.tsx` -> PASSED (exakt 0 Zeilen Diff)
+- **Screenshot-Matrix:** 21/21 Screenshot-Paare valide und `DISTINCT` erfasst (`docs/screenshots/auftrag-037c/README.md` aktualisiert).
+
 ## 2026-09-07 — AUFTRAG 037C — erneuter Codex-Review zu Commit `d9db450`
 
 ### Status: **NICHT FREIGEGEBEN — P1-Bergmotiv erfüllt, Gate G21C weiterhin offen**

@@ -19,9 +19,8 @@ export function YearHighlightsPage() {
         actions={
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
             <Badge variant="cyan">FY 2025</Badge>
-            <Badge variant="neutral">Ebene A Review</Badge>
-            <Badge variant="mint">4 Top-Erfolge</Badge>
-            <Badge variant="orange">4 Fokus-Bereiche</Badge>
+            <Badge variant="mint">{HIGHLIGHTS_GOOD_ROWS.length} Top-Erfolge</Badge>
+            <Badge variant="orange">{HIGHLIGHTS_BAD_ROWS.length} Fokus-Bereiche</Badge>
           </div>
         }
       />

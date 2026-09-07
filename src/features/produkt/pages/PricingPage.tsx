@@ -3,9 +3,56 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { PRICING } from '@/domain/produktData';
-import { Check, Sparkles, Shield, HelpCircle } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
+
+function StarterPedestal() {
+  return (
+    <svg width="72" height="60" viewBox="0 0 72 60" fill="none" aria-hidden="true">
+      <polygon points="10,42 36,30 62,42 36,54" fill="rgba(8, 28, 23, 0.95)" stroke="#00D9C6" strokeWidth="1.2" />
+      <polygon points="10,42 36,54 36,58 10,46" fill="#04120F" stroke="#00D9C6" strokeWidth="0.8" />
+      <polygon points="62,42 36,54 36,58 62,46" fill="#061A15" stroke="#00D9C6" strokeWidth="0.8" />
+      {/* 3D Glass User Box */}
+      <polygon points="22,22 46,12 56,26 32,36" fill="rgba(0, 217, 198, 0.15)" stroke="#00D9C6" strokeWidth="1.2" />
+      <circle cx="38" cy="22" r="5" fill="#00D9C6" />
+      <path d="M 33,32 C 33,28 35,27 38,27 C 41,27 43,28 43,32" stroke="#00D9C6" strokeWidth="1.2" fill="none" />
+    </svg>
+  );
+}
+
+function GrowthPedestal() {
+  return (
+    <svg width="72" height="60" viewBox="0 0 72 60" fill="none" aria-hidden="true">
+      <polygon points="10,44 36,32 62,44 36,56" fill="rgba(8, 28, 23, 0.95)" stroke="#00D9C6" strokeWidth="1.2" />
+      <polygon points="10,44 36,56 36,59 10,47" fill="#04120F" stroke="#00D9C6" strokeWidth="0.8" />
+      <polygon points="62,44 36,56 36,59 62,47" fill="#061A15" stroke="#00D9C6" strokeWidth="0.8" />
+      {/* 3D Bars */}
+      <polygon points="20,40 28,36 28,26 20,30" fill="rgba(0, 217, 198, 0.3)" stroke="#00D9C6" strokeWidth="1" />
+      <polygon points="30,35 38,31 38,18 30,22" fill="rgba(0, 217, 198, 0.45)" stroke="#00D9C6" strokeWidth="1" />
+      <polygon points="40,30 48,26 48,10 40,14" fill="rgba(0, 217, 198, 0.6)" stroke="#00D9C6" strokeWidth="1.2" />
+      {/* Trend Arrow */}
+      <path d="M 44,14 L 54,6 M 54,6 L 47,6 M 54,6 L 54,12" stroke="#7CEFE6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ProPedestal() {
+  return (
+    <svg width="72" height="60" viewBox="0 0 72 60" fill="none" aria-hidden="true">
+      <polygon points="10,42 36,30 62,42 36,54" fill="rgba(8, 28, 23, 0.95)" stroke="#00D9C6" strokeWidth="1.2" />
+      <polygon points="10,42 36,54 36,58 10,46" fill="#04120F" stroke="#00D9C6" strokeWidth="0.8" />
+      <polygon points="62,42 36,54 36,58 62,46" fill="#061A15" stroke="#00D9C6" strokeWidth="0.8" />
+      {/* 3D Glass Multi User Box */}
+      <polygon points="20,24 44,14 58,26 34,36" fill="rgba(0, 217, 198, 0.15)" stroke="#00D9C6" strokeWidth="1.2" />
+      <circle cx="34" cy="23" r="3.5" fill="#00D9C6" />
+      <circle cx="44" cy="21" r="3.5" fill="#7CEFE6" />
+      <circle cx="41" cy="27" r="3" fill="#00D9C6" opacity="0.8" />
+    </svg>
+  );
+}
 
 export function PricingPage() {
+  const pedestals = [<StarterPedestal key="p-0" />, <GrowthPedestal key="p-1" />, <ProPedestal key="p-2" />];
+
   return (
     <div className="product-v2-container" data-testid="product-pricing-deck">
       {/* Header mit Kontext */}
@@ -17,14 +64,13 @@ export function PricingPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
             <Badge variant="cyan">B2B SaaS</Badge>
             <Badge variant="mint">{PRICING.tiers.length} Tarifstufen</Badge>
-            <Badge variant="neutral">Keine Einrichtungsgebühr</Badge>
           </div>
         }
       />
 
       {/* 3 Tier Cards im Cyberpunk-Fintech Deck */}
       <div className="product-v2-pricing-deck">
-        {PRICING.tiers.map((t) => {
+        {PRICING.tiers.map((t, idx) => {
           const isFeatured = !!t.featured;
 
           return (
@@ -45,23 +91,26 @@ export function PricingPage() {
               }}
             >
               <div>
-                {/* Tier Title & Bestseller Badge */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-3)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                    <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '20px', color: 'var(--color-text)' }}>
+                {/* Tier Title, Bestseller Badge & 3D Pedestal Visual */}
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 'var(--space-2)' }}>
+                  <div>
+                    <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '22px', color: 'var(--color-text)' }}>
                       {t.name}
                     </h3>
+                    {isFeatured && (
+                      <div style={{ marginTop: 'var(--space-2)' }}>
+                        <Badge variant="cyan">
+                          <Sparkles size={12} style={{ marginRight: '4px' }} />
+                          Bestseller
+                        </Badge>
+                      </div>
+                    )}
                   </div>
-                  {isFeatured && (
-                    <Badge variant="cyan">
-                      <Sparkles size={12} style={{ marginRight: '4px' }} />
-                      Bestseller
-                    </Badge>
-                  )}
+                  {pedestals[idx]}
                 </div>
 
                 {/* Pricing Display */}
-                <div style={{ padding: 'var(--space-3) 0', borderBottom: '1px solid var(--color-border-soft)', marginBottom: 'var(--space-4)' }}>
+                <div style={{ padding: 'var(--space-2) 0 var(--space-3)', borderBottom: '1px solid var(--color-border-soft)', marginBottom: 'var(--space-4)' }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--space-1)' }}>
                     <span style={{ fontSize: '32px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--color-primary)' }}>
                       {t.price}
@@ -101,47 +150,6 @@ export function PricingPage() {
             </div>
           );
         })}
-      </div>
-
-      {/* Abrechnungs- & Vertragsbedingungen Panel */}
-      <div
-        className="product-v2-panel"
-        style={{
-          padding: 'var(--space-4) var(--space-5)',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
-          <Shield size={18} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <div style={{ fontWeight: 600, color: 'var(--color-text)', fontSize: '13px' }}>Rechtssicher & DSGVO-konform</div>
-            <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px', lineHeight: 1.4 }}>
-              Hosting ausschließlich im ISO-zertifizierten Rechenzentrum in Frankfurt am Main inklusive AVV.
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
-          <Sparkles size={18} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <div style={{ fontWeight: 600, color: 'var(--color-text)', fontSize: '13px' }}>Transparente Abrechnung</div>
-            <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px', lineHeight: 1.4 }}>
-              Monatlich kündbare Lizenzmodelle mit automatischer Nutzerverwaltung und Mengenrabatten ab 50 Seats.
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
-          <HelpCircle size={18} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <div style={{ fontWeight: 600, color: 'var(--color-text)', fontSize: '13px' }}>Persönlicher Onboarding-Support</div>
-            <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px', lineHeight: 1.4 }}>
-              Geführtes Setup für CRM- und Mail-Integrationen mit deutscher Kundenbetreuung aus Leipzig.
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -5,13 +5,13 @@ import { ROADMAP, RoadmapRelease } from '@/domain/produktData';
 import { Mountain, GitBranch } from 'lucide-react';
 
 // Koordinaten der 6 Trassen-Stationen entlang der sichtbaren Bergrücken bis zum Hauptgipfel
-const TRAIL_POINTS = [
-  { top: '78%', left: '16%' },
-  { top: '65%', left: '28%' },
-  { top: '53%', left: '42%' },
-  { top: '41%', left: '55%' },
-  { top: '28%', left: '68%' },
-  { top: '15%', left: '78%' },
+const TRAIL_POINTS: Array<{ top: string; left: string; align: 'left' | 'center' | 'right' }> = [
+  { top: '78%', left: '16%', align: 'left' },
+  { top: '65%', left: '28%', align: 'center' },
+  { top: '53%', left: '42%', align: 'center' },
+  { top: '41%', left: '55%', align: 'center' },
+  { top: '28%', left: '68%', align: 'center' },
+  { top: '15%', left: '78%', align: 'right' },
 ];
 
 export function RoadmapPage() {
@@ -205,7 +205,7 @@ export function RoadmapPage() {
 
             {/* Trassen-Wegpunkte dynamisch und ausschließlich aus ROADMAP.releases abgeleitet */}
             {ROADMAP.releases.map((release: RoadmapRelease, index: number) => {
-              const coords = TRAIL_POINTS[index] || { top: `${78 - index * 12}%`, left: `${16 + index * 12}%` };
+              const coords = TRAIL_POINTS[index] || { top: `${78 - index * 12}%`, left: `${16 + index * 12}%`, align: 'center' };
               const isReleased = release.status === 'Released';
               const isInDev = release.status === 'In Entwicklung';
               const pointColor = isInDev ? '#FF7A3D' : isReleased ? '#00D9C6' : '#A7B0BA';
@@ -214,16 +214,10 @@ export function RoadmapPage() {
               return (
                 <div
                   key={release.quarter}
+                  className={`product-v2-waypoint product-v2-waypoint-align-${coords.align}`}
                   style={{
-                    position: 'absolute',
                     top: coords.top,
                     left: coords.left,
-                    transform: 'translate(-50%, -50%)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '4px',
-                    zIndex: 3,
                   }}
                 >
                   <div
@@ -234,21 +228,14 @@ export function RoadmapPage() {
                       background: '#04100E',
                       border: `2.5px solid ${pointColor}`,
                       boxShadow: `0 0 14px ${pointColor}`,
+                      flexShrink: 0,
                     }}
                   />
                   <div
+                    className="product-v2-waypoint-label"
                     style={{
-                      padding: '2px 7px',
-                      background: 'rgba(3, 14, 12, 0.9)',
                       border: `1px solid ${pointColor}66`,
-                      borderRadius: '4px',
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      fontFamily: 'var(--font-mono)',
                       color: pointColor,
-                      whiteSpace: 'nowrap',
-                      backdropFilter: 'blur(6px)',
-                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.6)',
                     }}
                   >
                     {versionShort} · {release.title}
@@ -257,13 +244,13 @@ export function RoadmapPage() {
               );
             })}
 
-            {/* Sichtbare orangefarbene Gipfelflagge am Hauptgipfel rechts oben */}
+            {/* Sichtbare orangefarbene Gipfelflagge: Mast reicht bis zur Felskante und verankert im Berg */}
             <div
               style={{
                 position: 'absolute',
-                top: '7%',
-                left: '78%',
-                transform: 'translate(-50%, -100%)',
+                top: '18%',
+                left: '81%',
+                transform: 'translate(-8px, -100%)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -276,18 +263,18 @@ export function RoadmapPage() {
               <div
                 style={{
                   position: 'absolute',
-                  bottom: '-8px',
-                  left: '50%',
+                  bottom: '-12px',
+                  left: '8px',
                   transform: 'translateX(-50%)',
                   width: '90px',
                   height: '90px',
                   borderRadius: '50%',
-                  background: 'radial-gradient(circle, rgba(255, 122, 61, 0.75) 0%, rgba(255, 122, 61, 0.25) 45%, rgba(255, 122, 61, 0) 70%)',
+                  background: 'radial-gradient(circle, rgba(255, 122, 61, 0.85) 0%, rgba(255, 122, 61, 0.3) 45%, rgba(255, 122, 61, 0) 70%)',
                   filter: 'blur(10px)',
                 }}
               />
-              {/* Flatternde Flagge mit Mast */}
-              <svg width="44" height="52" viewBox="0 0 44 52" fill="none" style={{ filter: 'drop-shadow(0 0 14px rgba(255, 122, 61, 0.95))' }}>
+              {/* Flatternde Flagge mit Mast bis in den Fels */}
+              <svg width="48" height="66" viewBox="0 0 48 66" fill="none" style={{ filter: 'drop-shadow(0 0 14px rgba(255, 122, 61, 0.95))' }}>
                 <defs>
                   <linearGradient id="summitFlagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#FFA07A" />
@@ -295,14 +282,17 @@ export function RoadmapPage() {
                     <stop offset="100%" stopColor="#FF5722" />
                   </linearGradient>
                 </defs>
-                {/* Mast */}
-                <line x1="8" y1="2" x2="8" y2="50" stroke="#FFA07A" strokeWidth="2.5" strokeLinecap="round" />
+                {/* Mast bis zum Felsansatz */}
+                <line x1="8" y1="2" x2="8" y2="64" stroke="#FFA07A" strokeWidth="2.5" strokeLinecap="round" />
                 <circle cx="8" cy="3" r="2.5" fill="#FFE5D9" />
                 {/* Wimpel / Flagge */}
                 <path
-                  d="M 8,5 Q 24,1 38,9 Q 26,18 40,26 L 8,25 Z"
+                  d="M 8,5 Q 26,1 42,10 Q 28,20 44,30 L 8,29 Z"
                   fill="url(#summitFlagGrad)"
                 />
+                {/* Felsverankerung an der Gipfelkante: Mast berührt und verankert im Fels */}
+                <ellipse cx="8" cy="63" rx="6" ry="3" fill="#0C201C" stroke="#FF7A3D" strokeWidth="1.2" />
+                <polygon points="5,63 8,56 11,63" fill="#FF7A3D" opacity="0.8" />
               </svg>
             </div>
 

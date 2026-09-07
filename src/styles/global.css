@@ -970,6 +970,58 @@ input[type="number"].no-spinner {
   box-shadow: 0 0 24px rgba(0, 217, 198, 0.05);
 }
 
+/* Roadmap Waypoint Positioning & Responsive Wrapping */
+.product-v2-waypoint {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-v2-waypoint-align-left {
+  align-items: flex-start;
+  transform: translate(-7px, -7px);
+}
+
+.product-v2-waypoint-align-center {
+  align-items: center;
+  transform: translate(-50%, -7px);
+}
+
+.product-v2-waypoint-align-right {
+  align-items: flex-end;
+  transform: translate(calc(-100% + 7px), -7px);
+}
+
+.product-v2-waypoint-label {
+  padding: 2px 7px;
+  background: rgba(3, 14, 12, 0.92);
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .product-v2-waypoint-label {
+    white-space: normal;
+    max-width: 130px;
+    font-size: 9.5px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .product-v2-waypoint-align-left .product-v2-waypoint-label {
+    text-align: left;
+  }
+  .product-v2-waypoint-align-right .product-v2-waypoint-label {
+    text-align: right;
+  }
+}
+
 /* Hover-Effekte auf Geräten mit Pointer */
 @media (hover: hover) and (pointer: fine) {
   .overview-v2-panel:hover,

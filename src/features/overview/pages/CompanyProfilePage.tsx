@@ -3,7 +3,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { PROFILE_ROWS, NOTE_PROFIL } from '@/domain/execData';
-import { Building2, Landmark, Users2, ShieldCheck, Scale, Calendar, FileText } from 'lucide-react';
+import { Building2, Landmark, Users2, ShieldCheck, Scale, FileText } from 'lucide-react';
 
 export function CompanyProfilePage() {
   const profileMap = Object.fromEntries(PROFILE_ROWS);
@@ -29,8 +29,7 @@ export function CompanyProfilePage() {
         actions={
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
             <Badge variant="cyan">{handelsregisterVal}</Badge>
-            <Badge variant="neutral">GmbH Leipzig</Badge>
-            <Badge variant="mint">Faktenblatt v1.1</Badge>
+            <Badge variant="mint">{profileMap['Firmenname']}</Badge>
           </div>
         }
       />
@@ -86,18 +85,18 @@ export function CompanyProfilePage() {
           </div>
           <div>
             <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-muted)' }}>
-              Standort
+              Sitz & Adresse
             </div>
             <div style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--color-text)' }}>
-              Leipzig, Deutschland
+              {profileMap['Sitz & Adresse']?.split('(')[0]?.trim()}
             </div>
           </div>
           <div>
             <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-muted)' }}>
-              Status
+              Handelsregister
             </div>
             <div style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--color-primary)' }}>
-              Aktiv & Operativ
+              {handelsregisterVal}
             </div>
           </div>
         </div>
@@ -208,38 +207,30 @@ export function CompanyProfilePage() {
           </div>
         </div>
 
-        {/* Panel 4: Governance & Audit-Pfad */}
+        {/* Panel 4: Governance & Unternehmensstruktur */}
         <div className="overview-v2-panel" style={{ padding: 'var(--space-5)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-4)', borderBottom: '1px solid var(--color-border-soft)', paddingBottom: 'var(--space-3)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
               <ShieldCheck size={18} style={{ color: 'var(--color-primary)' }} />
               <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--color-text)' }}>
-                Governance & Datenkonsistenz
+                {NOTE_PROFIL.title}
               </h3>
             </div>
-            <Badge variant="cyan">Verbindlicher Stand</Badge>
+            <Badge variant="cyan">Unternehmensstruktur</Badge>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', fontSize: '13px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgba(255, 255, 255, 0.02)', borderRadius: 'var(--radius-md)' }}>
               <FileText size={16} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
               <div>
-                <div style={{ fontWeight: 600, color: 'var(--color-text)', fontSize: '12.5px' }}>Faktenblatt v1.1</div>
-                <div style={{ fontSize: '11.5px', color: 'var(--color-text-muted)' }}>Single Source of Truth für sämtliche Kennzahlen und Registerdaten</div>
+                <div style={{ fontWeight: 600, color: 'var(--color-text)', fontSize: '12.5px' }}>Register & Sitz</div>
+                <div style={{ fontSize: '11.5px', color: 'var(--color-text-muted)' }}>{profileMap['Rechtsform']}</div>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgba(255, 255, 255, 0.02)', borderRadius: 'var(--radius-md)' }}>
-              <Calendar size={16} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
-              <div>
-                <div style={{ fontWeight: 600, color: 'var(--color-text)', fontSize: '12.5px' }}>Geschäftsjahr 2025/2026</div>
-                <div style={{ fontSize: '11.5px', color: 'var(--color-text-muted)' }}>Abschlussstichtag: 31. Dezember 2025</div>
-              </div>
-            </div>
-
-            <div style={{ color: 'var(--color-text-muted)', fontSize: '12.5px', lineHeight: 1.45, marginTop: '4px' }}>
-              Die LeadPilot GmbH ist vollumfänglich im Handelsregister des Amtsgerichts Leipzig verzeichnet und unterliegt deutschem Gesellschaftsrecht.
-            </div>
+            <p style={{ margin: '4px 0 0', color: 'var(--color-text-muted)', fontSize: '12.5px', lineHeight: 1.5 }}>
+              {NOTE_PROFIL.paragraphs[0]}
+            </p>
           </div>
         </div>
       </div>
