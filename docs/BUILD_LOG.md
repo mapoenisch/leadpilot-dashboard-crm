@@ -3,6 +3,26 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037C — Antigravity-Nacharbeit (Neonroute & v2.1 an Mastfuß der Gipfelflagge angeschlossen)
+
+### Status: NACHGEARBEITET — BEREIT ZUR FINALEN FREIGABE (Gate G21C)
+
+#### Nahtloser Anschluss der Neonroute und des v2.1-Wegpunkts an den Mastfuß in `/product/roadmap`
+- **Flacherer Routenanstieg:**
+  - Die drei SVG-Pfade (äußerer Glow, Hauptpfad, Mittellinie) wurden auf einen flacheren Anstieg entlang des Bergrückens angepasst: statt steil zu `(780, 90)` verläuft die Kurve nun sanft über `C 725,172 770,176 815,180` direkt zum Mastfuß bei `(815, 180)`.
+- **Verankerung des v2.1-Wegpunkts am Mastfuß:**
+  - `TRAIL_POINTS[5]` auf `{ top: '30%', left: '81.5%', align: 'right' }` angepasst und mit der responsiven Spezialklasse `.product-v2-waypoint-summit` versehen.
+  - Desktop: `top: 168px`, `left: 81.5%`, `transform: translate(calc(-100% + 7px), calc(-100% + 7px))`, `flex-direction: column-reverse`.
+  - Mobile: `top: 178px`, `left: 82%` (`max-width: 899px`).
+  - Der Leucht-Dot des Wegpunkts sitzt exakt am unteren Mastende im Felskörper. Das Label `v2.1 · Zapier / Make Anbindung` schwebt darüber im freien Himmelsraum — ohne Überlauf und ohne Kollision mit `v2.0`.
+  - Die leuchtende Neonroute, der v2.1-Wegpunkt und der Mastfuß sind ohne Abstand (0 px) und ohne freies Zwischenstück direkt miteinander verbunden.
+- **Unverändert erhalten:**
+  - Der Berg-Backdrop, die Flaggenposition, die physische Mastverankerung, die Datenbindung über `ROADMAP.releases` und die übrigen Wegpunkte (0–4) blieben exakt erhalten.
+- **Visuelle & technische Verifikation:**
+  - Alle 4 Roadmap-Screenshots neu aufgenommen und per Bildinspektion verifiziert (1440px, 768px, 375px, fokussierter Ausschnitt).
+  - Screenshot-Matrix regeneriert: 21/21 Paare valide und DISTINCT.
+  - Alle QA-Gates (Audit G21C/G21B, TypeScript, npm run verify, Button-Loading, View-Cascades, Build, Whitespace, Schutzbereiche) vollständig grün.
+
 ## 2026-09-07 — AUFTRAG 037C — Antigravity-Nacharbeit zu Review 06ecf96 (Gipfelflagge Felskörper-Verankerung)
 
 ### Status: NACHGEARBEITET — BEREIT ZUR FINALEN FREIGABE (Gate G21C)

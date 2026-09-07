@@ -1042,6 +1042,23 @@ input[type="number"].no-spinner {
   }
 }
 
+/* Roadmap Summit Waypoint (v2.1): direkt am Mastfuß der Gipfelflagge verankert */
+.product-v2-waypoint-summit {
+  top: 168px !important;
+  left: 81.5% !important;
+  flex-direction: column-reverse;
+  gap: 6px;
+  transform: translate(calc(-100% + 7px), calc(-100% + 7px)) !important;
+}
+
+@media (max-width: 899px) {
+  .product-v2-waypoint-summit {
+    top: 178px !important;
+    left: 82% !important;
+    transform: translate(calc(-100% + 7px), calc(-100% + 7px)) !important;
+  }
+}
+
 /* Hover-Effekte auf Geräten mit Pointer */
 @media (hover: hover) and (pointer: fine) {
   .overview-v2-panel:hover,

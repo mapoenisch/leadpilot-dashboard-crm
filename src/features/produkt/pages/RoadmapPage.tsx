@@ -11,7 +11,7 @@ const TRAIL_POINTS: Array<{ top: string; left: string; align: 'left' | 'center' 
   { top: '53%', left: '42%', align: 'center' },
   { top: '41%', left: '55%', align: 'center' },
   { top: '28%', left: '68%', align: 'center' },
-  { top: '15%', left: '78%', align: 'right' },
+  { top: '30%', left: '81.5%', align: 'right' },
 ];
 
 export function RoadmapPage() {
@@ -175,7 +175,7 @@ export function RoadmapPage() {
 
               {/* Äußerer Pfad-Glow */}
               <path
-                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 720,158 745,115 780,90"
+                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 725,172 770,176 815,180"
                 fill="none"
                 stroke="url(#neonRidgeGrad)"
                 strokeWidth="7"
@@ -185,7 +185,7 @@ export function RoadmapPage() {
 
               {/* Haupt-Neonpfad */}
               <path
-                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 720,158 745,115 780,90"
+                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 725,172 770,176 815,180"
                 fill="none"
                 stroke="url(#neonRidgeGrad)"
                 strokeWidth="3.5"
@@ -194,7 +194,7 @@ export function RoadmapPage() {
 
               {/* Strahlende Mittellinie */}
               <path
-                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 720,158 745,115 780,90"
+                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 725,172 770,176 815,180"
                 fill="none"
                 stroke="#FFFFFF"
                 strokeWidth="1.2"
@@ -210,11 +210,12 @@ export function RoadmapPage() {
               const isInDev = release.status === 'In Entwicklung';
               const pointColor = isInDev ? '#FF7A3D' : isReleased ? '#00D9C6' : '#A7B0BA';
               const versionShort = release.quarter.split(' ')[0];
+              const isSummit = index === 5;
 
               return (
                 <div
                   key={release.quarter}
-                  className={`product-v2-waypoint product-v2-waypoint-align-${coords.align}`}
+                  className={`product-v2-waypoint product-v2-waypoint-align-${coords.align} ${isSummit ? 'product-v2-waypoint-summit' : ''}`}
                   style={{
                     top: coords.top,
                     left: coords.left,
