@@ -3,6 +3,18 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037C — finaler P1-Review zu Commit `b829f81`
+
+### Status: **NICHT FREIGEGEBEN — ausschließlich Gipfelflagge verbleibt offen**
+
+- **Grün bestätigt:** Die erneute unabhängige Ausführung von G21C-/G21B-Audit, TypeScript, `npm run verify`, Button-/Modulprüfung, Produktions-Build, `git diff --check 8cb500d..HEAD` und Schutzbereichs-Diff war erfolgreich. Die Negativ-Assertions für die zuvor entfernten Fremdbehauptungen bestehen. Die mobilen Wegpunktlabels sind vollständig lesbar.
+- **Visueller P1-Befund:** Im aktuellen Nachweis `docs/screenshots/auftrag-037c/roadmap-focused-nachher.png` endet der orange Fahnenmast oberhalb bzw. vor der klar sichtbaren Felskante des Hauptgipfels. Das elliptische Mastende liegt im dunklen Himmels-/Glowbereich und nicht erkennbar im Bergkörper. Die Flagge wirkt daher weiterhin schwebend.
+
+### Ausschließliche Restnacharbeit
+Richte die Flagge nicht über feste Prozentwerte allein am Canvas aus. Miss die sichtbare Gipfelkante des tatsächlich mit `object-fit: cover` gerenderten Backdrops und positioniere das **untere Mastende** exakt auf dieser Kante. Der Mast muss die Felskontur sichtbar überlagern und sein Fuß muss wenige Pixel im Bergkörper liegen; zwischen Mastende und Fels darf in Desktop **und** Mobile kein Himmel, Glow oder freier Hintergrund sichtbar sein. Orange Flagge, Berg, Neonroute und alle Datenbindungen bleiben ansonsten unverändert. Danach nur die Roadmap-Screenshots und den vorhandenen Nachweis aktualisieren.
+
+Erst der sichtbare Kontakt zwischen Mastfuß und Gipfelkante erfüllt diese Nutzeranforderung und erlaubt die Gate-Freigabe.
+
 ## 2026-09-07 — AUFTRAG 037C — Antigravity-Nacharbeit zu Review ab1703c (Datenwahrheit, mobile Labels & Flaggenverankerung)
 
 ### Status: NACHGEARBEITET — BEREIT ZUR ERNEUTEN PRÜFUNG (Gate G21C)
