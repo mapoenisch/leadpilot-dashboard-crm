@@ -5,7 +5,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ## 2026-09-07 — AUFTRAG 037G / Gate G21G — Übersicht, Unternehmen und Produkt: direkte WebP-Ansichten
 
-### Status: BEREIT ZUR PRÜFUNG (Gate G21G)
+### Status: FREIGEGEBEN (Gate G21G)
 
 - **Builder:** Antigravity
 - **Prüfer:** Codex (Review & Gates)
@@ -52,6 +52,14 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `npm run build`: ✅ GRÜN (erfolgreich)
 - `git diff --check 22ae40d`: ✅ GRÜN (0 Whitespace-Fehler)
 - Schutzbereichs-Diff gegen `22ae40d`: ✅ EXAKT 0 ZEILEN
+
+#### 5. Unabhängige Codex-Prüfung & Freigabe
+- **Geprüfter Builder-Stand:** `d68e928` auf `codex/v2.0.0` gegen Baseline `22ae40d`.
+- Alle zehn Original-WebPs wurden erneut gegen `ASSET_SOURCE.md` und die Referenzkopien geprüft: SHA-256-konform und byteidentisch.
+- Frische Produktions-Captures der zehn Routen auf 1440px, 768px und 375px bestätigen die vollständige proportionale Direktdarstellung ohne Zuschnitt, Filter, Überlagerung oder horizontalen Überlauf; die Matrix weist 30/30 `DISTINCT` aus.
+- Die Sichtprüfung umfasst Unternehmenssteckbrief, Releases & Roadmap sowie mobile Unternehmens- und Produktansichten. Die Bildtexte skalieren auf Mobilgeräten erwartungsgemäß mit dem unveränderten Original; sie werden nicht als semantischer Fließtext rekonstruiert.
+- `/company/location` (Sitz & Räumlichkeiten), Internal Resources, Routing, Domänendaten, Simulation und weitere Schutzbereiche haben im unabhängigen Diff gegen die Baseline 0 Zeilen.
+- Unabhängig ausgeführte Gates: `verifyOverviewCompanyProductWebpViews.ts`, `npx tsc --noEmit`, `npm run verify` (24/24), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- und Schutzbereichs-Diff sowie Screenshot-Matrix — **alle bestanden**.
 
 ## 2026-09-07 — AUFTRAG 037F / Gate G21F — Organisation, Strategie und Recht: direkte WebP-Ansichten
 
