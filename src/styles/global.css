@@ -1066,3 +1066,18 @@ input[type="number"].no-spinner {
     border-color: rgba(0, 217, 198, 0.4) !important;
   }
 }
+
+/* Auftrag 037D: Direkte WebP-Ansichten für Markt & Kunden */
+.auftrag-037d-webp-view {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.auftrag-037d-webp-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}

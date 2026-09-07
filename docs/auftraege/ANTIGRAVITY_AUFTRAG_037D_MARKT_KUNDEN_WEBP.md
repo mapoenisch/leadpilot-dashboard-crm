@@ -1,9 +1,9 @@
 # AUFTRAG 037D / Gate G21D — Markt & Wettbewerb sowie Kunden & ICP: direkte WebP-Ansichten
 
-**Builder:** Antigravity  
-**Prüfung:** Codex  
-**Baseline:** `ea22bf6`  
-**Branch:** `codex/v2.0.0`  
+**Builder:** Antigravity
+**Prüfung:** Codex
+**Baseline:** `ea22bf6`
+**Branch:** `codex/v2.0.0`
 **Status:** BEREIT ZUR UMSETZUNG
 
 ## Ziel und verbindliche Entscheidung

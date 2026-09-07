@@ -3,6 +3,51 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037D / Gate G21D — Markt & Kunden: direkte WebP-Ansichten
+
+### Status: BEREIT ZUR PRÜFUNG (Gate G21D)
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `ea22bf6`
+- **Branch:** `codex/v2.0.0`
+
+#### 1. Direkte, unveränderte WebP-Integration (7 Routen)
+- Die sieben vom Nutzer bereitgestellten WebP-Dateien wurden als direkter, vollständiger Seiteninhalt eingebunden:
+  - `/market/overview` -> `01-marktlage-dach.webp` (`market-dach-webp`)
+  - `/market/competition` -> `02-wettbewerbslandschaft.webp` (`market-competition-webp`)
+  - `/market/swot` -> `03-swot-analyse.webp` (`market-swot-webp`)
+  - `/customers/icp` -> `04-ideal-customer-profile.webp` (`customers-icp-webp`)
+  - `/customers/persona` -> `05-buyer-persona-volker.webp` (`customers-persona-webp`)
+  - `/customers/segments` -> `06-kundensegmente.webp` (`customers-segments-webp`)
+  - `/customers/top-customers` -> `07-top-10-kunden.webp` (`customers-top10-webp`)
+- Bisherige Header, Tabellen, Karten, Charts und Badge-Zeilen auf diesen 7 Routen wurden vollständig entfernt.
+- Jede Ansicht rendert ein sichtbares `<img loading="eager" />` mit nichtleerem, routenspezifischem Alt-Text.
+- Strikt ausgeschlossen: `object-fit: cover`, `aspect-ratio`, `filter`, `opacity`, `border-radius`, `box-shadow`, Masken, Overlays und künstliche Rahmen.
+- Responsivklasse `.auftrag-037d-webp-img` enthält ausschließlich rein dimensionale Attribute (`display: block`, `width: 100%`, `max-width: 100%`, `height: auto`) ohne jegliche Styling- oder Reset-Properties.
+
+#### 2. Asset- & Datenintegrität
+- Alle sieben öffentlichen WebP-Assets in `public/assets/auftrag-037d/` stimmen bytegenau mit den Prüfvorlagen in `docs/references/auftrag-037d/` überein und matchen die SHA-256-Hashes in `ASSET_SOURCE.md`.
+- Keine der Zielseiten importiert `supabaseClient` oder fremde Domänendaten.
+- Schutzbereiche & Domänendaten (`src/simulation`, `src/types`, `src/context`, `src/services/data`, `src/services/db/supabaseClient.ts`, `src/features/resources`, `src/features/crm`, `src/components/layout`, `src/app`, `src/domain/marktData.ts`, `icpData.ts`, `kundenData.ts`, `personaData.ts`, `executiveCockpitData.ts`) haben gegen Baseline `ea22bf6` exakt **0 Zeilen Diff**.
+
+#### 3. Screenshots & Responsivität (Gate-Nachweis)
+- Screenshot-Harness `scripts/captureAuftrag037dGateScreenshots.mjs` vor (`--stage=vorher`) und nach (`--stage=nachher`) der Umsetzung ausgeführt.
+- Screenshot-Matrix `docs/screenshots/auftrag-037d/README.md`:
+  - 21 Vollseiten-Paare (7 Routen × 3 Viewports: 1440px, 768px, 375px) + 7 fokussierte Desktop-Ausschnitte.
+  - 21/21 Paare sind valide und `DISTINCT`.
+  - 0 px horizontaler Overflow über alle Viewports und Routen nachgewiesen.
+
+#### 4. Gate-Ergebnisse
+- `verifyMarketCustomersWebpViews.ts`: ✅ GRÜN
+- `npx tsc --noEmit`: ✅ GRÜN (0 Fehler)
+- `npm run verify`: ✅ GRÜN (24/24 Suiten 001–025)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
+- `npm run build`: ✅ GRÜN (erfolgreich)
+- `git diff --check ea22bf6..HEAD`: ✅ GRÜN (0 Whitespace-Fehler)
+- Schutzbereichs-Diff gegen `ea22bf6`: ✅ EXAKT 0 ZEILEN
+
 ## 2026-09-07 — AUFTRAG 037C / Gate G21C — unabhängige Codex-Freigabe nach Gipfel-Nacharbeit
 
 ### Status: **FREIGEGEBEN**
