@@ -3,6 +3,24 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037C — Antigravity-Nacharbeit zu Review 06ecf96 (Gipfelflagge Felskörper-Verankerung)
+
+### Status: NACHGEARBEITET — BEREIT ZUR FINALEN FREIGABE (Gate G21C)
+
+#### Visuelle Korrektur der Gipfelflagge in `/product/roadmap`
+- **Tatsächliche Felskante vermessen:**
+  - Im gerenderten Desktop-Canvas (486x560) beginnt die sichtbare Felskontur bei `y = 172px` (Relativhöhe `30.7%`), feste Gesteinsstrukturen liegen ab `y = 182px`.
+  - Bei Mobile (340x560) beginnt der Felskörper bei `y = 185px`.
+- **Umsetzung & Verankerung:**
+  - Feste Canvas-Prozentwerte für die Höhe durch die responsive Klasse `.product-v2-summit-flag` ersetzt.
+  - Desktop-Verankerung: `top: 168px`, `left: 81.5%`. Das Mastende liegt bei `y = 192px` — sichtbar 10 Pixel tief im beleuchteten Felskörper eingebettet.
+  - Mobile-Verankerung: `@media (max-width: 899px) { top: 178px; left: 82%; }`. Das Mastende liegt bei `y = 202px` — 17 Pixel tief im Gestein verankert.
+  - Der Fahnenmast überlagert sichtbar die Felskante. Zwischen Mastende und Bergkörper existiert in 1440px, 768px, 375px sowie im fokussierten Nachher-Ausschnitt 0 px Himmel, Glow oder Freiraum.
+- **Ergebnis:**
+  - Alle 4 Roadmap-Screenshots (`roadmap-1440-nachher.png`, `roadmap-focused-nachher.png`, `roadmap-768-nachher.png`, `roadmap-375-nachher.png`) neu generiert und pixelgenau per Sichtprüfung validiert.
+  - Screenshot-Matrix (`docs/screenshots/auftrag-037c/README.md`) mit aktualisierten Hashes regeneriert (21/21 DISTINCT).
+  - Alle Gates (Audit, TypeScript, verify, Button, Cascades, Build, Whitespace, Schutzbereiche) vollständig grün.
+
 ## 2026-09-07 — AUFTRAG 037C — finaler P1-Review zu Commit `b829f81`
 
 ### Status: **NICHT FREIGEGEBEN — ausschließlich Gipfelflagge verbleibt offen**

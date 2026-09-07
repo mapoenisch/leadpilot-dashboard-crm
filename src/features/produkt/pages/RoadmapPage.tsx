@@ -244,19 +244,9 @@ export function RoadmapPage() {
               );
             })}
 
-            {/* Sichtbare orangefarbene Gipfelflagge: Mast reicht bis zur Felskante und verankert im Berg */}
+            {/* Sichtbare orangefarbene Gipfelflagge: Mastfuß reicht sichtbar einige Pixel in den Bergkörper */}
             <div
-              style={{
-                position: 'absolute',
-                top: '18%',
-                left: '81%',
-                transform: 'translate(-8px, -100%)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                zIndex: 5,
-                pointerEvents: 'none',
-              }}
+              className="product-v2-summit-flag"
               aria-hidden="true"
             >
               {/* Leuchtender warmer Orange-Halo am Gipfel */}

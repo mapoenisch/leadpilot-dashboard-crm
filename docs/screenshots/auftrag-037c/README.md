@@ -22,9 +22,9 @@
 | Produkt-Performance 2025 | 1440px | 353.3 kB | 312.4 kB | `6541476cd385` | `c006d17b893d` | ✅ DISTINCT |
 | Produkt-Performance 2025 | 768px | 248.5 kB | 237.4 kB | `9991fa396b6c` | `2ba6ed63a582` | ✅ DISTINCT |
 | Produkt-Performance 2025 | 375px | 229.6 kB | 231.5 kB | `36ff9c8d15e6` | `a381581fe190` | ✅ DISTINCT |
-| Releases & Roadmap | 1440px | 292.6 kB | 583.7 kB | `229f37f64768` | `ef036157adfa` | ✅ DISTINCT |
-| Releases & Roadmap | 768px | 204.1 kB | 644.0 kB | `d21442313786` | `3fb49ce5a955` | ✅ DISTINCT |
-| Releases & Roadmap | 375px | 193.5 kB | 412.1 kB | `2ed7c961703b` | `78b53049866c` | ✅ DISTINCT |
+| Releases & Roadmap | 1440px | 292.6 kB | 581.4 kB | `229f37f64768` | `003a7fedb46d` | ✅ DISTINCT |
+| Releases & Roadmap | 768px | 204.1 kB | 635.6 kB | `d21442313786` | `4b11feab2921` | ✅ DISTINCT |
+| Releases & Roadmap | 375px | 193.5 kB | 409.1 kB | `2ed7c961703b` | `904bd8f37e80` | ✅ DISTINCT |
 
 ## 2. Fokussierte Desktop-Ausschnitte (1440px Prägende Visualisierungen)
 
@@ -36,7 +36,7 @@
 | Produkt & Funktionsweise | 99.0 kB | 157.4 kB | `d98c8c108b07` | `857d7e82317b` | ✅ DISTINCT |
 | Preismodell & Editionen | 161.1 kB | 192.8 kB | `7b2117fc21f8` | `80bf342e6401` | ✅ DISTINCT |
 | Produkt-Performance 2025 | 213.3 kB | 184.7 kB | `a15d08611155` | `8576a51996a3` | ✅ DISTINCT |
-| Releases & Roadmap | 170.0 kB | 463.9 kB | `53a08e3d2678` | `002f9b6cbd58` | ✅ DISTINCT |
+| Releases & Roadmap | 170.0 kB | 459.3 kB | `53a08e3d2678` | `3863a5aa5808` | ✅ DISTINCT |
 
 ## Zusammenfassung
 - **Geprüfte Routen:** 7 (/company/profile, /company/highlights, /company/data-basis, /product/features, /product/pricing, /product/performance, /product/roadmap)

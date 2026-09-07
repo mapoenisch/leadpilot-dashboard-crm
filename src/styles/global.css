@@ -1022,6 +1022,26 @@ input[type="number"].no-spinner {
   }
 }
 
+/* Roadmap Summit Flag: Mastfuß sichtbar im Felskörper verankert */
+.product-v2-summit-flag {
+  position: absolute;
+  top: 168px;
+  left: 81.5%;
+  transform: translate(-8px, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .product-v2-summit-flag {
+    top: 178px;
+    left: 82%;
+  }
+}
+
 /* Hover-Effekte auf Geräten mit Pointer */
 @media (hover: hover) and (pointer: fine) {
   .overview-v2-panel:hover,
