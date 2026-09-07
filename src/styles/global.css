@@ -1096,3 +1096,18 @@ input[type="number"].no-spinner {
   max-width: 100%;
   height: auto;
 }
+
+/* Auftrag 037F: Direkte WebP-Ansichten für Organisation, Strategie und Recht */
+.auftrag-037f-webp-view {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.auftrag-037f-webp-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}

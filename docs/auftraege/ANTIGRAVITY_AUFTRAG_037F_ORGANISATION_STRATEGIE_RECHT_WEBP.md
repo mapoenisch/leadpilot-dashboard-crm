@@ -1,9 +1,9 @@
 # AUFTRAG 037F / Gate G21F — Organisation, Strategie und Recht: direkte WebP-Ansichten
 
-**Builder:** Antigravity  
-**Prüfung:** Codex  
-**Baseline:** `e789de9`  
-**Branch:** `codex/v2.0.0`  
+**Builder:** Antigravity
+**Prüfung:** Codex
+**Baseline:** `e789de9`
+**Branch:** `codex/v2.0.0`
 **Status:** BEREIT ZUR UMSETZUNG
 
 ## Ziel und verbindliche Entscheidung

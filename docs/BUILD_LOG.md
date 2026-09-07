@@ -3,6 +3,55 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037F / Gate G21F — Organisation, Strategie und Recht: direkte WebP-Ansichten
+
+### Status: BEREIT ZUR PRÜFUNG (Gate G21F)
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `e789de9`
+- **Branch:** `codex/v2.0.0`
+
+#### 1. Direkte, unveränderte WebP-Integration (9 Routen)
+- Die neun vom Nutzer bereitgestellten Original-WebP-Dateien wurden als direkter, vollständiger Seiteninhalt eingebunden:
+  - `/organisation/headcount` -> `01-headcount-entwicklung.webp` (`organisation-headcount-webp`)
+  - `/organisation/hr` -> `02-hr-kennzahlen.webp` (`organisation-hr-webp`)
+  - `/organisation/team` -> `03-teamstruktur-engpaesse.webp` (`organisation-team-webp`)
+  - `/strategy/okrs` -> `04-ziele-okrs.webp` (`strategy-okrs-webp`)
+  - `/strategy/balanced-scorecard` -> `05-balanced-scorecard.webp` (`strategy-bsc-webp`)
+  - `/strategy/growth-drivers` -> `06-wachstumstreiber.webp` (`strategy-growth-webp`)
+  - `/legal/articles` -> `07-satzung-leadpilot.webp` (`legal-articles-webp`)
+  - `/legal/shareholders` -> `08-gesellschafterliste.webp` (`legal-shareholders-webp`)
+  - `/legal/commercial-register` -> `09-handelsregister.webp` (`legal-register-webp`)
+- Bisherige Header, Tabellen, Karten, Charts und Badge-Zeilen auf diesen 9 Routen wurden vollständig entfernt.
+- Jede Ansicht rendert genau ein sichtbares `<img loading="eager" />` mit nichtleerem, routenspezifischem Alt-Text und Klasse `auftrag-037f-webp-img`.
+- Strikt ausgeschlossen: `object-fit: cover`, `aspect-ratio`, `filter`, `opacity`, `border-radius`, `box-shadow`, `mix-blend-mode`, Masken, Overlays und künstliche Rahmen.
+- Wachstumstreiber: Das autorisierte WebP `06-wachstumstreiber.webp` wurde ohne alternative Neugestaltung direkt als Seiteninhalt übernommen.
+- Responsivklasse `.auftrag-037f-webp-img` enthält ausschließlich rein dimensionale Attribute (`display: block`, `width: 100%`, `max-width: 100%`, `height: auto`) ohne jegliche Styling- oder Reset-Properties.
+- **Internal Resources bleibt strikt unberührt:** Keine Änderungen an `/resources/materials` oder `src/features/resources/**`.
+
+#### 2. Asset- & Datenintegrität
+- Alle neun öffentlichen WebP-Assets in `public/assets/auftrag-037f/` stimmen bytegenau mit den Prüfvorlagen in `docs/references/auftrag-037f/` überein und matchen die SHA-256-Hashes in `ASSET_SOURCE.md`.
+- Keine der Zielseiten importiert `supabaseClient` oder Domänendaten (`organisationData.ts`, `strategieData.ts`, `rechtData.ts`).
+- Schutzbereiche & Domänendaten (`src/simulation`, `src/types`, `src/context`, `src/services/data`, `src/services/db/supabaseClient.ts`, `src/features/resources`, `src/features/crm`, `src/components/layout`, `src/app`, `src/domain/organisationData.ts`, `strategieData.ts`, `rechtData.ts`, `executiveCockpitData.ts`) haben gegen Baseline `e789de9` exakt **0 Zeilen Diff**.
+
+#### 3. Screenshots & Responsivität (Gate-Nachweis)
+- Screenshot-Harness `scripts/captureAuftrag037fGateScreenshots.mjs` vor (`--stage=vorher`) und nach (`--stage=nachher`) der Umsetzung ausgeführt.
+- Screenshot-Matrix `docs/screenshots/auftrag-037f/README.md`:
+  - 27 Vollseiten-Paare (9 Routen × 3 Viewports: 1440px, 768px, 375px) + 9 fokussierte Desktop-Ausschnitte.
+  - 27/27 Paare sind valide und `DISTINCT`.
+  - 0 px horizontaler Overflow über alle Viewports und Routen nachgewiesen.
+
+#### 4. Gate-Ergebnisse
+- `verifyOrganisationStrategyLegalWebpViews.ts`: ✅ GRÜN
+- `npx tsc --noEmit`: ✅ GRÜN (0 Fehler)
+- `npm run verify`: ✅ GRÜN (24/24 Suiten 001–025)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN (12/12 Tests)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
+- `npm run build`: ✅ GRÜN (erfolgreich)
+- `git diff --check e789de9`: ✅ GRÜN (0 Whitespace-Fehler)
+- Schutzbereichs-Diff gegen `e789de9`: ✅ EXAKT 0 ZEILEN
+
 ## 2026-09-07 — AUFTRAG 037E / Gate G21E — unabhängige Codex-Freigabe
 
 ### Status: **FREIGEGEBEN**
