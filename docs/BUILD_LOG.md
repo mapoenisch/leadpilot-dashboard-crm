@@ -3,6 +3,16 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037C / Gate G21C — unabhängige Codex-Freigabe nach Gipfel-Nacharbeit
+
+### Status: **FREIGEGEBEN**
+
+- **Geprüfter Stand:** `ef44c8d` auf `codex/v2.0.0`, gegenüber Baseline `8cb500d`.
+- **Visueller Nachweis:** Der frische Produktions-Capture für `/product/roadmap` wurde bei 1440px, 768px und 375px gegen `docs/references/auftrag-037c/07-releases-roadmap.png` geprüft. Die Berglandschaft ist das tragende rechte Szenenmotiv. Die abgeflachte Neonroute endet am sechsten, aus `ROADMAP.releases` abgeleiteten v2.1-Wegpunkt; dessen Leucht-Dot liegt sichtbar am unteren Ende des orangefarbenen Fahnenmasts. Der Mastfuß überlagert die Gipfel-Felskontur sichtbar. Es bleibt kein wahrnehmbarer freier Himmel zwischen Route, v2.1-Knoten und Mastfuß.
+- **Responsive Nachweis:** Die Route, das Gipfel-Detail und sämtliche Wegpunktlabels bleiben bei 768px und 375px vollständig sichtbar; die Route linearisiert sich ohne horizontalen Overflow.
+- **Wiederholte Gates:** `verifyOverviewProductCyberpunkDesign.ts`, `verifyUnternehmenCyberpunkDesign.ts`, `tsc --noEmit`, `npm run verify` (24/24 Suiten), `testButtonLoading.ts`, `verifyNoModuleViewCascades.ts`, `npm run build`, `git diff --check 8cb500d..HEAD` sowie der Schutzbereichs-Diff gegen `8cb500d` sind im unabhängigen Review grün.
+- **Screenshot-Matrix:** nach aktuellem Capture neu generiert; 21/21 Vollseiten-Paare sind `DISTINCT`, horizontaler Overflow 0px.
+
 ## 2026-09-07 — AUFTRAG 037C — Antigravity-Nacharbeit (Neonroute & v2.1 an Mastfuß der Gipfelflagge angeschlossen)
 
 ### Status: NACHGEARBEITET — BEREIT ZUR FINALEN FREIGABE (Gate G21C)

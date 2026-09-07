@@ -14,7 +14,7 @@
 | Datenbasis & Konsistenz | 768px | 201.4 kB | 320.4 kB | `fdfd166c672e` | `da4a7327066a` | ✅ DISTINCT |
 | Datenbasis & Konsistenz | 375px | 174.1 kB | 281.3 kB | `f5621ee2c8e0` | `99f0393f1e71` | ✅ DISTINCT |
 | Produkt & Funktionsweise | 1440px | 249.6 kB | 274.3 kB | `ecfdbd8ea6bf` | `77ce5705e91b` | ✅ DISTINCT |
-| Produkt & Funktionsweise | 768px | 145.6 kB | 214.3 kB | `5f439a58f846` | `80f425bb2074` | ✅ DISTINCT |
+| Produkt & Funktionsweise | 768px | 145.6 kB | 214.3 kB | `5f439a58f846` | `021b9a786b83` | ✅ DISTINCT |
 | Produkt & Funktionsweise | 375px | 121.6 kB | 189.6 kB | `266cbc1ba72f` | `13f4bdd93532` | ✅ DISTINCT |
 | Preismodell & Editionen | 1440px | 286.5 kB | 312.7 kB | `3637668c1858` | `19b07a60420d` | ✅ DISTINCT |
 | Preismodell & Editionen | 768px | 214.2 kB | 264.3 kB | `738566607ce4` | `0f662ab8fd81` | ✅ DISTINCT |
@@ -30,7 +30,7 @@
 
 | Ansicht | Vorher-Größe | Nachher-Größe | SHA-256 (Vorher) | SHA-256 (Nachher) | Status |
 |---|---|---|---|---|---|
-| Unternehmenssteckbrief | 213.3 kB | 291.8 kB | `a972628a9f4d` | `f012e1b2395d` | ✅ DISTINCT |
+| Unternehmenssteckbrief | 213.3 kB | 359.5 kB | `a972628a9f4d` | `f76861c33aec` | ✅ DISTINCT |
 | Jahres-Highlights 2025 | 164.7 kB | 200.9 kB | `06a3670fe5e4` | `a24156c9fec7` | ✅ DISTINCT |
 | Datenbasis & Konsistenz | 148.8 kB | 239.5 kB | `89998d350e05` | `94660c1e5d48` | ✅ DISTINCT |
 | Produkt & Funktionsweise | 99.0 kB | 157.4 kB | `d98c8c108b07` | `857d7e82317b` | ✅ DISTINCT |
