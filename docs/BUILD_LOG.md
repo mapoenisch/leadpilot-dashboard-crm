@@ -3,6 +3,16 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037E / Gate G21E — unabhängige Codex-Freigabe
+
+### Status: **FREIGEGEBEN**
+
+- **Geprüfter Stand:** `f1c6a3d` auf `codex/v2.0.0`, gegenüber Baseline `ed496cf`.
+- **Originalpixel:** Die sieben öffentlichen WebPs stimmen jeweils bytegenau mit ihrer Referenzkopie überein; sämtliche SHA-256-Werte entsprechen `public/assets/auftrag-037e/ASSET_SOURCE.md`. Die Zielseiten binden ausschließlich das jeweils sichtbare, eager geladene `<img>` ein. Quellprüfung und Produktions-Capture bestätigen: kein Zuschnitt, kein festes Seitenverhältnis, keine Filter, Opazität, Masken, Overlays, Rahmen oder Schatten.
+- **Unabhängige Sichtprüfung:** Frische Produktions-Captures aller sieben Routen wurden bei 1440px, 768px und 375px geprüft. Jedes autorisierte Original skaliert vollständig und proportional; die Sidebar und globale Simulationssteuerung bleiben erhalten. Beim Sales Funnel bleibt die im Bild enthaltene statische Steuerungsleiste sichtbar, wie ausdrücklich vorgegeben. Die aktuelle Matrix weist 21/21 valide, voneinander verschiedene Vorher/Nachher-Paare sowie 0px horizontalen Overflow aus.
+- **Bewusste Einschränkung:** Die verbindlich unveränderten WebPs sind statische Seitenbilder. Ihr eingebetteter Tabellen- und Fließtext kann daher nicht einzeln von Screenreadern gelesen oder auf Mobilgeräten umfließen; die routenspezifischen Alt-Texte benennen nur die Ansichten. Dies ist die direkte Folge der vorgegebenen Direktbild-Integration und kein zusätzlicher Umsetzungsfehler.
+- **Wiederholte Gates:** `verifySalesFinanceWebpViews.ts`, `npx tsc --noEmit`, `npm run verify` (24/24 Suiten), `testButtonLoading.ts`, `verifyNoModuleViewCascades.ts`, `npm run build`, `git diff --check ed496cf..HEAD` und der vollständige Schutzbereichs-Diff gegen `ed496cf` sind im unabhängigen Review grün.
+
 ## 2026-09-07 — AUFTRAG 037E / Gate G21E — Vertrieb & Marketing sowie Finanzen: direkte WebP-Ansichten
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G21E)
