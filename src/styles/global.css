@@ -1081,3 +1081,18 @@ input[type="number"].no-spinner {
   max-width: 100%;
   height: auto;
 }
+
+/* Auftrag 037E: Direkte WebP-Ansichten für Vertrieb & Finanzen */
+.auftrag-037e-webp-view {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.auftrag-037e-webp-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}

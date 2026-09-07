@@ -3,6 +3,52 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037E / Gate G21E — Vertrieb & Marketing sowie Finanzen: direkte WebP-Ansichten
+
+### Status: BEREIT ZUR PRÜFUNG (Gate G21E)
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `ed496cf`
+- **Branch:** `codex/v2.0.0`
+
+#### 1. Direkte, unveränderte WebP-Integration (7 Routen)
+- Die sieben vom Nutzer bereitgestellten Original-WebP-Dateien wurden als direkter, vollständiger Seiteninhalt eingebunden:
+  - `/sales/funnel` -> `01-sales-funnel-2025.webp` (`sales-funnel-webp`)
+  - `/sales/sla` -> `02-sla-marketing-sales.webp` (`sales-sla-webp`)
+  - `/sales/channels` -> `03-kanalperformance-cac.webp` (`sales-channels-webp`)
+  - `/sales/planning` -> `04-marketingplanung-h2-2026.webp` (`sales-planning-webp`)
+  - `/finance/p-and-l` -> `05-gewinn-verlustrechnung.webp` (`finance-pnl-webp`)
+  - `/finance/balance-sheet` -> `06-bilanz-saas.webp` (`finance-balance-sheet-webp`)
+  - `/finance/unit-economics` -> `07-unit-economics-2026.webp` (`finance-unit-economics-webp`)
+- Bisherige Header, Tabellen, Karten, Charts und Badge-Zeilen auf diesen 7 Routen wurden vollständig entfernt.
+- Jede Ansicht rendert ein sichtbares `<img loading="eager" />` mit nichtleerem, routenspezifischem Alt-Text.
+- Strikt ausgeschlossen: `object-fit: cover`, `aspect-ratio`, `filter`, `opacity`, `border-radius`, `box-shadow`, `mix-blend-mode`, Masken, Overlays und künstliche Rahmen.
+- Besonderheit Sales Funnel: `01-sales-funnel-2025.webp` enthält am oberen Rand eine statische Simulationssteuerungsleiste als Teil der unveränderbaren Originalpixel. Sie wird gemäß Auftrag unverändert mit angezeigt, ohne Zuschnitt; die echte globale Simulationssteuerungsleiste bleibt ebenfalls unangetastet.
+- Responsivklasse `.auftrag-037e-webp-img` enthält ausschließlich rein dimensionale Attribute (`display: block`, `width: 100%`, `max-width: 100%`, `height: auto`) ohne jegliche Styling- oder Reset-Properties.
+
+#### 2. Asset- & Datenintegrität
+- Alle sieben öffentlichen WebP-Assets in `public/assets/auftrag-037e/` stimmen bytegenau mit den Prüfvorlagen in `docs/references/auftrag-037e/` überein und matchen die SHA-256-Hashes in `ASSET_SOURCE.md`.
+- Keine der Zielseiten importiert `supabaseClient` oder fremde Domänendaten.
+- Schutzbereiche & Domänendaten (`src/simulation`, `src/types`, `src/context`, `src/services/data`, `src/services/db/supabaseClient.ts`, `src/features/resources`, `src/features/crm`, `src/components/layout`, `src/app`, `src/domain/vertriebData.ts`, `finanzenData.ts`, `executiveCockpitData.ts`) haben gegen Baseline `ed496cf` exakt **0 Zeilen Diff**.
+
+#### 3. Screenshots & Responsivität (Gate-Nachweis)
+- Screenshot-Harness `scripts/captureAuftrag037eGateScreenshots.mjs` vor (`--stage=vorher`) und nach (`--stage=nachher`) der Umsetzung ausgeführt.
+- Screenshot-Matrix `docs/screenshots/auftrag-037e/README.md`:
+  - 21 Vollseiten-Paare (7 Routen × 3 Viewports: 1440px, 768px, 375px) + 7 fokussierte Desktop-Ausschnitte.
+  - 21/21 Paare sind valide und `DISTINCT`.
+  - 0 px horizontaler Overflow über alle Viewports und Routen nachgewiesen.
+
+#### 4. Gate-Ergebnisse
+- `verifySalesFinanceWebpViews.ts`: ✅ GRÜN
+- `npx tsc --noEmit`: ✅ GRÜN (0 Fehler)
+- `npm run verify`: ✅ GRÜN (24/24 Suiten 001–025)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN (12/12 Tests)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
+- `npm run build`: ✅ GRÜN (erfolgreich)
+- `git diff --check ed496cf`: ✅ GRÜN (0 Whitespace-Fehler)
+- Schutzbereichs-Diff gegen `ed496cf`: ✅ EXAKT 0 ZEILEN
+
 ## 2026-09-07 — AUFTRAG 037D / Gate G21D — unabhängige Codex-Freigabe
 
 ### Status: **FREIGEGEBEN**

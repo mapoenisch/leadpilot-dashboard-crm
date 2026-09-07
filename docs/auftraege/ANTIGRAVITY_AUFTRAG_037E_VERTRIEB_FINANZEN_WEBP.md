@@ -1,9 +1,9 @@
 # AUFTRAG 037E / Gate G21E — Vertrieb & Marketing sowie Finanzen: direkte WebP-Ansichten
 
-**Builder:** Antigravity  
-**Prüfung:** Codex  
-**Baseline:** `ed496cf`  
-**Branch:** `codex/v2.0.0`  
+**Builder:** Antigravity
+**Prüfung:** Codex
+**Baseline:** `ed496cf`
+**Branch:** `codex/v2.0.0`
 **Status:** BEREIT ZUR UMSETZUNG
 
 ## Ziel und verbindliche Entscheidung
