@@ -3,6 +3,16 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037D / Gate G21D — unabhängige Codex-Freigabe
+
+### Status: **FREIGEGEBEN**
+
+- **Geprüfter Stand:** `a06f730` auf `codex/v2.0.0`, gegenüber Baseline `ea22bf6`.
+- **Originalpixel:** Die sieben öffentlichen WebPs stimmen jeweils mit ihrer Referenzkopie bytegenau überein; sämtliche SHA-256-Werte entsprechen `public/assets/auftrag-037d/ASSET_SOURCE.md`. Die Zielseiten binden ausschließlich das jeweilige sichtbare, eager geladene `<img>` ein. Im Quellcode der Seiten und der gemeinsamen Bildklasse finden sich weder Zuschnitt noch `aspect-ratio`, Filter, Opazität, Rahmen, Schatten, Masken oder Overlays.
+- **Unabhängige Sichtprüfung:** Frische Produktions-Captures aller sieben Routen wurden bei 1440px, 768px und 375px geprüft. Jede Ansicht zeigt das autorisierte Original-WebP vollständig, proportional und ohne zusätzlichen Seiteninhalt. Die bestehende Sidebar und Simulationssteuerung bleiben erhalten. Die aktuelle Matrix weist 21/21 valide, voneinander verschiedene Vorher/Nachher-Paare sowie 0px horizontalen Overflow aus.
+- **Bewusste Einschränkung:** Weil die vom Auftrag ausdrücklich autorisierten Originale komplette statische Seitenbilder sind, kann ihr eingebetteter Tabellen- und Fließtext nicht einzeln von Screenreadern gelesen oder auf Mobilgeräten umfließen. Die routenspezifischen Alt-Texte benennen die Ansicht. Diese Einschränkung ist eine direkte Konsequenz der verbindlichen Vorgabe „vollständig, unverändert, ohne Rekonstruktion“ und kein zusätzlicher UI-Fehler.
+- **Wiederholte Gates:** `verifyMarketCustomersWebpViews.ts`, `npx tsc --noEmit`, `npm run verify` (24/24 Suiten), `testButtonLoading.ts`, `verifyNoModuleViewCascades.ts`, `npm run build`, `git diff --check ea22bf6..HEAD` und der vollständige Schutzbereichs-Diff gegen `ea22bf6` sind im unabhängigen Review grün.
+
 ## 2026-09-07 — AUFTRAG 037D / Gate G21D — Markt & Kunden: direkte WebP-Ansichten
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G21D)
