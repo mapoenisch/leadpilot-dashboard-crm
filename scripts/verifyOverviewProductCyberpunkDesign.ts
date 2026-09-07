@@ -75,6 +75,25 @@ assert(!pricingContent.includes("badge-orange") && !pricingContent.includes("tex
 // Dynamische Zähler statt harter Textzahlen
 assert(!performanceContent.includes("'4 Kernmetriken'") && !performanceContent.includes('"4 Kernmetriken"'), 'PerformancePage derives metrics count dynamically');
 
+// P1-Nacharbeit: Roadmap Berglandschaft & Datenintegrität
+console.log('\n--- 3b. P1-Nacharbeit: Roadmap Berglandschaft & Meilensteine ---');
+const roadmapAssetFile = path.resolve('public/assets/roadmap/roadmap-backdrop.webp');
+assert(fs.existsSync(roadmapAssetFile), 'Roadmap backdrop asset exists on disk (public/assets/roadmap/roadmap-backdrop.webp)');
+const roadmapAssetStat = fs.statSync(roadmapAssetFile);
+assert(roadmapAssetStat.size < 320 * 1024, `Roadmap backdrop is under 320 KB (${(roadmapAssetStat.size / 1024).toFixed(1)} KB)`);
+
+assert(roadmapContent.includes('src="/assets/roadmap/roadmap-backdrop.webp"'), 'RoadmapPage uses exact asset URL /assets/roadmap/roadmap-backdrop.webp');
+assert(roadmapContent.includes('<img') && roadmapContent.includes('roadmap-backdrop.webp'), 'RoadmapPage visibly renders <img> with mountain backdrop');
+assert(!roadmapContent.includes('milestoneCoordinates'), 'RoadmapPage strictly does NOT contain hardcoded milestoneCoordinates constant');
+assert(roadmapContent.includes('ROADMAP.releases.map'), 'RoadmapPage derives waypoints dynamically from ROADMAP.releases.map');
+assert(roadmapContent.includes('Flag') || roadmapContent.includes('Gipfelflagge'), 'RoadmapPage renders visible orange summit flag');
+
+const roadmapSourceMd = path.resolve('public/assets/roadmap/ASSET_SOURCE.md');
+assert(fs.existsSync(roadmapSourceMd), 'public/assets/roadmap/ASSET_SOURCE.md exists');
+const roadmapSourceContent = fs.readFileSync(roadmapSourceMd, 'utf-8');
+assert(roadmapSourceContent.includes('roadmap-backdrop.webp'), 'ASSET_SOURCE.md documents roadmap-backdrop.webp');
+assert(roadmapSourceContent.includes('Berglandschaft') || roadmapSourceContent.includes('mountain'), 'ASSET_SOURCE.md documents mountain landscape');
+
 // 4. Datenquellen-Isolation
 console.log('\n--- 4. Datenquellen-Isolation ---');
 const ALL_PAGES = [

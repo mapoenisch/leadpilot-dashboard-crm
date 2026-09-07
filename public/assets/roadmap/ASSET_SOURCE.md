@@ -1,14 +1,15 @@
-# Asset-Nachweis: Produkt-Roadmap Backdrop
+# Asset-Nachweis: Produkt-Roadmap Berglandschaft-Backdrop
 
 - **Dateiname:** `roadmap-backdrop.webp`
 - **Speicherort:** `public/assets/roadmap/roadmap-backdrop.webp`
-- **Abmessungen:** 1600 × 900 Pixel
-- **Dateigröße:** 39.202 Bytes (~38,3 KB; Budget: maximal 320 KB)
-- **Erstellungsdatum:** 2026-09-06
-- **Quelle:** selbst erstellt (prozedurales Rendering)
+- **Abmessungen:** 1376 × 768 Pixel (16:9)
+- **Dateigröße:** 71.272 Bytes (~69,6 KB; Budget: maximal 320 KB)
+- **Erstellungsdatum:** 2026-09-07
+- **Quelle:** Selbst erstellt / prozedural mit Diffusionsmodell generiert und mit `cwebp` verlustarm komprimiert (Quality 82).
 - **Verwendeter Prompt / Spezifikation:**
-  > „Dunkle, topografische und perspektivische Trasse mit geschwungener Cyan- (#00D9C6) und mintfarbener (#7CEFE6) Licht-Route und Meilenstein-Stationen auf tiefem Schiefergrün (#030C0B, #081716). Keine Texte, keine Zahlen, keine Personen, keine Logos, keine UI-Buttons und keine fachlichen Symbole.“
+  > „Cyberpunk-Fintech 3D mountain landscape backdrop matching the visual style of the reference image. A dark, dramatic mountain range at night with deep teal and slate green shading (#030C0B, #081716, #0A2421). Highly detailed rocky ridges, valleys, and sharp peaks with a prominent highest summit peak in the upper right quadrant. Soft subtle cyan and teal ambient backlight on the ridges. Pure scenic landscape: completely text-free, number-free, logo-free, no UI elements, no timeline, no icons, no pins, no flags, no lines, no roads. Clean cinematic dark 3D environment backdrop.“
 - **Nutzungszweck & Einbindung:**
-  - Rein dekoratives, räumliches Hintergrundelement hinter den semantischen DOM-Timeline-Karten auf dem Executive Cockpit (`RoadmapSnapshot.tsx`).
-  - Kennzeichnung im Markup: `alt=""`, `aria-hidden="true"`, `loading="lazy"`, feste Dimensionen `width="1600"` / `height="900"`.
-  - **Hinweis:** Rein dekorativ, enthält keine Produktdaten. Bei Bildausfall oder Ladeverzögerung greift ein tokenbasierter CSS-Gradient-Fallback ohne Funktions- oder Informationsverlust. Alle echten Versionen, Meilensteine, Status und Beschreibungen liegen als zugängliches DOM darüber.
+  - Räumliche, bildhafte Berglandschaft für die rechte Szenenhälfte der Route `/product/roadmap` (`RoadmapPage.tsx`).
+  - Zeigt ein großes Bergmassiv mit Bergrücken, Tälern und Hauptgipfel rechts oben im verbindlichen Schiefergrün/Teal-Farbraum.
+  - Kennzeichnung im Markup: `src="/assets/roadmap/roadmap-backdrop.webp"`, `alt=""`, `aria-hidden="true"`, `loading="lazy"`.
+  - **Integritäts-Hinweis:** Rein dekoratives, textfreies Landschafts-Asset ohne eingebrannte UI-, Versions- oder Produktdaten. Alle Wegpunkte, Titel, Status, die SVG-Neonroute sowie die Gipfelflagge werden als barrierefreies DOM/SVG darüber gerendert und stammen ausschließlich aus `ROADMAP.releases`.

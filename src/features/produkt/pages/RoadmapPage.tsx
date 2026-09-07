@@ -2,18 +2,19 @@ import React from 'react';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Badge } from '@/components/ui/Badge';
 import { ROADMAP, RoadmapRelease } from '@/domain/produktData';
-import { Milestone, Flag, Compass, Sparkles, CheckCircle2, Clock, GitBranch } from 'lucide-react';
+import { Mountain, GitBranch } from 'lucide-react';
+
+// Koordinaten der 6 Trassen-Stationen entlang der sichtbaren Bergrücken bis zum Hauptgipfel
+const TRAIL_POINTS = [
+  { top: '78%', left: '16%' },
+  { top: '65%', left: '28%' },
+  { top: '53%', left: '42%' },
+  { top: '41%', left: '55%' },
+  { top: '28%', left: '68%' },
+  { top: '15%', left: '78%' },
+];
 
 export function RoadmapPage() {
-  const milestoneCoordinates = [
-    { version: 'v1.2', label: 'Import', top: '78%', left: '16%', status: 'Released' },
-    { version: 'v1.3', label: 'KI v1.5', top: '64%', left: '30%', status: 'Released' },
-    { version: 'v1.4', label: 'M365', top: '50%', left: '46%', status: 'Released' },
-    { version: 'v1.5', label: 'Cockpit', top: '38%', left: '60%', status: 'Released' },
-    { version: 'v2.0', label: 'Trial', top: '24%', left: '74%', status: 'In Entwicklung' },
-    { version: 'v2.1', label: 'Zapier', top: '10%', left: '88%', status: 'Geplant' },
-  ];
-
   return (
     <div className="product-v2-container" data-testid="product-roadmap-scene">
       {/* Header mit Kontext */}
@@ -30,7 +31,7 @@ export function RoadmapPage() {
         }
       />
 
-      {/* 2-Spaltiges Layout auf Desktop (Timeline links, Route rechts), 1-Spaltig auf Mobil */}
+      {/* 2-Spaltiges Layout auf Desktop (Timeline links, Bergroute rechts), 1-Spaltig auf Mobil */}
       <div className="product-v2-roadmap-scene">
         {/* Linke Spalte: Semantische DOM-Timeline */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', minWidth: 0 }}>
@@ -99,13 +100,13 @@ export function RoadmapPage() {
           </div>
         </div>
 
-        {/* Rechte Spalte: Visuelle Cyberpunk-Trasse / Berg-Route */}
+        {/* Rechte Spalte: Visuelle Cyberpunk-Berglandschaft mit Neon-Route & Gipfelflagge */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 'var(--space-2)', borderBottom: '1px solid var(--color-border-soft)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <Compass size={18} style={{ color: 'var(--color-primary)' }} />
+              <Mountain size={18} style={{ color: 'var(--color-primary)' }} />
               <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--color-text)' }}>
-                Topografische Trasse & Höhenprofil
+                Berglandschaft & Höhenroute
               </h3>
             </div>
             <Badge variant="cyan">Szenen-Visualisierung</Badge>
@@ -114,18 +115,21 @@ export function RoadmapPage() {
           <div
             className="product-v2-roadmap-route-canvas"
             style={{
-              height: '520px',
+              height: '560px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
               position: 'relative',
+              borderRadius: 'var(--radius-lg)',
+              overflow: 'hidden',
             }}
           >
-            {/* Dekorativer WebP-Backdrop */}
+            {/* Echte, sichtbare Berglandschaft als tragendes Motiv */}
             <img
               src="/assets/roadmap/roadmap-backdrop.webp"
               alt=""
               aria-hidden="true"
+              loading="lazy"
               style={{
                 position: 'absolute',
                 top: 0,
@@ -133,14 +137,14 @@ export function RoadmapPage() {
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
-                opacity: 0.35,
+                opacity: 0.95,
                 pointerEvents: 'none',
               }}
             />
 
-            {/* SVG Höhen- und Trassen-Vektornetz */}
+            {/* Geschwungene Cyan-Neonroute über den tatsächlichen Bergrücken zum Gipfel */}
             <svg
-              viewBox="0 0 500 500"
+              viewBox="0 0 1000 600"
               preserveAspectRatio="none"
               style={{
                 position: 'absolute',
@@ -149,18 +153,19 @@ export function RoadmapPage() {
                 width: '100%',
                 height: '100%',
                 pointerEvents: 'none',
+                zIndex: 2,
               }}
               aria-hidden="true"
             >
               <defs>
-                <linearGradient id="neonPathGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#00D9C6" stopOpacity="0.8" />
-                  <stop offset="70%" stopColor="#7CEFE6" stopOpacity="0.9" />
-                  <stop offset="85%" stopColor="#FF7A3D" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#A7B0BA" stopOpacity="0.5" />
+                <linearGradient id="neonRidgeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#00D9C6" stopOpacity="0.9" />
+                  <stop offset="60%" stopColor="#7CEFE6" stopOpacity="0.95" />
+                  <stop offset="85%" stopColor="#FF7A3D" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#FF9A66" stopOpacity="1" />
                 </linearGradient>
-                <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="4" result="blur" />
+                <filter id="neonRouteGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="6" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
@@ -168,108 +173,137 @@ export function RoadmapPage() {
                 </filter>
               </defs>
 
-              {/* Höhenlinien Kontur */}
-              <path d="M 0,420 Q 150,380 250,430 T 500,390" fill="none" stroke="rgba(0, 217, 198, 0.1)" strokeWidth="1" />
-              <path d="M 0,330 Q 180,310 280,350 T 500,290" fill="none" stroke="rgba(0, 217, 198, 0.12)" strokeWidth="1" />
-              <path d="M 0,230 Q 160,200 320,240 T 500,180" fill="none" stroke="rgba(0, 217, 198, 0.15)" strokeWidth="1" />
-              <path d="M 0,130 Q 200,90 350,140 T 500,80" fill="none" stroke="rgba(0, 217, 198, 0.18)" strokeWidth="1" />
-
-              {/* Geschwungene Neon-Trasse (Aufstiegspfad von v1.2 bis v2.1) */}
+              {/* Äußerer Pfad-Glow */}
               <path
-                d="M 80,390 C 130,340 180,300 230,250 C 280,200 340,160 380,120 C 410,90 430,65 440,50"
+                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 720,158 745,115 780,90"
                 fill="none"
-                stroke="url(#neonPathGrad)"
-                strokeWidth="3.5"
-                filter="url(#neonGlow)"
+                stroke="url(#neonRidgeGrad)"
+                strokeWidth="7"
+                opacity="0.35"
+                filter="url(#neonRouteGlow)"
               />
+
+              {/* Haupt-Neonpfad */}
               <path
-                d="M 80,390 C 130,340 180,300 230,250 C 280,200 340,160 380,120 C 410,90 430,65 440,50"
+                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 720,158 745,115 780,90"
+                fill="none"
+                stroke="url(#neonRidgeGrad)"
+                strokeWidth="3.5"
+                filter="url(#neonRouteGlow)"
+              />
+
+              {/* Strahlende Mittellinie */}
+              <path
+                d="M 160,468 C 210,440 230,405 280,390 C 330,375 370,335 420,318 C 470,300 500,268 550,252 C 600,235 635,190 680,174 C 720,158 745,115 780,90"
                 fill="none"
                 stroke="#FFFFFF"
                 strokeWidth="1.2"
-                strokeDasharray="4 4"
-                opacity="0.6"
+                strokeDasharray="5 5"
+                opacity="0.75"
               />
             </svg>
 
-            {/* Trassen-Stationsknoten im DOM über SVG */}
-            {milestoneCoordinates.map((m) => {
-              const isInDev = m.status === 'In Entwicklung';
-              const isReleased = m.status === 'Released';
+            {/* Trassen-Wegpunkte dynamisch und ausschließlich aus ROADMAP.releases abgeleitet */}
+            {ROADMAP.releases.map((release: RoadmapRelease, index: number) => {
+              const coords = TRAIL_POINTS[index] || { top: `${78 - index * 12}%`, left: `${16 + index * 12}%` };
+              const isReleased = release.status === 'Released';
+              const isInDev = release.status === 'In Entwicklung';
               const pointColor = isInDev ? '#FF7A3D' : isReleased ? '#00D9C6' : '#A7B0BA';
+              const versionShort = release.quarter.split(' ')[0];
 
               return (
                 <div
-                  key={m.version}
+                  key={release.quarter}
                   style={{
                     position: 'absolute',
-                    top: m.top,
-                    left: m.left,
+                    top: coords.top,
+                    left: coords.left,
                     transform: 'translate(-50%, -50%)',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     gap: '4px',
-                    zIndex: 2,
+                    zIndex: 3,
                   }}
                 >
                   <div
                     style={{
-                      width: '14px',
-                      height: '14px',
+                      width: '15px',
+                      height: '15px',
                       borderRadius: '50%',
-                      background: '#061613',
+                      background: '#04100E',
                       border: `2.5px solid ${pointColor}`,
-                      boxShadow: `0 0 12px ${pointColor}`,
+                      boxShadow: `0 0 14px ${pointColor}`,
                     }}
                   />
                   <div
                     style={{
-                      padding: '2px 6px',
-                      background: 'rgba(6, 22, 19, 0.85)',
-                      border: `1px solid ${pointColor}55`,
+                      padding: '2px 7px',
+                      background: 'rgba(3, 14, 12, 0.9)',
+                      border: `1px solid ${pointColor}66`,
                       borderRadius: '4px',
-                      fontSize: '10px',
+                      fontSize: '10.5px',
                       fontWeight: 700,
                       fontFamily: 'var(--font-mono)',
                       color: pointColor,
                       whiteSpace: 'nowrap',
-                      backdropFilter: 'blur(4px)',
+                      backdropFilter: 'blur(6px)',
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.6)',
                     }}
                   >
-                    {m.version} · {m.label}
+                    {versionShort} · {release.title}
                   </div>
                 </div>
               );
             })}
 
-            {/* Ziel-Gipfelkarte oben rechts */}
+            {/* Sichtbare orangefarbene Gipfelflagge am Hauptgipfel rechts oben */}
             <div
               style={{
                 position: 'absolute',
-                top: '16px',
-                right: '16px',
-                padding: 'var(--space-3) var(--space-4)',
-                background: 'rgba(6, 22, 19, 0.9)',
-                border: '1px solid rgba(0, 217, 198, 0.4)',
-                borderRadius: 'var(--radius-md)',
-                backdropFilter: 'blur(8px)',
-                zIndex: 3,
-                maxWidth: '220px',
+                top: '7%',
+                left: '78%',
+                transform: 'translate(-50%, -100%)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                zIndex: 5,
+                pointerEvents: 'none',
               }}
+              aria-hidden="true"
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
-                <Flag size={14} style={{ color: 'var(--color-primary)' }} />
-                <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Zielhorizont 2026
-                </span>
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--color-text)', fontWeight: 600 }}>
-                v2.1 Zapier / Make Anbindung
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-                Automatisierte iPaas-Ökosystemintegration
-              </div>
+              {/* Leuchtender warmer Orange-Halo am Gipfel */}
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '-8px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: '90px',
+                  height: '90px',
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(255, 122, 61, 0.75) 0%, rgba(255, 122, 61, 0.25) 45%, rgba(255, 122, 61, 0) 70%)',
+                  filter: 'blur(10px)',
+                }}
+              />
+              {/* Flatternde Flagge mit Mast */}
+              <svg width="44" height="52" viewBox="0 0 44 52" fill="none" style={{ filter: 'drop-shadow(0 0 14px rgba(255, 122, 61, 0.95))' }}>
+                <defs>
+                  <linearGradient id="summitFlagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FFA07A" />
+                    <stop offset="50%" stopColor="#FF7A3D" />
+                    <stop offset="100%" stopColor="#FF5722" />
+                  </linearGradient>
+                </defs>
+                {/* Mast */}
+                <line x1="8" y1="2" x2="8" y2="50" stroke="#FFA07A" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="8" cy="3" r="2.5" fill="#FFE5D9" />
+                {/* Wimpel / Flagge */}
+                <path
+                  d="M 8,5 Q 24,1 38,9 Q 26,18 40,26 L 8,25 Z"
+                  fill="url(#summitFlagGrad)"
+                />
+              </svg>
             </div>
 
             {/* Trassen-Legende unten links */}
@@ -281,11 +315,12 @@ export function RoadmapPage() {
                 display: 'flex',
                 gap: 'var(--space-3)',
                 padding: '6px 12px',
-                background: 'rgba(6, 22, 19, 0.85)',
+                background: 'rgba(3, 16, 14, 0.92)',
                 border: '1px solid var(--color-border-soft)',
                 borderRadius: 'var(--radius-sm)',
                 fontSize: '11px',
-                zIndex: 3,
+                zIndex: 4,
+                backdropFilter: 'blur(8px)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

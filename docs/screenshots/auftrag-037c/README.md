@@ -4,7 +4,7 @@
 
 | Ansicht | Viewport | Vorher-Größe | Nachher-Größe | SHA-256 (Vorher) | SHA-256 (Nachher) | Status |
 |---|---|---|---|---|---|---|
-| Unternehmenssteckbrief | 1440px | 350.2 kB | 515.7 kB | `744de3266454` | `52e0e9da6b5c` | ✅ DISTINCT |
+| Unternehmenssteckbrief | 1440px | 350.2 kB | 516.9 kB | `744de3266454` | `1f891b321c11` | ✅ DISTINCT |
 | Unternehmenssteckbrief | 768px | 276.3 kB | 428.6 kB | `e184ed5d93b6` | `9706fa257001` | ✅ DISTINCT |
 | Unternehmenssteckbrief | 375px | 320.5 kB | 448.7 kB | `ee12e240655d` | `65dd16e342de` | ✅ DISTINCT |
 | Jahres-Highlights 2025 | 1440px | 296.7 kB | 330.8 kB | `98692a8ef3c0` | `8422535d8b41` | ✅ DISTINCT |
@@ -22,9 +22,9 @@
 | Produkt-Performance 2025 | 1440px | 353.3 kB | 315.0 kB | `6541476cd385` | `9588aae3fee2` | ✅ DISTINCT |
 | Produkt-Performance 2025 | 768px | 248.5 kB | 240.2 kB | `9991fa396b6c` | `bc70fa38ffa4` | ✅ DISTINCT |
 | Produkt-Performance 2025 | 375px | 229.6 kB | 238.4 kB | `36ff9c8d15e6` | `8474ccfb68df` | ✅ DISTINCT |
-| Releases & Roadmap | 1440px | 292.6 kB | 410.8 kB | `229f37f64768` | `f928a9cd05c6` | ✅ DISTINCT |
-| Releases & Roadmap | 768px | 204.1 kB | 400.0 kB | `d21442313786` | `d820ae48db38` | ✅ DISTINCT |
-| Releases & Roadmap | 375px | 193.5 kB | 317.9 kB | `2ed7c961703b` | `fa2fd42bb0a2` | ✅ DISTINCT |
+| Releases & Roadmap | 1440px | 292.6 kB | 585.2 kB | `229f37f64768` | `6524eff3e06f` | ✅ DISTINCT |
+| Releases & Roadmap | 768px | 204.1 kB | 646.1 kB | `d21442313786` | `edf906913292` | ✅ DISTINCT |
+| Releases & Roadmap | 375px | 193.5 kB | 411.9 kB | `2ed7c961703b` | `da1d126c1b6a` | ✅ DISTINCT |
 
 ## 2. Fokussierte Desktop-Ausschnitte (1440px Prägende Visualisierungen)
 
@@ -36,7 +36,7 @@
 | Produkt & Funktionsweise | 99.0 kB | 172.0 kB | `d98c8c108b07` | `89c18c697c19` | ✅ DISTINCT |
 | Preismodell & Editionen | 161.1 kB | 222.0 kB | `7b2117fc21f8` | `6a09003c355d` | ✅ DISTINCT |
 | Produkt-Performance 2025 | 213.3 kB | 186.9 kB | `a15d08611155` | `8f39cd8ad714` | ✅ DISTINCT |
-| Releases & Roadmap | 170.0 kB | 293.6 kB | `53a08e3d2678` | `2d96c2a1192c` | ✅ DISTINCT |
+| Releases & Roadmap | 170.0 kB | 463.2 kB | `53a08e3d2678` | `eeccaf6f4bdc` | ✅ DISTINCT |
 
 ## Zusammenfassung
 - **Geprüfte Routen:** 7 (/company/profile, /company/highlights, /company/data-basis, /product/features, /product/pricing, /product/performance, /product/roadmap)

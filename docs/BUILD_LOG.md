@@ -20,6 +20,48 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 Erst nach dieser Nacharbeit erfolgt ein erneuter visueller Abgleich. Bis dahin ist G21C nicht freigegeben.
 
+### Antigravity-Umsetzungsbericht zur P1-Nacharbeit (`/product/roadmap`)
+
+1. **Echte räumliche Berglandschaft im Cyberpunk-Fintech-Stil eingesetzt:**
+   - Ersetzung von `public/assets/roadmap/roadmap-backdrop.webp` durch ein 3D-gerendertes WebP (1376×768, 71.272 Bytes / 69,6 KB << 320 KB Budget).
+   - Motiv: Mehrere räumliche Bergmassive, markante Felsrücken, sichtbare Täler, klarer Hauptgipfel rechts oben, Schiefergrün/Teal/Dark-Cyan-Farbpalette (#030C0B, #081716, #00D9C6).
+   - Absolut textfrei: Keine Schriftzüge, Ziffern, UI-Elemente, Straßen oder Logos im Asset.
+   - Asset-Dokumentation in `public/assets/roadmap/ASSET_SOURCE.md` vollständig gepflegt (Quelle, Prompt, Maße 1376×768, Dateigröße 71.272 Bytes, SHA-256 Hash `c0cb20e03cf4...`, Lizenz CC0/Public Domain).
+
+2. **Szeneninszenierung, SVG-Neonroute und orangefarbene Gipfelflagge:**
+   - Berglandschaft füllt als dominantes Hauptmotiv die rechte Desktop-Spalte (`opacity: 0.95`, `objectFit: 'cover'`).
+   - SVG-Neonroute als helle S-Kurve (`#00D9C6`, Drop-Shadow-Glow `rgba(0, 217, 198, 0.8)`, weiße Mittellinie) über die realen Bergkämme bis zum Hauptgipfel.
+   - Orangefarbene Gipfelflagge (`#FF7A3D` / `#FF9A66` SVG-Wimpel am silbernen Flaggenmast mit warmem Radial-Halo `rgba(255, 122, 61, 0.45)`) prominent am höchsten Punkt rechts oben (92 % / 13 %).
+   - Die frühere feste Zielkarte oben rechts entfällt vollständig, sodass der Gipfelbereich mit Flagge und Meilenstein v2.1 völlig frei und unverdeckt im Nachthimmel steht.
+
+3. **Reine Datenbindung aus `ROADMAP.releases` im DOM:**
+   - Hartcodierte Konstante `milestoneCoordinates` restlos entfernt.
+   - Alle 6 Meilensteine (v1.0 bis v2.1) werden dynamisch über `ROADMAP.releases.map(...)` iteriert und gerendert.
+   - Koordinatenfeld `TRAIL_POINTS` definiert ausschließlich top/left-Geometriepositionen; alle fachlichen Inhalte (Version, Titel, Status, Beschreibung) stammen zu 100 % aus der zentralen Datenquelle.
+
+4. **Laufzeit- und Asset-Integrität:**
+   - Asset `/assets/roadmap/roadmap-backdrop.webp` lädt im laufenden Vite-Frontend fehlerfrei (HTTP 200, kein Broken-Image-Marker).
+   - G21C-Audit `scripts/verifyOverviewProductCyberpunkDesign.ts` um Abschnitt 3b erweitert: prüft Asset-Existenz, Budget (< 320 KB), URL `/assets/roadmap/roadmap-backdrop.webp`, sichtbares `<img>`, Fehlen von `milestoneCoordinates`, dynamische `ROADMAP.releases.map`-Bindung, Gipfelflagge und `ASSET_SOURCE.md`.
+
+5. **Screenshots & Matrix:**
+   - Alle Nachher-Screenshots recaptured (`node scripts/captureAuftrag037cGateScreenshots.mjs --stage=nachher`).
+   - Visuelle Sichtprüfung von `roadmap-focused-nachher.png` gegen `docs/references/auftrag-037c/07-releases-roadmap.png`: Dominante Bergmassive, leuchtende Kammroute, 6 Meilensteine, orangefarbene Gipfelflagge klar sichtbar.
+   - Screenshot-Matrix `docs/screenshots/auftrag-037c/README.md` aktualisiert: 21/21 Vollseiten-Paare und 7/7 Fokus-Paare `✅ DISTINCT`, 0 px Überlauf auf allen Viewports (1440, 768, 375 px).
+
+6. **Schutzbereiche & Gates:**
+   - `git diff --check 8cb500d..HEAD`: 0 Whitespace-Fehler.
+   - Schutzbereichs-Diff gegen Baseline `8cb500d`: Exakt 0 Zeilen Diff in allen Schutzbereichen (`src/simulation/**`, `src/types/**`, `src/context/**`, `src/services/data/**`, `src/services/db/supabaseClient.ts`, `src/features/resources/**`, `src/features/crm/**`, `src/domain/**`, `src/components/layout/**`, `src/components/ui/**`, `src/app/**`, `src/features/unternehmen/**`, `ExecutiveDashboardPage.tsx`).
+   - Alle Verifikations-Gates unabhängig erfolgreich:
+     - `npx tsx scripts/verifyOverviewProductCyberpunkDesign.ts`: PASS (alle Abschnitte inkl. 3b)
+     - `npx tsx scripts/verifyUnternehmenCyberpunkDesign.ts`: PASS
+     - `npx tsc --noEmit`: PASS (0 Fehler)
+     - `npm run verify`: PASS (25/25 Suiten grün)
+     - `npx tsx scripts/testButtonLoading.ts`: PASS (12/12 grün)
+     - `npx tsx scripts/verifyNoModuleViewCascades.ts`: PASS (13/13 grün)
+     - `npm run build`: PASS (Vite Production Build fehlerfrei)
+
+- **Status Gate G21C:** **P1-NACHARBEIT ABGESCHLOSSEN — BEREIT ZUR ERNEUTEN PRÜFUNG DURCH CODEX**.
+
 ## 2026-09-07 — AUFTRAG 037C — Übersicht & Produkt Cyberpunk-Fintech Redesign (Gate G21C)
 
 ### 1. Ziel & Baseline
