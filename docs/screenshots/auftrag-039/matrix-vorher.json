@@ -1,0 +1,1331 @@
+{
+  "timestamp": "2026-09-07T21:28:54.627Z",
+  "stage": "vorher",
+  "baselineCommit": "766edd8",
+  "routeCount": 41,
+  "historyPass": true,
+  "rootPass": true,
+  "returnPass": true,
+  "desktopA11y": {
+    "hasSidebar": true,
+    "activeHref": "/dashboard",
+    "navButtonsCount": 12,
+    "navButtonsExpanded": 3
+  },
+  "mobileA11y": {
+    "before": {
+      "hasTrigger": true,
+      "triggerExpanded": "false",
+      "triggerLabel": "Hauptmenü umschalten",
+      "drawerVisible": false
+    },
+    "open": {
+      "drawerVisible": true,
+      "drawerRole": "dialog",
+      "drawerAriaModal": "true",
+      "drawerLabel": "Hauptnavigation",
+      "triggerExpanded": "true",
+      "hasCloseBtn": true,
+      "activeHref": "/dashboard"
+    },
+    "afterEsc": {
+      "drawerClosed": true,
+      "focusRestoredToTrigger": true
+    }
+  },
+  "dialogTest": {
+    "tested": true,
+    "openedModal": false,
+    "closedCleanly": false
+  },
+  "crmInteractions": {
+    "hasSearchInput": true,
+    "hasSelect": false,
+    "hasTable": true,
+    "initialRows": 40,
+    "filteredRows": 40,
+    "filterActive": true
+  },
+  "tabsTest": {
+    "hasTabList": true,
+    "tabsCount": 4,
+    "tabSwitched": true
+  },
+  "simKpiCheck": {
+    "hasSimStrip": true,
+    "simStatus": "",
+    "hasPlayBtn": true,
+    "hasSpeedGroup": true,
+    "hasLiveKpiCard": true,
+    "liveKpiBadge": "",
+    "liveKpiOffline": false
+  },
+  "matrixResults": [
+    {
+      "id": "s-exec",
+      "path": "/dashboard",
+      "title": "Executive Dashboard",
+      "category": "Übersicht",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-profil",
+      "path": "/company/profile",
+      "title": "Unternehmenssteckbrief",
+      "category": "Übersicht",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-highlights",
+      "path": "/company/highlights",
+      "title": "Jahres-Highlights 2025",
+      "category": "Übersicht",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-daten",
+      "path": "/company/data-basis",
+      "title": "Datenbasis & Konsistenz",
+      "category": "Übersicht",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-live-simulation",
+      "path": "/crm/live-simulation",
+      "title": "⚡ Live-Simulation (Ebene B)",
+      "category": "CRM & Pipeline",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-leads",
+      "path": "/crm/leads",
+      "title": "Leads & Kontakte",
+      "category": "CRM & Pipeline",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-companies",
+      "path": "/crm/companies",
+      "title": "Unternehmen (Accounts)",
+      "category": "CRM & Pipeline",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-deals",
+      "path": "/crm/deals",
+      "title": "Deal Pipeline",
+      "category": "CRM & Pipeline",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-activities",
+      "path": "/crm/activities",
+      "title": "Aktivitäten-Historie",
+      "category": "CRM & Pipeline",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-idee",
+      "path": "/company/idea",
+      "title": "Geschäftsidee",
+      "category": "Unternehmen",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-value",
+      "path": "/company/value-proposition",
+      "title": "Value Proposition",
+      "category": "Unternehmen",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-historie",
+      "path": "/company/history",
+      "title": "Gründung & Entwicklung",
+      "category": "Unternehmen",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-standort",
+      "path": "/company/location",
+      "title": "Sitz & Räumlichkeiten",
+      "category": "Unternehmen",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-funktion",
+      "path": "/product/features",
+      "title": "Produkt & Funktionsweise",
+      "category": "Produkt",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-pricing",
+      "path": "/product/pricing",
+      "title": "Pakete & Preismodell",
+      "category": "Produkt",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-perf",
+      "path": "/product/performance",
+      "title": "Produkt-Performance 2025",
+      "category": "Produkt",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-roadmap",
+      "path": "/product/roadmap",
+      "title": "Releases & Roadmap",
+      "category": "Produkt",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-markt",
+      "path": "/market/overview",
+      "title": "Marktlage DACH",
+      "category": "Markt & Wettbewerb",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-wettbewerb",
+      "path": "/market/competition",
+      "title": "Wettbewerbslandschaft",
+      "category": "Markt & Wettbewerb",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-swot",
+      "path": "/market/swot",
+      "title": "SWOT-Analyse",
+      "category": "Markt & Wettbewerb",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-icp",
+      "path": "/customers/icp",
+      "title": "Ideal Customer Profile (ICP)",
+      "category": "Kunden & ICP",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-persona",
+      "path": "/customers/persona",
+      "title": "Buyer Persona „Volker\"",
+      "category": "Kunden & ICP",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-segmente",
+      "path": "/customers/segments",
+      "title": "Kundensegmente",
+      "category": "Kunden & ICP",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-top10",
+      "path": "/customers/top-customers",
+      "title": "Top-10-Kunden",
+      "category": "Kunden & ICP",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-funnel",
+      "path": "/sales/funnel",
+      "title": "Sales Funnel 2025",
+      "category": "Vertrieb & Marketing",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-sla",
+      "path": "/sales/sla",
+      "title": "SLA Marketing & Sales",
+      "category": "Vertrieb & Marketing",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-kanaele",
+      "path": "/sales/channels",
+      "title": "Kanalperformance & CAC",
+      "category": "Vertrieb & Marketing",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-planung",
+      "path": "/sales/planning",
+      "title": "Marketingplanung H2 2026",
+      "category": "Vertrieb & Marketing",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-guv",
+      "path": "/finance/p-and-l",
+      "title": "Gewinn- und Verlustrechnung",
+      "category": "Finanzen",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-bilanz",
+      "path": "/finance/balance-sheet",
+      "title": "Bilanz & SaaS KPIs",
+      "category": "Finanzen",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-unit",
+      "path": "/finance/unit-economics",
+      "title": "Unit Economics 2026",
+      "category": "Finanzen",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-headcount",
+      "path": "/organisation/headcount",
+      "title": "Headcount-Entwicklung",
+      "category": "Organisation & Team",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-hr",
+      "path": "/organisation/hr",
+      "title": "HR-Kennzahlen",
+      "category": "Organisation & Team",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-team",
+      "path": "/organisation/team",
+      "title": "Teamstruktur & Engpässe",
+      "category": "Organisation & Team",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-okr",
+      "path": "/strategy/okrs",
+      "title": "Ziele & OKRs",
+      "category": "Strategie 2026+",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-bsc",
+      "path": "/strategy/balanced-scorecard",
+      "title": "Balanced Scorecard",
+      "category": "Strategie 2026+",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-treiber",
+      "path": "/strategy/growth-drivers",
+      "title": "Wachstumstreiber",
+      "category": "Strategie 2026+",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-kampagne-internal",
+      "path": "/resources/materials",
+      "title": "📁 Originalmaterialien & Decks",
+      "category": "Internal Resources",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-satzung",
+      "path": "/legal/articles",
+      "title": "Satzung LeadPilot GmbH",
+      "category": "Recht & Gründung",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-gesellschafter",
+      "path": "/legal/shareholders",
+      "title": "Gesellschafterliste",
+      "category": "Recht & Gründung",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "s-handelsregister",
+      "path": "/legal/commercial-register",
+      "title": "Handelsregister",
+      "category": "Recht & Gründung",
+      "viewports": {
+        "375": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "768": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        },
+        "1440": {
+          "overflow": 0,
+          "hasMain": true,
+          "isNotFound": false,
+          "pass": true
+        }
+      }
+    }
+  ],
+  "screenshotData": [
+    {
+      "id": "dashboard",
+      "name": "Executive Dashboard",
+      "viewport": "1440",
+      "width": 1440,
+      "height": 900,
+      "stage": "vorher",
+      "fileName": "dashboard-1440-vorher.png",
+      "hash": "ef439ba051d6abdec9b2df1a24931b7dce58ffd0233d6ddfff089881978104cb",
+      "size": 1398206
+    },
+    {
+      "id": "dashboard",
+      "name": "Executive Dashboard",
+      "viewport": "768",
+      "width": 768,
+      "height": 1024,
+      "stage": "vorher",
+      "fileName": "dashboard-768-vorher.png",
+      "hash": "bbabe15e9f3bc9ec7383d2e8871b4fb9ac44f0ecfb54f0832d4779ed7f3005a3",
+      "size": 1169501
+    },
+    {
+      "id": "dashboard",
+      "name": "Executive Dashboard",
+      "viewport": "375",
+      "width": 375,
+      "height": 812,
+      "stage": "vorher",
+      "fileName": "dashboard-375-vorher.png",
+      "hash": "0c364f5bba93771af666bb6c1694f0a25e3295e942dd733c76b5e0ff83aca241",
+      "size": 1045287
+    },
+    {
+      "id": "company-profile",
+      "name": "Unternehmenssteckbrief (WebP)",
+      "viewport": "1440",
+      "width": 1440,
+      "height": 900,
+      "stage": "vorher",
+      "fileName": "company-profile-1440-vorher.png",
+      "hash": "b65978411fda9f99c17c022b51c0d012cd24486694c4ae18e9032d5baa1e91c5",
+      "size": 656685
+    },
+    {
+      "id": "company-profile",
+      "name": "Unternehmenssteckbrief (WebP)",
+      "viewport": "768",
+      "width": 768,
+      "height": 1024,
+      "stage": "vorher",
+      "fileName": "company-profile-768-vorher.png",
+      "hash": "5f5675eb1231d44097684c7d908e519f96ca87f1689e62db76d30a1e2bec45eb",
+      "size": 307504
+    },
+    {
+      "id": "company-profile",
+      "name": "Unternehmenssteckbrief (WebP)",
+      "viewport": "375",
+      "width": 375,
+      "height": 812,
+      "stage": "vorher",
+      "fileName": "company-profile-375-vorher.png",
+      "hash": "996ce13f06bb67bb41e291902315cc7ee2d550e5e5afaa979d91b9614be92f81",
+      "size": 101031
+    },
+    {
+      "id": "resources-materials",
+      "name": "Internal Resources",
+      "viewport": "1440",
+      "width": 1440,
+      "height": 900,
+      "stage": "vorher",
+      "fileName": "resources-materials-1440-vorher.png",
+      "hash": "55369e925cc9b0f9b11ceed359a713fafa1f419e7f779cec8d8e966716930979",
+      "size": 752071
+    },
+    {
+      "id": "resources-materials",
+      "name": "Internal Resources",
+      "viewport": "768",
+      "width": 768,
+      "height": 1024,
+      "stage": "vorher",
+      "fileName": "resources-materials-768-vorher.png",
+      "hash": "e023a344ed90b5641f117c6684c99f51561ba95d8f04b5ae4c6364ceba3b1a16",
+      "size": 660041
+    },
+    {
+      "id": "resources-materials",
+      "name": "Internal Resources",
+      "viewport": "375",
+      "width": 375,
+      "height": 812,
+      "stage": "vorher",
+      "fileName": "resources-materials-375-vorher.png",
+      "hash": "c04535b5f46184f519d8dc4a8e9931b6f628202edf927f1a1362dc02c25eb94b",
+      "size": 619925
+    },
+    {
+      "id": "crm-deals",
+      "name": "Deal Pipeline",
+      "viewport": "1440",
+      "width": 1440,
+      "height": 900,
+      "stage": "vorher",
+      "fileName": "crm-deals-1440-vorher.png",
+      "hash": "a93983260542d634148c3f24d353c2db1913ad4f8f6253e7b199afd2812a12c7",
+      "size": 875975
+    },
+    {
+      "id": "crm-deals",
+      "name": "Deal Pipeline",
+      "viewport": "768",
+      "width": 768,
+      "height": 1024,
+      "stage": "vorher",
+      "fileName": "crm-deals-768-vorher.png",
+      "hash": "38681635df95211927a805654e9ba3b0d2ac4e7c265e8b19beefa088412531c4",
+      "size": 722464
+    },
+    {
+      "id": "crm-deals",
+      "name": "Deal Pipeline",
+      "viewport": "375",
+      "width": 375,
+      "height": 812,
+      "stage": "vorher",
+      "fileName": "crm-deals-375-vorher.png",
+      "hash": "116c49094e9c4d015fadf1a21239c88b14237db2078ca4a1c4291ea6a00cdbc3",
+      "size": 838352
+    },
+    {
+      "id": "mobile-drawer",
+      "name": "Navigation (Sidebar/Drawer)",
+      "viewport": "1440",
+      "width": 1440,
+      "height": 900,
+      "stage": "vorher",
+      "fileName": "mobile-drawer-1440-vorher.png",
+      "hash": "9f2216ad29d33a4b489debcfb1d20f4eb3ad52319a1def31f0477141b135e228",
+      "size": 1395379
+    },
+    {
+      "id": "mobile-drawer",
+      "name": "Navigation (Sidebar/Drawer)",
+      "viewport": "768",
+      "width": 768,
+      "height": 1024,
+      "stage": "vorher",
+      "fileName": "mobile-drawer-768-vorher.png",
+      "hash": "f55f16c066eab2181b5a7519655c14d12d30c7c3874a1969247c7ceae19c568a",
+      "size": 973053
+    },
+    {
+      "id": "mobile-drawer",
+      "name": "Navigation (Sidebar/Drawer)",
+      "viewport": "375",
+      "width": 375,
+      "height": 812,
+      "stage": "vorher",
+      "fileName": "mobile-drawer-375-vorher.png",
+      "hash": "30034bf7afc8ddd9df441e38c0a8889489cdff61f19d3e6408e60066c7173218",
+      "size": 951979
+    },
+    {
+      "id": "not-found-404",
+      "name": "404-Fehlerseite",
+      "viewport": "1440",
+      "width": 1440,
+      "height": 900,
+      "stage": "vorher",
+      "fileName": "not-found-404-1440-vorher.png",
+      "hash": "692bb8e403594cac6ae87a4272a24b34e4bc405694fa89a5776368bff759dc9c",
+      "size": 261814
+    },
+    {
+      "id": "not-found-404",
+      "name": "404-Fehlerseite",
+      "viewport": "768",
+      "width": 768,
+      "height": 1024,
+      "stage": "vorher",
+      "fileName": "not-found-404-768-vorher.png",
+      "hash": "01afffea99eaf1ceb46dc0928358fb70d5bbc1e1478fd8f9239181a348ad797c",
+      "size": 128633
+    },
+    {
+      "id": "not-found-404",
+      "name": "404-Fehlerseite",
+      "viewport": "375",
+      "width": 375,
+      "height": 812,
+      "stage": "vorher",
+      "fileName": "not-found-404-375-vorher.png",
+      "hash": "d6f40f6d78d7f7aa7497a36916c43f0b4fe45f42af5dc9610163cdd80e1fa112",
+      "size": 105677
+    }
+  ]
+}

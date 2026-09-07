@@ -243,6 +243,8 @@ Der detaillierte Auftrag liegt in [ANTIGRAVITY_AUFTRAG_027_UI_INFRASTRUKTUR_ROUT
 - [ ] Alle Screenshots, Hash-Matrizen, Schutzbereichs-Diffs und Gate-Berichte vervollständigen.
 - [ ] Versionsabweichung aus Phase 0 bereinigen, `package.json` auf `2.0.0` setzen, Changelog/Release-Dokument schreiben, Tag `v2.0.0` erst nach allen grünen Gates erstellen.
 
+**Status Phase 6:** `BLOCKED_LIVE_E2E` — Lokale Verifikation, A11y, Budgets und 41-Routen-Matrix sind bestanden; Phase 6 bleibt gemäß Spezifikation bis zur Bereitstellung der externen Testumgebung und erfolgreichem Live-E2E-Lauf offen. Kein Git-Tag, kein Push.
+
 **Abnahme:** Keine offenen Blocker, alle V2-Gates grün, Release-Notizen vollständig und die Versionsquelle ist in Tag, Paket und Dokumentation konsistent.
 
 ---

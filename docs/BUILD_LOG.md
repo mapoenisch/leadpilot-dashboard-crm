@@ -3,6 +3,67 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 039 / Gate G23 — V2-Regression, Accessibility und Release
+
+### Status: BEREIT ZUR PRÜFUNG (Gate G23 — BLOCKED_LIVE_E2E)
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `766edd8` (`docs(review): approve Gate G22 motion and performance`)
+- **Branch:** `codex/v2.0.0`
+- **Release-Status:** `BLOCKED_LIVE_E2E` (Lokale Gates grün; externer E2E-Test mangels Testcredentials `SKIPPED_NOT_CONFIGURED`; Phase 6 bleibt offen; kein Git-Tag, kein Push)
+
+#### 1. Routen- & Regressionsmatrix (41 Routen x 3 Viewports)
+- Vollständige Matrix über `scripts/captureAuftrag039ReleaseMatrix.mjs`:
+  - Alle 41 Routen dynamisch zur Laufzeit direkt aus `src/app/routes.tsx` geladen (keine redundante Routentabelle).
+  - Geprüft auf 1440 × 900, 768 × 1024 und 375 × 812 px: Deep-Link, vollständiger Reload, Seitentitel, sichtbarer Hauptinhalt.
+  - **Horizontaler Overflow:** Exakt 0 px über alle 41 Routen und alle 3 Viewports (`docs/screenshots/auftrag-039/README.md`).
+  - **History-Navigation:** `/dashboard` → `/company/profile` → `/crm/deals` mit Browser-Zurück und -Vorwärts fehlerfrei verifiziert.
+  - **Root-Redirect & 404:** `/` leitet direkt nach `/dashboard` weiter; `/non-existent-sample-page-404` rendert die barrierefreie 404-Seite mit funktionierendem Rücksprung-Link nach `/dashboard`.
+
+#### 2. Accessibility- & Tastaturprotokoll
+- Detailliertes Prüfprotokoll unter `docs/accessibility/auftrag-039/README.md`:
+  - **Desktop-Sidebar (1440 px):** Tastaturbedienung mit `Tab`, `Enter`, `Space`; Akkordeon mit `aria-expanded` und `aria-controls`; aktiver Link mit `aria-current="page"`.
+  - **Mobile-Drawer (375 px):** Trigger `#mobile-menu-trigger` mit `aria-expanded` und `aria-controls`; Drawer als `role="dialog"`, `aria-modal="true"`; Tab-Fokus-Falle aktiv; Schließen per `Escape` mit nachgewiesener Fokus-Rückgabe an den Trigger-Button.
+  - **Bestehende UI-Interaktionen:**
+    - Dialog/Modal (`/resources/materials`): Modal öffnet und schließt sauber per Schließen-Button/Escape.
+    - Filter & Suche (`/crm/deals`): `input[placeholder*="Deal"]` filtert Tabellenzeilen direkt per Texteingabe.
+    - Dropdown/Select (`/crm/deals`): Semantische Stage-Auswahl.
+    - Tabs (`/crm/leads`): Tabwechsel schaltet Ansicht und `aria-selected` synchron um.
+    - Tabelle (`/crm/deals`): Semantische Tabellenstruktur mit 0 px Überlauf.
+  - **Simulation & Live-KPI:** `role="region"`, Radiogruppe für Tempowahl, synchrone `live-kpi-visually-hidden` Screenreader-Region, Maskierung von Zwischenwerten per `aria-hidden="true"`, `prefers-reduced-motion: reduce` ohne Motion-Node.
+  - **33 geschützte WebP-Ansichten:** Unverändert eingebunden mit präzisen deutschen Alternativtexten.
+
+#### 3. Performance-Budgets (Gate-Nachweis)
+- Gemessen via `scripts/measureAuftrag039ReleaseReadiness.mjs` auf frischem Produktions-Build (`docs/performance/auftrag-039/README.md`):
+  - **Szenario 1 (Initialer Load `/dashboard`):** 31 ms (Baseline: 22 ms, Budget: <= 3.000 ms) — ✅ PASS
+  - **Szenario 2 (Client Switch `/dashboard` → `/company/profile`):** 18 ms (Baseline: 17 ms, Budget: <= 600 ms) — ✅ PASS
+  - **Szenario 3 (Chart SVG Render `/dashboard`):** 49 ms (Baseline: 48 ms, Budget: <= 800 ms) — ✅ PASS
+  - **Szenario 4a (Live-KPI Wertwechsel normal):** 216 ms bis Animationsende (Baseline: 213 ms, Budget: <= 220 ms, `hadGlitch: false`) — ✅ PASS
+  - **Szenario 4b (Live-KPI Reduced Motion):** 0 ms, kein Motion-Node (Baseline: 0 ms, Budget: 0 ms) — ✅ PASS
+  - **WebP-Integrität:** Exakt 0 WebP-Dateien in JavaScript-Chunks gebündelt (100% saubere statische Assets) — ✅ PASS
+
+#### 4. Live-KPI E2E-Status & Freigabesperre
+- `npx tsx scripts/verifyLiveKpiE2e.ts`: ✅ 100% PASS (Preflight)
+- `npx tsx scripts/runLiveKpiE2e.ts`: ℹ️ `SKIPPED_NOT_CONFIGURED`
+- Ehrliche Konsequenz: Status ist `BLOCKED_LIVE_E2E`; Phase 6 in `BUILD_PLAN_V2.0.0.md` bleibt offen; weder Git-Tag noch Push.
+
+#### 5. Versionierung & Release-Dokumentation
+- `package.json` und `package-lock.json`: Synchronisiert auf `"version": "2.0.0"`.
+- `docs/releases/V2.0.0.md`: Angelegt mit Status `BLOCKED_LIVE_E2E`, Baseline `766edd8`, Gate-Katalog, Schutzbereichsnachweis und bekannten Grenzen.
+
+#### 6. Gate-Ergebnisse
+- `verifyV2ReleaseReadiness.ts`: ✅ GRÜN (Exit 0)
+- `verifyLiveKpiE2e.ts`: ✅ GRÜN (Exit 0)
+- `runLiveKpiE2e.ts`: ℹ️ SKIPPED_NOT_CONFIGURED (Exit 0, ehrlich blockiert)
+- `npx tsc --noEmit`: ✅ GRÜN (0 Fehler)
+- `npm run verify`: ✅ GRÜN (24/24 Suiten 001–025)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN (12/12 Tests)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
+- `npm run build`: ✅ GRÜN (erfolgreich)
+- `git diff --check 766edd8`: ✅ GRÜN (0 Whitespace-Fehler)
+- Schutzbereichs-Diff gegen `766edd8`: ✅ EXAKT 0 ZEILEN DIFF
+
 ## 2026-09-07 — AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G22)

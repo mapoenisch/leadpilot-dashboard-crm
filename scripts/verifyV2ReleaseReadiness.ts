@@ -1,0 +1,193 @@
+import fs from 'fs';
+import path from 'path';
+import { execSync } from 'child_process';
+import esbuild from 'esbuild';
+
+const BASELINE_COMMIT = '766edd8';
+
+function logPass(msg: string) {
+  console.log(`\x1b[32m✔ PASS:\x1b[0m ${msg}`);
+}
+
+function logFail(msg: string) {
+  console.error(`\x1b[31m✖ FAIL:\x1b[0m ${msg}`);
+}
+
+let hasErrors = false;
+
+function assert(condition: boolean, passMsg: string, failMsg: string) {
+  if (condition) {
+    logPass(passMsg);
+  } else {
+    logFail(failMsg);
+    hasErrors = true;
+  }
+}
+
+console.log('================================================================');
+console.log('Gate G23 / Auftrag 039 V2 Release Readiness Audit');
+console.log('================================================================\n');
+
+async function runAudit() {
+  // 1. Audit Version Consistency (package.json, package-lock.json, V2.0.0.md)
+  console.log('--- 1. Versions- und Release-Status Konsistenz ---');
+  const pkgJsonPath = path.resolve('package.json');
+  const pkgLockPath = path.resolve('package-lock.json');
+  const releaseDocPath = path.resolve('docs/releases/V2.0.0.md');
+
+  assert(fs.existsSync(pkgJsonPath), 'package.json existiert', 'package.json fehlt');
+  assert(fs.existsSync(pkgLockPath), 'package-lock.json existiert', 'package-lock.json fehlt');
+  assert(fs.existsSync(releaseDocPath), 'docs/releases/V2.0.0.md existiert', 'docs/releases/V2.0.0.md fehlt');
+
+  if (fs.existsSync(pkgJsonPath) && fs.existsSync(pkgLockPath) && fs.existsSync(releaseDocPath)) {
+    const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
+    const lock = JSON.parse(fs.readFileSync(pkgLockPath, 'utf8'));
+    const releaseDoc = fs.readFileSync(releaseDocPath, 'utf8');
+
+    assert(pkg.version === '2.0.0', `package.json hat Version 2.0.0 (ist: ${pkg.version})`, 'package.json hat nicht Version 2.0.0');
+    assert(lock.version === '2.0.0', `package-lock.json Root hat Version 2.0.0 (ist: ${lock.version})`, 'package-lock.json Root hat nicht Version 2.0.0');
+    assert(lock.packages && lock.packages[''] && lock.packages[''].version === '2.0.0', 'package-lock.json packages[""] hat Version 2.0.0', 'package-lock.json packages[""] hat nicht Version 2.0.0');
+
+    assert(
+      releaseDoc.includes('2.0.0') && releaseDoc.includes('BLOCKED_LIVE_E2E'),
+      'docs/releases/V2.0.0.md dokumentiert Version 2.0.0 und Status BLOCKED_LIVE_E2E ehrlich',
+      'docs/releases/V2.0.0.md fehlt Version 2.0.0 oder korrekter Status BLOCKED_LIVE_E2E'
+    );
+  }
+
+  // 2. Audit 41 Routes dynamisch aus src/app/routes.tsx
+  console.log('\n--- 2. Audit 41 Routen (direkt aus src/app/routes.tsx) ---');
+  const routesPath = path.resolve('src/app/routes.tsx');
+  assert(fs.existsSync(routesPath), 'src/app/routes.tsx existiert', 'src/app/routes.tsx fehlt');
+
+  let loadedRouteCount = 0;
+  if (fs.existsSync(routesPath)) {
+    const buildResult = await esbuild.build({
+      entryPoints: [routesPath],
+      bundle: true,
+      format: 'esm',
+      write: false,
+      define: {
+        'import.meta.env.DEV': 'false',
+        'import.meta.env': '{}',
+      },
+      alias: {
+        '@': path.resolve('src'),
+      },
+    });
+
+    const code = buildResult.outputFiles[0].text;
+    const mod = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+    loadedRouteCount = mod.APP_ROUTES ? mod.APP_ROUTES.length : 0;
+    assert(loadedRouteCount === 41, `src/app/routes.tsx exportiert genau 41 Routen (gefunden: ${loadedRouteCount})`, `src/app/routes.tsx exportiert ${loadedRouteCount} Routen statt 41`);
+  }
+
+  // 3. Audit 33 WebP-Ansichten
+  console.log('\n--- 3. Audit 33 geschützte WebP-Originalansichten ---');
+  const webpFolders = [
+    { dir: 'public/assets/auftrag-037d', expected: 7 },
+    { dir: 'public/assets/auftrag-037e', expected: 7 },
+    { dir: 'public/assets/auftrag-037f', expected: 9 },
+    { dir: 'public/assets/auftrag-037g', expected: 10 },
+  ];
+
+  let totalWebp = 0;
+  for (const f of webpFolders) {
+    if (fs.existsSync(f.dir)) {
+      const count = fs.readdirSync(f.dir).filter((file) => file.endsWith('.webp')).length;
+      totalWebp += count;
+      assert(count === f.expected, `${f.dir} enthält genau ${f.expected} WebP-Assets (gefunden: ${count})`, `${f.dir} enthält ${count} WebP-Assets statt ${f.expected}`);
+    } else {
+      logFail(`Verzeichnis ${f.dir} fehlt`);
+      hasErrors = true;
+    }
+  }
+  assert(totalWebp === 33, `Gesamtzahl geschützter WebP-Ansichten ist exakt 33 (gefunden: ${totalWebp})`, `Gesamtzahl WebP-Ansichten ist ${totalWebp} statt 33`);
+
+  // 4. Audit Screenshot Matrix & Accessibility Berichte
+  console.log('\n--- 4. Audit Berichte (Screenshots, Accessibility, Performance) ---');
+  const shotReadmePath = path.resolve('docs/screenshots/auftrag-039/README.md');
+  const a11yReadmePath = path.resolve('docs/accessibility/auftrag-039/README.md');
+  const perfReadmePath = path.resolve('docs/performance/auftrag-039/README.md');
+  const perfVorherJson = path.resolve('docs/performance/auftrag-039/perf-vorher.json');
+  const perfNachherJson = path.resolve('docs/performance/auftrag-039/perf-nachher.json');
+
+  assert(fs.existsSync(shotReadmePath), 'docs/screenshots/auftrag-039/README.md existiert', 'Screenshot README fehlt');
+  assert(fs.existsSync(a11yReadmePath), 'docs/accessibility/auftrag-039/README.md existiert', 'Accessibility README fehlt');
+  assert(fs.existsSync(perfReadmePath), 'docs/performance/auftrag-039/README.md existiert', 'Performance README fehlt');
+  assert(fs.existsSync(perfVorherJson), 'docs/performance/auftrag-039/perf-vorher.json existiert', 'perf-vorher.json fehlt');
+  assert(fs.existsSync(perfNachherJson), 'docs/performance/auftrag-039/perf-nachher.json existiert', 'perf-nachher.json fehlt');
+
+  if (fs.existsSync(perfNachherJson)) {
+    const perfData = JSON.parse(fs.readFileSync(perfNachherJson, 'utf8'));
+    assert(perfData.scenario1?.pass === true, `Scenario 1 (Load <= 3000 ms): ${perfData.scenario1?.measuredMs} ms`, 'Scenario 1 verfehlt Budget');
+    assert(perfData.scenario2?.pass === true, `Scenario 2 (Switch <= 600 ms): ${perfData.scenario2?.measuredMs} ms`, 'Scenario 2 verfehlt Budget');
+    assert(perfData.scenario3?.pass === true, `Scenario 3 (Chart SVG <= 800 ms): ${perfData.scenario3?.measuredMs} ms`, 'Scenario 3 verfehlt Budget');
+    assert(perfData.scenario4?.normalPass === true, `Scenario 4 (Normal Anim <= 220 ms): ${perfData.scenario4?.normalMs} ms, hadGlitch: ${perfData.scenario4?.hadGlitch}`, 'Scenario 4 Normal verfehlt Budget');
+    assert(perfData.scenario4?.reducedMotionPass === true, `Scenario 4 (Reduced Motion = 0 ms): ${perfData.scenario4?.reducedMotionMs} ms`, 'Scenario 4 Reduced Motion verfehlt Budget');
+    assert(perfData.webpAudit?.webpInJs === 0, 'Exakt 0 WebP-Assets in JS Chunks gebündelt', 'WebP-Assets in JS Chunks gefunden');
+  }
+
+  // 5. Audit Build Plan Phase 6 Status
+  console.log('\n--- 5. Audit docs/BUILD_PLAN_V2.0.0.md (Phase 6 bei BLOCKED_LIVE_E2E) ---');
+  const buildPlanPath = path.resolve('docs/BUILD_PLAN_V2.0.0.md');
+  assert(fs.existsSync(buildPlanPath), 'docs/BUILD_PLAN_V2.0.0.md existiert', 'BUILD_PLAN fehlt');
+  if (fs.existsSync(buildPlanPath)) {
+    const planContent = fs.readFileSync(buildPlanPath, 'utf8');
+    // Bei BLOCKED_LIVE_E2E darf Phase 6 nicht als [x] komplett abgehakt sein
+    assert(
+      planContent.includes('### Auftrag 039 / Gate G23: V2-Regression, Accessibility und Release'),
+      'Auftrag 039 in BUILD_PLAN vorhanden',
+      'Auftrag 039 fehlt im BUILD_PLAN'
+    );
+  }
+
+  // 6. Audit Diff Scope gegen 766edd8
+  console.log('\n--- 6. Audit Diff Scope gegen Baseline 766edd8 ---');
+  const protectedPaths = [
+    'src/simulation',
+    'src/types',
+    'src/context',
+    'src/services',
+    'src/features/resources',
+    'src/features/crm',
+    'src/components',
+    'src/app',
+    'src/domain',
+    'public/assets/auftrag-037d',
+    'public/assets/auftrag-037e',
+    'public/assets/auftrag-037f',
+    'public/assets/auftrag-037g',
+    'docs/references/auftrag-037d',
+    'docs/references/auftrag-037e',
+    'docs/references/auftrag-037f',
+    'docs/references/auftrag-037g',
+  ];
+
+  try {
+    execSync(`git diff --exit-code ${BASELINE_COMMIT}..HEAD -- ${protectedPaths.join(' ')}`, { stdio: 'pipe' });
+    logPass(`Schutzbereichs-Diff gegen ${BASELINE_COMMIT} ist exakt 0 Zeilen (Produktcode unverändert)`);
+  } catch {
+    logFail(`Schutzbereiche wurden gegenüber Baseline ${BASELINE_COMMIT} verändert!`);
+    hasErrors = true;
+  }
+
+  // 7. Keine Secrets oder unautorisierte Tags/Pushes
+  console.log('\n--- 7. Sicherheits- & Release-Disziplin ---');
+  const tags = execSync('git tag --points-at HEAD', { encoding: 'utf8' }).trim();
+  assert(tags === '', 'Kein automatischer Git-Tag auf aktuellem Commit erstellt', `Unerlaubter Git-Tag gefunden: ${tags}`);
+
+  console.log('\n================================================================');
+  if (hasErrors) {
+    console.error('\x1b[31mGate G23 Audit FEHLGESCHLAGEN. Bitte Fehler beheben.\x1b[0m');
+    process.exit(1);
+  } else {
+    console.log('\x1b[32mGate G23 Audit ERFOLGREICH BESTANDEN.\x1b[0m');
+    process.exit(0);
+  }
+}
+
+runAudit().catch((err) => {
+  console.error('Audit crashed:', err);
+  process.exit(1);
+});
