@@ -3,6 +3,31 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037C — erneuter Codex-Review zu Commit `d9db450`
+
+### Status: **NICHT FREIGEGEBEN — P1-Bergmotiv erfüllt, Gate G21C weiterhin offen**
+
+#### Visueller P1-Befund `/product/roadmap`
+- **Bestanden auf Desktop:** Der Vergleich zwischen `docs/references/auftrag-037c/07-releases-roadmap.png` und `docs/screenshots/auftrag-037c/roadmap-focused-nachher.png` zeigt nun eine reale, klar erkennbare Berglandschaft mit mehreren Massiven, einer leuchtenden Route und einer orangefarbenen Gipfelflagge. Das P1-Hauptmotiv ist nicht mehr nur eine abstrakte Konturenfläche.
+- **Nacharbeit erforderlich auf Mobil:** In `roadmap-375-nachher.png` werden die Wegpunkt-Labels am linken bzw. rechten Rand abgeschnitten (u. a. v1.2 und v2.1). Die Labels müssen innerhalb der Szene umklappen oder für die schmale Darstellung anders verankert werden; kein abgeschnittener Text und keine Überdeckung.
+
+#### P1 — Datenwahrheit: neue fachliche Behauptungen entfernen
+Der Auftrag erlaubt ausdrücklich nur die dort genannten Datenquellen und verbietet neue fachliche Behauptungen, Kennzahlen, Garantien, Statuswerte und Funktionsnamen. Der aktuelle statische Audit prüft das nicht ausreichend. Alle folgenden Inhalte sind aus den betreffenden Page-Dateien zu entfernen oder ausschließlich aus den erlaubten Quellen abzuleiten:
+
+1. **`CompanyProfilePage.tsx`**: `Leipzig, Deutschland`, `Aktiv & Operativ`, `Geschäftsjahr 2025/2026` sowie der Governance-Absatz über die vollständige Handelsregistereintragung stammen nicht aus `PROFILE_ROWS` oder `NOTE_PROFIL`.
+2. **`DataBasisPage.tsx`**: `100% Konsistenz`, `über alle 12 Fachmodule`, `Integritäts-Garantie` und die Aussage über fehlende Differenzen sind nicht aus `BRIDGES_ROWS`, `SOURCES_ROWS` oder `NOTE_DATEN` ableitbar.
+3. **`FeaturesPage.tsx`**: `CAP-01`, `ML-02`, `NUR-03`, `CRM-04`, `Multi-Channel Inbound`, `Proprietäres Scoring v1.5`, `Echtzeit-Pipeline Cockpit` und `ISO / DSGVO Standard` sind neue fachliche Bezeichnungen. Nur `FUNKTION` verwenden. Außerdem fehlen die im Auftrag verlangten textfreien räumlichen Modulvisuals und Cyan-Verbindungen; die reine Kartenmatrix genügt der Referenz nicht.
+4. **`PricingPage.tsx`**: `Keine Einrichtungsgebühr`, die drei Abschlussversprechen (`Rechtssicher & DSGVO-konform`, Abrechnungs- und Onboarding-Support) einschließlich ihrer Beschreibungen sind nicht aus `PRICING.tiers` ableitbar.
+5. **`PerformancePage.tsx`**: `Audit: Q4 2025` und `Customer Success Audit` sind nicht in `PERF`, `CHART_PRODUKT` oder `CHART_CHURN` enthalten.
+6. **`YearHighlightsPage.tsx`**: Der zusätzliche Zähler `4 Fokus-Bereiche` ist nicht aus den erlaubten Quellen abgeleitet. Entweder aus `HIGHLIGHTS_BAD_ROWS.length` dynamisch ableiten oder entfernen.
+
+Der Audit `verifyOverviewProductCyberpunkDesign.ts` muss diese Fremdliterale und alle weiteren statischen fachlichen Zusätze verbieten. Eine bloße Prüfung, dass eine Page irgendwo den Namen ihrer Datenquelle enthält, ist nicht ausreichend.
+
+#### P1 — formales Gate reparieren
+- `git diff --check 8cb500d..HEAD` schlägt derzeit fehl: In `docs/auftraege/ANTIGRAVITY_AUFTRAG_037C_UEBERSICHT_PRODUKT_CYBERPUNK.md`, Zeilen 3 bis 5, liegen nachgestellte Leerzeichen vor. Diese entfernen und das Gate erneut ausführen. Die Anforderung `0 Whitespace-Fehler` ist damit aktuell nicht erfüllt.
+
+Erst nach diesen Nacharbeiten, der erneuten vollständigen Screenshot-Matrix und einem wiederholten unabhängigen visuellen Abgleich ist G21C freigabefähig.
+
 ## 2026-09-07 — AUFTRAG 037C — P1-Nacharbeit: `/product/roadmap` ist nicht freigegeben
 
 ### Unabhängiger visueller Codex-Befund zu Commit `d1505ba`
