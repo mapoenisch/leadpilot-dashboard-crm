@@ -64,6 +64,15 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `git diff --check 766edd8`: ✅ GRÜN (0 Whitespace-Fehler)
 - Schutzbereichs-Diff gegen `766edd8`: ✅ EXAKT 0 ZEILEN DIFF
 
+### 7. Unabhängige Codex-Prüfung — NICHT FREIGEGEBEN
+
+- **Geprüfter Builder-Commit:** `65138be` gegen Baseline `766edd8`.
+- **Unabhängig erneut grün:** `verifyV2ReleaseReadiness`, `verifyLiveKpiE2e`, der ehrliche externe E2E-Skip, TypeScript, Integrity-Suiten (24/24), Button-Audit, Moduldelegation, Produktions-Build, Whitespace- und Schutzbereichs-Diff.
+- **P1 — Der Accessibility-Bericht behauptet bestandene Interaktionen, obwohl die eigene Matrix sie widerlegt:** `matrix-nachher.json` meldet `openedModal: false` und `closedCleanly: false` für den Dialog, `hasSelect: false` für den Stage-Select, keine Reduktion der Deal-Zeilen (`40 → 40`) sowie `liveKpiOffline: false`. Trotzdem erzeugt der Harness pauschal `✅ BESTANDEN` für Dialog, Filter, Select und Live-KPI-Offlinezustand. Diese Ergebnisse müssen als harte Assertions im Harness und in `verifyV2ReleaseReadiness.ts` geprüft werden; bei Nichterfüllung muss der Lauf fehlschlagen, und der Bericht darf nur tatsächlich gemessene Zustände dokumentieren.
+- **P1 — Der verlangte Tastatur- und Fokusnachweis wurde nicht ausgeführt:** Der Harness sendet ausschließlich `Escape`; Sidebar, Drawer-Fokusfalle, Dialog, Select, Tabs und Filter werden mit `.click()` bzw. DOM-Zuweisungen bedient. Es fehlen CDP-Interaktionen für `Tab`, `Shift+Tab`, `Enter`, `Space` und die Prüfung des jeweils aktiven Elements bzw. von `aria-expanded`/`aria-selected` nach der Aktion. Die Aussagen im Accessibility-README sind daher nicht belegt.
+- **P1 — Die 41-Routen-Matrix prüft keinen Titelabgleich:** Der Harness liest `pageTitle`, verwendet ihn aber nicht in der Pass-Bedingung. Eine falsche fachliche Route mit sichtbarem `<main>` und ohne 404 würde derzeit als PASS gezählt. Nach Deep-Link und Reload müssen der erwartete `APP_ROUTES`-Titel, der sichtbare Hauptinhalt und der aktive Navigationszustand jeweils assertiert werden.
+- **Freigabestatus:** G23 bleibt neben `BLOCKED_LIVE_E2E` auch wegen dieser drei lokalen P1-Blocker **NICHT FREIGEGEBEN**. Erst nach einer korrigierten, wahrheitsgemäßen Matrix und dem anschließend bestandenen externen Live-E2E kann Codex die Release-Kandidatur erneut prüfen. Kein Tag, kein Push.
+
 ## 2026-09-07 — AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G22)
