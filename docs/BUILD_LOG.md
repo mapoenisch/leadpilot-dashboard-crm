@@ -5,7 +5,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
 ## 2026-09-07 — AUFTRAG 037F / Gate G21F — Organisation, Strategie und Recht: direkte WebP-Ansichten
 
-### Status: BEREIT ZUR PRÜFUNG (Gate G21F)
+### Status: FREIGEGEBEN (Gate G21F)
 
 - **Builder:** Antigravity
 - **Prüfer:** Codex (Review & Gates)
@@ -51,6 +51,14 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `npm run build`: ✅ GRÜN (erfolgreich)
 - `git diff --check e789de9`: ✅ GRÜN (0 Whitespace-Fehler)
 - Schutzbereichs-Diff gegen `e789de9`: ✅ EXAKT 0 ZEILEN
+
+#### 5. Unabhängige Codex-Prüfung & Freigabe
+- **Geprüfter Builder-Stand:** `21ecde8` auf `codex/v2.0.0` gegen Baseline `e789de9`.
+- Alle neun öffentlichen Original-WebPs wurden erneut gegen Referenzkopien und die SHA-256-Quelle geprüft: byteidentisch und unverändert eingebunden.
+- Frische Sichtprüfung der aktuellen Produktions-Captures auf 1440px, 768px und 375px: vollständige proportionale Darstellung ohne Zuschnitt, Filter, zusätzliche Ebenen oder horizontalen Überlauf.
+- `/resources/materials` und `src/features/resources/**` bleiben unverändert; der unabhängige Schutzbereichs-Diff bestätigt 0 Zeilen.
+- Unabhängig ausgeführte Gates: `verifyOrganisationStrategyLegalWebpViews.ts`, `npx tsc --noEmit`, `npm run verify` (24/24), Button-/A11y-Test (12/12), Moduldelegation (13/13), Produktions-Build, Whitespace- und Schutzbereichs-Diff sowie Screenshot-Matrix (27/27 `DISTINCT`) — **alle bestanden**.
+- Die Inhalte innerhalb der unveränderten Bilddateien sind nicht strukturiert für Screenreader zugänglich; der Alt-Text benennt jeweils die Ansicht. Diese bekannte Einschränkung folgt unmittelbar aus der verbindlichen Direktbild-Vorgabe.
 
 ## 2026-09-07 — AUFTRAG 037E / Gate G21E — unabhängige Codex-Freigabe
 
