@@ -64,6 +64,13 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `git diff --check 98bb53a`: ✅ GRÜN (0 Whitespace-Fehler)
 - Schutzbereichs-Diff gegen `98bb53a`: ✅ EXAKT 0 ZEILEN DIFF
 
+#### 6. Unabhängige Codex-Prüfung & Freigabe
+- **Geprüfter Builder-Stand:** `897e8b3` gegen Baseline `98bb53a`.
+- Die KPI-Animation startet bei einem echten Wertwechsel ohne Vorab-Flash am Vorwert und endet nachweisbar beim gelieferten Endwert; die kontrollierte Prüfung erfasst 215 ms, `hadGlitch: false`.
+- Für die Routen- und Screenshot-Messungen wird die echte Baseline in einem temporären Worktree auf `98bb53a` gebaut; der Worktree wird danach entfernt. Die isolierte KPI-Prüfung verbleibt außerhalb des Produktionsbundles.
+- Unabhängig ausgeführt: G22-Audit, TypeScript, Integrity-Suite (24/24), Button-/A11y-Test, Moduldelegation, Produktions-Build, Whitespace- und Schutzbereichs-Diff — **alle bestanden**.
+- **Freigabe:** ✅ Gate G22 ist freigegeben. G23 kann beginnen.
+
 ## 2026-09-07 — AUFTRAG 037G / Gate G21G — Übersicht, Unternehmen und Produkt: direkte WebP-Ansichten
 
 ### Status: FREIGEGEBEN (Gate G21G)
