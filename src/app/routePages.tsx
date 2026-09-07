@@ -2,69 +2,233 @@ import React from 'react';
 import { APP_ROUTES, AppRouteId } from './routes';
 
 // 1. Übersicht
-import { ExecutiveDashboardPage } from '@/features/overview/pages/ExecutiveDashboardPage';
-import { CompanyProfilePage } from '@/features/overview/pages/CompanyProfilePage';
-import { YearHighlightsPage } from '@/features/overview/pages/YearHighlightsPage';
-import { DataBasisPage } from '@/features/overview/pages/DataBasisPage';
+const ExecutiveDashboardPage = React.lazy(() =>
+  import('@/features/overview/pages/ExecutiveDashboardPage').then((m) => ({
+    default: m.ExecutiveDashboardPage,
+  }))
+);
+const CompanyProfilePage = React.lazy(() =>
+  import('@/features/overview/pages/CompanyProfilePage').then((m) => ({
+    default: m.CompanyProfilePage,
+  }))
+);
+const YearHighlightsPage = React.lazy(() =>
+  import('@/features/overview/pages/YearHighlightsPage').then((m) => ({
+    default: m.YearHighlightsPage,
+  }))
+);
+const DataBasisPage = React.lazy(() =>
+  import('@/features/overview/pages/DataBasisPage').then((m) => ({
+    default: m.DataBasisPage,
+  }))
+);
 
 // 2. CRM & Pipeline
-import { LiveSimulationPage } from '@/features/crm/pages/LiveSimulationPage';
-import { LeadsPage } from '@/features/crm/pages/LeadsPage';
-import { CompaniesPage } from '@/features/crm/pages/CompaniesPage';
-import { DealsPage } from '@/features/crm/pages/DealsPage';
-import { ActivitiesPage } from '@/features/crm/pages/ActivitiesPage';
+const LiveSimulationPage = React.lazy(() =>
+  import('@/features/crm/pages/LiveSimulationPage').then((m) => ({
+    default: m.LiveSimulationPage,
+  }))
+);
+const LeadsPage = React.lazy(() =>
+  import('@/features/crm/pages/LeadsPage').then((m) => ({
+    default: m.LeadsPage,
+  }))
+);
+const CompaniesPage = React.lazy(() =>
+  import('@/features/crm/pages/CompaniesPage').then((m) => ({
+    default: m.CompaniesPage,
+  }))
+);
+const DealsPage = React.lazy(() =>
+  import('@/features/crm/pages/DealsPage').then((m) => ({
+    default: m.DealsPage,
+  }))
+);
+const ActivitiesPage = React.lazy(() =>
+  import('@/features/crm/pages/ActivitiesPage').then((m) => ({
+    default: m.ActivitiesPage,
+  }))
+);
 
 // 3. Unternehmen
-import { IdeaPage } from '@/features/unternehmen/pages/IdeaPage';
-import { ValuePropositionPage } from '@/features/unternehmen/pages/ValuePropositionPage';
-import { HistoryPage } from '@/features/unternehmen/pages/HistoryPage';
-import { LocationPage } from '@/features/unternehmen/pages/LocationPage';
+const IdeaPage = React.lazy(() =>
+  import('@/features/unternehmen/pages/IdeaPage').then((m) => ({
+    default: m.IdeaPage,
+  }))
+);
+const ValuePropositionPage = React.lazy(() =>
+  import('@/features/unternehmen/pages/ValuePropositionPage').then((m) => ({
+    default: m.ValuePropositionPage,
+  }))
+);
+const HistoryPage = React.lazy(() =>
+  import('@/features/unternehmen/pages/HistoryPage').then((m) => ({
+    default: m.HistoryPage,
+  }))
+);
+const LocationPage = React.lazy(() =>
+  import('@/features/unternehmen/pages/LocationPage').then((m) => ({
+    default: m.LocationPage,
+  }))
+);
 
 // 4. Produkt
-import { FeaturesPage } from '@/features/produkt/pages/FeaturesPage';
-import { PricingPage } from '@/features/produkt/pages/PricingPage';
-import { PerformancePage } from '@/features/produkt/pages/PerformancePage';
-import { RoadmapPage } from '@/features/produkt/pages/RoadmapPage';
+const FeaturesPage = React.lazy(() =>
+  import('@/features/produkt/pages/FeaturesPage').then((m) => ({
+    default: m.FeaturesPage,
+  }))
+);
+const PricingPage = React.lazy(() =>
+  import('@/features/produkt/pages/PricingPage').then((m) => ({
+    default: m.PricingPage,
+  }))
+);
+const PerformancePage = React.lazy(() =>
+  import('@/features/produkt/pages/PerformancePage').then((m) => ({
+    default: m.PerformancePage,
+  }))
+);
+const RoadmapPage = React.lazy(() =>
+  import('@/features/produkt/pages/RoadmapPage').then((m) => ({
+    default: m.RoadmapPage,
+  }))
+);
 
 // 5. Markt & Wettbewerb
-import { MarketOverviewPage } from '@/features/markt/pages/MarketOverviewPage';
-import { CompetitionPage } from '@/features/markt/pages/CompetitionPage';
-import { SwotPage } from '@/features/markt/pages/SwotPage';
+const MarketOverviewPage = React.lazy(() =>
+  import('@/features/markt/pages/MarketOverviewPage').then((m) => ({
+    default: m.MarketOverviewPage,
+  }))
+);
+const CompetitionPage = React.lazy(() =>
+  import('@/features/markt/pages/CompetitionPage').then((m) => ({
+    default: m.CompetitionPage,
+  }))
+);
+const SwotPage = React.lazy(() =>
+  import('@/features/markt/pages/SwotPage').then((m) => ({
+    default: m.SwotPage,
+  }))
+);
 
 // 6. Kunden & ICP
-import { IcpPage } from '@/features/kunden/pages/IcpPage';
-import { PersonaPage } from '@/features/kunden/pages/PersonaPage';
-import { SegmentsPage } from '@/features/kunden/pages/SegmentsPage';
-import { TopCustomersPage } from '@/features/kunden/pages/TopCustomersPage';
+const IcpPage = React.lazy(() =>
+  import('@/features/kunden/pages/IcpPage').then((m) => ({
+    default: m.IcpPage,
+  }))
+);
+const PersonaPage = React.lazy(() =>
+  import('@/features/kunden/pages/PersonaPage').then((m) => ({
+    default: m.PersonaPage,
+  }))
+);
+const SegmentsPage = React.lazy(() =>
+  import('@/features/kunden/pages/SegmentsPage').then((m) => ({
+    default: m.SegmentsPage,
+  }))
+);
+const TopCustomersPage = React.lazy(() =>
+  import('@/features/kunden/pages/TopCustomersPage').then((m) => ({
+    default: m.TopCustomersPage,
+  }))
+);
 
 // 7. Vertrieb & Marketing
-import { FunnelPage } from '@/features/vertrieb/pages/FunnelPage';
-import { SlaPage } from '@/features/vertrieb/pages/SlaPage';
-import { ChannelsPage } from '@/features/vertrieb/pages/ChannelsPage';
-import { PlanningPage } from '@/features/vertrieb/pages/PlanningPage';
+const FunnelPage = React.lazy(() =>
+  import('@/features/vertrieb/pages/FunnelPage').then((m) => ({
+    default: m.FunnelPage,
+  }))
+);
+const SlaPage = React.lazy(() =>
+  import('@/features/vertrieb/pages/SlaPage').then((m) => ({
+    default: m.SlaPage,
+  }))
+);
+const ChannelsPage = React.lazy(() =>
+  import('@/features/vertrieb/pages/ChannelsPage').then((m) => ({
+    default: m.ChannelsPage,
+  }))
+);
+const PlanningPage = React.lazy(() =>
+  import('@/features/vertrieb/pages/PlanningPage').then((m) => ({
+    default: m.PlanningPage,
+  }))
+);
 
 // 8. Finanzen
-import { PnLPage } from '@/features/finanzen/pages/PnLPage';
-import { BalanceSheetPage } from '@/features/finanzen/pages/BalanceSheetPage';
-import { UnitEconomicsPage } from '@/features/finanzen/pages/UnitEconomicsPage';
+const PnLPage = React.lazy(() =>
+  import('@/features/finanzen/pages/PnLPage').then((m) => ({
+    default: m.PnLPage,
+  }))
+);
+const BalanceSheetPage = React.lazy(() =>
+  import('@/features/finanzen/pages/BalanceSheetPage').then((m) => ({
+    default: m.BalanceSheetPage,
+  }))
+);
+const UnitEconomicsPage = React.lazy(() =>
+  import('@/features/finanzen/pages/UnitEconomicsPage').then((m) => ({
+    default: m.UnitEconomicsPage,
+  }))
+);
 
 // 9. Organisation & Team
-import { HeadcountPage } from '@/features/organisation/pages/HeadcountPage';
-import { HrPage } from '@/features/organisation/pages/HrPage';
-import { TeamStructurePage } from '@/features/organisation/pages/TeamStructurePage';
+const HeadcountPage = React.lazy(() =>
+  import('@/features/organisation/pages/HeadcountPage').then((m) => ({
+    default: m.HeadcountPage,
+  }))
+);
+const HrPage = React.lazy(() =>
+  import('@/features/organisation/pages/HrPage').then((m) => ({
+    default: m.HrPage,
+  }))
+);
+const TeamStructurePage = React.lazy(() =>
+  import('@/features/organisation/pages/TeamStructurePage').then((m) => ({
+    default: m.TeamStructurePage,
+  }))
+);
 
 // 10. Strategie 2026+
-import { OkrsPage } from '@/features/strategie/pages/OkrsPage';
-import { BalancedScorecardPage } from '@/features/strategie/pages/BalancedScorecardPage';
-import { GrowthDriversPage } from '@/features/strategie/pages/GrowthDriversPage';
+const OkrsPage = React.lazy(() =>
+  import('@/features/strategie/pages/OkrsPage').then((m) => ({
+    default: m.OkrsPage,
+  }))
+);
+const BalancedScorecardPage = React.lazy(() =>
+  import('@/features/strategie/pages/BalancedScorecardPage').then((m) => ({
+    default: m.BalancedScorecardPage,
+  }))
+);
+const GrowthDriversPage = React.lazy(() =>
+  import('@/features/strategie/pages/GrowthDriversPage').then((m) => ({
+    default: m.GrowthDriversPage,
+  }))
+);
 
-// 11. Internal Resources (Schutzbereich: unverändert direkt importiert)
-import { InternalResourcesView } from '@/features/resources/InternalResourcesView';
+// 11. Internal Resources (Schutzbereich: dynamischer Import)
+const InternalResourcesView = React.lazy(() =>
+  import('@/features/resources/InternalResourcesView').then((m) => ({
+    default: m.InternalResourcesView,
+  }))
+);
 
 // 12. Recht & Gründung
-import { ArticlesPage } from '@/features/recht/pages/ArticlesPage';
-import { ShareholdersPage } from '@/features/recht/pages/ShareholdersPage';
-import { CommercialRegisterPage } from '@/features/recht/pages/CommercialRegisterPage';
+const ArticlesPage = React.lazy(() =>
+  import('@/features/recht/pages/ArticlesPage').then((m) => ({
+    default: m.ArticlesPage,
+  }))
+);
+const ShareholdersPage = React.lazy(() =>
+  import('@/features/recht/pages/ShareholdersPage').then((m) => ({
+    default: m.ShareholdersPage,
+  }))
+);
+const CommercialRegisterPage = React.lazy(() =>
+  import('@/features/recht/pages/CommercialRegisterPage').then((m) => ({
+    default: m.CommercialRegisterPage,
+  }))
+);
 
 export interface RoutePageEntry {
   id: AppRouteId;

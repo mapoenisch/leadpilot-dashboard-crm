@@ -1,9 +1,9 @@
 # AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
 
-**Builder:** Antigravity  
-**Prüfung:** Codex  
-**Baseline:** `98bb53a` (`docs(review): approve Gate G21G direct WebP views`)  
-**Branch:** `codex/v2.0.0`  
+**Builder:** Antigravity
+**Prüfung:** Codex
+**Baseline:** `98bb53a` (`docs(review): approve Gate G21G direct WebP views`)
+**Branch:** `codex/v2.0.0`
 **Status:** BEREIT ZUR UMSETZUNG
 
 ## Ziel

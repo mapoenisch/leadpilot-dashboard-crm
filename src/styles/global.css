@@ -1126,3 +1126,21 @@ input[type="number"].no-spinner {
   max-width: 100%;
   height: auto;
 }
+
+/* Auftrag 038: Live-KPI isolierte Zahlenübergänge & Barrierefreiheit */
+.live-kpi-animated-value {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-kpi-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { useLiveKpi } from '@/hooks/useLiveKpi';
+import { AnimatedKpiValue } from './AnimatedKpiValue';
 
 export interface LiveKpiCardProps {
   kpiId: string;
@@ -62,6 +63,31 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
   className,
 }: LiveKpiCardProps) {
   const { snapshot, status, error } = useLiveKpi(kpiId);
+
+  // Status-Tracking für Animation: Nur bei echtem Live-Snapshotwechsel animieren
+  const prevKpiIdRef = useRef(kpiId);
+  const prevValueRef = useRef<number | null>(null);
+
+  // Reset bei KPI-Wechsel, fehlendem Snapshot, Offline-, Lade-, Fehler- oder unkonfiguriertem Zustand
+  if (prevKpiIdRef.current !== kpiId || status !== 'live' || !snapshot) {
+    prevKpiIdRef.current = kpiId;
+    prevValueRef.current = null;
+  }
+
+  const currentValue = snapshot?.value;
+  const shouldAnimate = Boolean(
+    status === 'live' &&
+    snapshot &&
+    prevValueRef.current !== null &&
+    typeof currentValue === 'number' &&
+    prevValueRef.current !== currentValue
+  );
+
+  useEffect(() => {
+    if (status === 'live' && snapshot && typeof snapshot.value === 'number') {
+      prevValueRef.current = snapshot.value;
+    }
+  });
 
   // Status-Badge Konfiguration
   let statusBadgeVariant: 'mint' | 'orange' | 'neutral' | 'red' = 'neutral';
@@ -176,8 +202,12 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
                 margin: '8px 0 4px',
               }}
             >
-              {snapshot.value.toLocaleString('de-DE')}
-              {snapshot.unit ? ` ${snapshot.unit}` : fallbackUnit ? ` ${fallbackUnit}` : ''}
+              <AnimatedKpiValue
+                value={snapshot.value}
+                unit={snapshot.unit}
+                fallbackUnit={fallbackUnit}
+                shouldAnimate={shouldAnimate}
+              />
             </div>
 
             {snapshot.qualityStatus === 'degraded' && (

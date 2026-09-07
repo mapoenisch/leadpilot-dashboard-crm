@@ -26,7 +26,23 @@ export function App() {
                   path={route.path}
                   element={
                     <RouteErrorBoundary resetKey={route.id}>
-                      <PageComponent />
+                      <React.Suspense
+                        fallback={
+                          <div
+                            role="status"
+                            aria-live="polite"
+                            style={{
+                              padding: '2rem',
+                              color: 'var(--color-text-muted, #94a3b8)',
+                              fontSize: '14px',
+                            }}
+                          >
+                            Ansicht wird geladen …
+                          </div>
+                        }
+                      >
+                        <PageComponent />
+                      </React.Suspense>
                     </RouteErrorBoundary>
                   }
                 />

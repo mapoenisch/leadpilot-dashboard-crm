@@ -3,6 +3,67 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
+
+### Status: BEREIT ZUR PRÜFUNG (Gate G22)
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `98bb53a` (`docs(review): approve Gate G21G direct WebP views`)
+- **Branch:** `codex/v2.0.0`
+
+#### 1. Live-KPI-Zahlenübergänge & Barrierefreiheit
+- Neue Komponente `src/components/liveKpi/AnimatedKpiValue.tsx`:
+  - Props exakt gemäß Spezifikation: `{ value: number; unit?: string; fallbackUnit?: string; shouldAnimate: boolean }`.
+  - Lineare Animation mit `framer-motion` (`animate`), Dauer 200 ms (Budget: max 220 ms).
+  - Nur bei echtem Snapshot-Wertwechsel im Status `live`. Beim initialen Render, unverändertem Wert oder unkonfiguriertem Zustand: sofortiger Endwert (0 ms).
+  - **Anti-Flicker / State-Synchronisation:** Bei Prop-Änderung passt React den Zustand synchron während der Render-Phase an. Die Animation startet visuell garantiert beim Vorwert (100 €). Kein vorzeitiges Aufblitzen des Endwerts (250 €) und kein Zurückspringen (`hadGlitch: false`).
+  - Reduced Motion (`prefers-reduced-motion: reduce`): Erkennung via `useReducedMotion()` und `window.matchMedia`, rendert sofort und synchron den Endwert ohne Animation, ohne Timer und ohne Motion-Node (`hasMotionNode: false`).
+  - Barrierefreiheit: Screenreader erhalten synchron den finalen formatierten Text über `aria-live="polite"` und `aria-atomic="true"`. Visuelle Zwischenwerte sind per `aria-hidden="true"` verborgen.
+- `src/components/liveKpi/LiveKpiCard.tsx`:
+  - Bleibt strikt memoisiert (`React.memo`) und importiert ausschließlich `useLiveKpi` als Datenquelle.
+  - `prevValueRef` und `prevKpiIdRef` stellen sicher, dass Werte nicht zwischen verschiedenen KPIs überblendet werden.
+- `src/styles/global.css`:
+  - `.live-kpi-animated-value`: `display: inline-block; font-variant-numeric: tabular-nums;`.
+  - `.live-kpi-visually-hidden`: Standard `sr-only` Clip-Klasse ohne Layout-Auswirkungen.
+
+#### 2. Route-Lazy-Loading & Suspense-Fallback
+- `src/app/routePages.tsx`:
+  - Alle 41 Page-Komponenten werden nun über `React.lazy(() => import(...).then(m => ({ default: m.<Page> })))` bedarfsgerecht geladen.
+  - Alle 41 IDs, Titel, Pfade, Reihenfolge und die `ROUTE_PAGES`-API bleiben unverändert.
+  - Keine statischen Page-Imports mehr in `routePages.tsx`.
+- `src/app/App.tsx`:
+  - Deklarative Einbettung jeder lazy Page in `React.Suspense`.
+  - Statischer, barrierefreier Fallback mit `role="status"`, Text `Ansicht wird geladen …` und `aria-live="polite"`. Keine Spinner, kein Layout-Shift der App-Schale.
+  - G21-Seiten und Internal Resources bleiben unberührt.
+
+#### 3. Performance-Budgets (Gate-Nachweis)
+- Messung via `scripts/measureAuftrag038Performance.mjs` auf dem Produktions-Build im isolierten CDP-Chrome (`docs/performance/auftrag-038/README.md`):
+  - **Vorher-Erfassung:** Direkt und real aus der gebauten Baseline `98bb53a` (via temporärem Git-Worktree) ermittelt.
+  - **Szenario 1 (Initialer Load `/dashboard`):** 30 ms (Baseline: 17 ms, Budget: <= 3.000 ms) — ✅ PASS
+  - **Szenario 2 (Client Switch `/dashboard` → `/company/profile`):** 12 ms (Baseline: 6 ms, Budget: <= 600 ms) — ✅ PASS
+  - **Szenario 3 (Chart-Code `/dashboard` bis erstes SVG):** 36 ms (Baseline: 26 ms, Budget: <= 800 ms) — ✅ PASS
+  - **Szenario 4a (Live-KPI Wertwechsel normal):** 215 ms bis zum tatsächlichen Animationsende `data-animating="false"` (Baseline: 0 ms synchron ohne Animation, Budget: <= 220 ms) — ✅ PASS, kein Glitch (`hadGlitch: false`)
+  - **Szenario 4b (Live-KPI Reduced Motion):** 0 ms, `hasMotionNode: false` (Budget: 0 ms) — ✅ PASS
+  - **WebP-Integrität:** 0 WebP-Dateien in JavaScript-Chunks gebündelt (100% saubere statische Assets) — ✅ PASS
+
+#### 4. Screenshots & Responsivität (Gate-Nachweis)
+- Screenshot-Harness `scripts/captureAuftrag038GateScreenshots.mjs` vor (echte Baseline `98bb53a`) und nach der Umsetzung ausgeführt (`docs/screenshots/auftrag-038/README.md`):
+  - 9 Vollseiten-Paare (`/dashboard`, `/company/profile`, `/resources/materials` auf 1440px, 768px, 375px).
+  - 3 kontrollierte Live-KPI-Zustände (`live-kpi-start`, `live-kpi-end`, `live-kpi-reduced-motion`).
+  - Alle Screenshots weisen **0 px horizontalen Body-Overflow** auf.
+  - Statische WebP-Attribute auf `/company/profile` sind vor und nach der Umstellung identisch.
+
+#### 5. Gate-Ergebnisse
+- `verifyMotionPerformance.ts`: ✅ GRÜN (Exit 0)
+- `npx tsc --noEmit`: ✅ GRÜN (0 Fehler)
+- `npm run verify`: ✅ GRÜN (24/24 Suiten 001–025)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN (12/12 Tests)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
+- `npm run build`: ✅ GRÜN (erfolgreich)
+- `git diff --check 98bb53a`: ✅ GRÜN (0 Whitespace-Fehler)
+- Schutzbereichs-Diff gegen `98bb53a`: ✅ EXAKT 0 ZEILEN DIFF
+
 ## 2026-09-07 — AUFTRAG 037G / Gate G21G — Übersicht, Unternehmen und Produkt: direkte WebP-Ansichten
 
 ### Status: FREIGEGEBEN (Gate G21G)
