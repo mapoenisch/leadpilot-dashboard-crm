@@ -1,9 +1,9 @@
 # AUFTRAG 037G / Gate G21G — Übersicht, Unternehmen und Produkt: direkte WebP-Ansichten
 
-**Builder:** Antigravity  
-**Prüfung:** Codex  
-**Baseline:** `22ae40d`  
-**Branch:** `codex/v2.0.0`  
+**Builder:** Antigravity
+**Prüfung:** Codex
+**Baseline:** `22ae40d`
+**Branch:** `codex/v2.0.0`
 **Status:** BEREIT ZUR UMSETZUNG
 
 ## Ziel und verbindliche Entscheidung

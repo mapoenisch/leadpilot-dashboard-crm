@@ -1111,3 +1111,18 @@ input[type="number"].no-spinner {
   max-width: 100%;
   height: auto;
 }
+
+/* Auftrag 037G: Direkte WebP-Ansichten für Übersicht, Unternehmen und Produkt */
+.auftrag-037g-webp-view {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.auftrag-037g-webp-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}

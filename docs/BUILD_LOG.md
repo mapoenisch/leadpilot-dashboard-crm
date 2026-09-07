@@ -3,6 +3,56 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-07 — AUFTRAG 037G / Gate G21G — Übersicht, Unternehmen und Produkt: direkte WebP-Ansichten
+
+### Status: BEREIT ZUR PRÜFUNG (Gate G21G)
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `22ae40d`
+- **Branch:** `codex/v2.0.0`
+
+#### 1. Direkte, unveränderte WebP-Integration (10 Routen)
+- Die zehn vom Nutzer bereitgestellten Original-WebP-Dateien wurden als direkter, vollständiger Seiteninhalt eingebunden:
+  - `/company/profile` -> `01-unternehmenssteckbrief.webp` (`overview-profile-webp`)
+  - `/company/highlights` -> `02-jahres-highlights-2025.webp` (`overview-highlights-webp`)
+  - `/company/data-basis` -> `03-datenbasis-konsistenz.webp` (`overview-data-basis-webp`)
+  - `/company/idea` -> `04-geschaeftsidee.webp` (`company-idea-webp`)
+  - `/company/value-proposition` -> `05-value-proposition.webp` (`company-value-proposition-webp`)
+  - `/company/history` -> `06-gruendung-entwicklung.webp` (`company-history-webp`)
+  - `/product/features` -> `07-produkt-funktionsweise.webp` (`product-features-webp`)
+  - `/product/pricing` -> `08-preismodell.webp` (`product-pricing-webp`)
+  - `/product/performance` -> `09-produkt-performance-2025.webp` (`product-performance-webp`)
+  - `/product/roadmap` -> `10-releases-roadmap.webp` (`product-roadmap-webp`)
+- Bisherige Header, Tabellen, Karten, Charts und Badge-Zeilen auf diesen 10 Routen wurden vollständig entfernt.
+- Jede Ansicht rendert genau ein sichtbares `<img loading="eager" />` mit nichtleerem, routenspezifischem Alt-Text und Klasse `auftrag-037g-webp-img`.
+- Strikt ausgeschlossen: `object-fit: cover`, `aspect-ratio`, `filter`, `opacity`, `border-radius`, `box-shadow`, `mix-blend-mode`, Masken, Overlays und künstliche Rahmen.
+- Responsivklasse `.auftrag-037g-webp-img` enthält ausschließlich rein dimensionale Attribute (`display: block`, `width: 100%`, `max-width: 100%`, `height: auto`) ohne jegliche Styling- oder Reset-Properties.
+- **Sitz & Räumlichkeiten (`/company/location`, `LocationPage.tsx`) bleibt strikt eingefroren:** Exakt 0 Zeilen Änderung.
+- **Internal Resources (`/resources/materials`, `src/features/resources/**`) bleibt strikt eingefroren:** Exakt 0 Zeilen Änderung.
+
+#### 2. Asset- & Datenintegrität
+- Alle zehn öffentlichen WebP-Assets in `public/assets/auftrag-037g/` stimmen bytegenau mit den Prüfvorlagen in `docs/references/auftrag-037g/` überein und matchen die SHA-256-Hashes in `ASSET_SOURCE.md`.
+- Keine der Zielseiten importiert `supabaseClient` oder Domänendaten (`execData.ts`, `unternehmenData.ts`, `produktData.ts`).
+- Schutzbereiche & Domänendaten (`src/simulation`, `src/types`, `src/context`, `src/services/data`, `src/services/db/supabaseClient.ts`, `src/features/resources`, `src/features/crm`, `src/components/layout`, `src/app`, `src/domain/execData.ts`, `unternehmenData.ts`, `produktData.ts`, `executiveCockpitData.ts`, `LocationPage.tsx`) haben gegen Baseline `22ae40d` exakt **0 Zeilen Diff**.
+
+#### 3. Screenshots & Responsivität (Gate-Nachweis)
+- Screenshot-Harness `scripts/captureAuftrag037gGateScreenshots.mjs` vor (`--stage=vorher`) und nach (`--stage=nachher`) der Umsetzung ausgeführt.
+- Screenshot-Matrix `docs/screenshots/auftrag-037g/README.md`:
+  - 30 Vollseiten-Paare (10 Routen × 3 Viewports: 1440px, 768px, 375px) + 10 fokussierte Desktop-Ausschnitte.
+  - 30/30 Paare sind valide und `DISTINCT`.
+  - 0 px horizontaler Overflow über alle Viewports und Routen nachgewiesen.
+
+#### 4. Gate-Ergebnisse
+- `verifyOverviewCompanyProductWebpViews.ts`: ✅ GRÜN
+- `npx tsc --noEmit`: ✅ GRÜN (0 Fehler)
+- `npm run verify`: ✅ GRÜN (24/24 Suiten 001–025)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN (12/12 Tests)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
+- `npm run build`: ✅ GRÜN (erfolgreich)
+- `git diff --check 22ae40d`: ✅ GRÜN (0 Whitespace-Fehler)
+- Schutzbereichs-Diff gegen `22ae40d`: ✅ EXAKT 0 ZEILEN
+
 ## 2026-09-07 — AUFTRAG 037F / Gate G21F — Organisation, Strategie und Recht: direkte WebP-Ansichten
 
 ### Status: FREIGEGEBEN (Gate G21F)
