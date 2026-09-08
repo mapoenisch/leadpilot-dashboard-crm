@@ -52,14 +52,15 @@ Schaffung des isolierten, wiederverwendbaren Datenflusses für die V2.1-Live-Per
 3. **Review-Härtung (P1-Befunde Codex):**
    - **Event-Race-Schutz:** Initialer History-Read mergt Query-Ergebnisse mit bereits eingetroffenen Realtime-Events (`normalizeHistory([...items, ...entry.state.history])`). Realtime-Events gehen nicht verloren und Snapshot wird nicht degradiert.
    - **Entry-Identitäts-Guards:** Alle async- und Subscription-Callbacks prüfen strikt `entries.get(kpiId) === entry`. Verspätete Callbacks, Promises oder Fehler aus freigegebenen Streams können neu erworbene Streams niemals mutieren.
-   - **Deferred-Tests:** Sektionen 8 & 9 in `verifyLiveKpiStream.ts` beweisen beide Fälle deterministisch mit Deferred-Promises.
+   - **Initial-History Query-Ordnung & Chronologie:** `fetchLiveKpiHistory()` in `liveKpiReadAdapter.ts` selektiert aus der Datenbank strikt absteigend (`occurred_at DESC, ingested_at DESC LIMIT 30`), um bei > 30 Einträgen garantiert die aktuellsten Punkte zu laden, und sortiert das Ergebnis vor der Auslieferung chronologisch aufsteigend (`occurredAt ASC, ingestedAt ASC`).
+   - **Deferred- & Überlauf-Tests:** Sektionen 5b (50 Initial-Events -> exakt die letzten 30 aufsteigend), 8 (Deferred Race) und 9 (Deferred Stale Callbacks) in `verifyLiveKpiStream.ts` beweisen alle Fälle deterministisch.
 
 #### 5. Ehrlicher E2E-Status
 - Der Datenfluss läuft rein browserseitig bzw. lokal über isolierte Adapter-Schnittstellen.
 - Der optionale externe Live-E2E-Runner verbleibt ehrlich bei `SKIPPED_NOT_CONFIGURED` und ist gemäß Spezifikation kein lokaler Gate-Blocker.
 
 #### 6. Vollständige Gate G25 Verifikationsmatrix
-- `npx tsx scripts/verifyLiveKpiStream.ts`: ✅ **GRÜN** (Exit 0, alle 10 Testsektionen inkl. Deferred Race & Stale-Callback-Isolation bestanden)
+- `npx tsx scripts/verifyLiveKpiStream.ts`: ✅ **GRÜN** (Exit 0, alle 11 Testsektionen inkl. Initial-History-Überlauf, Deferred Race & Stale-Callback-Isolation bestanden)
 - `npx tsx scripts/verifyLiveKpiCatalog.ts`: ✅ **GRÜN** (Exit 0, 12 KPIs & Fixtures intakt)
 - `npx tsx scripts/verifyLiveKpiContract.ts`: ✅ **GRÜN** (Exit 0)
 - `npx tsx scripts/verifyLiveKpiReadLayer.ts`: ✅ **GRÜN** (Exit 0)

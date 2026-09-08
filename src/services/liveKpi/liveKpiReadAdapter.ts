@@ -107,13 +107,14 @@ export async function fetchLiveKpiHistory(
     return [];
   }
 
+  // Absteigend sortieren, damit bei mehr als `effectiveLimit` Einträgen garantiert die neuesten Punkte geladen werden
   const { data, error } = await supabase
     .from('live_kpi_public_feed')
     .select('id, kpi_id, value, unit, occurred_at, quality_status, source_system, ingested_at')
     .eq('kpi_id', kpiId)
     .gte('occurred_at', sinceIso)
-    .order('occurred_at', { ascending: true })
-    .order('ingested_at', { ascending: true })
+    .order('occurred_at', { ascending: false })
+    .order('ingested_at', { ascending: false })
     .limit(effectiveLimit);
 
   if (error) {
@@ -131,6 +132,13 @@ export async function fetchLiveKpiHistory(
       results.push(snapshot);
     }
   }
+
+  // Rückgabe chronologisch aufsteigend sortieren: (occurred_at ASC, ingested_at ASC)
+  results.sort((a, b) => {
+    const timeDiff = a.occurredAt.localeCompare(b.occurredAt);
+    if (timeDiff !== 0) return timeDiff;
+    return a.ingestedAt.localeCompare(b.ingestedAt);
+  });
 
   return results;
 }

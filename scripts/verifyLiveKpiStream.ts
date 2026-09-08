@@ -8,11 +8,12 @@
  * 4. KPI-Isolierung (arr vs. mrr Streams streng entkoppelt)
  * 5. Zeitordnung & Tie-Breaking (occurredAt, ingestedAt)
  * 6. Bounded History (strikt max. 30 Punkte, sortiert, FIFO-Eviction bei Punkt 31)
- * 7. Status- und Fehlerbehandlung (lokale Fehler kapseln, keine Kaskaden)
- * 8. Activity-Item Format (ausschließlich die 5 erlaubten Felder)
- * 9. Deferred Race: Initialer History-Read vs. Realtime-Event
- * 10. Deferred Stale Callbacks: Releaster Stream vs. Re-acquired Stream Isolation
- * 11. Statischer Audit (kein Supabase-Import in Store/Hooks, kein Polling)
+ * 7. Initial-History mit > 30 Datenpunkten (Neueste 30 chronologisch)
+ * 8. Status- und Fehlerbehandlung (lokale Fehler kapseln, keine Kaskaden)
+ * 9. Activity-Item Format (ausschließlich die 5 erlaubten Felder)
+ * 10. Deferred Race: Initialer History-Read vs. Realtime-Event
+ * 11. Deferred Stale Callbacks: Releaster Stream vs. Re-acquired Stream Isolation
+ * 12. Statischer Audit (Adapter-Sortierung DESC/ASC, kein Supabase-Import in Store/Hooks, kein Polling)
  */
 
 import fs from 'node:fs';
@@ -89,7 +90,23 @@ class FakeLiveKpiAdapter implements LiveKpiStreamAdapter {
     if (def) {
       return def.promise;
     }
-    return Promise.resolve(this.historyResponses.get(kpiId) || []);
+    const raw = this.historyResponses.get(kpiId) || [];
+    // Spiegelt das reale DB-/Adapterverhalten von liveKpiReadAdapter:
+    // 1. DB selektiert ORDER BY occurred_at DESC, ingested_at DESC LIMIT effectiveLimit
+    // 2. Adapter sortiert vor Rückgabe chronologisch aufsteigend nach (occurredAt ASC, ingestedAt ASC)
+    const effectiveLimit = Math.min(30, Math.max(1, Math.floor(limit)));
+    const sortedDesc = [...raw].sort((a, b) => {
+      const comp = b.occurredAt.localeCompare(a.occurredAt);
+      if (comp !== 0) return comp;
+      return b.ingestedAt.localeCompare(a.ingestedAt);
+    });
+    const limited = sortedDesc.slice(0, effectiveLimit);
+    const sortedAsc = limited.sort((a, b) => {
+      const comp = a.occurredAt.localeCompare(b.occurredAt);
+      if (comp !== 0) return comp;
+      return a.ingestedAt.localeCompare(b.ingestedAt);
+    });
+    return Promise.resolve(sortedAsc);
   }
 
   fetchLatestLiveKpi(kpiId: string): Promise<LiveKpiSnapshot | null> {
@@ -287,6 +304,47 @@ async function runStreamVerification() {
   release5();
 
   // -------------------------------------------------------------
+  // 5b. Initial-History mit > 30 Datenpunkten: Neueste 30 chronologisch
+  // -------------------------------------------------------------
+  console.log('\n--- 5b. Testing Initial History with > 30 Items (Latest 30 in Chronological Order) ---');
+  const fake5b = new FakeLiveKpiAdapter();
+  const initial50: LiveKpiSnapshot[] = [];
+  for (let i = 1; i <= 50; i++) {
+    const minStr = String(i).padStart(2, '0');
+    initial50.push(
+      makeSnapshot(
+        'arr',
+        i * 100,
+        `2026-09-08T11:${minStr}:00.000Z`,
+        `2026-09-08T11:${minStr}:01.000Z`,
+        String(i)
+      )
+    );
+  }
+  fake5b.historyResponses.set('arr', initial50);
+
+  const store5b = createLiveKpiStreamStore(fake5b);
+  const release5b = store5b.acquire('arr');
+  // Warten auf historyPromise
+  await new Promise((resolve) => setTimeout(resolve, 15));
+
+  const hist5b = store5b.getState('arr').history;
+  assert(hist5b.length === 30, `Initial history has exactly 30 items despite 50 candidate rows (got: ${hist5b.length})`);
+  assert(hist5b[0].value === 2100, `First initial item is i=21 (value: 2100), got: ${hist5b[0].value}`);
+  assert(hist5b[hist5b.length - 1].value === 5000, `Last initial item is i=50 (value: 5000), got: ${hist5b[hist5b.length - 1].value}`);
+  assert(store5b.getState('arr').snapshot?.value === 5000, 'Initial snapshot matches latest point (value: 5000)');
+
+  // Chronologisch aufsteigend sortiert
+  for (let i = 1; i < hist5b.length; i++) {
+    const prev = hist5b[i - 1];
+    const curr = hist5b[i];
+    const comp = prev.occurredAt.localeCompare(curr.occurredAt);
+    assert(comp < 0, `Initial history items strictly ascending: ${prev.occurredAt} < ${curr.occurredAt}`);
+  }
+
+  release5b();
+
+  // -------------------------------------------------------------
   // 6. Status & Fehlerbehandlung
   // -------------------------------------------------------------
   console.log('\n--- 6. Testing Status Transitions & Error Isolation ---');
@@ -463,6 +521,13 @@ async function runStreamVerification() {
     assert(!/from\s+['"][^'"]*supabase['"]/i.test(content), `Strictly NO supabase imports in ${relPath}`);
     assert(!/setInterval/i.test(content), `Strictly NO polling (setInterval) in ${relPath}`);
   }
+
+  // 11. Statischer Audit des liveKpiReadAdapter: DB-Query DESC, Rückgabe ASC
+  const adapterSourcePath = path.join(ROOT_DIR, 'src', 'services', 'liveKpi', 'liveKpiReadAdapter.ts');
+  const adapterSrc = fs.readFileSync(adapterSourcePath, 'utf8');
+  assert(adapterSrc.includes(".order('occurred_at', { ascending: false })"), 'liveKpiReadAdapter queries history DESC on occurred_at');
+  assert(adapterSrc.includes(".order('ingested_at', { ascending: false })"), 'liveKpiReadAdapter queries history DESC on ingested_at');
+  assert(adapterSrc.includes('results.sort('), 'liveKpiReadAdapter sorts history chronologically ascending before returning');
 
   console.log('\n===============================================================');
   console.log('🎉 ALL REALTIME STREAM STORE AUDITS PASSED (GATE G25)');
