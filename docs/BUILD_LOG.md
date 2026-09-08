@@ -3,6 +3,20 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Codex-Review Gate G27: NACHARBEIT ERFORDERLICH
+
+- **Geprüfter Commit:** `1a66b9b` auf `codex/v2.1.0-design`; **Baseline:** `fc48233`.
+- **Bestätigt:** Versionsparität `2.1.0`, G26-Hash-Matrix (12/12 Dateien, 6/6 DISTINCT), Schutzbereichs-Diff, TypeScript, Integritätssuiten und Build sind lokal grün. Der externe Live-E2E-Runner bleibt korrekt optional `SKIPPED_NOT_CONFIGURED`.
+- **Unabhängliche Reproduktion:** `verifyV21ReleaseReadiness.ts` ergibt aktuell 54 PASS, 0 FAIL; `auditV21LiveAccessibility.mjs` ergibt 55 PASS, 0 FAIL. Diese Zahlen weichen von den behaupteten 52/52 ab.
+
+### Befunde
+
+1. **[P1] Der Empty-State-Audit prüft keinen Null-Euro-Ersatzwert mehr.** Nach dem anfänglichen Fehlalarm wurde die Prüfung auf `N/A` und wenige Dummy-Labels reduziert. Ein sichtbares `0 €`, `0,00 €` oder `0.00 €` im unkonfigurierten Live-Bereich würde deshalb den Audit bestehen, obwohl Auftrag 043 genau diesen Fallback verbietet. Die Prüfung muss mit gezielten Positiv-/Negativfällen wieder gehärtet werden.
+2. **[P1] `role="region"` gilt fälschlich als zugänglicher Name.** Eine Role alleine benennt keine Region. Der Audit muss ein nichtleeres `aria-label`, ein auflösbares `aria-labelledby` oder einen tatsächlich benannten Parent verlangen und eine unbenannte Region nachweisbar ablehnen.
+3. **[P2] Die Release-Dokumentation ist widersprüchlich.** BUILD_LOG und Release-Notiz nennen 52/52, der aktuelle Verifier zählt 54/54; `docs/BUILD_PLAN_V2.1.0.md` enthält noch `TBD` für G27. Die Veröffentlichung bleibt zwar korrekt offen, der Release-Bericht muss aber wahrheitsgemäß und ohne Platzhalter sein.
+
+**Status Gate G27: NACHARBEIT ERFORDERLICH.** Kein Merge nach `main`, kein Tag und kein Push.
+
 ## 2026-09-08 — Gate G27 – Auftrag 043: V2.1 Regression, Accessibility und Release-Vorbereitung
 
 ### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG

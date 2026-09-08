@@ -4,7 +4,7 @@
 **Prüfung:** Codex
 **Baseline:** `fc48233` (`docs(g26): approve isolated screenshot baseline review`)
 **Branch:** `codex/v2.1.0-design`
-**Status:** BEREIT ZUR UMSETZUNG
+**Status:** NACHARBEIT ERFORDERLICH
 
 ## Ziel
 
@@ -145,3 +145,30 @@ Weder `main`, ein Git-Tag noch ein Remote dürfen verändert werden.
 - Die Release-Dokumentation behauptet keine Veröffentlichung. Merge, Tag und Push bleiben offen, bis Marc sie ausdrücklich autorisiert.
 
 **Abnahme:** Erst nach unabhängigem Codex-Review aller lokalen PASS-Nachweise ist Gate G27 freigegeben. Diese Freigabe veröffentlicht nichts automatisch.
+
+## Verbindliche Nacharbeit nach Codex-Review
+
+### P1 — Empty-State-Audit muss den verbotenen Nullwert tatsächlich erkennen
+
+Der aktuelle Audit behauptet in Protokoll und Release-Notiz „kein `0 €`-Platzhalter“, prüft aber nur explizite Dummy-Labels und `N/A`-Kombinationen. Die zuvor vorhandene Nullwert-Prüfung wurde gelockert, statt ihren Fehlalarm einzugrenzen. Damit kann der Audit bei `0 €`, `0,00 €` oder `0.00 €` im unkonfigurierten Live-Bereich weiterhin grün sein.
+
+1. Implementiere im Audit eine kleine, lokal getestete Erkennung für lokalisierte Euro-Nullwerte. Der Testfall `0 €`, `0,00 €` und `0.00 €` muss positiv sein; ein Statussatz wie `Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.` negativ.
+2. Wende sie nur auf den unkonfigurierten bzw. bestätigungslosen Live-Empty-State an, nicht auf bestätigte Live-Snapshots. Der Audit muss bei einem sichtbaren Null-Euro-Ersatzwert in diesem Zustand mit Exit 1 abbrechen.
+3. Der Rot-Nachweis darf nicht durch ein breiteres oder schwächeres Regex ersetzt werden. Nach der Korrektur müssen Audit, Accessibility-Protokoll, Builder-Bericht und Release-Notiz den tatsächlich ausgeführten Nachweis beschreiben.
+
+### P1 — Zugänglicher Name darf nicht aus `role="region"` abgeleitet werden
+
+Der aktuelle Audit wertet ein vorhandenes `role` allein als zugänglichen Namen. `role="region"` beschreibt die Semantik, liefert aber keinen Namen. Eine unbenannte Region könnte deshalb den Audit bestehen.
+
+1. Akzeptiere eine Diagrammregion nur bei nichtleerem `aria-label`, bei einem auflösbaren `aria-labelledby` mit nichtleerem Zieltext oder bei einem benannten übergeordneten Bereich. `role` ohne Benennung ist kein PASS-Kriterium.
+2. Ergänze einen Rot-Nachweis für eine Region mit nur `role="region"`; dieser Zustand muss den Audit mit Exit 1 beenden.
+
+### P2 — Release-Dokumentation muss zum tatsächlichen Lauf konsistent bleiben
+
+Der unabhängige Lauf von `verifyV21ReleaseReadiness.ts` meldet aktuell `54 passed, 0 failed`; Build-Log und Release-Notiz behaupten `52/52`. Zudem enthält der V2.1-Bauplan für G27 noch `TBD`, obwohl der Builder-Status bereits zur unabhängigen Prüfung vorliegt.
+
+1. Verwende nach dem frischen Grün-Lauf ausschließlich dessen echte Zählwerte in BUILD_LOG, Release-Notiz und Accessibility-Protokoll.
+2. Ersetze `TBD` in `docs/BUILD_PLAN_V2.1.0.md` durch einen konkreten, wahrheitsgemäßen G27-Status ohne Freigabe oder Veröffentlichungsanspruch.
+3. Der Release-Verifier muss die widersprüchlichen Zählwert- und Platzhalterzustände ablehnen.
+
+Erst nach diesen Nachweisen wird der Status wieder auf `BEREIT ZUR UNABHÄNGIGEN PRÜFUNG` gesetzt. Kein Merge, Tag oder Push.
