@@ -57,6 +57,14 @@ function runVerification() {
   assert(dashboardSrc.includes('LivePerformanceSection'), 'ExecutiveDashboardPage renders LivePerformanceSection');
   assert(!dashboardSrc.includes('liveKpiCard={<LiveKpiCard'), 'ExecutiveCockpit no longer receives individual liveKpiCard prop');
 
+  // Abschnitt 11: Platzierung VOR ExecutiveCockpit
+  const sectionIdx = dashboardSrc.indexOf('<LivePerformanceSection');
+  const cockpitIdx = dashboardSrc.indexOf('<ExecutiveCockpit');
+  assert(
+    sectionIdx !== -1 && cockpitIdx !== -1 && sectionIdx < cockpitIdx,
+    'ExecutiveDashboardPage renders LivePerformanceSection directly BEFORE ExecutiveCockpit'
+  );
+
   // -------------------------------------------------------------
   // 2. Test-IDs und Struktur
   // -------------------------------------------------------------
@@ -65,6 +73,12 @@ function runVerification() {
   assert(sectionSrc.includes('data-testid="live-performance-section"'), 'LivePerformanceSection has data-testid="live-performance-section"');
   assert(sectionSrc.includes('Live Performance'), 'Section title "Live Performance" rendered');
   assert(sectionSrc.includes('Ebene C'), 'Ebene C badge / label rendered in section');
+
+  // Abschnitt 11: Technische Bühne mit Eyebrow und Raster/Lichtsaum
+  assert(
+    sectionSrc.includes('live-performance-stage') || sectionSrc.includes('live-performance-surface'),
+    'LivePerformanceSection uses reference-grade technical stage / surface class'
+  );
 
   // Kernkarten in Section
   assert(sectionSrc.includes('kpiId="arr"'), 'Section includes arr LiveKpiCard');
@@ -116,9 +130,9 @@ function runVerification() {
   assert(arrMixSrc.includes('PieChart'), 'LiveArrMixDonut uses Recharts PieChart');
 
   // -------------------------------------------------------------
-  // 6. LiveFunnelBarChart
+  // 6. LiveFunnelBarChart (Abschnitt 10 & 11: Pseudo-3D Balken mit shape)
   // -------------------------------------------------------------
-  console.log('\n--- 6. Verifying LiveFunnelBarChart ---');
+  console.log('\n--- 6. Verifying LiveFunnelBarChart & Pseudo-3D Geometry ---');
   const funnelSrc = fs.readFileSync(funnelFile, 'utf8');
   assert(funnelSrc.includes('data-testid="live-performance-funnel"'), 'LiveFunnelBarChart has data-testid="live-performance-funnel"');
   assert(
@@ -131,6 +145,12 @@ function runVerification() {
   );
   assert(funnelSrc.includes('useLiveKpiActivity'), 'LiveFunnelBarChart binds useLiveKpiActivity');
   assert(funnelSrc.includes('BarChart'), 'LiveFunnelBarChart uses Recharts BarChart');
+
+  // Hard checks for Pseudo-3D shape
+  assert(funnelSrc.includes('shape=') || funnelSrc.includes('shape={'), 'LiveFunnelBarChart uses custom SVG shape on Bar');
+  assert(funnelSrc.includes('<polygon') || funnelSrc.includes('polygon'), 'Custom shape renders polygon facets for top/side depth');
+  assert(funnelSrc.includes('depth') || funnelSrc.includes('DEPTH'), 'Custom shape computes limited depth');
+  assert(!funnelSrc.includes('repeat: Infinity') && !funnelSrc.includes('infinite'), 'No infinite decorative animations in funnel');
 
   // -------------------------------------------------------------
   // 7. LiveActivityFeed

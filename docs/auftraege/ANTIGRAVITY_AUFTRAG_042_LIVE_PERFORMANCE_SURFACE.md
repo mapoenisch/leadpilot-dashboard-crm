@@ -5,7 +5,7 @@
 **Version:** V2.1.0
 **Phase:** Live Performance – Oberfläche
 **Gate:** G26
-**Status:** NACHARBEIT ERFORDERLICH
+**Status:** BEREIT ZUR PRÜFUNG
 **Baseline:** `e243dca` (`fix(live-kpi): query latest 30 history points DESC and sort chronologically ASC for Gate G25`)
 **Architekturquelle:** `docs/superpowers/specs/2026-09-08-v2-1-live-performance-design.md`
 **Vorgänger:** G24 und G25 sind freigegeben.

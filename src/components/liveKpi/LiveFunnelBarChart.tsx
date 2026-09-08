@@ -7,7 +7,6 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  Cell,
   CartesianGrid,
 } from 'recharts';
 import { Card } from '@/components/ui/Card';
@@ -27,6 +26,108 @@ const FUNNEL_IDS = [
   'pipeline_offers',
   'pipeline_won',
 ] as const;
+
+interface BarShapeProps {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  payload?: {
+    name: string;
+    value: number;
+    hasValue: boolean;
+    color: string;
+    quality: 'valid' | 'degraded' | null;
+  };
+}
+
+/**
+ * Typisierte Pseudo-3D SVG-Shape für Funnel-Balken (Gate G26 / Abschnitte 10 & 11).
+ * Rendert Vorderseite (rect), Oberseite (polygon), rechte Seitenfläche (polygon)
+ * und Boden-Lichtsaum (ellipse).
+ */
+function renderPseudo3dBar(props: any) {
+  const { x = 0, y = 0, width = 0, height = 0, payload } = props as BarShapeProps;
+
+  if (!payload?.hasValue || height <= 0 || width <= 0) {
+    return <g key={`empty-${x}-${y}`} />;
+  }
+
+  const isDegraded = payload.quality === 'degraded';
+  // Tiefe aus Balkenbreite ableiten, begrenzt auf höchstens 8 px (Abschnitt 10)
+  const depth = Math.min(8, Math.max(3, Math.round(width * 0.16)));
+  const frontWidth = Math.max(1, width - depth);
+
+  // Facetten-Styles
+  const frontFill = isDegraded ? 'url(#funnelBarFrontGradOrange)' : 'url(#funnelBarFrontGradCyan)';
+  const frontStroke = isDegraded ? '#ff9a66' : '#7cefe6';
+  const topFill = isDegraded ? '#ffd1b8' : '#b3f9f4';
+  const topStroke = isDegraded ? '#ff9a66' : '#7cefe6';
+  const sideFill = isDegraded ? '#8c3500' : '#005e55';
+  const sideStroke = isDegraded ? '#c24b00' : '#008a7d';
+  const glowFill = isDegraded ? 'rgba(255, 122, 61, 0.5)' : 'rgba(0, 242, 254, 0.55)';
+
+  // Polygone für räumliche Tiefe
+  const topPolygon = `${x},${y} ${x + depth},${y - depth} ${x + width},${y - depth} ${x + frontWidth},${y}`;
+  const sidePolygon = `${x + frontWidth},${y} ${x + width},${y - depth} ${x + width},${y + height - depth} ${x + frontWidth},${y + height}`;
+
+  const formattedVal = Number(payload.value).toLocaleString('de-DE');
+
+  return (
+    <g key={`pseudo3d-bar-${x}-${y}`}>
+      {/* Boden-Lichtfleck / Glow */}
+      <ellipse
+        cx={x + frontWidth / 2}
+        cy={y + height}
+        rx={Math.max(frontWidth * 0.55, 12)}
+        ry={3.5}
+        fill={glowFill}
+        filter="url(#funnelGroundGlow)"
+        opacity={0.8}
+      />
+
+      {/* Vorderfläche als rect */}
+      <rect
+        x={x}
+        y={y}
+        width={frontWidth}
+        height={height}
+        fill={frontFill}
+        stroke={frontStroke}
+        strokeWidth={1}
+      />
+
+      {/* Schmale Oberseite als polygon */}
+      <polygon
+        points={topPolygon}
+        fill={topFill}
+        stroke={topStroke}
+        strokeWidth={1}
+      />
+
+      {/* Schmale rechte Seitenfläche als polygon */}
+      <polygon
+        points={sidePolygon}
+        fill={sideFill}
+        stroke={sideStroke}
+        strokeWidth={0.8}
+      />
+
+      {/* Zahlenwert über der Oberseite */}
+      <text
+        x={x + frontWidth / 2}
+        y={y - depth - 6}
+        textAnchor="middle"
+        fill={isDegraded ? '#ff9a66' : '#ffffff'}
+        fontSize={11}
+        fontWeight={700}
+        fontFamily="var(--font-mono, monospace)"
+      >
+        {formattedVal}
+      </text>
+    </g>
+  );
+}
 
 export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
   className,
@@ -99,15 +200,14 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
     <Card
       data-testid="live-performance-funnel"
       variant="glass"
-      className={className}
+      className={className ? `${className} live-performance-panel` : 'live-performance-panel'}
       role="region"
       aria-label="Live Funnel nach Stufe"
       style={{
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        minHeight: '340px',
-        border: '1px solid rgba(0, 242, 254, 0.2)',
+        minHeight: '360px',
         position: 'relative',
         overflow: 'hidden',
         minWidth: 0,
@@ -121,15 +221,18 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '8px',
-            marginBottom: '12px',
+            marginBottom: '14px',
           }}
         >
           <div>
+            <div style={{ color: 'var(--color-primary)', fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>
+              Operativer Durchlauf
+            </div>
             <h3
               style={{
                 color: 'var(--color-text)',
                 fontFamily: 'var(--font-display)',
-                fontSize: '15px',
+                fontSize: '16px',
                 fontWeight: 600,
                 margin: 0,
               }}
@@ -137,7 +240,7 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
               Live Funnel nach Stufe
             </h3>
             <span style={{ color: 'var(--color-text-dim)', fontSize: '11px' }}>
-              5 Stufen · Streaming-Ebene C
+              5 Stufen · Pseudo-3D-Balken mit Leuchtkanten · Ebene C
             </span>
           </div>
           <Badge variant={confirmedCount > 0 ? 'mint' : 'neutral'} style={{ fontSize: '9.5px' }}>
@@ -147,18 +250,33 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
 
         {/* Degraded Qualitätswarnung */}
         {hasDegraded && (
-          <div style={{ marginBottom: '8px' }}>
+          <div style={{ marginBottom: '10px' }}>
             <Badge variant="orange" style={{ padding: '2px 8px', fontSize: '9.5px' }}>
               Qualität eingeschränkt (Degraded Snapshot in einer Stufe)
             </Badge>
           </div>
         )}
 
-        {/* Recharts BarChart */}
+        {/* Recharts BarChart mit Pseudo-3D shape */}
         {confirmedCount > 0 ? (
-          <div style={{ width: '100%', height: '200px', minWidth: 0 }} aria-hidden="true">
+          <div style={{ width: '100%', height: '220px', minWidth: 0 }} aria-hidden="true">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 10, right: 12, left: -10, bottom: 0 }}>
+              <BarChart data={chartData} margin={{ top: 24, right: 16, left: -10, bottom: 0 }}>
+                <defs>
+                  {/* SVG Filter für weichen Boden-Lichtsaum */}
+                  <filter id="funnelGroundGlow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="3" />
+                  </filter>
+                  {/* Gradients für Vorderflächen */}
+                  <linearGradient id="funnelBarFrontGradCyan" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#00f2fe" stopOpacity={0.95} />
+                    <stop offset="100%" stopColor="#006b63" stopOpacity={0.85} />
+                  </linearGradient>
+                  <linearGradient id="funnelBarFrontGradOrange" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ff9a66" stopOpacity={0.95} />
+                    <stop offset="100%" stopColor="#993d00" stopOpacity={0.85} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid
                   stroke={MANAGEMENT_CHART_THEME.colors.grid}
                   strokeDasharray="3 3"
@@ -169,7 +287,7 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
                   stroke={MANAGEMENT_CHART_THEME.colors.neutral}
                   fontSize={10}
                   tickLine={false}
-                  axisLine={{ stroke: 'rgba(0, 217, 198, 0.15)' }}
+                  axisLine={{ stroke: 'rgba(0, 217, 198, 0.25)' }}
                 />
                 <YAxis
                   stroke={MANAGEMENT_CHART_THEME.colors.neutral}
@@ -181,10 +299,11 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
                 <Tooltip
                   contentStyle={{
                     background: '#051413',
-                    border: '1px solid rgba(0, 242, 254, 0.3)',
+                    border: '1px solid rgba(0, 242, 254, 0.35)',
                     borderRadius: '6px',
                     fontSize: '11px',
                     color: '#ffffff',
+                    boxShadow: '0 0 15px rgba(0, 242, 254, 0.15)',
                   }}
                   formatter={(val: any, name: any, item: any) => {
                     if (!item.payload.hasValue) {
@@ -195,24 +314,17 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
                 />
                 <Bar
                   dataKey="value"
-                  radius={[4, 4, 0, 0]}
+                  shape={renderPseudo3dBar}
                   isAnimationActive={!shouldReduceMotion}
                   animationDuration={200}
-                >
-                  {chartData.map((entry, idx) => (
-                    <Cell
-                      key={`bar-${idx}`}
-                      fill={entry.hasValue ? entry.color : 'transparent'}
-                    />
-                  ))}
-                </Bar>
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
         ) : (
           <div
             style={{
-              padding: '24px 16px',
+              padding: '28px 16px',
               borderRadius: 'var(--radius-md)',
               background: 'rgba(255, 255, 255, 0.02)',
               border: '1px dashed var(--color-border)',
@@ -230,7 +342,7 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
       {/* Tabellenalternative für Barrierefreiheit und 375px Viewport */}
       <div
         style={{
-          marginTop: '10px',
+          marginTop: '12px',
           paddingTop: '8px',
           borderTop: '1px solid var(--color-border-soft)',
           fontSize: '11px',

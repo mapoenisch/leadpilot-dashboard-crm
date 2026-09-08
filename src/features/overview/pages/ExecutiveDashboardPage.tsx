@@ -24,11 +24,11 @@ export function ExecutiveDashboardPage() {
         }
       />
 
+      {/* Auftrag 042: Ebene C Live Performance Surface als führende Ebene vor Ebene A */}
+      <LivePerformanceSection />
+
       {/* Integriertes V2-Führungscockpit ohne frühere Einzelkarte */}
       <ExecutiveCockpit />
-
-      {/* Auftrag 042: Ebene C Live Performance Surface */}
-      <LivePerformanceSection />
     </div>
   );
 }

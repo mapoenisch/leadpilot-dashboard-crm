@@ -18,8 +18,8 @@ export interface LiveArrMixDonutProps {
 
 const ARR_MIX_IDS = ['arr_direct', 'arr_partner', 'arr_outbound', 'arr_other'] as const;
 
-// 4 klar unterscheidbare Cyan-/Mint-Farben
-const MIX_COLORS = ['#00f2fe', '#00d9c6', '#38ef7d', '#7cefe6'];
+// 4 klar unterscheidbare Cyan-/Mint-/Teal-Farben aus der Referenz-Farbpalette
+const MIX_COLORS = ['#00f2fe', '#3ddc97', '#7cefe6', '#00998a'];
 const DEGRADED_COLOR = '#ff7a3d'; // Orange ausschließlich für degraded
 
 function formatEur(val: number): string {
@@ -105,15 +105,14 @@ export const LiveArrMixDonut = React.memo(function LiveArrMixDonut({
     <Card
       data-testid="live-performance-arr-mix"
       variant="glass"
-      className={className}
+      className={className ? `${className} live-performance-panel` : 'live-performance-panel'}
       role="region"
       aria-label="ARR-Mix nach Akquisitionsquelle"
       style={{
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        minHeight: '340px',
-        border: '1px solid rgba(0, 242, 254, 0.2)',
+        minHeight: '360px',
         position: 'relative',
         overflow: 'hidden',
         minWidth: 0,
@@ -127,15 +126,18 @@ export const LiveArrMixDonut = React.memo(function LiveArrMixDonut({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '8px',
-            marginBottom: '12px',
+            marginBottom: '14px',
           }}
         >
           <div>
+            <div style={{ color: 'var(--color-primary)', fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>
+              Portfolio-Split
+            </div>
             <h3
               style={{
                 color: 'var(--color-text)',
                 fontFamily: 'var(--font-display)',
-                fontSize: '15px',
+                fontSize: '16px',
                 fontWeight: 600,
                 margin: 0,
               }}
@@ -153,7 +155,7 @@ export const LiveArrMixDonut = React.memo(function LiveArrMixDonut({
 
         {/* Degraded Qualitätswarnung */}
         {hasDegraded && (
-          <div style={{ marginBottom: '8px' }}>
+          <div style={{ marginBottom: '10px' }}>
             <Badge variant="orange" style={{ padding: '2px 8px', fontSize: '9.5px' }}>
               Qualität eingeschränkt (Degraded Snapshot)
             </Badge>
@@ -162,30 +164,36 @@ export const LiveArrMixDonut = React.memo(function LiveArrMixDonut({
 
         {/* Visual Chart / Incomplete State */}
         {isComplete ? (
-          <div style={{ width: '100%', height: '180px', minWidth: 0 }} aria-hidden="true">
+          <div style={{ width: '100%', height: '200px', minWidth: 0, position: 'relative' }} aria-hidden="true">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={chartData}
                   dataKey="value"
                   nameKey="name"
-                  innerRadius={46}
-                  outerRadius={72}
+                  innerRadius={50}
+                  outerRadius={76}
                   paddingAngle={3}
                   isAnimationActive={!shouldReduceMotion}
                   animationDuration={200}
                 >
                   {chartData.map((entry, idx) => (
-                    <Cell key={`cell-${idx}`} fill={entry.color} stroke="rgba(6, 22, 19, 0.6)" strokeWidth={1.5} />
+                    <Cell
+                      key={`cell-${idx}`}
+                      fill={entry.color}
+                      stroke="rgba(6, 22, 19, 0.8)"
+                      strokeWidth={2}
+                    />
                   ))}
                 </Pie>
                 <Tooltip
                   contentStyle={{
                     background: '#051413',
-                    border: '1px solid rgba(0, 242, 254, 0.3)',
+                    border: '1px solid rgba(0, 242, 254, 0.35)',
                     borderRadius: '6px',
                     fontSize: '11px',
                     color: '#ffffff',
+                    boxShadow: '0 0 15px rgba(0, 242, 254, 0.15)',
                   }}
                   formatter={(val: any, name: any, item: any) => [
                     `${formatEur(Number(val))} (${item.payload.pct}%)`,
@@ -194,21 +202,37 @@ export const LiveArrMixDonut = React.memo(function LiveArrMixDonut({
                 />
               </PieChart>
             </ResponsiveContainer>
+            {/* Center Sum Label */}
+            <div
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                textAlign: 'center',
+                pointerEvents: 'none',
+              }}
+            >
+              <div style={{ fontSize: '10px', color: 'var(--color-text-dim)', textTransform: 'uppercase' }}>Summe</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-text)', fontFamily: 'var(--font-mono, monospace)' }}>
+                {Math.round(totalArr / 1000)}k €
+              </div>
+            </div>
           </div>
         ) : (
           <div
             style={{
-              padding: '16px',
+              padding: '20px 16px',
               borderRadius: 'var(--radius-md)',
               background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px dashed var(--color-border)',
+              border: '1px solid rgba(42, 74, 67, 0.4)',
               margin: '12px 0',
             }}
           >
-            <div style={{ color: 'var(--color-text)', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+            <div style={{ color: 'var(--color-text)', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>
               Live-Mix unvollständig – es fehlen bestätigte Werte
             </div>
-            <div style={{ color: 'var(--color-text-dim)', fontSize: '11px', lineHeight: 1.4, marginBottom: '8px' }}>
+            <div style={{ color: 'var(--color-text-dim)', fontSize: '11px', lineHeight: 1.4, marginBottom: '10px' }}>
               Zur Vermeidung irreführender Prozentanteile wird der Ring erst gezeichnet, wenn alle 4 Akquisitionsquellen vorliegen.
             </div>
             {missingIds.length > 0 && (
@@ -219,10 +243,13 @@ export const LiveArrMixDonut = React.memo(function LiveArrMixDonut({
                     key={m.id}
                     style={{
                       display: 'inline-block',
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      padding: '1px 6px',
+                      background: 'rgba(0, 217, 198, 0.08)',
+                      border: '1px solid rgba(0, 217, 198, 0.2)',
+                      padding: '2px 7px',
                       borderRadius: '4px',
                       marginRight: '4px',
+                      marginBottom: '4px',
+                      color: 'var(--color-text)',
                     }}
                   >
                     {m.label}
@@ -237,7 +264,7 @@ export const LiveArrMixDonut = React.memo(function LiveArrMixDonut({
       {/* Zugängliche Tabelle / Liste */}
       <div
         style={{
-          marginTop: '10px',
+          marginTop: '12px',
           paddingTop: '8px',
           borderTop: '1px solid var(--color-border-soft)',
           fontSize: '11px',

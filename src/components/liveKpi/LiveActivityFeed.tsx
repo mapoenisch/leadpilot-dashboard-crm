@@ -69,15 +69,14 @@ export const LiveActivityFeed = React.memo(function LiveActivityFeed({
     <Card
       data-testid="live-performance-activity"
       variant="glass"
-      className={className}
+      className={className ? `${className} live-performance-panel` : 'live-performance-panel'}
       role="region"
       aria-label="Live-Aktivitäten Feed"
       style={{
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        minHeight: '340px',
-        border: '1px solid rgba(0, 242, 254, 0.2)',
+        minHeight: '360px',
         position: 'relative',
         overflow: 'hidden',
         minWidth: 0,
@@ -91,15 +90,18 @@ export const LiveActivityFeed = React.memo(function LiveActivityFeed({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '8px',
-            marginBottom: '12px',
+            marginBottom: '14px',
           }}
         >
           <div>
+            <div style={{ color: 'var(--color-primary)', fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>
+              Ereignis-Stream
+            </div>
             <h3
               style={{
                 color: 'var(--color-text)',
                 fontFamily: 'var(--font-display)',
-                fontSize: '15px',
+                fontSize: '16px',
                 fontWeight: 600,
                 margin: 0,
               }}
@@ -139,29 +141,41 @@ export const LiveActivityFeed = React.memo(function LiveActivityFeed({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '8px 10px',
-                    borderRadius: '6px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(42, 74, 67, 0.3)',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    background: 'rgba(255, 255, 255, 0.03)',
+                    border: '1px solid rgba(0, 242, 254, 0.15)',
                     gap: '8px',
                   }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                     <span
                       style={{
-                        color: 'var(--color-text)',
-                        fontSize: '12px',
-                        fontWeight: 500,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        background: item.qualityStatus === 'degraded' ? '#ff7a3d' : '#00f2fe',
+                        boxShadow: item.qualityStatus === 'degraded' ? '0 0 6px #ff7a3d' : '0 0 6px #00f2fe',
+                        flexShrink: 0,
                       }}
-                    >
-                      {label}
-                    </span>
-                    <span style={{ color: 'var(--color-text-dim)', fontSize: '10.5px' }}>
-                      {timeLabel}
-                    </span>
+                    />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 }}>
+                      <span
+                        style={{
+                          color: 'var(--color-text)',
+                          fontSize: '12px',
+                          fontWeight: 500,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {label}
+                      </span>
+                      <span style={{ color: 'var(--color-text-dim)', fontSize: '10px', fontFamily: 'var(--font-mono, monospace)' }}>
+                        {timeLabel}
+                      </span>
+                    </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
@@ -170,7 +184,7 @@ export const LiveActivityFeed = React.memo(function LiveActivityFeed({
                         color: item.qualityStatus === 'degraded' ? '#ff7a3d' : '#00f2fe',
                         fontFamily: 'var(--font-mono, monospace)',
                         fontSize: '12.5px',
-                        fontWeight: 600,
+                        fontWeight: 700,
                       }}
                     >
                       {formattedVal}
@@ -187,10 +201,10 @@ export const LiveActivityFeed = React.memo(function LiveActivityFeed({
           ) : (
             <div
               style={{
-                padding: '24px 16px',
+                padding: '28px 16px',
                 borderRadius: 'var(--radius-md)',
                 background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px dashed var(--color-border)',
+                border: '1px solid rgba(42, 74, 67, 0.4)',
                 margin: '8px 0',
                 textAlign: 'center',
               }}
@@ -206,7 +220,7 @@ export const LiveActivityFeed = React.memo(function LiveActivityFeed({
       {/* Footer info */}
       <div
         style={{
-          marginTop: '10px',
+          marginTop: '12px',
           paddingTop: '8px',
           borderTop: '1px solid var(--color-border-soft)',
           fontSize: '10.5px',

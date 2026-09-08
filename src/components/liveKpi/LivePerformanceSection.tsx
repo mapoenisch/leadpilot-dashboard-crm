@@ -16,47 +16,104 @@ export const LivePerformanceSection = React.memo(function LivePerformanceSection
   return (
     <section
       data-testid="live-performance-section"
-      className={className}
+      className={
+        className
+          ? `${className} live-performance-stage live-performance-surface`
+          : 'live-performance-stage live-performance-surface'
+      }
       aria-label="Live Performance Bereich (Ebene C)"
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 'var(--space-4, 16px)',
+        gap: 'var(--space-5, 24px)',
         width: '100%',
         minWidth: 0,
       }}
     >
-      {/* Abschnittstitel & Ebene-C-Kennzeichnung */}
+      {/* Prominenter Abschnittskopf mit Eyebrow, Display-Titel und Referenz-Hierarchie */}
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '8px',
-          paddingBottom: '4px',
+          gap: '12px',
+          borderBottom: '1px solid rgba(0, 242, 254, 0.18)',
+          paddingBottom: '16px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <h2
+        <div>
+          <div
             style={{
-              color: 'var(--color-text)',
-              fontFamily: 'var(--font-display)',
-              fontSize: '18px',
+              color: 'var(--color-primary)',
+              fontFamily: 'var(--font-mono, monospace)',
+              fontSize: '11px',
               fontWeight: 700,
-              letterSpacing: '-0.01em',
-              margin: 0,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              marginBottom: '6px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
             }}
           >
-            Live Performance
-          </h2>
-          <Badge variant="cyan" style={{ fontSize: '10px', padding: '2px 8px' }}>
-            Ebene C · bestätigte Live-Ist-Daten
-          </Badge>
+            <span>Ebene C · Echtzeit-Steuerung</span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <h2
+              style={{
+                color: 'var(--color-text)',
+                fontFamily: 'var(--font-display)',
+                fontSize: '26px',
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                lineHeight: 1.15,
+                margin: 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '9px',
+                  height: '9px',
+                  borderRadius: '50%',
+                  background: '#00f2fe',
+                  boxShadow: '0 0 10px #00f2fe, 0 0 3px #00f2fe',
+                  flexShrink: 0,
+                }}
+              />
+              Live Performance
+            </h2>
+            <Badge variant="cyan" style={{ fontSize: '10.5px', padding: '3px 10px', letterSpacing: '0.02em' }}>
+              Ebene C · bestätigte Live-Ist-Daten
+            </Badge>
+          </div>
+
+          <p
+            style={{
+              color: 'var(--color-text-dim)',
+              fontSize: '12px',
+              lineHeight: 1.5,
+              margin: '6px 0 0',
+              maxWidth: '680px',
+            }}
+          >
+            Bestätigte Echtzeit-Ist-Daten aus n8n und Supabase Live-Feed (12 zertifizierte Katalog-KPIs).
+            Unveränderliche historische Baseline und Szenarien folgen als Ebene A und B darunter.
+          </p>
         </div>
 
-        <div style={{ color: 'var(--color-text-dim)', fontSize: '11.5px' }}>
-          Realtime-Snapshots aus n8n / Supabase Live Feed
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', alignSelf: 'center' }}>
+          <Badge variant="mint" style={{ fontSize: '10px', padding: '3px 8px' }}>
+            Realtime Stream
+          </Badge>
+          <Badge variant="neutral" style={{ fontSize: '10px', padding: '3px 8px' }}>
+            Multi-KPI Pipeline
+          </Badge>
         </div>
       </div>
 

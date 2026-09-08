@@ -88,15 +88,14 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
     <Card
       data-testid="live-performance-arr-chart"
       variant="glass"
-      className={className}
+      className={className ? `${className} live-performance-panel` : 'live-performance-panel'}
       role="region"
       aria-label="Live ARR Verlaufsgraph (30-Minuten-Fenster)"
       style={{
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        minHeight: '340px',
-        border: '1px solid rgba(0, 242, 254, 0.2)',
+        minHeight: '360px',
         position: 'relative',
         overflow: 'hidden',
         minWidth: 0,
@@ -110,15 +109,18 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '8px',
-            marginBottom: '12px',
+            marginBottom: '14px',
           }}
         >
           <div>
+            <div style={{ color: 'var(--color-primary)', fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>
+              Finanzielle Dynamik
+            </div>
             <h3
               style={{
                 color: 'var(--color-text)',
                 fontFamily: 'var(--font-display)',
-                fontSize: '15px',
+                fontSize: '16px',
                 fontWeight: 600,
                 margin: 0,
               }}
@@ -126,11 +128,11 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
               Live ARR Verlauf (30 Min)
             </h3>
             <span style={{ color: 'var(--color-text-dim)', fontSize: '11px' }}>
-              Streaming-Ebene C · maximal 30 Datenpunkte
+              Streaming-Ebene C · maximal 30 Datenpunkte · Leuchtkurve mit Halo
             </span>
           </div>
           <Badge variant={status === 'live' ? 'mint' : 'neutral'} style={{ fontSize: '9.5px' }}>
-            {status === 'live' ? `${chartData.length} Punkte` : status}
+            {status === 'live' ? `${chartData.length} Punkte aktiv` : status}
           </Badge>
         </div>
 
@@ -138,12 +140,16 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
         {hasData ? (
           <div style={{ width: '100%', height: '220px', minWidth: 0 }} aria-hidden="true">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -10, bottom: 0 }}>
+              <AreaChart data={chartData} margin={{ top: 12, right: 14, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="liveArrAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#00f2fe" stopOpacity={0.32} />
+                    <stop offset="0%" stopColor="#00f2fe" stopOpacity={0.42} />
+                    <stop offset="60%" stopColor="#00d9c6" stopOpacity={0.12} />
                     <stop offset="100%" stopColor="#00f2fe" stopOpacity={0.0} />
                   </linearGradient>
+                  <filter id="liveArrLineGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="0" stdDeviation="2.5" floodColor="#00f2fe" floodOpacity="0.65" />
+                  </filter>
                 </defs>
                 <CartesianGrid
                   stroke={MANAGEMENT_CHART_THEME.colors.grid}
@@ -155,7 +161,7 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
                   stroke={MANAGEMENT_CHART_THEME.colors.neutral}
                   fontSize={10}
                   tickLine={false}
-                  axisLine={{ stroke: 'rgba(0, 217, 198, 0.15)' }}
+                  axisLine={{ stroke: 'rgba(0, 217, 198, 0.25)' }}
                 />
                 <YAxis
                   stroke={MANAGEMENT_CHART_THEME.colors.neutral}
@@ -168,10 +174,11 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
                 <Tooltip
                   contentStyle={{
                     background: MANAGEMENT_CHART_THEME.colors.darkBg,
-                    border: '1px solid rgba(0, 242, 254, 0.3)',
+                    border: '1px solid rgba(0, 242, 254, 0.35)',
                     borderRadius: '6px',
                     fontSize: '11px',
                     color: '#ffffff',
+                    boxShadow: '0 0 15px rgba(0, 242, 254, 0.15)',
                   }}
                   formatter={(val: any) => [formatEur(Number(val)), 'ARR']}
                   labelFormatter={(lbl) => `Zeit: ${lbl}`}
@@ -180,7 +187,8 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
                   type="monotone"
                   dataKey="value"
                   stroke="#00f2fe"
-                  strokeWidth={2}
+                  strokeWidth={2.5}
+                  filter="url(#liveArrLineGlow)"
                   fill="url(#liveArrAreaGradient)"
                   isAnimationActive={!shouldReduceMotion}
                   animationDuration={200}
@@ -192,13 +200,22 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
                         <circle
                           cx={props.cx}
                           cy={props.cy}
-                          r={7}
+                          r={9}
+                          fill="none"
+                          stroke="#00f2fe"
+                          strokeWidth={1.5}
+                          opacity={0.5}
+                        />
+                        <circle
+                          cx={props.cx}
+                          cy={props.cy}
+                          r={5}
                           fill="none"
                           stroke="#00f2fe"
                           strokeWidth={2}
-                          opacity={0.7}
+                          opacity={0.9}
                         />
-                        <circle cx={props.cx} cy={props.cy} r={3.5} fill="#00f2fe" />
+                        <circle cx={props.cx} cy={props.cy} r={2.5} fill="#ffffff" />
                       </g>
                     );
                   }}
@@ -209,10 +226,10 @@ export const StreamingAreaChart = React.memo(function StreamingAreaChart({
         ) : (
           <div
             style={{
-              padding: '24px 16px',
+              padding: '28px 16px',
               borderRadius: 'var(--radius-md)',
               background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px dashed var(--color-border)',
+              border: '1px solid rgba(42, 74, 67, 0.4)',
               margin: '16px 0',
               textAlign: 'center',
             }}

@@ -129,13 +129,12 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
       data-testid="live-kpi-card"
       data-kpi-id={kpiId}
       variant="glass"
-      className={className}
+      className={className ? `${className} live-performance-panel` : 'live-performance-panel'}
       style={{
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         minHeight: '140px',
-        border: status === 'live' ? '1px solid var(--color-success)' : '1px solid var(--color-border-glass)',
         position: 'relative',
         overflow: 'hidden',
       }}
