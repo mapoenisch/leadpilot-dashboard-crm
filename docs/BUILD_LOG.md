@@ -3,6 +3,78 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Gate G27 – Auftrag 043: Nacharbeit aus Codex-Review (P1×3 + P2)
+
+**Rolle:** Prüfer-Nacharbeit auf `codex/v2.1.0-design`. Baseline `fc48233`. Keine Produktdateien geändert.
+Nur erlaubte Dateien aus Auftrag 043 angefasst: `scripts/verifyV21ReleaseReadiness.ts`,
+`scripts/auditV21LiveAccessibility.mjs`, `docs/accessibility/auftrag-043/README.md` (generiert),
+`docs/releases/V2.1.0.md`, `docs/BUILD_PLAN_V2.1.0.md`, `docs/BUILD_LOG.md`.
+**Status Gate G27: weiterhin BEREIT ZUR UNABHÄNGIGEN PRÜFUNG — nicht freigegeben. Kein Merge, Tag oder Push.**
+
+### Befund 1 — [P1] Whitespace-Gate
+
+- **Rot (vorher):** `git diff --check fc48233..HEAD` meldete drei Trailing-Whitespace-Fehler in
+  `scripts/auditV21LiveAccessibility.mjs` rund um die Accessible-Name-Assertion (`:319`, `:321`, `:322`).
+- **Fix:** betroffener Block neu geschrieben (siehe Befund 2), keine Zeilen mit Trailing-Whitespace.
+- **Grün (nachher):** `git diff --check fc48233..HEAD` → keine Ausgabe, Exit 0.
+
+### Befund 2 — [P1] Accessible-Name-Audit belastbar gemacht
+
+- **Vorher:** `role` wurde mit ausgewertet; `aria-labelledby` galt schon bei teilweiser Auflösung;
+  „parent" war faktisch das Element selbst (`el.closest('[role=region]')` liefert sich selbst).
+- **Nachher:** zentrale reine Funktion `computeAccessibleName(info)` — ein Name entsteht nur aus
+  nichtleerem `aria-label`, einem **vollständig** auflösbaren `aria-labelledby` (jede referenzierte ID
+  existiert im DOM und liefert nichtleeren Text) oder einem **echten** benannten Parent-Bereich
+  (`el.parentElement.closest('[aria-label],[aria-labelledby]')`). `role="region"` allein ist kein PASS.
+- **Lokale Negativtests (kein Browser, `runSelfTests`):**
+  - `role="region"` allein → **kein Name** (rot, wenn die Logik kippt).
+  - leeres / reines Whitespace-`aria-labelledby` → **kein Name**.
+  - nicht bzw. nur teilweise auflösbares `aria-labelledby` → **kein Name**.
+  - aufgelöstes, aber textloses Ziel → **kein Name**.
+- **Grün:** 16/16 Selbsttests bestanden; die vier Live-Regionen bestehen weiterhin über ihr
+  nichtleeres `aria-label` (+ benannter Parent „Live Performance Bereich (Ebene C)").
+
+### Befund 3 — [P1] Null-Euro-Empty-State korrekt geprüft
+
+- **Vorher:** Nullwert-Prüfung war auf `N/A`-Kombinationen und Dummy-Labels reduziert; die
+  `\b`-Regex war nur inline und ohne eigenen Testfall.
+- **Nachher:** reine Funktion `containsFakeEuroZero(text)` = `/(?<![\d.,])0(?:[.,]00)?\s*€/` —
+  **enger** als zuvor, nicht breiter. Anwendung nur im unkonfigurierten, bestätigungslosen
+  Empty-State (`isUnconfigured && !hasConfirmedSnapshot`), nie bei bestätigtem Snapshot.
+- **Lokale Testfälle (`runSelfTests`):**
+  - positiv: `0 €`, `0,00 €`, `0.00 €`.
+  - negativ: `Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.` sowie echte Beträge
+    `1.240.000,00 €`, `10 €`, `120,00 €`.
+- **Grün:** alle Testfälle bestanden; Live-Lauf meldet `zeroCheckApplies=true`, `hasConfirmedSnapshot=false`,
+  kein sichtbarer Null-Euro-Ersatzwert.
+
+### Befund 4 — [P2] Release-Verifier und Dokumentation konsistent
+
+- `scripts/verifyV21ReleaseReadiness.ts` erzwingt jetzt die **tatsächlichen** Zählwerte
+  `54/54` (Release-Audit) und `57/57` (Accessibility-Audit) in BUILD_LOG, Release-Notiz und
+  Accessibility-Protokoll; lehnt offene Platzhalter (Release-Notiz / BUILD_PLAN / A11y-Protokoll)
+  sowie widersprüchliche `NN/NN`-Zählwerte in aktuellen Ergebniszeilen ab; verlangt den
+  Selbst-Zählwert `passed === 54` (Kontrakt-Check).
+- `scripts/auditV21LiveAccessibility.mjs` bricht ab, wenn der eigene Lauf ≠ `57/57` ist.
+- `docs/BUILD_PLAN_V2.1.0.md`: `95de1c9` **nicht** mehr als G27-Freigabe-Commit; Freigabe-Commit
+  bleibt _offen_; Status „BEREIT ZUR UNABHÄNGIGEN PRÜFUNG (Codex-Nacharbeit umgesetzt)", ohne offenen Platzhalter.
+- Vorherige Doku-Regression `58/58` / `65/65` auf die echten Werte `54/54` / `57/57` korrigiert.
+
+### Verifikationslauf (nach Nacharbeit)
+
+| Befehl | Exit | Ergebnis |
+|---|---|---|
+| `npx tsx scripts/verifyV21ReleaseReadiness.ts` | 0 | ✅ 54/54 |
+| `node scripts/auditV21LiveAccessibility.mjs` | 0 | ✅ 57/57 Checks; Logik-Selbsttests 16 von 16 |
+| `npx tsc --noEmit` | 0 | ✅ 0 Fehler |
+| `npm run verify` | 0 | ✅ alle Integritätssuiten |
+| `npm run build` | 0 | ✅ Produktions-Build |
+| `git diff --check fc48233..HEAD` | 0 | ✅ kein Whitespace-Fehler |
+| `git diff --exit-code fc48233..HEAD -- src supabase tools/n8n public` | 0 | ✅ leer (Schutzbereich unberührt) |
+| `npx tsx scripts/runLiveKpiE2e.ts` | — | ⚠️ `SKIPPED_NOT_CONFIGURED` (optional, kein Blocker) |
+
+---
+
 ## 2026-09-08 — Codex-Review Gate G27: NACHARBEIT ERFORDERLICH
 
 - **Geprüfter Commit:** `1a66b9b` auf `codex/v2.1.0-design`; **Baseline:** `fc48233`.
@@ -81,7 +153,7 @@ Diff-Prüfung per `git diff fc48233..HEAD -- package.json`: nur das Versionsfeld
 #### 4. Accessibility-Protokoll
 
 Audit-Tool: `scripts/auditV21LiveAccessibility.mjs` (CDP / Headless Chrome)
-**Ergebnis: 57/57 Checks bestanden, Exit 0.**
+**Ergebnis: 57/57 Checks bestanden, Exit 0** (zusätzlich 16/16 lokale Logik-Selbsttests vor dem Build).
 
 Viewports: 1440×900 (Desktop), 375×812 (Mobile). Ladetypen: Deep-Link, Reload.
 
@@ -89,10 +161,10 @@ Viewports: 1440×900 (Desktop), 375×812 (Mobile). Ladetypen: Deep-Link, Reload.
 |---|---|
 | `<main>` vorhanden, Titel ohne 404, 0px Overflow | ✅ alle 4 Viewports |
 | Genau 1 `live-performance-section`, ≥3 `live-kpi-card` | ✅ alle 4 Viewports |
-| 4 benannte Regionen (ARR-Chart, ARR-Mix, Funnel, Feed) mit zugänglichem Namen | ✅ alle 4 Viewports |
+| 4 benannte Regionen (ARR-Chart, ARR-Mix, Funnel, Feed): nichtleeres `aria-label` / vollständig auflösbares `aria-labelledby` / benannter Parent — `role="region"` allein zählt nicht | ✅ alle 4 Viewports |
 | `aria-live="polite"` auf inneren Feed-Container | ✅ alle 4 Viewports |
 | Keine internen Felder (`eventId`, `correlationId`, `sourceSystem`, `raw_context`) im DOM | ✅ alle 4 Viewports |
-| Ehrlicher Empty-State (keine Dummy-Kennzeichnung in Live-Section, kein 0 € Platzhalter) | ✅ alle 4 Viewports |
+| Ehrlicher Empty-State: keine Dummy-Kennzeichnung; kein Null-Euro-Ersatzwert (`0 €` / `0,00 €` / `0.00 €`) im unkonfigurierten, bestätigungslosen Zustand | ✅ alle 4 Viewports |
 | Reduced-Motion: statischer CSS-Nachweis aus `verifyLivePerformanceSurface.ts` | ✅ (kein Pulse im lokalen Zustand) |
 
 Vollständiges Protokoll: `docs/accessibility/auftrag-043/README.md`.

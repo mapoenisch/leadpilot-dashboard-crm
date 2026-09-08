@@ -47,6 +47,64 @@ function assertFatal(condition: boolean, message: string): void {
   passed++;
 }
 
+/**
+ * Konsistenz-Wächter für die Release-Dokumentation. Bricht bei Verletzung mit
+ * Exit 1 ab, zählt aber NICHT in die Check-Summe — der dokumentierte Sollwert
+ * `54/54` soll die Zahl echter Prüfungen bleiben, nicht die der Doku-Wächter.
+ */
+function guard(condition: boolean, message: string): void {
+  if (!condition) {
+    console.error(`❌ KONSISTENZ: ${message}`);
+    process.exit(1);
+  }
+  console.log(`· ${message}`);
+}
+
+const EXPECTED_RELEASE_CHECKS = 54;
+const RELEASE_READINESS_COUNT = '54/54';
+const A11Y_AUDIT_COUNT = '57/57';
+
+/**
+ * Eine Zeile gilt als *aktuelle Ergebnisbehauptung* (nicht als historische
+ * Befund-Prosa), wenn sie eine Tabellenzeile ist oder ein fettes „bestanden“-
+ * Ergebnis mit ✅ / Exit 0. Nur solche Zeilen werden auf Zählwert-Konsistenz
+ * geprüft — frühere Review-Notizen dürfen veraltete Zahlen zitieren.
+ */
+function isCurrentClaimLine(line: string): boolean {
+  const l = line.trim();
+  if (l.startsWith('|')) return true;
+  if (/bestanden/.test(l) && /(✅|Exit 0)/.test(l)) return true;
+  return false;
+}
+
+/**
+ * Verlangt, dass jede *aktuelle* Ergebniszeile, die eines der G27-Artefakte
+ * referenziert, keinen anderen `NN/NN`-Zählwert als den Kanon nennt. Damit
+ * werden widersprüchliche bzw. veraltete Zählwerte (z. B. `52/52`, `58/58`,
+ * `65/65`) in Tabellen und Ergebnissätzen abgelehnt.
+ */
+function assertNoConflictingCount(
+  src: string,
+  docLabel: string,
+  artifactPattern: RegExp,
+  canonical: string,
+): void {
+  const violations: string[] = [];
+  for (const rawLine of src.split('\n')) {
+    if (!isCurrentClaimLine(rawLine)) continue;
+    if (!artifactPattern.test(rawLine)) continue;
+    const counts = rawLine.match(/\b\d{1,3}\/\d{1,3}\b/g) ?? [];
+    for (const c of counts) {
+      if (c !== canonical) violations.push(`"${c}" statt ${canonical} — ${rawLine.trim()}`);
+    }
+  }
+  guard(
+    violations.length === 0,
+    `${docLabel}: keine widersprüchlichen Zählwerte in aktuellen Ergebniszeilen (Sollwert ${canonical})` +
+      (violations.length > 0 ? `\n    ${violations.join('\n    ')}` : ''),
+  );
+}
+
 console.log('================================================================');
 console.log('🔍 V2.1.0 RELEASE READINESS AUDIT (GATE G27 / AUFTRAG 043)');
 console.log('================================================================\n');
@@ -89,6 +147,13 @@ if (fs.existsSync(releasePath)) {
   assert(!releaseSrc.includes('TAG/PUSH AUTORISIERT'), 'Release note does NOT claim TAG/PUSH AUTORISIERT');
   assert(!releaseSrc.toUpperCase().includes('VERÖFFENTLICHUNG ERFOLGT') && !releaseSrc.includes('has been published'),
     'Release note does NOT claim publication has occurred');
+  guard(!releaseSrc.includes('TBD'), 'Release note enthält keinen TBD-Platzhalter');
+  guard(releaseSrc.includes(RELEASE_READINESS_COUNT),
+    `Release note nennt ${RELEASE_READINESS_COUNT} Checks für Release Readiness`);
+  guard(releaseSrc.includes(A11Y_AUDIT_COUNT),
+    `Release note nennt ${A11Y_AUDIT_COUNT} Checks für den Accessibility-Audit`);
+  assertNoConflictingCount(releaseSrc, 'Release note', /verifyV21ReleaseReadiness|Release Readiness|Release-Verifier|Release-Audit/, RELEASE_READINESS_COUNT);
+  assertNoConflictingCount(releaseSrc, 'Release note', /auditV21LiveAccessibility|Accessibility[- ]Audit|Accessibility-Protokoll/, A11Y_AUDIT_COUNT);
 }
 
 // ---------------------------------------------------------------
@@ -107,6 +172,13 @@ if (fs.existsSync(buildPlanPath)) {
   assert(buildPlanSrc.includes('fc48233'), 'BUILD_PLAN mentions G26 approval fc48233');
   assert(buildPlanSrc.includes('OFFEN — explizite Autorisierung erforderlich'),
     'BUILD_PLAN status is "OFFEN — explizite Autorisierung erforderlich"');
+  guard(!buildPlanSrc.includes('TBD'), 'BUILD_PLAN enthält keinen TBD-Platzhalter');
+  guard(!buildPlanSrc.includes('95de1c9'),
+    'BUILD_PLAN listet 95de1c9 NICHT als G27-Freigabe-Commit (war ein Nacharbeitsbefund)');
+  guard(!/G27[^\n|]*\bFREIGEGEBEN\b/.test(buildPlanSrc),
+    'BUILD_PLAN behauptet keine G27-Freigabe (G27 ist noch nicht freigegeben)');
+  assertNoConflictingCount(buildPlanSrc, 'BUILD_PLAN', /verifyV21ReleaseReadiness|Release Readiness|Release-Verifier|Release-Audit/, RELEASE_READINESS_COUNT);
+  assertNoConflictingCount(buildPlanSrc, 'BUILD_PLAN', /auditV21LiveAccessibility|Accessibility[- ]Audit|Accessibility-Protokoll/, A11Y_AUDIT_COUNT);
 }
 
 // ---------------------------------------------------------------
@@ -122,6 +194,27 @@ assert(buildLogSrc.includes('e243dca'), 'BUILD_LOG contains G25 baseline/approva
 assert(buildLogSrc.includes('fc48233'), 'BUILD_LOG contains G26 independent approval fc48233');
 assert(!buildLogSrc.includes('V2.1.0 veröffentlicht') && !buildLogSrc.includes('published to production'),
   'BUILD_LOG does not contain false V2.1 publication claim');
+// Hinweis: BUILD_LOG ist ein Append-only-Ledger und darf frühere Review-Befunde
+// (inkl. des Wortes "TBD" in Zitaten) enthalten. Die TBD-Ablehnung gilt für die
+// vorwärtsgerichteten Planungsdokumente (Release-Notiz, BUILD_PLAN, A11y-Protokoll).
+guard(buildLogSrc.includes(RELEASE_READINESS_COUNT),
+  `BUILD_LOG nennt ${RELEASE_READINESS_COUNT} Checks für Release Readiness`);
+guard(buildLogSrc.includes(A11Y_AUDIT_COUNT),
+  `BUILD_LOG nennt ${A11Y_AUDIT_COUNT} Checks für den Accessibility-Audit`);
+assertNoConflictingCount(buildLogSrc, 'BUILD_LOG', /verifyV21ReleaseReadiness|Release Readiness|Release-Verifier|Release-Audit/, RELEASE_READINESS_COUNT);
+assertNoConflictingCount(buildLogSrc, 'BUILD_LOG', /auditV21LiveAccessibility|Accessibility[- ]Audit|Accessibility-Protokoll/, A11Y_AUDIT_COUNT);
+
+// 4b. docs/accessibility/auftrag-043/README.md — vom Audit erzeugtes Protokoll
+console.log('\n--- 4b. docs/accessibility/auftrag-043/README.md ---');
+const a11yReadmePath = path.join(ROOT_DIR, 'docs/accessibility/auftrag-043/README.md');
+guard(fs.existsSync(a11yReadmePath), 'docs/accessibility/auftrag-043/README.md existiert');
+if (fs.existsSync(a11yReadmePath)) {
+  const a11yReadmeSrc = fs.readFileSync(a11yReadmePath, 'utf8');
+  guard(!a11yReadmeSrc.includes('TBD'), 'Accessibility-Protokoll enthält keinen TBD-Platzhalter');
+  guard(a11yReadmeSrc.includes(A11Y_AUDIT_COUNT),
+    `Accessibility-Protokoll nennt ${A11Y_AUDIT_COUNT} Checks`);
+  assertNoConflictingCount(a11yReadmeSrc, 'Accessibility-Protokoll', /Gesamt|Checks|auditV21LiveAccessibility/, A11Y_AUDIT_COUNT);
+}
 
 // ---------------------------------------------------------------
 // 5. G24/G25/G26-Verifier als Child-Prozesse
@@ -332,6 +425,17 @@ try {
 }
 
 assert(protectedDiff === '', `Protected scope diff (src/supabase/tools/n8n/public) is empty against ${BASELINE}`);
+
+// ---------------------------------------------------------------
+// 9. Selbst-Zählwert-Kontrakt: der tatsächliche Lauf muss dem in
+//    BUILD_LOG / Release-Notiz / BUILD_PLAN dokumentierten Sollwert entsprechen.
+// ---------------------------------------------------------------
+console.log('\n--- 9. Selbst-Zählwert-Kontrakt ---');
+guard(failed === 0,
+  `Release-Verifier hat 0 Fehlschläge (tatsächlich ${failed})`);
+guard(passed === EXPECTED_RELEASE_CHECKS,
+  `Release-Verifier zählt exakt ${EXPECTED_RELEASE_CHECKS} echte Checks (${RELEASE_READINESS_COUNT}); tatsächlich ${passed}. ` +
+  `Bei bewusster Änderung EXPECTED_RELEASE_CHECKS und alle drei Dokumente gemeinsam anpassen.`);
 
 // ---------------------------------------------------------------
 // Summary

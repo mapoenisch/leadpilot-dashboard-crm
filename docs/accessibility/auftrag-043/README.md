@@ -17,8 +17,21 @@
 | 3 | Benannte Diagrammregionen: ARR-Chart, ARR-Mix, Funnel, Activity-Feed |
 | 4 | `aria-live="polite"` auf dem Activity-Feed |
 | 5 | Sichere Activity-Grenze: keine internen Felder im DOM |
-| 6 | Ehrlicher Empty-State: kein "0 €" oder Demo-Kennzeichnung |
+| 6 | Ehrlicher Empty-State: kein Null-Euro-Ersatzwert (`0 €` / `0,00 €` / `0.00 €`), keine Demo-Kennzeichnung |
 | 7 | Reduced-Motion: Pulse-Animation bei `prefers-reduced-motion: reduce` deaktiviert |
+
+## Lokale Selbsttests der Audit-Logik (kein Browser, nicht in der Audit-Zählung)
+
+Vor dem Build laufen 16 Selbsttests der reinen Logik; ein Kippen bricht mit Exit 1 ab.
+
+- **Zugänglicher Name:** `role="region"` allein → kein Name; leeres/whitespace `aria-labelledby` → kein Name;
+  nicht (vollständig) auflösbares `aria-labelledby` → kein Name; aufgelöstes, aber textloses Ziel → kein Name;
+  leeres `aria-label` → kein Name. Positiv: nichtleeres `aria-label`, vollständig aufgelöstes `aria-labelledby`,
+  benannter Parent-Bereich.
+- **Null-Euro-Erkennung:** `0 €`, `0,00 €`, `0.00 €` → positiv; ehrlicher Statussatz
+  (`Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.`) sowie echte Beträge
+  (`1.240.000,00 €`, `10 €`, `120,00 €`) → negativ. Regex bewusst enger als die frühere `\b`-Variante.
+- Ergebnis dieses Laufs: 16/16 bestanden.
 
 ## Ergebnisse
 
@@ -31,13 +44,13 @@
 | ✅ PASS | [1440×900 deep-link] Genau eine live-performance-section (gefunden: 1) |
 | ✅ PASS | [1440×900 deep-link] Mindestens 3 live-kpi-card vorhanden (gefunden: 4) |
 | ✅ PASS | [1440×900 deep-link] Region data-testid="live-performance-arr-chart" vorhanden (gefunden: 1) |
-| ✅ PASS | [1440×900 deep-link] "live-performance-arr-chart" zugänglich benannt ({"ariaLabel":"Live ARR Verlaufsgraph (30-Minuten-Fenster)","ariaLabelledby":null,"role":"region","parentAriaLabel":"Live ARR Verlaufsgraph (30-Minuten-Fenster)","nearbyH":null}) |
+| ✅ PASS | [1440×900 deep-link] "live-performance-arr-chart" zugänglich benannt ({"ariaLabel":"Live ARR Verlaufsgraph (30-Minuten-Fenster)","labelledbyText":null,"parentName":"Live Performance Bereich (Ebene C)","nearbyHeading":null}) |
 | ✅ PASS | [1440×900 deep-link] Region data-testid="live-performance-arr-mix" vorhanden (gefunden: 1) |
-| ✅ PASS | [1440×900 deep-link] "live-performance-arr-mix" zugänglich benannt ({"ariaLabel":"ARR-Mix nach Akquisitionsquelle","ariaLabelledby":null,"role":"region","parentAriaLabel":"ARR-Mix nach Akquisitionsquelle","nearbyH":null}) |
+| ✅ PASS | [1440×900 deep-link] "live-performance-arr-mix" zugänglich benannt ({"ariaLabel":"ARR-Mix nach Akquisitionsquelle","labelledbyText":null,"parentName":"Live Performance Bereich (Ebene C)","nearbyHeading":null}) |
 | ✅ PASS | [1440×900 deep-link] Region data-testid="live-performance-funnel" vorhanden (gefunden: 1) |
-| ✅ PASS | [1440×900 deep-link] "live-performance-funnel" zugänglich benannt ({"ariaLabel":"Live Funnel nach Stufe","ariaLabelledby":null,"role":"region","parentAriaLabel":"Live Funnel nach Stufe","nearbyH":null}) |
+| ✅ PASS | [1440×900 deep-link] "live-performance-funnel" zugänglich benannt ({"ariaLabel":"Live Funnel nach Stufe","labelledbyText":null,"parentName":"Live Performance Bereich (Ebene C)","nearbyHeading":null}) |
 | ✅ PASS | [1440×900 deep-link] Region data-testid="live-performance-activity" vorhanden (gefunden: 1) |
-| ✅ PASS | [1440×900 deep-link] "live-performance-activity" zugänglich benannt ({"ariaLabel":"Live-Aktivitäten Feed","ariaLabelledby":null,"role":"region","parentAriaLabel":"Live-Aktivitäten Feed","nearbyH":null}) |
+| ✅ PASS | [1440×900 deep-link] "live-performance-activity" zugänglich benannt ({"ariaLabel":"Live-Aktivitäten Feed","labelledbyText":null,"parentName":"Live Performance Bereich (Ebene C)","nearbyHeading":null}) |
 | ✅ PASS | [1440×900 deep-link] Activity-Feed hat aria-live="polite" (gefunden: "polite") |
 | ✅ PASS | [1440×900 deep-link] Kein internes Feld "eventId" im DOM sichtbar |
 | ✅ PASS | [1440×900 deep-link] Kein internes Feld "correlationId" im DOM sichtbar |
@@ -46,8 +59,8 @@
 | ✅ PASS | [1440×900 deep-link] Kein internes Feld "context" im DOM sichtbar |
 | ✅ PASS | [1440×900 deep-link] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section |
 | ✅ PASS | [1440×900 deep-link] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section |
-| ✅ PASS | [1440×900 deep-link] Kein sichtbarer 0 € / 0,00 € Ersatzwert im unkonfigurierten Live-Zustand |
-| ℹ️ NOTE | [1440×900 deep-link] Ehrlicher Empty-State geprüft (nur Live-Section; lokaler Build ohne Live-Daten; sectionFound=true) |
+| ✅ PASS | [1440×900 deep-link] Kein sichtbarer Null-Euro-Ersatzwert (0 € / 0,00 € / 0.00 €) im unkonfigurierten Live-Zustand |
+| ℹ️ NOTE | [1440×900 deep-link] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=true; isUnconfigured=true; hasConfirmedSnapshot=false; sectionFound=true) |
 | ✅ PASS | [1440×900 reload] Kein horizontaler Overflow nach Reload (0px) |
 | ✅ PASS | [1440×900 reload] Kein internes Feld "eventId" nach Reload |
 | ✅ PASS | [1440×900 reload] Kein internes Feld "correlationId" nach Reload |
@@ -60,13 +73,13 @@
 | ✅ PASS | [375×812 deep-link] Genau eine live-performance-section (gefunden: 1) |
 | ✅ PASS | [375×812 deep-link] Mindestens 3 live-kpi-card vorhanden (gefunden: 4) |
 | ✅ PASS | [375×812 deep-link] Region data-testid="live-performance-arr-chart" vorhanden (gefunden: 1) |
-| ✅ PASS | [375×812 deep-link] "live-performance-arr-chart" zugänglich benannt ({"ariaLabel":"Live ARR Verlaufsgraph (30-Minuten-Fenster)","ariaLabelledby":null,"role":"region","parentAriaLabel":"Live ARR Verlaufsgraph (30-Minuten-Fenster)","nearbyH":null}) |
+| ✅ PASS | [375×812 deep-link] "live-performance-arr-chart" zugänglich benannt ({"ariaLabel":"Live ARR Verlaufsgraph (30-Minuten-Fenster)","labelledbyText":null,"parentName":"Live Performance Bereich (Ebene C)","nearbyHeading":null}) |
 | ✅ PASS | [375×812 deep-link] Region data-testid="live-performance-arr-mix" vorhanden (gefunden: 1) |
-| ✅ PASS | [375×812 deep-link] "live-performance-arr-mix" zugänglich benannt ({"ariaLabel":"ARR-Mix nach Akquisitionsquelle","ariaLabelledby":null,"role":"region","parentAriaLabel":"ARR-Mix nach Akquisitionsquelle","nearbyH":null}) |
+| ✅ PASS | [375×812 deep-link] "live-performance-arr-mix" zugänglich benannt ({"ariaLabel":"ARR-Mix nach Akquisitionsquelle","labelledbyText":null,"parentName":"Live Performance Bereich (Ebene C)","nearbyHeading":null}) |
 | ✅ PASS | [375×812 deep-link] Region data-testid="live-performance-funnel" vorhanden (gefunden: 1) |
-| ✅ PASS | [375×812 deep-link] "live-performance-funnel" zugänglich benannt ({"ariaLabel":"Live Funnel nach Stufe","ariaLabelledby":null,"role":"region","parentAriaLabel":"Live Funnel nach Stufe","nearbyH":null}) |
+| ✅ PASS | [375×812 deep-link] "live-performance-funnel" zugänglich benannt ({"ariaLabel":"Live Funnel nach Stufe","labelledbyText":null,"parentName":"Live Performance Bereich (Ebene C)","nearbyHeading":null}) |
 | ✅ PASS | [375×812 deep-link] Region data-testid="live-performance-activity" vorhanden (gefunden: 1) |
-| ✅ PASS | [375×812 deep-link] "live-performance-activity" zugänglich benannt ({"ariaLabel":"Live-Aktivitäten Feed","ariaLabelledby":null,"role":"region","parentAriaLabel":"Live-Aktivitäten Feed","nearbyH":null}) |
+| ✅ PASS | [375×812 deep-link] "live-performance-activity" zugänglich benannt ({"ariaLabel":"Live-Aktivitäten Feed","labelledbyText":null,"parentName":"Live Performance Bereich (Ebene C)","nearbyHeading":null}) |
 | ✅ PASS | [375×812 deep-link] Activity-Feed hat aria-live="polite" (gefunden: "polite") |
 | ✅ PASS | [375×812 deep-link] Kein internes Feld "eventId" im DOM sichtbar |
 | ✅ PASS | [375×812 deep-link] Kein internes Feld "correlationId" im DOM sichtbar |
@@ -75,8 +88,8 @@
 | ✅ PASS | [375×812 deep-link] Kein internes Feld "context" im DOM sichtbar |
 | ✅ PASS | [375×812 deep-link] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section |
 | ✅ PASS | [375×812 deep-link] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section |
-| ✅ PASS | [375×812 deep-link] Kein sichtbarer 0 € / 0,00 € Ersatzwert im unkonfigurierten Live-Zustand |
-| ℹ️ NOTE | [375×812 deep-link] Ehrlicher Empty-State geprüft (nur Live-Section; lokaler Build ohne Live-Daten; sectionFound=true) |
+| ✅ PASS | [375×812 deep-link] Kein sichtbarer Null-Euro-Ersatzwert (0 € / 0,00 € / 0.00 €) im unkonfigurierten Live-Zustand |
+| ℹ️ NOTE | [375×812 deep-link] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=true; isUnconfigured=true; hasConfirmedSnapshot=false; sectionFound=true) |
 | ✅ PASS | [375×812 reload] Kein horizontaler Overflow nach Reload (0px) |
 | ✅ PASS | [375×812 reload] Kein internes Feld "eventId" nach Reload |
 | ✅ PASS | [375×812 reload] Kein internes Feld "correlationId" nach Reload |
@@ -85,13 +98,16 @@
 | ℹ️ NOTE | Kein .live-kpi-pulse-Element im unkonfigurierten lokalen Zustand gerendert — statische verifyLivePerformanceSurface.ts CSS-Prüfung gilt als Reduced-Motion-Nachweis |
 | ✅ PASS | Reduced-Motion: statischer CSS-Nachweis in verifyLivePerformanceSurface.ts gilt |
 
-**Gesamt:** 57 PASS, 0 FAIL
+**Gesamt:** ✅ 57/57 Checks bestanden (57 PASS, 0 FAIL), Exit 0
 
 ## Bekannte Einschränkungen
 
 - Der lokale Produktions-Build hat keinen Zugang zu Supabase/n8n; daher werden keine echten Live-KPI-Daten gerendert.
+- Die Null-Euro-Erkennung greift nur im unkonfigurierten, bestätigungslosen Empty-State
+  (`isUnconfigured && !hasConfirmedSnapshot`); ein bestätigter Live-Snapshot mit legitimem `0 €` würde nicht als Verstoß gewertet.
 - Der Pulse-Effekt (`.live-kpi-pulse`) erscheint nur, wenn ein Live-Snapshot empfangen wurde.
   Im unkonfigurierten lokalen Zustand dient `verifyLivePerformanceSurface.ts` (Check 10) als Reduced-Motion-Nachweis.
+- Der Parent-Name wird eine Ebene über dem Element gesucht (`el.parentElement.closest([aria-label],[aria-labelledby])`); tiefer verschachtelte Benennungen werden nicht ausgewertet.
 - Keyboard-Navigation und Fokus-Traversal wurden nicht per Tastatur getestet (kein Tastatur-Event-Injection via CDP).
 - Farbkontrast wurde nicht metrisch gemessen; die Design-Token-Auswahl mit Cyan auf Dunkelgrün wurde im G26-Review visuell bestätigt.
 

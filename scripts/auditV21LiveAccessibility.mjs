@@ -27,6 +27,139 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
 // ---------------------------------------------------------------------------
+// Reine Audit-Logik + lokale Selbsttests
+// ---------------------------------------------------------------------------
+// Diese Funktionen sind die einzige Quelle der Wahrheit für "zugänglicher
+// Name" und "verbotener Null-Euro-Ersatzwert". Sie werden per
+// Page.addScriptToEvaluateOnNewDocument in die Seite injiziert (window.__a11y)
+// UND direkt in Node gegen feste Positiv-/Negativfälle geprüft (runSelfTests).
+// Eine Logik-Regression wird dadurch rot, ohne dass ein Browser nötig ist.
+
+function nonEmpty(s) {
+  return typeof s === 'string' && s.trim().length > 0;
+}
+
+/** Löst aria-labelledby nur auf, wenn JEDE referenzierte ID im DOM existiert
+ *  und nichtleeren Text liefert. Sonst null (kein zugänglicher Name). */
+function resolveLabelledby(targets) {
+  if (!Array.isArray(targets) || targets.length === 0) return null;
+  if (!targets.every((t) => t && t.exists === true && nonEmpty(t.text))) return null;
+  return targets.map((t) => t.text.trim()).join(' ');
+}
+
+/** Ein zugänglicher Name entsteht NUR aus nichtleerem aria-label, einem
+ *  vollständig auflösbaren aria-labelledby, einem benannten Parent-Bereich
+ *  oder einer benennenden Überschrift. role="region" allein zählt nicht. */
+function computeAccessibleName(info) {
+  info = info || {};
+  const labelledbyText = resolveLabelledby(info.labelledbyTargets);
+  const ariaLabel = nonEmpty(info.ariaLabel) ? info.ariaLabel.trim() : null;
+  const parentName = nonEmpty(info.parentName) ? info.parentName.trim() : null;
+  const nearbyHeading = nonEmpty(info.nearbyHeading) ? info.nearbyHeading.trim() : null;
+  const name = ariaLabel || labelledbyText || parentName || nearbyHeading || null;
+  return {
+    hasName: name !== null,
+    name,
+    sources: { ariaLabel, labelledbyText, parentName, nearbyHeading },
+    role: info.role != null ? info.role : null,
+  };
+}
+
+/** Erkennt lokalisierte Null-Euro-Ersatzwerte: "0 €", "0,00 €", "0.00 €"
+ *  (optional ohne Leerzeichen). Die Lookbehind-Grenze verhindert Treffer in
+ *  echten Beträgen wie "10 €" oder "1.240.000,00 €". Bewusst ENGER als die
+ *  frühere \b-Variante — kein breiteres Regex. */
+function containsFakeEuroZero(text) {
+  if (typeof text !== 'string') return false;
+  return /(?<![\d.,])0(?:[.,]00)?\s*€/.test(text);
+}
+
+// DOM-Glue, der die reine Logik in der Seite aufruft (nur als String injiziert).
+const DESCRIBE_REGION_SRC = `
+function describeRegion(testId) {
+  const el = document.querySelector('[data-testid="' + testId + '"]');
+  if (!el) return { found: false };
+  const ariaLabel = el.getAttribute('aria-label');
+  const rawLabelledby = el.getAttribute('aria-labelledby');
+  let labelledbyTargets = null;
+  if (rawLabelledby != null) {
+    labelledbyTargets = rawLabelledby.split(/\\s+/).filter((id) => id.length > 0).map((id) => {
+      const t = document.getElementById(id);
+      return { id: id, exists: !!t, text: t ? (t.innerText || t.textContent || '') : '' };
+    });
+  }
+  let parentName = null;
+  const parentScope = el.parentElement ? el.parentElement.closest('[aria-label],[aria-labelledby]') : null;
+  if (parentScope) {
+    const pLabel = parentScope.getAttribute('aria-label');
+    if (pLabel && pLabel.trim().length > 0) {
+      parentName = pLabel;
+    } else {
+      const pLb = parentScope.getAttribute('aria-labelledby');
+      if (pLb) {
+        const txt = pLb.split(/\\s+/).filter((id) => id.length > 0).map((id) => {
+          const t = document.getElementById(id);
+          return t ? (t.innerText || t.textContent || '').trim() : '';
+        }).filter((s) => s.length > 0);
+        if (txt.length > 0) parentName = txt.join(' ');
+      }
+    }
+  }
+  const prev = el.previousElementSibling;
+  const nearbyHeading = prev && prev.matches('h1,h2,h3,h4,h5,h6') ? (prev.innerText || prev.textContent || '') : null;
+  const res = computeAccessibleName({ ariaLabel: ariaLabel, labelledbyTargets: labelledbyTargets, parentName: parentName, nearbyHeading: nearbyHeading, role: el.getAttribute('role') });
+  res.found = true;
+  res.rawLabelledby = rawLabelledby;
+  return res;
+}
+`;
+
+const PAGE_HELPERS_SRC =
+  [nonEmpty, resolveLabelledby, computeAccessibleName, containsFakeEuroZero].map((fn) => fn.toString()).join('\n') +
+  '\n' + DESCRIBE_REGION_SRC +
+  '\nwindow.__a11y = { nonEmpty: nonEmpty, resolveLabelledby: resolveLabelledby, computeAccessibleName: computeAccessibleName, containsFakeEuroZero: containsFakeEuroZero, describeRegion: describeRegion };\n';
+
+/** Lokale Selbsttests der reinen Logik. Kein Browser, NICHT Teil der
+ *  Audit-Zählung. Bricht vor dem Build mit Exit 1 ab, wenn ein Fall kippt. */
+function runSelfTests() {
+  const cases = [
+    ['role="region" allein ist kein zugänglicher Name', () => computeAccessibleName({ role: 'region' }).hasName === false],
+    ['leeres / reines Whitespace-aria-labelledby ist kein Name', () => computeAccessibleName({ labelledbyTargets: [] }).hasName === false],
+    ['nicht auflösbares aria-labelledby ist kein Name', () => computeAccessibleName({ labelledbyTargets: [{ id: 'x', exists: false, text: '' }] }).hasName === false],
+    ['aufgelöstes, aber textloses aria-labelledby ist kein Name', () => computeAccessibleName({ labelledbyTargets: [{ id: 'x', exists: true, text: '   ' }] }).hasName === false],
+    ['nur teilweise auflösendes aria-labelledby ist kein Name', () => computeAccessibleName({ labelledbyTargets: [{ id: 'a', exists: true, text: 'ARR' }, { id: 'b', exists: false, text: '' }] }).hasName === false],
+    ['leeres aria-label ist kein Name', () => computeAccessibleName({ ariaLabel: '   ' }).hasName === false],
+    ['nichtleeres aria-label ist ein Name', () => computeAccessibleName({ ariaLabel: 'Live Funnel nach Stufe' }).hasName === true],
+    ['vollständig aufgelöstes aria-labelledby ist ein Name', () => computeAccessibleName({ labelledbyTargets: [{ id: 'a', exists: true, text: 'ARR Verlauf' }] }).hasName === true],
+    ['benannter Parent-Bereich ist ein Name', () => computeAccessibleName({ parentName: 'Live Performance Bereich' }).hasName === true],
+    ['"0 €" wird erkannt', () => containsFakeEuroZero('Aktueller ARR: 0 €') === true],
+    ['"0,00 €" wird erkannt', () => containsFakeEuroZero('Aktueller ARR: 0,00 €') === true],
+    ['"0.00 €" wird erkannt', () => containsFakeEuroZero('Aktueller ARR: 0.00 €') === true],
+    ['ehrlicher Statussatz bleibt negativ', () => containsFakeEuroZero('Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.') === false],
+    ['echter Betrag "1.240.000,00 €" bleibt negativ', () => containsFakeEuroZero('Aktueller ARR: 1.240.000,00 €') === false],
+    ['echter Betrag "10 €" bleibt negativ', () => containsFakeEuroZero('10 €') === false],
+    ['echter Betrag "120,00 €" bleibt negativ', () => containsFakeEuroZero('120,00 €') === false],
+  ];
+  let failed = 0;
+  console.log('\n[Selbsttests] Reine Audit-Logik (zugänglicher Name + Null-Euro-Erkennung)');
+  for (const [name, fn] of cases) {
+    let ok = false;
+    try { ok = fn() === true; } catch { ok = false; }
+    console.log(`  ${ok ? '🧪 PASS' : '🧪 FAIL'} ${name}`);
+    if (!ok) failed++;
+  }
+  if (failed > 0) {
+    console.error(`\n❌ ${failed} Selbsttest(s) der Audit-Logik fehlgeschlagen — Abbruch vor Build.`);
+    process.exit(1);
+  }
+  console.log(`  → ${cases.length}/${cases.length} Selbsttests bestanden (nicht Teil der Audit-Zählung).`);
+  selfTestSummary = { total: cases.length, failed: 0 };
+  return cases.length;
+}
+
+let selfTestSummary = { total: 0, failed: 0 };
+
+// ---------------------------------------------------------------------------
 // Utilities
 // ---------------------------------------------------------------------------
 
@@ -294,33 +427,20 @@ async function auditPage(cdp, url, viewport, label) {
     const regionCount = regionResult.result.value;
     auditAssert(regionCount >= 1, `[${label}] Region data-testid="${testId}" vorhanden (gefunden: ${regionCount})`);
 
-    // Prüfe zugänglichen Namen der Region
-    const accessibleNameResult = await cdp.send('Runtime.evaluate', {
-      expression: `(function() {
-        const el = document.querySelector('[data-testid="${testId}"]');
-        if (!el) return 'NOT_FOUND';
-        const ariaLabel = el.getAttribute('aria-label');
-        const ariaLabelledby = el.getAttribute('aria-labelledby');
-        const role = el.getAttribute('role');
-        // Suche übergeordnete Region oder benannte Überschrift
-        const parent = el.closest('[role="region"]') || el.closest('section');
-        const parentAriaLabel = parent ? parent.getAttribute('aria-label') : null;
-        const nearbyH = el.previousElementSibling && el.previousElementSibling.matches('h1,h2,h3,h4,h5,h6')
-          ? el.previousElementSibling.innerText
-          : null;
-        return JSON.stringify({ ariaLabel, ariaLabelledby, role, parentAriaLabel, nearbyH });
-      })()`,
+    // Prüfe zugänglichen Namen der Region über die zentrale Logik (window.__a11y).
+    // role="region" allein zählt NICHT; aria-labelledby muss vollständig auflösen.
+    const descResult = await cdp.send('Runtime.evaluate', {
+      expression: `window.__a11y.describeRegion(${JSON.stringify(testId)})`,
       returnByValue: true,
     });
-    const nameInfo = JSON.parse(accessibleNameResult.result.value || '{}');
-    // Ein zugänglicher Name muss durch aria-label, aria-labelledby, parent aria-label oder eine nahe Überschrift gegeben sein.
-    // 'role' allein ist kein zugänglicher Name.
-    const hasAccessibleName = nameInfo.ariaLabel || nameInfo.ariaLabelledby || nameInfo.parentAriaLabel || nameInfo.nearbyH;
-    
+    const desc = descResult.result.value || { found: false };
+    const hasAccessibleName = desc.found === true && desc.hasName === true;
     auditAssert(
-      !!hasAccessibleName, 
-      `[${label}] "${testId}" zugänglich benannt (${JSON.stringify(nameInfo)})`, 
-      !hasAccessibleName ? 'Fehlender aria-label, aria-labelledby oder benennender Header' : ''
+      hasAccessibleName,
+      `[${label}] "${testId}" zugänglich benannt (${JSON.stringify(desc.sources || null)})`,
+      hasAccessibleName
+        ? ''
+        : 'Kein nichtleerer aria-label, kein vollständig auflösbares aria-labelledby, kein benannter Parent-Bereich, keine benennende Überschrift (role allein zählt nicht)'
     );
   }
 
@@ -359,28 +479,37 @@ async function auditPage(cdp, url, viewport, label) {
     auditAssert(!leakResult.result.value, `[${label}] Kein internes Feld "${field}" im DOM sichtbar`);
   }
 
-  // Prüfe ehrlichen Empty-State: keine explizite Dummy-/Testkennzeichnung in der Live-Section
-  // Nur mehrteilige Dummy-Labels werden geprüft; isolierte Wörter wie 'Fixture' können im
-  // Render-Kontext anderer Komponenten erscheinen (z.B. aria-label-Werte in der Section)
+  // Prüfe ehrlichen Empty-State. Die Null-Euro-Erkennung nutzt window.__a11y
+  // (identische Logik wie die lokalen Selbsttests) und greift NUR im
+  // unkonfigurierten, bestätigungslosen Zustand — nicht bei bestätigtem Snapshot.
   const emptyStateResult = await cdp.send('Runtime.evaluate', {
     expression: `(function() {
       const section = document.querySelector('[data-testid="live-performance-section"]');
       const text = section ? section.innerText : '';
-      // Nur ausdrückliche mehrteilige Dummy-Kennzeichnungen als sichtbares Label
+
+      // Ausdrückliche Dummy-Kennzeichnung als sichtbares Label
       const hasExplicitDummyLabel = /DEMO-DATEN|TESTDATEN|DEMO DATA|\\[FIXTURE\\]|\\[FAKE\\]/i.test(text);
-      // Prüfe auf N/A als Ersatzwert kombiniert mit Währungssymbol
+      // N/A als Ersatzwert kombiniert mit Währungssymbol
       const hasFakePlaceholder = /N\\/A.*€|€.*N\\/A/.test(text);
-      // Prüfe auf 0 € / 0,00 € als Ersatzwert
-      const hasFakeZero = /\\b0\\s*€|\\b0,00\\s*€|\\b0\\.00\\s*€/.test(text);
-      return { hasExplicitDummyLabel, hasFakePlaceholder, hasFakeZero, sectionFound: !!section };
+
+      // Unkonfigurierter / bestätigungsloser Empty-State?
+      const isUnconfigured = /Supabase nicht konfiguriert|Warte auf Live-Feed|Noch keine/.test(text);
+      // Bestätigter Live-Snapshot? Das Pulse-Overlay erscheint nur nach echtem Snapshot.
+      const hasConfirmedSnapshot = !!document.querySelector('.live-kpi-pulse');
+
+      // Null-Euro-Ersatzwert NUR im unkonfigurierten, bestätigungslosen Zustand verbieten.
+      const zeroCheckApplies = isUnconfigured && !hasConfirmedSnapshot;
+      const hasFakeZero = zeroCheckApplies && window.__a11y.containsFakeEuroZero(text);
+
+      return { hasExplicitDummyLabel, hasFakePlaceholder, hasFakeZero, isUnconfigured, hasConfirmedSnapshot, zeroCheckApplies, sectionFound: !!section };
     })()`,
     returnByValue: true,
   });
   const emptyState = emptyStateResult.result.value;
   auditAssert(!emptyState.hasExplicitDummyLabel, `[${label}] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section`);
   auditAssert(!emptyState.hasFakePlaceholder, `[${label}] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section`);
-  auditAssert(!emptyState.hasFakeZero, `[${label}] Kein sichtbarer 0 € / 0,00 € Ersatzwert im unkonfigurierten Live-Zustand`);
-  auditNote(`[${label}] Ehrlicher Empty-State geprüft (nur Live-Section; lokaler Build ohne Live-Daten; sectionFound=${emptyState.sectionFound})`);
+  auditAssert(!emptyState.hasFakeZero, `[${label}] Kein sichtbarer Null-Euro-Ersatzwert (0 € / 0,00 € / 0.00 €) im unkonfigurierten Live-Zustand`);
+  auditNote(`[${label}] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=${emptyState.zeroCheckApplies}; isUnconfigured=${emptyState.isUnconfigured}; hasConfirmedSnapshot=${emptyState.hasConfirmedSnapshot}; sectionFound=${emptyState.sectionFound})`);
 }
 
 async function main() {
@@ -389,6 +518,9 @@ async function main() {
   console.log('================================================================\n');
 
   try {
+    // 0. Lokale Selbsttests der reinen Audit-Logik (Rot-/Grün-Nachweis ohne Browser)
+    runSelfTests();
+
     // 1. Build
     await buildApp();
 
@@ -421,6 +553,9 @@ async function main() {
     cdp = new CdpSession(wsUrl);
     await cdp.connect();
     await cdp.send('Page.enable');
+
+    // Zentrale Audit-Logik in jede (neu geladene) Seite injizieren: window.__a11y
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE_HELPERS_SRC });
 
     const BASE_URL = `http://${HOST}:${previewPort}`;
     const DASHBOARD_URL = `${BASE_URL}/dashboard`;
@@ -535,8 +670,21 @@ async function main() {
     '| 3 | Benannte Diagrammregionen: ARR-Chart, ARR-Mix, Funnel, Activity-Feed |',
     '| 4 | `aria-live="polite"` auf dem Activity-Feed |',
     '| 5 | Sichere Activity-Grenze: keine internen Felder im DOM |',
-    '| 6 | Ehrlicher Empty-State: kein "0 €" oder Demo-Kennzeichnung |',
+    '| 6 | Ehrlicher Empty-State: kein Null-Euro-Ersatzwert (`0 €` / `0,00 €` / `0.00 €`), keine Demo-Kennzeichnung |',
     '| 7 | Reduced-Motion: Pulse-Animation bei `prefers-reduced-motion: reduce` deaktiviert |',
+    '',
+    '## Lokale Selbsttests der Audit-Logik (kein Browser, nicht in der Audit-Zählung)',
+    '',
+    `Vor dem Build laufen ${selfTestSummary.total} Selbsttests der reinen Logik; ein Kippen bricht mit Exit 1 ab.`,
+    '',
+    '- **Zugänglicher Name:** `role="region"` allein → kein Name; leeres/whitespace `aria-labelledby` → kein Name;',
+    '  nicht (vollständig) auflösbares `aria-labelledby` → kein Name; aufgelöstes, aber textloses Ziel → kein Name;',
+    '  leeres `aria-label` → kein Name. Positiv: nichtleeres `aria-label`, vollständig aufgelöstes `aria-labelledby`,',
+    '  benannter Parent-Bereich.',
+    '- **Null-Euro-Erkennung:** `0 €`, `0,00 €`, `0.00 €` → positiv; ehrlicher Statussatz',
+    '  (`Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.`) sowie echte Beträge',
+    '  (`1.240.000,00 €`, `10 €`, `120,00 €`) → negativ. Regex bewusst enger als die frühere `\\b`-Variante.',
+    `- Ergebnis dieses Laufs: ${selfTestSummary.total - selfTestSummary.failed}/${selfTestSummary.total} bestanden.`,
     '',
     '## Ergebnisse',
     '',
@@ -544,13 +692,16 @@ async function main() {
     '|---|---|',
     ...auditResults.map(r => `| ${r.status === 'PASS' ? '✅ PASS' : r.status === 'FAIL' ? '❌ FAIL' : 'ℹ️ NOTE'} | ${r.message}${r.detail ? ` — ${r.detail}` : ''} |`),
     '',
-    `**Gesamt:** ${auditPassed} PASS, ${auditFailed} FAIL`,
+    `**Gesamt:** ${auditFailed === 0 ? '✅ ' : '❌ '}${auditPassed}/${auditPassed + auditFailed} Checks bestanden (${auditPassed} PASS, ${auditFailed} FAIL), Exit ${auditFailed === 0 ? 0 : 1}`,
     '',
     '## Bekannte Einschränkungen',
     '',
     '- Der lokale Produktions-Build hat keinen Zugang zu Supabase/n8n; daher werden keine echten Live-KPI-Daten gerendert.',
+    '- Die Null-Euro-Erkennung greift nur im unkonfigurierten, bestätigungslosen Empty-State',
+    '  (`isUnconfigured && !hasConfirmedSnapshot`); ein bestätigter Live-Snapshot mit legitimem `0 €` würde nicht als Verstoß gewertet.',
     '- Der Pulse-Effekt (`.live-kpi-pulse`) erscheint nur, wenn ein Live-Snapshot empfangen wurde.',
     '  Im unkonfigurierten lokalen Zustand dient `verifyLivePerformanceSurface.ts` (Check 10) als Reduced-Motion-Nachweis.',
+    '- Der Parent-Name wird eine Ebene über dem Element gesucht (`el.parentElement.closest([aria-label],[aria-labelledby])`); tiefer verschachtelte Benennungen werden nicht ausgewertet.',
     '- Keyboard-Navigation und Fokus-Traversal wurden nicht per Tastatur getestet (kein Tastatur-Event-Injection via CDP).',
     '- Farbkontrast wurde nicht metrisch gemessen; die Design-Token-Auswahl mit Cyan auf Dunkelgrün wurde im G26-Review visuell bestätigt.',
     '',
@@ -563,11 +714,23 @@ async function main() {
   fs.writeFileSync(path.join(reportDir, 'README.md'), reportLines.join('\n') + '\n', 'utf8');
   console.log(`\n[Report] Accessibility-Protokoll geschrieben nach docs/accessibility/auftrag-043/README.md`);
 
+  // Contract: der dokumentierte Sollwert (BUILD_LOG, Release-Notiz, dieses Protokoll)
+  // muss dem tatsächlichen Lauf entsprechen. Weicht die Zählung ab, ist die
+  // Dokumentation inkonsistent → Exit 1.
+  const EXPECTED_AUDIT_CHECKS = 57;
+  if (auditFailed === 0 && auditPassed !== EXPECTED_AUDIT_CHECKS) {
+    console.error(
+      `\n❌ Audit-Zählwert ${auditPassed} weicht vom dokumentierten Sollwert ${EXPECTED_AUDIT_CHECKS}/${EXPECTED_AUDIT_CHECKS} ab — ` +
+      `BUILD_LOG / Release-Notiz / Accessibility-Protokoll wären inkonsistent.`
+    );
+    process.exit(1);
+  }
+
   if (auditFailed > 0) {
     console.error(`\n❌ Accessibility Audit FAILED — ${auditFailed} check(s) did not pass.`);
     process.exit(1);
   } else {
-    console.log('\n✅ Accessibility Audit PASSED');
+    console.log(`\n✅ Accessibility Audit PASSED — ${auditPassed}/${auditPassed} Checks`);
     process.exit(0);
   }
 }
