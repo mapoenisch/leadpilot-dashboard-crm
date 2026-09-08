@@ -32,6 +32,7 @@ interface BarShapeProps {
   y?: number;
   width?: number;
   height?: number;
+  fill?: string;
   payload?: {
     name: string;
     value: number;
@@ -42,12 +43,12 @@ interface BarShapeProps {
 }
 
 /**
- * Typisierte Pseudo-3D SVG-Shape für Funnel-Balken (Gate G26 / Abschnitte 10 & 11).
+ * Typisierte Pseudo-3D SVG-Shape für Funnel-Balken (Gate G26 / Abschnitte 10, 11 & 12).
  * Rendert Vorderseite (rect), Oberseite (polygon), rechte Seitenfläche (polygon)
  * und Boden-Lichtsaum (ellipse).
  */
-function renderPseudo3dBar(props: any) {
-  const { x = 0, y = 0, width = 0, height = 0, payload } = props as BarShapeProps;
+function renderPseudo3dBar(props: BarShapeProps) {
+  const { x = 0, y = 0, width = 0, height = 0, payload } = props;
 
   if (!payload?.hasValue || height <= 0 || width <= 0) {
     return <g key={`empty-${x}-${y}`} />;
@@ -326,8 +327,8 @@ export const LiveFunnelBarChart = React.memo(function LiveFunnelBarChart({
             style={{
               padding: '28px 16px',
               borderRadius: 'var(--radius-md)',
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px dashed var(--color-border)',
+              background: 'rgba(6, 22, 19, 0.55)',
+              border: '1px solid rgba(0, 242, 254, 0.18)',
               margin: '16px 0',
               textAlign: 'center',
             }}

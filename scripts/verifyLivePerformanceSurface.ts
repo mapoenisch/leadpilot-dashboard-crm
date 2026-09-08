@@ -151,6 +151,11 @@ function runVerification() {
   assert(funnelSrc.includes('<polygon') || funnelSrc.includes('polygon'), 'Custom shape renders polygon facets for top/side depth');
   assert(funnelSrc.includes('depth') || funnelSrc.includes('DEPTH'), 'Custom shape computes limited depth');
   assert(!funnelSrc.includes('repeat: Infinity') && !funnelSrc.includes('infinite'), 'No infinite decorative animations in funnel');
+  assert(
+    funnelSrc.includes('renderPseudo3dBar(props: BarShapeProps)') &&
+    !funnelSrc.includes('renderPseudo3dBar(props: any)'),
+    'renderPseudo3dBar is strictly typed with BarShapeProps (no any)'
+  );
 
   // -------------------------------------------------------------
   // 7. LiveActivityFeed
@@ -203,6 +208,24 @@ function runVerification() {
     assert(!/live_kpi_rejections/i.test(src), `No live_kpi_rejections reference in ${rel}`);
     assert(!/setInterval/i.test(src), `No setInterval polling in ${rel}`);
     assert(!/fixture/i.test(src), `No fixture import in ${rel}`);
+  }
+
+  // -------------------------------------------------------------
+  // 10. No Dashed Borders in Live Performance Surface (Abschnitt 12: Inset-Zustand)
+  // -------------------------------------------------------------
+  console.log('\n--- 10. Verifying No Dashed Borders in Live Surface (Calm Inset) ---');
+  const liveSurfaceComponents = [
+    cardFile,
+    funnelFile,
+    areaChartFile,
+    arrMixFile,
+    activityFile,
+  ];
+
+  for (const f of liveSurfaceComponents) {
+    const src = fs.readFileSync(f, 'utf8');
+    const rel = path.relative(ROOT_DIR, f);
+    assert(!src.includes('dashed'), `No dashed borders allowed in ${rel} (calm integrated inset required)`);
   }
 
   console.log('\n===============================================================');

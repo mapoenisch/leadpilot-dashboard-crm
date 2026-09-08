@@ -177,8 +177,8 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
             style={{
               padding: '12px',
               borderRadius: 'var(--radius-md)',
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px dashed var(--color-border)',
+              background: 'rgba(6, 22, 19, 0.55)',
+              border: '1px solid rgba(0, 242, 254, 0.18)',
               margin: '8px 0',
             }}
           >
