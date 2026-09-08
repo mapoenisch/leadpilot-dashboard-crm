@@ -62,6 +62,7 @@ async function runAudit() {
   assert(fs.existsSync(routesPath), 'src/app/routes.tsx existiert', 'src/app/routes.tsx fehlt');
 
   let loadedRouteCount = 0;
+  let appRoutes: any[] = [];
   if (fs.existsSync(routesPath)) {
     const buildResult = await esbuild.build({
       entryPoints: [routesPath],
@@ -79,7 +80,8 @@ async function runAudit() {
 
     const code = buildResult.outputFiles[0].text;
     const mod = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
-    loadedRouteCount = mod.APP_ROUTES ? mod.APP_ROUTES.length : 0;
+    appRoutes = mod.APP_ROUTES || [];
+    loadedRouteCount = appRoutes.length;
     assert(loadedRouteCount === 41, `src/app/routes.tsx exportiert genau 41 Routen (gefunden: ${loadedRouteCount})`, `src/app/routes.tsx exportiert ${loadedRouteCount} Routen statt 41`);
   }
 
@@ -148,30 +150,97 @@ async function runAudit() {
     assert(matrixData.tabsTest?.pass === true && matrixData.tabsTest?.tabSwitched === true, 'Tabs auf /crm/leads per Tastatur umschaltbar (aria-selected aktualisiert)', 'Tabs Prüfung fehlgeschlagen');
     assert(matrixData.simKpiCheck?.pass === true && matrixData.simKpiCheck?.liveKpiOffline === true, 'Live-KPI Card auf /dashboard zeigt ehrlich Offline (Lokal) und unkonfigurierten Status', 'Live-KPI Offline Nachweis fehlt');
 
-    // 41-Routen Detailprüfung: Deep-Link und Reload separat
+    // Harte Validierung der Matrix-Vollständigkeit gegen APP_ROUTES
+    const expectedViewports = ['1440', '768', '375'];
+    const matrixResults = matrixData.matrixResults || [];
+
+    // 1. Eindeutigkeit und Anzahl der Routen in der Matrix
+    const matrixPaths = new Set(matrixResults.map((r: any) => r.path));
+    assert(
+      matrixResults.length === 41 && matrixPaths.size === 41,
+      `Matrix enthält exakt 41 eindeutige Routenpfade (gefunden: ${matrixResults.length} Einträge, ${matrixPaths.size} eindeutig)`,
+      `Matrix enthält ${matrixResults.length} Einträge (${matrixPaths.size} eindeutige Pfade) statt exakt 41`
+    );
+
+    const matrixByPath = new Map<string, any>();
+    for (const r of matrixResults) {
+      matrixByPath.set(r.path, r);
+    }
+
+    let allExpectedRoutesPresent = true;
+    let allTitlesMatch = true;
+    let allIdsMatch = true;
+    let allViewportsPresent = true;
     let allDeepLinkPass = true;
     let allReloadPass = true;
-    let allTitlesMatch = true;
     let allNavsMatch = true;
     let allZeroOverflow = true;
     let allHaveMain = true;
 
-    for (const r of matrixData.matrixResults || []) {
-      for (const [vpName, vpData] of Object.entries(r.viewports as Record<string, any>)) {
-        if (!vpData.deepLink?.pass) allDeepLinkPass = false;
-        if (!vpData.reload?.pass) allReloadPass = false;
-        if (!vpData.deepLink?.titleMatches || !vpData.reload?.titleMatches) allTitlesMatch = false;
-        if (vpData.deepLink?.overflow > 0 || vpData.reload?.overflow > 0) allZeroOverflow = false;
-        if (!vpData.deepLink?.hasMain || !vpData.reload?.hasMain) allHaveMain = false;
-        if (vpName === '1440') {
-          if (!vpData.deepLink?.navMatches || !vpData.reload?.navMatches) allNavsMatch = false;
+    for (const route of appRoutes) {
+      const r = matrixByPath.get(route.path);
+      if (!r) {
+        allExpectedRoutesPresent = false;
+        logFail(`Route ${route.path} (${route.title}) fehlt vollständig in matrixResults!`);
+        continue;
+      }
+
+      if (r.title !== route.title) {
+        allTitlesMatch = false;
+        logFail(`Titel-Mismatch auf ${route.path}: Matrix="${r.title}", APP_ROUTES="${route.title}"`);
+      }
+
+      if (r.id !== route.id) {
+        allIdsMatch = false;
+        logFail(`ID-Mismatch auf ${route.path}: Matrix="${r.id}", APP_ROUTES="${route.id}"`);
+      }
+
+      for (const vpName of expectedViewports) {
+        const vpData = r.viewports ? r.viewports[vpName] : null;
+        if (!vpData) {
+          allViewportsPresent = false;
+          logFail(`Viewport ${vpName} fehlt auf Route ${route.path} in matrixResults!`);
+          continue;
+        }
+
+        // Deep-Link Prüfung
+        if (!vpData.deepLink || typeof vpData.deepLink !== 'object') {
+          allDeepLinkPass = false;
+          logFail(`Deep-Link Datenobjekt fehlt auf ${route.path} (${vpName}px)`);
+        } else {
+          if (!vpData.deepLink.pass) allDeepLinkPass = false;
+          if (vpData.deepLink.overflow > 0) allZeroOverflow = false;
+          if (!vpData.deepLink.hasMain) allHaveMain = false;
+          if (vpData.deepLink.isNotFound) allHaveMain = false;
+          if (!vpData.deepLink.titleMatches) allTitlesMatch = false;
+          if (vpName === '1440' && !vpData.deepLink.navMatches) allNavsMatch = false;
+        }
+
+        // Reload Prüfung
+        if (!vpData.reload || typeof vpData.reload !== 'object') {
+          allReloadPass = false;
+          logFail(`Reload Datenobjekt fehlt auf ${route.path} (${vpName}px)`);
+        } else {
+          if (!vpData.reload.pass) allReloadPass = false;
+          if (vpData.reload.overflow > 0) allZeroOverflow = false;
+          if (!vpData.reload.hasMain) allHaveMain = false;
+          if (vpData.reload.isNotFound) allHaveMain = false;
+          if (!vpData.reload.titleMatches) allTitlesMatch = false;
+          if (vpName === '1440' && !vpData.reload.navMatches) allNavsMatch = false;
+        }
+
+        if (!vpData.pass) {
+          allDeepLinkPass = false;
         }
       }
     }
 
+    assert(allExpectedRoutesPresent, 'Alle 41 APP_ROUTES sind lückenlos in matrixResults vorhanden', 'Fehlende Routen in matrixResults');
+    assert(allTitlesMatch, 'Alle 41 Routen stimmen exakt mit APP_ROUTES Seitentiteln überein (Deep-Link & Reload)', 'Mindestens ein Routentitel weicht ab');
+    assert(allIdsMatch, 'Alle 41 Routen-IDs stimmen exakt mit APP_ROUTES IDs überein', 'Mindestens eine Routen-ID weicht ab');
+    assert(allViewportsPresent, 'Alle drei Viewports (1440/768/375) sind für jede der 41 Routen lückenlos vorhanden', 'Fehlende Viewports in mindestens einer Route');
     assert(allDeepLinkPass, 'Alle 41 Routen bestehen Deep-Link Prüfung auf allen Viewports', 'Deep-Link Prüfung auf mindestens einer Route fehlgeschlagen');
     assert(allReloadPass, 'Alle 41 Routen bestehen Reload Prüfung auf allen Viewports', 'Reload Prüfung auf mindestens einer Route fehlgeschlagen');
-    assert(allTitlesMatch, 'Alle 41 Routen stimmen exakt mit APP_ROUTES Seitentiteln überein (Deep-Link & Reload)', 'Mindestens ein Routentitel weicht ab');
     assert(allNavsMatch, 'Desktop 1440px Navigationslinks matchen exakt die aktiven Pfade (Deep-Link & Reload)', 'Navigationszustand matcht Route nicht');
     assert(allZeroOverflow, 'Alle 41 Routen haben 0 px horizontalen Overflow auf allen Viewports (Deep-Link & Reload)', 'Horizontaler Overflow gefunden');
     assert(allHaveMain, 'Alle 41 Routen rendern einen sichtbaren Hauptinhalt (<main>) (Deep-Link & Reload)', 'Hauptinhalt fehlt');

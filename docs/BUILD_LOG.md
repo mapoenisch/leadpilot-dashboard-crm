@@ -153,13 +153,34 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN (12/12 Tests)
 - `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
 - `npm run build`: ✅ GRÜN (erfolgreich in 2.15s)
+### 11. Nachbesserung Antigravity (Härtung der Matrix-Vollständigkeitsprüfung) — BEREIT ZUR PRÜFUNG
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `766edd8`
+- **Branch:** `codex/v2.0.0`
+- **Release-Status:** `BLOCKED_LIVE_E2E` (Lokale Gates 100% grün; externer E2E-Test mangels Testcredentials `SKIPPED_NOT_CONFIGURED`; Phase 6 bleibt offen; kein Git-Tag, kein Push)
+
+#### Behebung des P1-Blockers (Audit-Härtung)
+- In `scripts/verifyV2ReleaseReadiness.ts` wurde die Validierung der Routen-Matrix vollständig gehärtet und fest an die dynamisch aus `src/app/routes.tsx` geladenen `APP_ROUTES` gekoppelt:
+  - **Eindeutigkeit & Vollzähligkeit:** Assertiert exakt 41 eindeutige Routenpfade in `matrixResults`.
+  - **Lückenlose Route-Abdeckung:** Jede Route aus `APP_ROUTES` muss zwingend in `matrixResults` existieren.
+  - **Konsistenz:** Titel und IDs jeder Route müssen exakt mit `APP_ROUTES` übereinstimmen.
+  - **Vollständige Viewports:** Für jede der 41 Routen müssen exakt alle drei Viewports (`1440`, `768`, `375`) lückenlos vorhanden sein.
+  - **Vollständige Deep-Link- und Reload-Daten:** Für jeden Viewport wird das Vorhandensein vollständiger `deepLink`- und `reload`-Objekte mit `pass === true`, `overflow === 0`, `hasMain === true`, `isNotFound === false`, `titleMatches === true` und (auf 1440 px) `navMatches === true` hart assertiert.
+  - Ein Fehlen von Routen, Viewports oder unvollständigen Objekten führt sofort zum Fehlschlagen des Audits.
+
+#### Gate-Ergebnisse nach Härtung
+- `verifyV2ReleaseReadiness.ts`: ✅ GRÜN (Exit 0, gehärtete Vollständigkeitsprüfung bestanden)
+- `verifyLiveKpiE2e.ts`: ✅ GRÜN (Exit 0)
+- `runLiveKpiE2e.ts`: ℹ️ SKIPPED_NOT_CONFIGURED (Exit 0, ehrlich blockiert)
+- `npx tsc --noEmit`: ✅ GRÜN (0 Fehler)
+- `npm run verify`: ✅ GRÜN (24/24 Suiten 001–025)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN (12/12 Tests)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
+- `npm run build`: ✅ GRÜN (erfolgreich in 2.17s)
 - `git diff --check 766edd8`: ✅ GRÜN (0 Whitespace-Fehler)
 - Schutzbereichs-Diff gegen `766edd8`: ✅ EXAKT 0 ZEILEN DIFF im Produktcode (`src/**`)
-
-
-
-
-
 ## 2026-09-07 — AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G22)
