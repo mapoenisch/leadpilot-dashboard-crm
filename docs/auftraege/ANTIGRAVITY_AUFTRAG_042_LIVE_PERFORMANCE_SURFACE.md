@@ -5,7 +5,7 @@
 **Version:** V2.1.0
 **Phase:** Live Performance – Oberfläche
 **Gate:** G26
-**Status:** BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
+**Status:** FREIGEGEBEN
 **Baseline:** `e243dca` (`fix(live-kpi): query latest 30 history points DESC and sort chronologically ASC for Gate G25`)
 **Architekturquelle:** `docs/superpowers/specs/2026-09-08-v2-1-live-performance-design.md`
 **Vorgänger:** G24 und G25 sind freigegeben.
@@ -283,3 +283,7 @@ Die unabhängige Ausführung von `node scripts/captureAuftrag042GateScreenshots.
 2. Der Harness gibt vor jeder Stage den tatsächlich gebauten Git-Commit aus und prüft hart: `vorher === e243dca`, `nachher === HEAD`. Fehlender Worktree, abweichender Commit, gleicher Build-Pfad oder ein nicht existierendes Stage-Arbeitsverzeichnis führen zu Exit 1.
 3. Erweitere `verifyLivePerformanceSurface.ts` um statische Assertions für Baseline-Commit, isolierten Worktree, stage-spezifisches Build-/Preview-`cwd` und getrennte Cleanup-Logik. Der aktuelle Harness ohne Worktree muss den Verifier fehlschlagen lassen.
 4. Führe anschließend wirklich `--stage=all` und den Matrix-Generator aus. Die sechs Paar-Hashes dürfen im Builder-Bericht erst dann als Nachweis genannt werden. Erst nach grünem vollständigem Durchlauf wird der Auftragsstatus wieder auf `BEREIT ZUR UNABHÄNGIGEN PRÜFUNG` gesetzt.
+
+### Codex-Freigabe
+
+Die Nacharbeit wurde unabhängig auf Commit `212e43b` geprüft. Der frische `--stage=all`-Lauf baute Stage `vorher` im isolierten Worktree auf `e243dca` und Stage `nachher` auf `212e43b`; der Matrix-Generator bestätigte 6/6 unterschiedliche Paare ohne horizontalen Overflow. Alle G26- und Vorgänger-Gates sowie der Schutzbereichs-Diff sind grün. Gate G26 ist freigegeben; ein Merge, Tag oder Push ist damit nicht angeordnet.

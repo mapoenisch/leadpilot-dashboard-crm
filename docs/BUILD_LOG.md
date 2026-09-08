@@ -3,6 +3,15 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Unabhängige Codex-Prüfung Gate G26: FREIGEGEBEN
+
+- **Geprüfter Commit:** `212e43b` auf `codex/v2.1.0-design`; **Baseline:** `e243dca`.
+- **Screenshot-Nachweis frisch reproduziert:** `captureAuftrag042GateScreenshots.mjs --stage=all` protokollierte für `vorher` den isolierten Worktree auf `e243dca` und für `nachher` den Arbeitsbranch auf `212e43b`. Anschließend bestätigte `generateAuftrag042ScreenshotMatrix.mjs` 12/12 intakte PNGs, 6/6 unterschiedliche Vorher-/Nachher-Paare und 0px horizontalen Overflow auf 1440, 768 und 375px – jeweils für Deep-Link und Reload.
+- **Vollständige lokale Gate-Matrix:** `verifyLivePerformanceSurface` (48/48), Stream-, Katalog-, Contract-, Read-Layer- und E2E-Preflight-Verifier, `tsc --noEmit`, `npm run verify` (24/24), Button-/Delegations-Checks und Produktions-Build: alle mit Exit 0. Whitespace- und Schutzbereichs-Diff gegen `e243dca` sind leer.
+- **Visuelle und Daten-Grenze:** Die technische Bühne steht vor dem historischen Cockpit; die ruhigen Offline-Zustände, der Cyan-Rahmen und die strikte Shape-Typisierung sind vorhanden. Der lokale Feed ist weiterhin unkonfiguriert, daher belegt der Browserlauf keine mit Produkt-Livewerten gefüllten Diagramme und erfindet keine Werte.
+
+**Status Gate G26: FREIGEGEBEN.** Die Freigabe autorisiert weder Merge nach `main` noch Tag oder Push.
+
 ## 2026-09-08 — Gate G26 – Auftrag 042: Nacharbeit P1 Screenshot-Baseline behoben
 
 ### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
