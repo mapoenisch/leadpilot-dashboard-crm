@@ -203,34 +203,57 @@ async function runAudit() {
           continue;
         }
 
-        // Deep-Link Prüfung
-        if (!vpData.deepLink || typeof vpData.deepLink !== 'object') {
+        // Deep-Link Prüfung (strikte Pflichtfeldprüfung)
+        const dl = vpData.deepLink;
+        if (!dl || typeof dl !== 'object') {
           allDeepLinkPass = false;
           logFail(`Deep-Link Datenobjekt fehlt auf ${route.path} (${vpName}px)`);
         } else {
-          if (!vpData.deepLink.pass) allDeepLinkPass = false;
-          if (vpData.deepLink.overflow > 0) allZeroOverflow = false;
-          if (!vpData.deepLink.hasMain) allHaveMain = false;
-          if (vpData.deepLink.isNotFound) allHaveMain = false;
-          if (!vpData.deepLink.titleMatches) allTitlesMatch = false;
-          if (vpName === '1440' && !vpData.deepLink.navMatches) allNavsMatch = false;
+          const dlStrictValid =
+            dl.pass === true &&
+            dl.overflow === 0 &&
+            dl.hasMain === true &&
+            dl.isNotFound === false &&
+            dl.titleMatches === true &&
+            (vpName !== '1440' || dl.navMatches === true);
+
+          if (!dlStrictValid) {
+            allDeepLinkPass = false;
+            logFail(`Deep-Link Pflichtfelder nicht strikt erfüllt auf ${route.path} (${vpName}px): ${JSON.stringify(dl)}`);
+          }
+          if (dl.overflow !== 0) allZeroOverflow = false;
+          if (dl.hasMain !== true || dl.isNotFound !== false) allHaveMain = false;
+          if (dl.titleMatches !== true) allTitlesMatch = false;
+          if (vpName === '1440' && dl.navMatches !== true) allNavsMatch = false;
         }
 
-        // Reload Prüfung
-        if (!vpData.reload || typeof vpData.reload !== 'object') {
+        // Reload Prüfung (strikte Pflichtfeldprüfung)
+        const rl = vpData.reload;
+        if (!rl || typeof rl !== 'object') {
           allReloadPass = false;
           logFail(`Reload Datenobjekt fehlt auf ${route.path} (${vpName}px)`);
         } else {
-          if (!vpData.reload.pass) allReloadPass = false;
-          if (vpData.reload.overflow > 0) allZeroOverflow = false;
-          if (!vpData.reload.hasMain) allHaveMain = false;
-          if (vpData.reload.isNotFound) allHaveMain = false;
-          if (!vpData.reload.titleMatches) allTitlesMatch = false;
-          if (vpName === '1440' && !vpData.reload.navMatches) allNavsMatch = false;
+          const rlStrictValid =
+            rl.pass === true &&
+            rl.overflow === 0 &&
+            rl.hasMain === true &&
+            rl.isNotFound === false &&
+            rl.titleMatches === true &&
+            (vpName !== '1440' || rl.navMatches === true);
+
+          if (!rlStrictValid) {
+            allReloadPass = false;
+            logFail(`Reload Pflichtfelder nicht strikt erfüllt auf ${route.path} (${vpName}px): ${JSON.stringify(rl)}`);
+          }
+          if (rl.overflow !== 0) allZeroOverflow = false;
+          if (rl.hasMain !== true || rl.isNotFound !== false) allHaveMain = false;
+          if (rl.titleMatches !== true) allTitlesMatch = false;
+          if (vpName === '1440' && rl.navMatches !== true) allNavsMatch = false;
         }
 
-        if (!vpData.pass) {
+        if (vpData.pass !== true) {
           allDeepLinkPass = false;
+          logFail(`Viewport pass !== true auf ${route.path} (${vpName}px)`);
         }
       }
     }

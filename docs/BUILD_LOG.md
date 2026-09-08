@@ -167,8 +167,8 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
   - **Lückenlose Route-Abdeckung:** Jede Route aus `APP_ROUTES` muss zwingend in `matrixResults` existieren.
   - **Konsistenz:** Titel und IDs jeder Route müssen exakt mit `APP_ROUTES` übereinstimmen.
   - **Vollständige Viewports:** Für jede der 41 Routen müssen exakt alle drei Viewports (`1440`, `768`, `375`) lückenlos vorhanden sein.
-  - **Vollständige Deep-Link- und Reload-Daten:** Für jeden Viewport wird das Vorhandensein vollständiger `deepLink`- und `reload`-Objekte mit `pass === true`, `overflow === 0`, `hasMain === true`, `isNotFound === false`, `titleMatches === true` und (auf 1440 px) `navMatches === true` hart assertiert.
-  - Ein Fehlen von Routen, Viewports oder unvollständigen Objekten führt sofort zum Fehlschlagen des Audits.
+  - **Vollständige Deep-Link- und Reload-Daten:** Für jeden Viewport wird das Vorhandensein vollständiger `deepLink`- und `reload`-Objekte mit strikter Gleichheit (`pass === true`, `overflow === 0`, `hasMain === true`, `isNotFound === false`, `titleMatches === true` und auf 1440 px `navMatches === true`) in einer kombinierten Bedingung hart assertiert. Fehlende Felder (z. B. `undefined`) oder abweichende Typen/Werte weisen den Audit strikt ab.
+  - Ein Fehlen von Routen, Viewports oder unvollständigen/ungültigen Objekten führt sofort zum Fehlschlagen des Audits.
 
 #### Gate-Ergebnisse nach Härtung
 - `verifyV2ReleaseReadiness.ts`: ✅ GRÜN (Exit 0, gehärtete Vollständigkeitsprüfung bestanden)
