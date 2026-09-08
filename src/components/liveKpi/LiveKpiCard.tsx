@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { useLiveKpi } from '@/hooks/useLiveKpi';
@@ -74,6 +75,13 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
     prevValueRef.current = null;
   }
 
+  const framerReducedMotion = useReducedMotion();
+  const shouldReduceMotion =
+    Boolean(framerReducedMotion) ||
+    (typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
   const currentValue = snapshot?.value;
   const shouldAnimate = Boolean(
     status === 'live' &&
@@ -119,18 +127,27 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
   return (
     <Card
       data-testid="live-kpi-card"
+      data-kpi-id={kpiId}
       variant="glass"
-      className={className}
+      className={className ? `${className} live-performance-panel` : 'live-performance-panel'}
       style={{
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         minHeight: '140px',
-        border: status === 'live' ? '1px solid var(--color-success)' : '1px solid var(--color-border-glass)',
         position: 'relative',
         overflow: 'hidden',
       }}
     >
+      {/* Rein dekoratives Data-Pulse-Overlay (1.2s, Cyan #00f2fe, key-gebunden) */}
+      {shouldAnimate && !shouldReduceMotion && snapshot && (
+        <div
+          key={snapshot.id || snapshot.occurredAt}
+          className="live-kpi-pulse"
+          aria-hidden="true"
+          style={{ pointerEvents: 'none' }}
+        />
+      )}
       {/* Header-Zeile: Titel, Ebene-C-Kennzeichnung und Verbindungs-Badge */}
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
@@ -160,8 +177,8 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
             style={{
               padding: '12px',
               borderRadius: 'var(--radius-md)',
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px dashed var(--color-border)',
+              background: 'rgba(6, 22, 19, 0.55)',
+              border: '1px solid rgba(0, 242, 254, 0.18)',
               margin: '8px 0',
             }}
           >

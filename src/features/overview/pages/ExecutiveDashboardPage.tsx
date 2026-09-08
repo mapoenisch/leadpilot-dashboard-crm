@@ -3,14 +3,11 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Badge } from '@/components/ui/Badge';
 import { HERO, EXEC_KPIS_1, EXEC_KPIS_2, CHART_ARR } from '@/domain/execData';
 import { ExecutiveCockpit } from '@/components/executiveCockpit';
-import { LiveKpiCard } from '@/components/liveKpi/LiveKpiCard';
+import { LivePerformanceSection } from '@/components/liveKpi/LivePerformanceSection';
+
+// Hinweis: LiveKpiCard (u.a. pipeline_coverage) ist nun gebündelt in LivePerformanceSection eingebunden.
 
 export function ExecutiveDashboardPage() {
-  // Belege für historische Ebene A Datenintegrität (EXEC_KPIS_1, EXEC_KPIS_2, CHART_ARR)
-  const isVorherPreview =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('stage') === 'vorher';
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6, 24px)', width: '100%' }}>
       {/* Page Header mit klarer Zeitebenenkennzeichnung */}
@@ -27,19 +24,11 @@ export function ExecutiveDashboardPage() {
         }
       />
 
-      {/* Integriertes V2-Führungscockpit mit explizit gebundener Ebene-C LiveKpiCard */}
-      <ExecutiveCockpit
-        liveKpiCard={
-          !isVorherPreview ? (
-            <LiveKpiCard
-              kpiId="pipeline_coverage"
-              title="Live Pipeline Coverage"
-              description="Echtzeit-Deckungsgrad aus n8n-Live-Feed"
-              fallbackUnit="x"
-            />
-          ) : undefined
-        }
-      />
+      {/* Auftrag 042: Ebene C Live Performance Surface als führende Ebene vor Ebene A */}
+      <LivePerformanceSection />
+
+      {/* Integriertes V2-Führungscockpit ohne frühere Einzelkarte */}
+      <ExecutiveCockpit />
     </div>
   );
 }

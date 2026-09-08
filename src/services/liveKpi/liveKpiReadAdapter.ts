@@ -86,6 +86,64 @@ export async function fetchLatestLiveKpi(kpiId: string): Promise<LiveKpiSnapshot
 }
 
 /**
+ * Liest die Historienpunkte für eine gegebene kpiId aus public.live_kpi_public_feed
+ * seit dem angegebenen Zeitstempel sinceIso, sortiert aufsteigend nach (occurred_at, ingested_at).
+ * Begrenzt auf maximal 30 Punkte.
+ * Gibt bei unkonfiguriertem Supabase ein leeres Array zurück.
+ * Wirft bei ungültigem Limit oder Datenbank-/Netzwerkfehlern einen Error weiter.
+ */
+export async function fetchLiveKpiHistory(
+  kpiId: string,
+  sinceIso: string,
+  limit: number,
+): Promise<LiveKpiSnapshot[]> {
+  if (typeof limit !== 'number' || !Number.isFinite(limit)) {
+    throw new Error(`[LiveKpiReadAdapter] Invalid limit for fetchLiveKpiHistory: ${limit}`);
+  }
+
+  const effectiveLimit = Math.min(30, Math.max(1, Math.floor(limit)));
+
+  if (!supabase) {
+    return [];
+  }
+
+  // Absteigend sortieren, damit bei mehr als `effectiveLimit` Einträgen garantiert die neuesten Punkte geladen werden
+  const { data, error } = await supabase
+    .from('live_kpi_public_feed')
+    .select('id, kpi_id, value, unit, occurred_at, quality_status, source_system, ingested_at')
+    .eq('kpi_id', kpiId)
+    .gte('occurred_at', sinceIso)
+    .order('occurred_at', { ascending: false })
+    .order('ingested_at', { ascending: false })
+    .limit(effectiveLimit);
+
+  if (error) {
+    throw new Error(`[LiveKpiReadAdapter] Failed to fetch live KPI history for "${kpiId}": ${error.message}`);
+  }
+
+  if (!data || !Array.isArray(data)) {
+    return [];
+  }
+
+  const results: LiveKpiSnapshot[] = [];
+  for (const row of data) {
+    const snapshot = mapRowToSnapshot(row);
+    if (snapshot) {
+      results.push(snapshot);
+    }
+  }
+
+  // Rückgabe chronologisch aufsteigend sortieren: (occurred_at ASC, ingested_at ASC)
+  results.sort((a, b) => {
+    const timeDiff = a.occurredAt.localeCompare(b.occurredAt);
+    if (timeDiff !== 0) return timeDiff;
+    return a.ingestedAt.localeCompare(b.ingestedAt);
+  });
+
+  return results;
+}
+
+/**
  * Abonniert Realtime-INSERTs auf public.live_kpi_public_feed für die gewünschte kpiId.
  * Liefert ein Subscription-Objekt mit einer deterministischen unsubscribe()-Methode.
  */
