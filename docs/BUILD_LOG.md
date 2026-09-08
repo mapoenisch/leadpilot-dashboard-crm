@@ -41,7 +41,7 @@ Erster Lauf von `scripts/verifyV21ReleaseReadiness.ts` auf Baseline `fc48233` sc
 Ergebnis: 9 failed → Exit 1 (korrekte Vorbedingung dokumentiert).
 
 **Grün-Lauf (nach vollständiger Umsetzung):**
-`verifyV21ReleaseReadiness.ts` — **52/52 Checks bestanden, Exit 0.**
+`verifyV21ReleaseReadiness.ts` — **54/54 Checks bestanden, Exit 0.**
 
 ---
 
@@ -81,7 +81,7 @@ Diff-Prüfung per `git diff fc48233..HEAD -- package.json`: nur das Versionsfeld
 #### 4. Accessibility-Protokoll
 
 Audit-Tool: `scripts/auditV21LiveAccessibility.mjs` (CDP / Headless Chrome)
-**Ergebnis: 55/55 Checks bestanden, Exit 0.**
+**Ergebnis: 57/57 Checks bestanden, Exit 0.**
 
 Viewports: 1440×900 (Desktop), 375×812 (Mobile). Ladetypen: Deep-Link, Reload.
 
@@ -92,7 +92,7 @@ Viewports: 1440×900 (Desktop), 375×812 (Mobile). Ladetypen: Deep-Link, Reload.
 | 4 benannte Regionen (ARR-Chart, ARR-Mix, Funnel, Feed) mit zugänglichem Namen | ✅ alle 4 Viewports |
 | `aria-live="polite"` auf inneren Feed-Container | ✅ alle 4 Viewports |
 | Keine internen Felder (`eventId`, `correlationId`, `sourceSystem`, `raw_context`) im DOM | ✅ alle 4 Viewports |
-| Ehrlicher Empty-State (keine Dummy-Kennzeichnung in Live-Section) | ✅ alle 4 Viewports |
+| Ehrlicher Empty-State (keine Dummy-Kennzeichnung in Live-Section, kein 0 € Platzhalter) | ✅ alle 4 Viewports |
 | Reduced-Motion: statischer CSS-Nachweis aus `verifyLivePerformanceSurface.ts` | ✅ (kein Pulse im lokalen Zustand) |
 
 Vollständiges Protokoll: `docs/accessibility/auftrag-043/README.md`.
@@ -115,8 +115,8 @@ Keine pauschale WCAG-Zertifizierung.
 | `verifyLiveKpiCatalog.ts` | 0 | ✅ |
 | `verifyLiveKpiStream.ts` | 0 | ✅ |
 | `verifyLivePerformanceSurface.ts` (48/48) | 0 | ✅ |
-| `verifyV21ReleaseReadiness.ts` (52/52) | 0 | ✅ |
-| `auditV21LiveAccessibility.mjs` (55/55) | 0 | ✅ |
+| `verifyV21ReleaseReadiness.ts` (54/54) | 0 | ✅ |
+| `auditV21LiveAccessibility.mjs` (57/57) | 0 | ✅ |
 | `generateAuftrag042ScreenshotMatrix.mjs` | 0 | ✅ 12/12 SHA-256 |
 | `verifyLiveKpiContract.ts` | 0 | ✅ |
 | `verifyLiveKpiReadLayer.ts` | 0 | ✅ |
@@ -136,8 +136,8 @@ Keine pauschale WCAG-Zertifizierung.
 
 Nur erlaubte G27-Dateien:
 - `docs/auftraege/ANTIGRAVITY_AUFTRAG_043_V2_1_REGRESSION_ACCESSIBILITY_RELEASE.md` (bereits von Marc committed)
-- `scripts/verifyV21ReleaseReadiness.ts` — neu (52 Checks)
-- `scripts/auditV21LiveAccessibility.mjs` — neu (55 Checks, CDP)
+- `scripts/verifyV21ReleaseReadiness.ts` — neu (54 Checks)
+- `scripts/auditV21LiveAccessibility.mjs` — neu (57 Checks, CDP)
 - `docs/accessibility/auftrag-043/README.md` — neu
 - `docs/releases/V2.1.0.md` — neu
 - `docs/BUILD_PLAN_V2.1.0.md` — neu

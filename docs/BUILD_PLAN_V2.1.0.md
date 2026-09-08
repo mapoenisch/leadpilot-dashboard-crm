@@ -18,7 +18,7 @@ Serielle Abhängigkeit: `G24 → G25 → G26 → G27`
 | **G24** | 040 | Live-KPI-Katalog: 12 KPI-IDs, Multi-KPI-Eventpfad, Verifier | `766edd8` | `2cba81b` | ✅ FREIGEGEBEN |
 | **G25** | 041 | Isolierter Stream-Store, Race-Fixes, Selector-Hooks, 5 Verifier | `2cba81b` | `e243dca` | ✅ FREIGEGEBEN |
 | **G26** | 042 | Live-Performance-Surface, Pseudo-3D-Funnel, Screenshot-Harness | `e243dca` | `fc48233` | ✅ FREIGEGEBEN |
-| **G27** | 043 | V2.1-Regression, Accessibility, Release-Vorbereitung | `fc48233` | TBD | 🔄 LAUFENDES GATE |
+| **G27** | 043 | V2.1-Regression, Accessibility, Release-Vorbereitung | `fc48233` | `95de1c9` | 🔄 BEREIT ZUR UNABHÄNGIGEN PRÜFUNG |
 
 ---
 
@@ -66,7 +66,7 @@ Neue Dateien:
 
 ## G27 — V2.1-Regression, Accessibility und Release (Auftrag 043)
 
-**Status:** 🔄 LAUFENDES RELEASE-GATE
+**Status:** 🔄 BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
 
 Erlaubte Dateien (kein Produktcode):
 - `scripts/verifyV21ReleaseReadiness.ts`

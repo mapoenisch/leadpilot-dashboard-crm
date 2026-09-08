@@ -313,12 +313,15 @@ async function auditPage(cdp, url, viewport, label) {
       returnByValue: true,
     });
     const nameInfo = JSON.parse(accessibleNameResult.result.value || '{}');
-    const hasAccessibleName = nameInfo.ariaLabel || nameInfo.ariaLabelledby || nameInfo.parentAriaLabel || nameInfo.nearbyH || nameInfo.role;
-    if (!hasAccessibleName) {
-      auditNote(`[${label}] "${testId}" hat keinen expliziten aria-label/labelledby/role – ggf. durch übergeordnete Überschrift benannt`);
-    } else {
-      auditAssert(true, `[${label}] "${testId}" zugänglich benannt (${JSON.stringify(nameInfo)})`);
-    }
+    // Ein zugänglicher Name muss durch aria-label, aria-labelledby, parent aria-label oder eine nahe Überschrift gegeben sein.
+    // 'role' allein ist kein zugänglicher Name.
+    const hasAccessibleName = nameInfo.ariaLabel || nameInfo.ariaLabelledby || nameInfo.parentAriaLabel || nameInfo.nearbyH;
+    
+    auditAssert(
+      !!hasAccessibleName, 
+      `[${label}] "${testId}" zugänglich benannt (${JSON.stringify(nameInfo)})`, 
+      !hasAccessibleName ? 'Fehlender aria-label, aria-labelledby oder benennender Header' : ''
+    );
   }
 
   // Prüfe aria-live="polite" auf Activity-Feed oder einem inneren Element
@@ -367,13 +370,16 @@ async function auditPage(cdp, url, viewport, label) {
       const hasExplicitDummyLabel = /DEMO-DATEN|TESTDATEN|DEMO DATA|\\[FIXTURE\\]|\\[FAKE\\]/i.test(text);
       // Prüfe auf N/A als Ersatzwert kombiniert mit Währungssymbol
       const hasFakePlaceholder = /N\\/A.*€|€.*N\\/A/.test(text);
-      return { hasExplicitDummyLabel, hasFakePlaceholder, sectionFound: !!section };
+      // Prüfe auf 0 € / 0,00 € als Ersatzwert
+      const hasFakeZero = /\\b0\\s*€|\\b0,00\\s*€|\\b0\\.00\\s*€/.test(text);
+      return { hasExplicitDummyLabel, hasFakePlaceholder, hasFakeZero, sectionFound: !!section };
     })()`,
     returnByValue: true,
   });
   const emptyState = emptyStateResult.result.value;
   auditAssert(!emptyState.hasExplicitDummyLabel, `[${label}] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section`);
   auditAssert(!emptyState.hasFakePlaceholder, `[${label}] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section`);
+  auditAssert(!emptyState.hasFakeZero, `[${label}] Kein sichtbarer 0 € / 0,00 € Ersatzwert im unkonfigurierten Live-Zustand`);
   auditNote(`[${label}] Ehrlicher Empty-State geprüft (nur Live-Section; lokaler Build ohne Live-Daten; sectionFound=${emptyState.sectionFound})`);
 }
 

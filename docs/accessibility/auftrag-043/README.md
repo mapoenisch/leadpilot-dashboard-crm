@@ -46,6 +46,7 @@
 | ✅ PASS | [1440×900 deep-link] Kein internes Feld "context" im DOM sichtbar |
 | ✅ PASS | [1440×900 deep-link] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section |
 | ✅ PASS | [1440×900 deep-link] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section |
+| ✅ PASS | [1440×900 deep-link] Kein sichtbarer 0 € / 0,00 € Ersatzwert im unkonfigurierten Live-Zustand |
 | ℹ️ NOTE | [1440×900 deep-link] Ehrlicher Empty-State geprüft (nur Live-Section; lokaler Build ohne Live-Daten; sectionFound=true) |
 | ✅ PASS | [1440×900 reload] Kein horizontaler Overflow nach Reload (0px) |
 | ✅ PASS | [1440×900 reload] Kein internes Feld "eventId" nach Reload |
@@ -74,6 +75,7 @@
 | ✅ PASS | [375×812 deep-link] Kein internes Feld "context" im DOM sichtbar |
 | ✅ PASS | [375×812 deep-link] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section |
 | ✅ PASS | [375×812 deep-link] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section |
+| ✅ PASS | [375×812 deep-link] Kein sichtbarer 0 € / 0,00 € Ersatzwert im unkonfigurierten Live-Zustand |
 | ℹ️ NOTE | [375×812 deep-link] Ehrlicher Empty-State geprüft (nur Live-Section; lokaler Build ohne Live-Daten; sectionFound=true) |
 | ✅ PASS | [375×812 reload] Kein horizontaler Overflow nach Reload (0px) |
 | ✅ PASS | [375×812 reload] Kein internes Feld "eventId" nach Reload |
@@ -83,7 +85,7 @@
 | ℹ️ NOTE | Kein .live-kpi-pulse-Element im unkonfigurierten lokalen Zustand gerendert — statische verifyLivePerformanceSurface.ts CSS-Prüfung gilt als Reduced-Motion-Nachweis |
 | ✅ PASS | Reduced-Motion: statischer CSS-Nachweis in verifyLivePerformanceSurface.ts gilt |
 
-**Gesamt:** 55 PASS, 0 FAIL
+**Gesamt:** 57 PASS, 0 FAIL
 
 ## Bekannte Einschränkungen
 
