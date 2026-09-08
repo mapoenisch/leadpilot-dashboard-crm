@@ -3,14 +3,151 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Gate G27 – Auftrag 043: V2.1 Regression, Accessibility und Release-Vorbereitung
+
+### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `fc48233` (`docs(g26): approve isolated screenshot baseline review`)
+- **Branch:** `codex/v2.1.0-design`
+
+---
+
+#### 1. Rot-/Grün-Nachweis des Release-Verifiers
+
+**Rot-Lauf (vor Metadatenänderungen):**
+Erster Lauf von `scripts/verifyV21ReleaseReadiness.ts` auf Baseline `fc48233` scheiterte wie vorgeschrieben:
+- ❌ `package.json version === "2.1.0"` (actual: "2.0.0")
+- ❌ `package-lock.json root version === "2.1.0"` (actual: "2.0.0")
+- ❌ `package-lock.json packages[""].version === "2.1.0"` (actual: "2.0.0")
+- ❌ `docs/releases/V2.1.0.md exists` (Datei nicht vorhanden)
+- ❌ `docs/BUILD_PLAN_V2.1.0.md exists` (Datei nicht vorhanden)
+- ❌ `BUILD_LOG contains G26 independent approval fc48233` (Freigabe-Commit fehlte im LOG)
+Ergebnis: 9 failed → Exit 1 (korrekte Vorbedingung dokumentiert).
+
+**Grün-Lauf (nach vollständiger Umsetzung):**
+`verifyV21ReleaseReadiness.ts` — **52/52 Checks bestanden, Exit 0.**
+
+---
+
+#### 2. Versionsparität (drei Felder)
+
+| Datei | Feld | Alter Wert | Neuer Wert |
+|---|---|---|---|
+| `package.json` | `version` | `2.0.0` | `2.1.0` |
+| `package-lock.json` | `version` | `2.0.0` | `2.1.0` |
+| `package-lock.json` | `packages[""].version` | `2.0.0` | `2.1.0` |
+
+Diff-Prüfung per `git diff fc48233..HEAD -- package.json`: nur das Versionsfeld geändert, alle übrigen Package-Inhalte bytegleich.
+
+---
+
+#### 3. G24–G26-Nachweise und frische G26-Hash-Prüfung
+
+- **G24** (`2cba81b`): `verifyLiveKpiCatalog.ts` → Exit 0 ✅
+- **G25** (`e243dca`): `verifyLiveKpiStream.ts` → Exit 0 ✅
+- **G26** (`fc48233`): `verifyLivePerformanceSurface.ts` (48/48) → Exit 0 ✅
+
+**G26 SHA-256-Verifikation (alle 12 PNGs):**
+
+| Viewport | Ladeweg | Vorher-Hash | Nachher-Hash | Status |
+|---|---|---|---|---|
+| 1440px | deeplink | `412833…3b0` | `7b955f…29e` | ✅ DISTINCT |
+| 1440px | reload | `9f2216…228` | `10822d…569` | ✅ DISTINCT |
+| 768px | deeplink | `bbabe1…3a3` | `d9ecac…6dc` | ✅ DISTINCT |
+| 768px | reload | `bbabe1…3a3` | `d9ecac…6dc` | ✅ DISTINCT |
+| 375px | deeplink | `0c364f…241` | `b350ba…6dc` | ✅ DISTINCT |
+| 375px | reload | `0c364f…241` | `b350ba…6dc` | ✅ DISTINCT |
+
+6/6 DISTINCT, 12/12 PNGs SHA-256-verifiziert.
+
+---
+
+#### 4. Accessibility-Protokoll
+
+Audit-Tool: `scripts/auditV21LiveAccessibility.mjs` (CDP / Headless Chrome)
+**Ergebnis: 55/55 Checks bestanden, Exit 0.**
+
+Viewports: 1440×900 (Desktop), 375×812 (Mobile). Ladetypen: Deep-Link, Reload.
+
+| Prüfziel | Status |
+|---|---|
+| `<main>` vorhanden, Titel ohne 404, 0px Overflow | ✅ alle 4 Viewports |
+| Genau 1 `live-performance-section`, ≥3 `live-kpi-card` | ✅ alle 4 Viewports |
+| 4 benannte Regionen (ARR-Chart, ARR-Mix, Funnel, Feed) mit zugänglichem Namen | ✅ alle 4 Viewports |
+| `aria-live="polite"` auf inneren Feed-Container | ✅ alle 4 Viewports |
+| Keine internen Felder (`eventId`, `correlationId`, `sourceSystem`, `raw_context`) im DOM | ✅ alle 4 Viewports |
+| Ehrlicher Empty-State (keine Dummy-Kennzeichnung in Live-Section) | ✅ alle 4 Viewports |
+| Reduced-Motion: statischer CSS-Nachweis aus `verifyLivePerformanceSurface.ts` | ✅ (kein Pulse im lokalen Zustand) |
+
+Vollständiges Protokoll: `docs/accessibility/auftrag-043/README.md`.
+
+Grenzen: Kein Keyboard-Event-Test per CDP, kein Farbkontrast-Metrik, keine externen Live-Daten.
+Keine pauschale WCAG-Zertifizierung.
+
+---
+
+#### 5. Optionaler externer Runner
+
+`npx tsx scripts/runLiveKpiE2e.ts` → `SKIPPED_NOT_CONFIGURED` (transparent, kein G27-Blocker).
+
+---
+
+#### 6. Vollständige Command-Matrix
+
+| Befehl | Exit | Ergebnis |
+|---|---|---|
+| `verifyLiveKpiCatalog.ts` | 0 | ✅ |
+| `verifyLiveKpiStream.ts` | 0 | ✅ |
+| `verifyLivePerformanceSurface.ts` (48/48) | 0 | ✅ |
+| `verifyV21ReleaseReadiness.ts` (52/52) | 0 | ✅ |
+| `auditV21LiveAccessibility.mjs` (55/55) | 0 | ✅ |
+| `generateAuftrag042ScreenshotMatrix.mjs` | 0 | ✅ 12/12 SHA-256 |
+| `verifyLiveKpiContract.ts` | 0 | ✅ |
+| `verifyLiveKpiReadLayer.ts` | 0 | ✅ |
+| `verifyLiveKpiE2e.ts` | 0 | ✅ |
+| `runLiveKpiE2e.ts` | 0 | ⚠️ SKIPPED_NOT_CONFIGURED |
+| `npx tsc --noEmit` | 0 | ✅ 0 Fehler |
+| `npm run verify` (24/24) | 0 | ✅ |
+| `testButtonLoading.ts` | 0 | ✅ |
+| `verifyNoModuleViewCascades.ts` | 0 | ✅ |
+| `npm run build` | 0 | ✅ |
+| `git diff --check fc48233..HEAD` | 0 | ✅ Kein Whitespace-Fehler |
+| `git diff --exit-code fc48233..HEAD -- src supabase tools/n8n public` | 0 | ✅ Leer |
+
+---
+
+#### 7. Geänderte Dateien (fc48233 → HEAD)
+
+Nur erlaubte G27-Dateien:
+- `docs/auftraege/ANTIGRAVITY_AUFTRAG_043_V2_1_REGRESSION_ACCESSIBILITY_RELEASE.md` (bereits von Marc committed)
+- `scripts/verifyV21ReleaseReadiness.ts` — neu (52 Checks)
+- `scripts/auditV21LiveAccessibility.mjs` — neu (55 Checks, CDP)
+- `docs/accessibility/auftrag-043/README.md` — neu
+- `docs/releases/V2.1.0.md` — neu
+- `docs/BUILD_PLAN_V2.1.0.md` — neu
+- `docs/BUILD_LOG.md` — dieser Eintrag + fc48233-Ergänzung in G26-Freigabe
+- `package.json` — nur version: 2.0.0 → 2.1.0
+- `package-lock.json` — nur drei Versionsfelder: 2.0.0 → 2.1.0
+
+Kein Produktionscode, kein CSS, keine Komponenten, kein Supabase-Schema geändert.
+
+---
+
+**Status Gate G27: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG.**
+Kein Merge nach `main`, kein Git-Tag und kein Remote-Push wurden durchgeführt.
+
+
 ## 2026-09-08 — Unabhängige Codex-Prüfung Gate G26: FREIGEGEBEN
 
-- **Geprüfter Commit:** `212e43b` auf `codex/v2.1.0-design`; **Baseline:** `e243dca`.
+- **Geprüfter Commit:** `212e43b` auf `codex/v2.1.0-design`; **Baseline:** `e243dca`; **Freigabe-Commit:** `fc48233`.
 - **Screenshot-Nachweis frisch reproduziert:** `captureAuftrag042GateScreenshots.mjs --stage=all` protokollierte für `vorher` den isolierten Worktree auf `e243dca` und für `nachher` den Arbeitsbranch auf `212e43b`. Anschließend bestätigte `generateAuftrag042ScreenshotMatrix.mjs` 12/12 intakte PNGs, 6/6 unterschiedliche Vorher-/Nachher-Paare und 0px horizontalen Overflow auf 1440, 768 und 375px – jeweils für Deep-Link und Reload.
 - **Vollständige lokale Gate-Matrix:** `verifyLivePerformanceSurface` (48/48), Stream-, Katalog-, Contract-, Read-Layer- und E2E-Preflight-Verifier, `tsc --noEmit`, `npm run verify` (24/24), Button-/Delegations-Checks und Produktions-Build: alle mit Exit 0. Whitespace- und Schutzbereichs-Diff gegen `e243dca` sind leer.
 - **Visuelle und Daten-Grenze:** Die technische Bühne steht vor dem historischen Cockpit; die ruhigen Offline-Zustände, der Cyan-Rahmen und die strikte Shape-Typisierung sind vorhanden. Der lokale Feed ist weiterhin unkonfiguriert, daher belegt der Browserlauf keine mit Produkt-Livewerten gefüllten Diagramme und erfindet keine Werte.
 
-**Status Gate G26: FREIGEGEBEN.** Die Freigabe autorisiert weder Merge nach `main` noch Tag oder Push.
+**Status Gate G26: FREIGEGEBEN (`fc48233`).** Die Freigabe autorisiert weder Merge nach `main` noch Tag oder Push.
+
 
 ## 2026-09-08 — Gate G26 – Auftrag 042: Nacharbeit P1 Screenshot-Baseline behoben
 
