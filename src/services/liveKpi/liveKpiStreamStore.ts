@@ -160,120 +160,119 @@ export function createLiveKpiStreamStore(customAdapter?: LiveKpiStreamAdapter): 
           entry.historyPromise = adapter
             .fetchLiveKpiHistory(kpiId, sinceIso, 30)
             .then((items) => {
-              if (!entries.has(kpiId)) return;
-              const currentEntry = entries.get(kpiId)!;
-              const normalized = normalizeHistory(items);
-              let newSnapshot = currentEntry.state.snapshot;
-              if (newSnapshot === null && normalized.length > 0) {
-                newSnapshot = normalized[normalized.length - 1];
+              if (entries.get(kpiId) !== entry) return;
+              // Event-Race Schutz: Vor Eintreffen des History-Reads bereits empfangene
+              // Realtime-Events in entry.state.history bleiben vollständig erhalten
+              const merged = normalizeHistory([...items, ...entry.state.history]);
+              let newSnapshot = entry.state.snapshot;
+              if (merged.length > 0) {
+                const latestInMerged = merged[merged.length - 1];
+                if (newSnapshot === null || compareSnapshots(latestInMerged, newSnapshot) > 0) {
+                  newSnapshot = latestInMerged;
+                }
               }
-              currentEntry.state = {
-                ...currentEntry.state,
-                history: Object.freeze(normalized),
+              entry.state = {
+                ...entry.state,
+                history: Object.freeze(merged),
                 snapshot: newSnapshot,
               };
-              notify(currentEntry);
+              notify(entry);
             })
             .catch((err) => {
-              if (!entries.has(kpiId)) return;
-              const currentEntry = entries.get(kpiId)!;
-              currentEntry.state = {
-                ...currentEntry.state,
+              if (entries.get(kpiId) !== entry) return;
+              entry.state = {
+                ...entry.state,
                 status: 'error',
                 error: err instanceof Error ? err : new Error(String(err)),
               };
-              notify(currentEntry);
+              notify(entry);
             });
 
           // 2. Realtime-Subscription einrichten
           entry.subscription = adapter.subscribeToLiveKpi(
             kpiId,
             (incomingSnapshot) => {
-              if (!entries.has(kpiId)) return;
-              const currentEntry = entries.get(kpiId)!;
-              const currentSnap = currentEntry.state.snapshot;
+              if (entries.get(kpiId) !== entry) return;
+              const currentSnap = entry.state.snapshot;
 
               // Tie-Breaking: nur übernehmen, wenn neuer
               const isNewer = currentSnap === null || compareSnapshots(incomingSnapshot, currentSnap) > 0;
-              const updatedHistory = mergeIntoHistory(currentEntry.state.history, incomingSnapshot);
+              const updatedHistory = mergeIntoHistory(entry.state.history, incomingSnapshot);
 
               if (isNewer) {
-                currentEntry.state = {
-                  ...currentEntry.state,
+                entry.state = {
+                  ...entry.state,
                   snapshot: incomingSnapshot,
                   history: Object.freeze(updatedHistory),
                   status: 'live',
                   error: null,
                 };
-                notify(currentEntry);
-              } else if (updatedHistory !== currentEntry.state.history) {
-                currentEntry.state = {
-                  ...currentEntry.state,
+                notify(entry);
+              } else if (updatedHistory !== entry.state.history) {
+                entry.state = {
+                  ...entry.state,
                   history: Object.freeze(updatedHistory),
                 };
-                notify(currentEntry);
+                notify(entry);
               }
             },
             (connStatus) => {
-              if (!entries.has(kpiId)) return;
-              const currentEntry = entries.get(kpiId)!;
+              if (entries.get(kpiId) !== entry) return;
 
               if (connStatus === 'subscribed') {
-                currentEntry.state = {
-                  ...currentEntry.state,
+                entry.state = {
+                  ...entry.state,
                   status: 'live',
                   error: null,
                 };
-                notify(currentEntry);
+                notify(entry);
 
                 adapter
                   .fetchLatestLiveKpi(kpiId)
                   .then((latest) => {
-                    if (!entries.has(kpiId)) return;
-                    const ent = entries.get(kpiId)!;
+                    if (entries.get(kpiId) !== entry) return;
                     if (latest) {
-                      const currentSnap = ent.state.snapshot;
+                      const currentSnap = entry.state.snapshot;
                       const isNewer = currentSnap === null || compareSnapshots(latest, currentSnap) > 0;
-                      const updatedHistory = mergeIntoHistory(ent.state.history, latest);
-                      ent.state = {
-                        ...ent.state,
+                      const updatedHistory = mergeIntoHistory(entry.state.history, latest);
+                      entry.state = {
+                        ...entry.state,
                         snapshot: isNewer ? latest : currentSnap,
                         history: Object.freeze(updatedHistory),
                         status: 'live',
                         error: null,
                       };
                     } else {
-                      ent.state = {
-                        ...ent.state,
+                      entry.state = {
+                        ...entry.state,
                         status: 'live',
                         error: null,
                       };
                     }
-                    notify(ent);
+                    notify(entry);
                   })
                   .catch((err) => {
-                    if (!entries.has(kpiId)) return;
-                    const ent = entries.get(kpiId)!;
-                    ent.state = {
-                      ...ent.state,
+                    if (entries.get(kpiId) !== entry) return;
+                    entry.state = {
+                      ...entry.state,
                       status: 'error',
                       error: err instanceof Error ? err : new Error(String(err)),
                     };
-                    notify(ent);
+                    notify(entry);
                   });
               } else if (connStatus === 'offline') {
-                currentEntry.state = {
-                  ...currentEntry.state,
+                entry.state = {
+                  ...entry.state,
                   status: 'offline',
                 };
-                notify(currentEntry);
+                notify(entry);
               } else if (connStatus === 'error') {
-                currentEntry.state = {
-                  ...currentEntry.state,
+                entry.state = {
+                  ...entry.state,
                   status: 'error',
                   error: new Error(`Realtime-Kanal für KPI "${kpiId}" meldet Verbindungsfehler`),
                 };
-                notify(currentEntry);
+                notify(entry);
               }
             }
           );
@@ -285,16 +284,15 @@ export function createLiveKpiStreamStore(customAdapter?: LiveKpiStreamAdapter): 
         if (released) return;
         released = true;
 
-        const currentEntry = entries.get(kpiId);
-        if (!currentEntry) return;
+        if (entries.get(kpiId) !== entry) return;
 
-        currentEntry.refCount--;
-        if (currentEntry.refCount <= 0) {
-          if (currentEntry.subscription) {
-            currentEntry.subscription.unsubscribe();
-            currentEntry.subscription = null;
+        entry.refCount--;
+        if (entry.refCount <= 0) {
+          if (entry.subscription) {
+            entry.subscription.unsubscribe();
+            entry.subscription = null;
           }
-          currentEntry.listeners.clear();
+          entry.listeners.clear();
           entries.delete(kpiId);
         }
       };
@@ -357,35 +355,33 @@ export function createLiveKpiStreamStore(customAdapter?: LiveKpiStreamAdapter): 
 
       try {
         const latest = await adapter.fetchLatestLiveKpi(kpiId);
-        if (!entries.has(kpiId)) return;
-        const cur = entries.get(kpiId)!;
+        if (entries.get(kpiId) !== entry) return;
         if (latest) {
-          const isNewer = cur.state.snapshot === null || compareSnapshots(latest, cur.state.snapshot) > 0;
-          const updatedHistory = mergeIntoHistory(cur.state.history, latest);
-          cur.state = {
-            ...cur.state,
-            snapshot: isNewer ? latest : cur.state.snapshot,
+          const isNewer = entry.state.snapshot === null || compareSnapshots(latest, entry.state.snapshot) > 0;
+          const updatedHistory = mergeIntoHistory(entry.state.history, latest);
+          entry.state = {
+            ...entry.state,
+            snapshot: isNewer ? latest : entry.state.snapshot,
             history: Object.freeze(updatedHistory),
             status: 'live',
             error: null,
           };
         } else {
-          cur.state = {
-            ...cur.state,
+          entry.state = {
+            ...entry.state,
             status: 'live',
             error: null,
           };
         }
-        notify(cur);
+        notify(entry);
       } catch (err) {
-        if (!entries.has(kpiId)) return;
-        const cur = entries.get(kpiId)!;
-        cur.state = {
-          ...cur.state,
+        if (entries.get(kpiId) !== entry) return;
+        entry.state = {
+          ...entry.state,
           status: 'error',
           error: err instanceof Error ? err : new Error(String(err)),
         };
-        notify(cur);
+        notify(entry);
       }
     },
   };
