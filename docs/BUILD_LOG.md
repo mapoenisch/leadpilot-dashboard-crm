@@ -114,6 +114,15 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `git diff --check 766edd8`: ✅ GRÜN (0 Whitespace-Fehler)
 - Schutzbereichs-Diff gegen `766edd8`: ✅ EXAKT 0 ZEILEN DIFF im Produktcode (`src/**`)
 
+### 9. Unabhängige Codex-Prüfung der P1-Nachbesserung — NICHT FREIGEGEBEN
+
+- **Geprüfter Builder-Commit:** `e4e2dc3` gegen Baseline `766edd8`.
+- **Erneut tatsächlich belegt:** Die zuvor bemängelten Interaktionen sind nun als harte Assertions vorhanden und die versionierte `matrix-nachher.json` meldet Dialog, Combobox, Filter (`40 → 1 → 40`), Tabs, Live-KPI-Offlinezustand sowie Desktop-/Mobile-Tastaturpfade jeweils als bestanden. Der Schutzbereichs-Diff `e1fbf66..e4e2dc3 -- src/` und der Whitespace-Diff sind leer.
+- **P1 — Deep-Link wird weiterhin nicht geprüft:** In `captureAuftrag039ReleaseMatrix.mjs` folgt auf `Page.navigate` mit anschließender Wartezeit unmittelbar `Page.reload`; erst danach werden Titel, `<main>`, aktiver Link und Overflow ausgelesen. Damit kann ein fehlerhafter direkter Einstieg unentdeckt bleiben, solange ein Reload ihn repariert. Für jede Route und Zielbreite müssen Deep-Link und Reload getrennte Ergebnisobjekte und getrennte harte Assertions erhalten; der Bericht muss beide Zustände ausweisen.
+- **P1 — Die Screenshot-Hash-Dokumentation ist auf dem geprüften Commit inkonsistent:** `resources-materials-1440-vorher.png` hat im Commit `e4e2dc3` den SHA-256 `0fa6277a5130…`, im Screenshot-README steht aber `55369e925cc9…`. `mobile-drawer-1440-vorher.png` hat `ef439ba051d6…`, während das README `9f2216ad29d3…` nennt. Für beide Paare behauptet das README damit keine nachprüfbare Gleichheit bzw. Differenz. `verifyV2ReleaseReadiness.ts` validiert diese Hash-Verweise aktuell nicht.
+- **Erforderliche Nachbesserung:** Vorher- und Nachher-Matrix in je einem isolierten Worktree reproduzierbar erzeugen; danach sämtliche 36 repräsentativen Bilddateien (6 Ansichten × 3 Breiten × 2 Stages) direkt hashen und im Audit gegen JSON und README prüfen. Keine manuelle Hash- oder Screenshot-Zuordnung. Die Route-Matrix muss zusätzlich beide Ladewege separat assertieren.
+- **Freigabestatus:** G23 bleibt wegen dieser lokalen P1-Blocker **NICHT FREIGEGEBEN**. Unabhängig davon bleibt der Release bis zu einem externen `runLiveKpiE2e.ts`-PASS korrekt `BLOCKED_LIVE_E2E`; kein Tag und kein Push.
+
 
 
 ## 2026-09-07 — AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
