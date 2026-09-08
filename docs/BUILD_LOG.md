@@ -3,6 +3,70 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Gate G24 – Auftrag 040: Live-KPI-Katalog und Multi-KPI-Eventpfad
+
+### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `e1cedb6` (`docs(v2.1): specify live performance architecture`)
+- **Arbeits-Commit / Basis:** `841288d` (`docs(v2.1): add live kpi catalog implementation plan`)
+- **Branch:** `codex/v2.1.0-design`
+- **Release-Status:** `BLOCKED_LIVE_E2E` (Lokale Gates 100% grün; Fundament-Auftrag ohne UI; externer E2E-Lauf mangels Test-Credentials unverändert `SKIPPED_NOT_CONFIGURED`; kein Tag, kein Push)
+
+#### 1. Ziel & Kontext
+Definition des verbindlichen, display-sicheren Katalogs der 12 in V2.1 sichtbaren Ebene-C-KPIs und Erweiterung des nachweisbaren n8n-Ereignispfads durch synthetische, reproduzierbare Multi-KPI-Fixtures sowie Operator-Dokumentation. Die Pipeline bleibt generisch: Der Transportvertrag `live-kpi-event/v1` und der native PostgreSQL-Ingest-Workflow akzeptieren weiterhin valide Events ohne datenbankseitige statische Allowlist, während das Frontend clientseitig strikt auf den definierten Katalog filtert.
+
+#### 2. Geänderte & erstellte Dateien
+- `scripts/verifyLiveKpiCatalog.ts`: Neuer deterministischer Verifier für Katalog, Fixture-Parität, Contract und Secret-Audit.
+- `src/services/liveKpi/liveKpiDefinitions.ts`: Neuer, zentraler, UI-sicherer Katalog (`LIVE_KPI_DEFINITIONS`, `LIVE_KPI_IDS`, `isSupportedLiveKpiId`, `getLiveKpiDefinition`).
+- `tools/n8n/live-kpi-replay.fixture.json`: Ergänzung von `fixtures.v21_catalog_events` mit 12 synthetischen, validen V2.1-Test-Events (bestehende G18-Fixtures unverändert erhalten).
+- `tools/n8n/README.md`: Neue Sektion 5 mit Tabelle aller 12 KPIs, kanonischen Einheiten, Kataloggruppen, UI-Verbrauchern und ehrlichem Offline-/Operator-Status; Neutralisierung von administrativen Schlüsselbegriffen.
+- `docs/auftraege/ANTIGRAVITY_AUFTRAG_040_LIVE_KPI_KATALOG_MULTI_KPI_PIPELINE.md`: Status auf `BEREIT ZUR PRÜFUNG` aktualisiert.
+- `docs/BUILD_LOG.md`: Dieser Builder-Bericht.
+
+#### 3. Verbindlicher Katalog der 12 Live-KPIs
+| Gruppe | ID | Label | Einheit | Format | Späterer UI-Verbraucher |
+|---|---|---|---|---|---|
+| `core` | `arr` | Live ARR | `EUR` | `currency` | Executive Dashboard (`/dashboard`) – Core KPI Cards |
+| `core` | `mrr` | Live MRR | `EUR` | `currency` | Executive Dashboard (`/dashboard`) – Core KPI Cards |
+| `core` | `pipeline_coverage` | Pipeline Coverage | `x` | `ratio` | Executive Dashboard (`/dashboard`) – Core KPI Cards |
+| `arr_mix` | `arr_direct` | ARR Direct | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_partner` | `arr_partner` | ARR Partner | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_outbound` | `arr_outbound` | ARR Outbound | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_other` | `arr_other` | ARR Sonstige | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `funnel` | `pipeline_leads` | Pipeline Leads | `count` | `count` | Funnel Distribution – Stage KPI & Trend |
+| `funnel` | `pipeline_mql` | Pipeline MQL | `count` | `count` | Funnel Distribution – Stage KPI & Trend |
+| `funnel` | `pipeline_sql` | Pipeline SQL | `count` | `count` | Funnel Distribution – Stage KPI & Trend |
+| `funnel` | `pipeline_offers` | Pipeline Angebote | `count` | `count` | Funnel Distribution – Stage KPI & Trend |
+| `funnel` | `pipeline_won` | Pipeline Won | `count` | `count` | Funnel Distribution – Stage KPI & Trend |
+
+Die Katalogdatei enthält ausschließlich die sicher darstellbaren Felder `id`, `label`, `unit`, `format` und `group`. Sie enthält keine Event-IDs, Korrelationen, Quellreferenzen, Rohkontexte, Credentials oder Werte.
+
+#### 4. Rot-/Grün-Testnachweis
+1. **Rot-Test:** `scripts/verifyLiveKpiCatalog.ts` wurde vor der Implementierung der Katalogdatei angelegt und ausgeführt.
+   - Befund: Fehlgeschlagen mit `Error [ERR_MODULE_NOT_FOUND]: Cannot find module '.../src/services/liveKpi/liveKpiDefinitions'`.
+2. **Grün-Test:** Nach Erstellung von `src/services/liveKpi/liveKpiDefinitions.ts`, Ergänzung von `tools/n8n/live-kpi-replay.fixture.json` und Aktualisierung von `tools/n8n/README.md` erneut ausgeführt.
+   - Befund: Exit 0, alle Assertions (Katalogdefinitionen, Eindeutigkeit, Feldrestriktionen, Lookup-API, Fixture-Parität, Contract-Validierung, Eindeutigkeit von `eventId`/`correlationId` und statischer Secret-Audit) erfolgreich bestanden.
+
+#### 5. Ehrlicher E2E-Status
+- Alle 12 Fixtures sind rein synthetische Offline-Testdaten (`context.isSyntheticTest: true`).
+- Es wird kein echter externer E2E-Erfolg behauptet; der generische G18-Contract akzeptiert den Katalog, bleibt aber selbst unverändert.
+- Ohne bereitgestellte Operator-Umgebung verbleibt der externe Teststatus ehrlich bei `SKIPPED_NOT_CONFIGURED`.
+
+#### 6. Vollständige Gate G24 Verifikationsmatrix
+- `npx tsx scripts/verifyLiveKpiCatalog.ts`: ✅ **GRÜN** (Exit 0)
+- `npx tsx scripts/verifyLiveKpiContract.ts`: ✅ **GRÜN** (Exit 0)
+- `npx tsx scripts/verifyLiveKpiReadLayer.ts`: ✅ **GRÜN** (Exit 0)
+- `npx tsx scripts/verifyLiveKpiE2e.ts`: ✅ **GRÜN** (Exit 0)
+- `npx tsc --noEmit`: ✅ **GRÜN** (0 Typfehler)
+- `npm run verify`: ✅ **GRÜN** (24/24 Suiten bestanden)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ **GRÜN** (12/12 Tests)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ **GRÜN** (13/13 reine Delegations-Views)
+- `npm run build`: ✅ **GRÜN** (Produktions-Build fehlerfrei in 2.10s)
+- `git diff --check e1cedb6..HEAD`: ✅ **GRÜN** (0 Whitespace-Fehler)
+- `git diff --exit-code e1cedb6..HEAD -- src/simulation src/types src/context src/services/data src/services/db src/features/resources src/components src/hooks src/features/overview src/styles supabase package.json`: ✅ **EXAKT 0 ZEILEN DIFF** (Schutzbereiche unberührt)
+
 ## 2026-09-07 — AUFTRAG 039 / Gate G23 — V2-Regression, Accessibility und Release
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G23 — BLOCKED_LIVE_E2E)

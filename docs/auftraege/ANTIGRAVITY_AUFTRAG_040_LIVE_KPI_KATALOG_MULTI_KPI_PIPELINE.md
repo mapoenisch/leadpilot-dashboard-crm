@@ -5,7 +5,7 @@
 **Version:** V2.1.0
 **Phase:** Live Performance – Fundament
 **Gate:** G24
-**Status:** BEREIT ZUR AUSFÜHRUNG
+**Status:** BEREIT ZUR PRÜFUNG
 **Baseline:** `e1cedb6` (`docs(v2.1): specify live performance architecture`)
 **Architekturquelle:** `docs/superpowers/specs/2026-09-08-v2-1-live-performance-design.md`
 

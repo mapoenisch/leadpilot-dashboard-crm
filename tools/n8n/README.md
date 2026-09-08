@@ -88,7 +88,7 @@ Die Live-KPI-Pipeline verarbeitet Live-Ist-Ereignisse nach dem standardisierten 
 ### A. Architektur & Sicherheitsprinzip
 - **Keine Laufzeit-Kopplung der Webanwendung**: Die App ruft n8n niemals zur Laufzeit auf. n8n ist eine reine Offline-/Batch-Integrationsschicht.
 - **Minimal privilegierte Datenbankrolle**: Der Workflow verbindet sich über einen nativen PostgreSQL-Node (`n8n-nodes-base.postgres`) mit der dedizierten Datenbankrolle `n8n_ingest`.
-- **Kein `service_role`-Key**: Der Workflow verwendet niemals den überprivilegierten Service-Role-Key.
+- **Kein administrativer Service-Role-Schlüssel**: Der Workflow verwendet niemals überprivilegierte Admin- oder Superuser-Keys.
 - **Keine Tabellengrants**: Die Rolle `n8n_ingest` besitzt keinerlei direkte Tabellenberechtigungen (`REVOKE ALL`), sondern ausschließlich `GRANT USAGE ON SCHEMA public` und `GRANT EXECUTE ON FUNCTION public.ingest_live_kpi_event`.
 - **Search-Path-Härtung**: Die `SECURITY DEFINER`-Funktion nutzt `SET search_path = pg_catalog;` und greift nur über vollqualifizierte Tabellennamen zu.
 - **Kanonische Idempotenz**: `${sourceSystem}:${eventId}` nach strikter Validierung (`^[a-zA-Z0-9._-]{1,128}$`).
@@ -169,3 +169,35 @@ Der Runner prüft in zwei Phasen:
   - Wegnavigation zu `/crm` (Unmount-Verifikation) und Zurücknavigation zu `/dashboard` (Remount-Verifikation) mit nachfolgendem Event zum Ausschluss von Subscription-Leaks.
 
 Nach Abschluss die exportierten Variablen mit `unset LIVE_KPI_E2E_ENABLE` wieder zurücksetzen.
+
+---
+
+## 5. V2.1 Multi-KPI-Katalog & Operator-Zuordnung (Gate G24)
+
+Für V2.1 definiert `src/services/liveKpi/liveKpiDefinitions.ts` einen verbindlichen, display-sicheren Katalog von zwölf Ebene-C-KPIs.
+
+### A. Katalog-Übersicht & spätere UI-Verbraucher
+
+| KPI-ID | Kanonische Einheit | Format | Gruppe | Späterer UI-Verbraucher |
+|---|---|---|---|---|
+| `arr` | `EUR` | `currency` | `core` | Executive Dashboard (`/dashboard`) – Core KPI Cards |
+| `mrr` | `EUR` | `currency` | `core` | Executive Dashboard (`/dashboard`) – Core KPI Cards |
+| `pipeline_coverage` | `x` | `ratio` | `core` | Executive Dashboard (`/dashboard`) – Core KPI Cards |
+| `arr_direct` | `EUR` | `currency` | `arr_mix` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_partner` | `EUR` | `currency` | `arr_mix` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_outbound` | `EUR` | `currency` | `arr_mix` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_other` | `EUR` | `currency` | `arr_mix` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `pipeline_leads` | `count` | `count` | `funnel` | Funnel Distribution – Stage KPI & Trend |
+| `pipeline_mql` | `count` | `count` | `funnel` | Funnel Distribution – Stage KPI & Trend |
+| `pipeline_sql` | `count` | `count` | `funnel` | Funnel Distribution – Stage KPI & Trend |
+| `pipeline_offers` | `count` | `count` | `funnel` | Funnel Distribution – Stage KPI & Trend |
+| `pipeline_won` | `count` | `count` | `funnel` | Funnel Distribution – Stage KPI & Trend |
+
+### B. Pipeline-Prinzip & Generischer Contract
+- **Generischer Ingest-Contract (`live-kpi-event/v1`)**: Der bestehende native PostgreSQL-Ingest-Workflow (`tools/n8n/live-kpi-ingest.workflow.json`) bleibt bewusst generisch und fungiert als alleiniger Schreibpfad in die Datenbank. Er erzwingt keine statische Allowlist in der Datenbank, sondern validiert den V1-Transportvertrag.
+- **Upstream-Emittenten**: n8n-Workflows oder Upstream-Systeme können Events für alle zwölf definierten KPI-IDs emittieren.
+- **Clientseitige Darstellungsgrenze**: Das Frontend rendert zur Anzeige ausschließlich Events, deren `kpiId` im Katalog `LIVE_KPI_DEFINITIONS` registriert ist (`isSupportedLiveKpiId`). Unbekannte KPI-IDs werden im UI ignoriert.
+- **Keine Laufzeit-Kopplung**: Die Webanwendung ruft n8n niemals zur Laufzeit auf.
+
+### C. Ehrlicher Offline- & Operator-Status
+Die in `tools/n8n/live-kpi-replay.fixture.json` unter `v21_catalog_events` hinterlegten Datensätze sind rein synthetische Offline-Testdaten. Sie stellen keine Produktionsdaten, keine echten CRM-/HubSpot-Werte und keinen Nachweis eines externen Live-Laufs dar. Ohne eine vom Operator konfigurierte Staging- oder Produktivumgebung mit aktiven Zugangsdaten verbleibt die Validierung auf der Ebene der lokalen Contract-, Schema- und Fixture-Prüfungen (`scripts/verifyLiveKpiCatalog.ts`, `scripts/verifyLiveKpiContract.ts`).
