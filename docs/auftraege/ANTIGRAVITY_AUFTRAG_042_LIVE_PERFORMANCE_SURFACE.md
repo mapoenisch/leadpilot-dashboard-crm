@@ -35,7 +35,7 @@ Die neue `LivePerformanceSection` steht direkt **unterhalb** von `ExecutiveCockp
 | 768–1023 px | Alle Panels logisch einspaltig: ARR, MRR, Pipeline Coverage, ARR-Graph, ARR-Mix, Funnel, Feed. |
 | bis 767 px | Dieselbe einspaltige Reihenfolge, Panel-Inhalt mit `min-width: 0`, nie horizontal scrollbar. |
 
-Alle Panels verwenden die bestehende Glass-Card-Sprache und besitzen einen sichtbaren, aber nicht dominanten Cyan-Rand. Die Diagrammoberflächen erhalten keine künstliche 3D-Perspektive, keine glitzernden Hintergründe und keine neuen Design-Tokens.
+Alle Panels verwenden die bestehende Glass-Card-Sprache und besitzen einen sichtbaren, aber nicht dominanten Cyan-Rand. Die Diagramme übernehmen die technische Tiefe der Referenzen: dezente perspektivische Balkenflächen, Cyan-Leuchtkanten, weiche Schatten sowie ein zurückhaltendes Cyan-Punkt-/Linienraster sind erlaubt und erwünscht. Verboten bleiben dekorative Partikel, glitzernde Effekt-Hintergründe, übertriebene 3D-Animationen und neue Design-Tokens.
 
 ## 4. Zulässige Ziel-Dateien
 
@@ -124,7 +124,7 @@ const FUNNEL_IDS = [
 
 - `data-testid="live-performance-funnel"`, Überschrift „Live Funnel nach Stufe“ und fünf feste Kataloglabels in dieser Reihenfolge.
 - Ein Balken ist nur sichtbar, wenn der zugehörige bestätigte Snapshot existiert; fehlende Stufen zeigen „Warte auf bestätigten Live-Wert“, nicht `0`.
-- Recharts `BarChart`, normale bestätigte Balken Cyan/Mint, Qualität `degraded` Orange mit sichtbarer Textwarnung. Keine Conversion-Rate und keine Risikobehauptung aus einzelnen Werten ableiten.
+- Recharts `BarChart` mit einer eigenen SVG-`shape` für die bestätigten Balken: sichtbare Vorderseite sowie schmale Ober- und Seitenfläche erzeugen eine ruhige Pseudo-3D-Tiefe wie in den Referenzen. Die Flächen verwenden vorhandene Cyan-/Mint-Werte, feine Cyan-Leuchtkante und weichen Shadow; bei `degraded` Orange mit sichtbarer Textwarnung. Keine Conversion-Rate und keine Risikobehauptung aus einzelnen Werten ableiten.
 - Tabellenalternative mit Stufe, bestätigtem Wert bzw. fehlendem Status und Qualität; sie bleibt auf 375 px sichtbar.
 
 ### 5.5 LiveActivityFeed
