@@ -12,7 +12,7 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - **Baseline:** `e1cedb6` (`docs(v2.1): specify live performance architecture`)
 - **Arbeits-Commit / Basis:** `841288d` (`docs(v2.1): add live kpi catalog implementation plan`)
 - **Branch:** `codex/v2.1.0-design`
-- **Release-Status:** `BLOCKED_LIVE_E2E` (Lokale Gates 100% grün; Fundament-Auftrag ohne UI; externer E2E-Lauf mangels Test-Credentials unverändert `SKIPPED_NOT_CONFIGURED`; kein Tag, kein Push)
+- **G24-Status:** `BEREIT ZUR PRÜFUNG` (Lokale Gates 100% grün; Fundament-Auftrag ohne UI; externer Runner optional `SKIPPED_NOT_CONFIGURED`; kein Tag, kein Push)
 
 #### 1. Ziel & Kontext
 Definition des verbindlichen, display-sicheren Katalogs der 12 in V2.1 sichtbaren Ebene-C-KPIs und Erweiterung des nachweisbaren n8n-Ereignispfads durch synthetische, reproduzierbare Multi-KPI-Fixtures sowie Operator-Dokumentation. Die Pipeline bleibt generisch: Der Transportvertrag `live-kpi-event/v1` und der native PostgreSQL-Ingest-Workflow akzeptieren weiterhin valide Events ohne datenbankseitige statische Allowlist, während das Frontend clientseitig strikt auf den definierten Katalog filtert.
@@ -32,9 +32,9 @@ Definition des verbindlichen, display-sicheren Katalogs der 12 in V2.1 sichtbare
 | `core` | `mrr` | Live MRR | `EUR` | `currency` | Executive Dashboard (`/dashboard`) – Core KPI Cards |
 | `core` | `pipeline_coverage` | Pipeline Coverage | `x` | `ratio` | Executive Dashboard (`/dashboard`) – Core KPI Cards |
 | `arr_mix` | `arr_direct` | ARR Direct | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
-| `arr_partner` | `arr_partner` | ARR Partner | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
-| `arr_outbound` | `arr_outbound` | ARR Outbound | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
-| `arr_other` | `arr_other` | ARR Sonstige | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_mix` | `arr_partner` | ARR Partner | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_mix` | `arr_outbound` | ARR Outbound | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
+| `arr_mix` | `arr_other` | ARR Sonstige | `EUR` | `currency` | ARR Mix Breakdown – Stacked Bar / Area Chart |
 | `funnel` | `pipeline_leads` | Pipeline Leads | `count` | `count` | Funnel Distribution – Stage KPI & Trend |
 | `funnel` | `pipeline_mql` | Pipeline MQL | `count` | `count` | Funnel Distribution – Stage KPI & Trend |
 | `funnel` | `pipeline_sql` | Pipeline SQL | `count` | `count` | Funnel Distribution – Stage KPI & Trend |
