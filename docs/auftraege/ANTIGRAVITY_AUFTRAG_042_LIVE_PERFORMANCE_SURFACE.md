@@ -27,7 +27,7 @@ Die Gestaltung orientiert sich ausschließlich stilistisch an den bestätigten s
 
 ## 3. Verbindliches Layout
 
-Die neue `LivePerformanceSection` steht direkt **unterhalb** von `ExecutiveCockpit` in `ExecutiveDashboardPage`. Sie erhält einen klaren Abschnittstitel („Live Performance“) und die Kennzeichnung „Ebene C · bestätigte Live-Ist-Daten“.
+Die neue `LivePerformanceSection` steht in `ExecutiveDashboardPage` direkt **nach dem Page Header und vor** `ExecutiveCockpit`. Sie ist damit die sichtbare, führende Ebene der Seite; die bisherigen historischen Cockpit-Panels bleiben danach als Ebene A erhalten. Sie erhält einen klaren Abschnittstitel („Live Performance“) und die Kennzeichnung „Ebene C · bestätigte Live-Ist-Daten“.
 
 | Breite | Anordnung |
 |---|---|
@@ -35,7 +35,7 @@ Die neue `LivePerformanceSection` steht direkt **unterhalb** von `ExecutiveCockp
 | 768–1023 px | Alle Panels logisch einspaltig: ARR, MRR, Pipeline Coverage, ARR-Graph, ARR-Mix, Funnel, Feed. |
 | bis 767 px | Dieselbe einspaltige Reihenfolge, Panel-Inhalt mit `min-width: 0`, nie horizontal scrollbar. |
 
-Alle Panels verwenden die bestehende Glass-Card-Sprache und besitzen einen sichtbaren, aber nicht dominanten Cyan-Rand. Die Diagramme übernehmen die technische Tiefe der Referenzen: dezente perspektivische Balkenflächen, Cyan-Leuchtkanten, weiche Schatten sowie ein zurückhaltendes Cyan-Punkt-/Linienraster sind erlaubt und erwünscht. Verboten bleiben dekorative Partikel, glitzernde Effekt-Hintergründe, übertriebene 3D-Animationen und neue Design-Tokens.
+Die Section ist keine Reihe generischer Standardkarten. Sie bildet eine zusammenhängende, tiefgrüne technische Oberfläche: klarer Eyebrow, große Überschrift, kompakte Status-Pills, ein ruhiges Cyan-Punkt-/Linienraster im Section-Hintergrund und deutlich lesbare, feine Cyan-Rahmen mit weichem Lichtsaum. Die vorhandene Glass-Card-Sprache wird dadurch sichtbar verstärkt, nicht ersetzt. Die Diagramme übernehmen die technische Tiefe der Referenzen: dezente perspektivische Balkenflächen, Cyan-Leuchtkanten, weiche Schatten, ein vertikaler Area-Gradient und ein zurückhaltendes Cyan-Punkt-/Linienraster sind verbindlich. Verboten bleiben dekorative Partikel, glitzernde Effekt-Hintergründe, übertriebene 3D-Animationen und neue Design-Tokens.
 
 ## 4. Zulässige Ziel-Dateien
 
@@ -254,3 +254,15 @@ Die Erstimplementierung auf `fd306cf` erfüllt die aktualisierte Referenzvorgabe
 4. Für `degraded` bleibt die bestehende Orange-/Qualitätssemantik erhalten. Die Pseudo-3D-Flächen dürfen diese Kennzeichnung nicht überdecken; die Tabellenalternative bleibt unverändert vollständig.
 5. Erweitere `verifyLivePerformanceSurface.ts` so, dass er die eigene `shape`, Vorder-/Ober-/Seitenflächen, begrenzte Tiefe, SVG-Glow-/Shadow-Definition und die Abwesenheit dekorativer Endlosanimationen strikt prüft. Der alte flache `Bar` ohne `shape` muss den Verifier fehlschlagen lassen.
 6. Wiederhole die vollständige G26-Command-Matrix aus Abschnitt 8 inklusive des 12-Dateien-Screenshot-/Deep-Link-/Reload-Nachweises. Ergänze `docs/BUILD_LOG.md` um Rot-/Grün-Nachweis für diese Nacharbeit und setze den Auftragsstatus erst dann auf `BEREIT ZUR UNABHÄNGIGEN PRÜFUNG`.
+
+## 11. Verbindlicher visueller Neuaufbau nach Referenzvergleich
+
+Der aktuelle Stand `fd306cf` ist auch über den einzelnen flachen Funnel hinaus **nicht abnahmefähig**. Der sichtbare Dashboard-Ausschnitt wirkt wie Standard-Recharts in schwach umrandeten Einzelkarten; die Live-Fläche liegt zudem unter den historischen Panels und prägt den ersten Bildschirm nicht. Das verfehlt die vom Auftrag gelieferten LeadPilot-Referenzen. Abschnitt 10 bleibt Pflicht und wird durch diesen Abschnitt erweitert.
+
+1. **Priorität und Anordnung:** Binde `LivePerformanceSection` direkt nach `SectionHeader` und vor `ExecutiveCockpit` ein. Sie darf nicht unter den alten Ebene-A-Panels verschwinden. Auf 1440 px muss ihre Überschrift, die drei Live-Karten und mindestens der obere Rand der Diagrammzeile ohne Scrollen sichtbar sein. `ExecutiveCockpit` bleibt erhalten und folgt erst danach.
+2. **Fläche statt Karten-Sammlung:** Gestalte die Section als eine zusammenhängende technische Bühne innerhalb der bestehenden Farben: dunkles Petrol als Grund, zurückhaltendes Cyan-Punkt-/Linienraster nur innerhalb der Section, leuchtende 1-px-Cyan-Kanten, Glass-Flächen mit klar erkennbarem Lichtsaum. Die Überschrift erhält Eyebrow, eine deutlich größere Display-Hierarchie als die Paneltitel und kompakte Status-Pills. Kein neues Theme, keine neuen globalen Tokens und keine Bild-/Partikel-Hintergründe.
+3. **Kein Standarddiagramm-Look:** Sichtbare Diagramme dürfen nicht wie die unbearbeiteten Recharts-Defaults im beanstandeten Screenshot aussehen. Der ARR-Graph erhält den bestehenden Cyan-zu-Transparent-Area-Verlauf, ruhige horizontale Gitterlinien, eine leuchtende Hauptlinie und einen klaren letzten Datenpunkt mit Halo. Der ARR-Ring erhält einen erkennbar starken Ring, ein ruhiges Zentrum und eine eng zugeordnete Legende. Der Funnel erhält die in Abschnitt 10 beschriebene dreiflächige Pseudo-3D-Geometrie mit Lichtkante und Schatten. Datenlabels und Achsen bleiben lesbar und zurückhaltend.
+4. **Ehrliche Zustände bleiben sichtbar gestaltet:** Ohne bestätigte Live-Daten erscheinen keine erfundenen Werte, Balken oder Tortenstücke. Der jeweilige Textzustand bleibt jedoch Teil derselben hochwertigen Fläche (Rahmen, Header, Raster, Proportionen) und nicht eine isolierte gestrichelte Standard-Placeholder-Box.
+5. **Responsive Pflicht:** Auf 768 px und 375 px bleibt die Reihenfolge aus Abschnitt 3 einspaltig. Das technische Raster wird dabei gedrosselt, der Abschnittstitel bricht lesbar um und die Diagramme, Legenden sowie Tabellenalternativen bleiben ohne horizontalen Overflow nutzbar.
+6. **Harter visueller Verifier:** Ergänze `verifyLivePerformanceSurface.ts`, so dass der bisherige Einbau unter `ExecutiveCockpit` fehlschlägt. Er prüft außerdem die Section-Klassen für Raster und Lichtsaum, die sichtbare Eyebrow-/Titelstruktur, den eigenen Pseudo-3D-Funnel sowie bei Area und Ring die vorgesehenen Gradient-/Halo-/Legenden-Elemente. Eine bloße `Bar`-/`Area`-/`Pie`-Standardkonfiguration ohne diese Elemente darf den Gate-Test nicht bestehen.
+7. **Screenshot-Abnahme:** Ergänze zum G26-Bericht einen expliziten visuellen Vergleich auf 1440 px gegen die freigegebenen Referenzen. Nicht als Behauptung, sondern mit Verweis auf die nachher-Datei: Platzierung vor dem historischen Cockpit, sichtbare technische Bühne, Cyan-Kanten/Raster und die drei Diagrammtypen müssen darin kontrollierbar sein. Wenn der lokale Live-Feed nicht konfiguriert ist, ist das als Grenze zu dokumentieren; die Screenshot-Matrix ersetzt keine erfundenen Produktdaten.
