@@ -5,7 +5,7 @@
 **Version:** V2.1.0
 **Phase:** Live Performance – Oberfläche
 **Gate:** G26
-**Status:** BEREIT ZUR PRÜFUNG
+**Status:** NACHARBEIT ERFORDERLICH
 **Baseline:** `e243dca` (`fix(live-kpi): query latest 30 history points DESC and sort chronologically ASC for Gate G25`)
 **Architekturquelle:** `docs/superpowers/specs/2026-09-08-v2-1-live-performance-design.md`
 **Vorgänger:** G24 und G25 sind freigegeben.
@@ -266,3 +266,11 @@ Der aktuelle Stand `fd306cf` ist auch über den einzelnen flachen Funnel hinaus 
 5. **Responsive Pflicht:** Auf 768 px und 375 px bleibt die Reihenfolge aus Abschnitt 3 einspaltig. Das technische Raster wird dabei gedrosselt, der Abschnittstitel bricht lesbar um und die Diagramme, Legenden sowie Tabellenalternativen bleiben ohne horizontalen Overflow nutzbar.
 6. **Harter visueller Verifier:** Ergänze `verifyLivePerformanceSurface.ts`, so dass der bisherige Einbau unter `ExecutiveCockpit` fehlschlägt. Er prüft außerdem die Section-Klassen für Raster und Lichtsaum, die sichtbare Eyebrow-/Titelstruktur, den eigenen Pseudo-3D-Funnel sowie bei Area und Ring die vorgesehenen Gradient-/Halo-/Legenden-Elemente. Eine bloße `Bar`-/`Area`-/`Pie`-Standardkonfiguration ohne diese Elemente darf den Gate-Test nicht bestehen.
 7. **Screenshot-Abnahme:** Ergänze zum G26-Bericht einen expliziten visuellen Vergleich auf 1440 px gegen die freigegebenen Referenzen. Nicht als Behauptung, sondern mit Verweis auf die nachher-Datei: Platzierung vor dem historischen Cockpit, sichtbare technische Bühne, Cyan-Kanten/Raster und die drei Diagrammtypen müssen darin kontrollierbar sein. Wenn der lokale Live-Feed nicht konfiguriert ist, ist das als Grenze zu dokumentieren; die Screenshot-Matrix ersetzt keine erfundenen Produktdaten.
+
+## 12. Verbindliche Nacharbeit nach unabhängiger G26-Prüfung
+
+Die Nacharbeitung auf `d3c9a37` erfüllt Platzierung, Datenisolation und die technischen Gates, ist aber visuell noch nicht freigegeben. Diese zwei Punkte sind vollständig nachzubessern:
+
+1. **[P1] Kein gestrichelter Standard-Placeholder im sichtbaren Offline-Zustand:** Die 1440px-Nachher-Aufnahme zeigt drei `LiveKpiCard`- und den Funnel-Leerzustand mit der alten, isolierten gestrichelten Box. Das widerspricht Abschnitt 11.4 unmittelbar. Ersetze in `LiveKpiCard.tsx`, `LiveFunnelBarChart.tsx` und allen übrigen leeren Live-Visualisierungen jede `border: '1px dashed ...'`-Box durch einen ruhigen, integrierten Inset-Zustand der Live-Bühne: feste feine Cyan-/Petrol-Kante, derselbe Panel-Untergrund und keine Dummy-Zahl. Der Statuscopy bleibt unverändert ehrlich. Ergänze eine harte Verifier-Assertion, dass in den fünf Live-Surface-Komponenten keine gestrichelte Empty-State-Border mehr vorkommt.
+2. **[P2] Pseudo-3D-Shape tatsächlich typisieren:** `renderPseudo3dBar(props: any)` ist trotz vorhandener `BarShapeProps` nicht typisiert. Deklariere die lokale Funktion mit `props: BarShapeProps` (bei Bedarf Interface für die von Recharts verwendeten Zusatzfelder erweitern), ohne `any` an dieser Shape-Grenze. Der Verifier muss die typisierte Signatur prüfen, sodass der aktuelle `props: any`-Stand scheitert.
+3. Wiederhole danach Abschnitt 8 vollständig, einschließlich Browser-Screenshots und Hash-Matrix. Erst bei grünem Verifier sowie einer sichtbaren, nicht gestrichelten Offline-Fläche ist der Status wieder `BEREIT ZUR UNABHÄNGIGEN PRÜFUNG`.

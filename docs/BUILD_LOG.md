@@ -3,6 +3,20 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Codex-Review Gate G26: Nacharbeit erforderlich
+
+- **Geprüfter Commit:** `d3c9a37` auf `codex/v2.1.0-design`; **Baseline:** `e243dca`.
+- **Frische technische Verifikation:** Vollständige G26-Command-Matrix mit Exit 0: Surface-, Stream-, Katalog-, Contract-, Read-Layer- und E2E-Preflight-Verifier, TypeScript, 24/24 Integrity-Suiten, Button-/Delegations-Checks, Produktions-Build, Screenshot-Matrix, Whitespace- und Schutzbereichs-Diff.
+- **Frische visuelle Prüfung:** Die 1440px-Nachher-Aufnahme bestätigt die neue Platzierung vor `ExecutiveCockpit`, die Cyan-Bühne und das Raster. Sie zeigt zugleich drei Live-Karten sowie den Funnel im unkonfigurierten Zustand mit gestrichelten, isolierten Standard-Placeholder-Boxen.
+
+### Befunde
+
+1. **[P1] Offline-Flächen verfehlen Abschnitt 11.4:** `LiveKpiCard.tsx` und `LiveFunnelBarChart.tsx` verwenden sichtbar `border: '1px dashed ...'`. Gerade der reale Offline-Screenshot zeigt daher noch den verbotenen Standard-Placeholder statt eines integrierten ruhigen Live-Flächenzustands. Nacharbeit gemäß Auftrag 042 Abschnitt 12 erforderlich.
+2. **[P2] Builder-Bericht behauptet eine typisierte SVG-Shape, der Code deklariert jedoch `renderPseudo3dBar(props: any)`.** Die vorhandene Schnittstelle `BarShapeProps` ist zu verwenden; Verifier entsprechend verschärfen.
+3. **Prüfgrenze:** Der lokale Feed ist unkonfiguriert. Deshalb zeigen die akzeptierten Browser-Screenshots keinen gefüllten Area-, Ring- oder Funnel-Zustand. Die statische Implementierung dafür ist vorhanden, ihre optische Wirkung mit echten bestätigten Live-Werten ist aus diesem Lauf nicht belegbar; es wurden keine Produktwerte erfunden.
+
+**G26-Status: NACHARBEIT ERFORDERLICH.** Kein Merge, Tag oder Push.
+
 ## 2026-09-08 — Gate G26 – Auftrag 042: Live Performance Surface
 
 ### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
