@@ -3,6 +3,18 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Codex-Review Gate G26: P1 Screenshot-Baseline ungültig
+
+- **Geprüfter Commit:** `a8985ff` auf `codex/v2.1.0-design`; **Baseline:** `e243dca`.
+- **Bestätigte Nacharbeit:** Die sichtbaren gestrichelten Offline-Boxen sind entfernt; der Offline-Zustand ist nun ruhig integriert. `renderPseudo3dBar` ist mit `BarShapeProps` typisiert. Die Surface- und Code-Gates für diese zwei Befunde sind grün.
+- **Unabhänglicher Reproduktionslauf:** `node scripts/captureAuftrag042GateScreenshots.mjs --stage=all` baut beide Stages aus dem aktuellen Arbeitsordner. Der Harness enthält keinen Baseline-Commit und keinen Worktree; weder `npm run build` noch Vite Preview erhalten ein stage-spezifisches `cwd`. Im Lauf wurden dadurch fünf der sechs Vergleichspaare byteidentisch. Die während der Prüfung überschriebenen Vorher-Artefakte wurden vor diesem Ledger-Eintrag exakt auf den committed Stand zurückgesetzt; das repariert den Harness nicht.
+
+### Befund
+
+1. **[P1] Der Screenshot-Nachweis ist nicht reproduzierbar gegen die Baseline `e243dca`.** Die Matrix behauptet einen Vorher-/Nachher-Vergleich, aber `--stage=all` misst „vorher“ und „nachher“ mit derselben aktuellen Codebasis. Die vorhandenen sechs unterschiedlichen Hash-Paare sind damit nur historisch vorhandene Dateien, kein frischer, belastbarer Baseline-Lauf. Nacharbeit gemäß Auftrag 042, Abschnitt 13: isolierter Baseline-Worktree, harte Commit-/Pfad-Assertions und eine frische vollständige 12-Dateien-Matrix sind erforderlich.
+
+**G26-Status: NACHARBEIT ERFORDERLICH.** Kein Merge, Tag oder Push.
+
 ## 2026-09-08 — Gate G26 – Auftrag 042: Nacharbeit Befunde P1 & P2 behoben
 
 ### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG

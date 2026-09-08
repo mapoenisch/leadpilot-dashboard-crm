@@ -5,7 +5,7 @@
 **Version:** V2.1.0
 **Phase:** Live Performance – Oberfläche
 **Gate:** G26
-**Status:** BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
+**Status:** NACHARBEIT ERFORDERLICH
 **Baseline:** `e243dca` (`fix(live-kpi): query latest 30 history points DESC and sort chronologically ASC for Gate G25`)
 **Architekturquelle:** `docs/superpowers/specs/2026-09-08-v2-1-live-performance-design.md`
 **Vorgänger:** G24 und G25 sind freigegeben.
@@ -274,3 +274,12 @@ Die Nacharbeitung auf `d3c9a37` erfüllt Platzierung, Datenisolation und die tec
 1. **[P1] Kein gestrichelter Standard-Placeholder im sichtbaren Offline-Zustand:** Die 1440px-Nachher-Aufnahme zeigt drei `LiveKpiCard`- und den Funnel-Leerzustand mit der alten, isolierten gestrichelten Box. Das widerspricht Abschnitt 11.4 unmittelbar. Ersetze in `LiveKpiCard.tsx`, `LiveFunnelBarChart.tsx` und allen übrigen leeren Live-Visualisierungen jede `border: '1px dashed ...'`-Box durch einen ruhigen, integrierten Inset-Zustand der Live-Bühne: feste feine Cyan-/Petrol-Kante, derselbe Panel-Untergrund und keine Dummy-Zahl. Der Statuscopy bleibt unverändert ehrlich. Ergänze eine harte Verifier-Assertion, dass in den fünf Live-Surface-Komponenten keine gestrichelte Empty-State-Border mehr vorkommt.
 2. **[P2] Pseudo-3D-Shape tatsächlich typisieren:** `renderPseudo3dBar(props: any)` ist trotz vorhandener `BarShapeProps` nicht typisiert. Deklariere die lokale Funktion mit `props: BarShapeProps` (bei Bedarf Interface für die von Recharts verwendeten Zusatzfelder erweitern), ohne `any` an dieser Shape-Grenze. Der Verifier muss die typisierte Signatur prüfen, sodass der aktuelle `props: any`-Stand scheitert.
 3. Wiederhole danach Abschnitt 8 vollständig, einschließlich Browser-Screenshots und Hash-Matrix. Erst bei grünem Verifier sowie einer sichtbaren, nicht gestrichelten Offline-Fläche ist der Status wieder `BEREIT ZUR UNABHÄNGIGEN PRÜFUNG`.
+
+## 13. P1: Reproduzierbare Vorher-Baseline im Screenshot-Harness
+
+Die unabhängige Ausführung von `node scripts/captureAuftrag042GateScreenshots.mjs --stage=all` zeigt, dass der aktuelle Harness für `vorher` und `nachher` denselben Arbeitsordner baut und misst. `runStageCapture(stage)` startet `npm run build` und Vite Preview ohne stage-spezifisches `cwd`; es gibt weder einen Baseline-Commit noch einen isolierten Git-Worktree. Dadurch können die Vorher-Dateien aus dem aktuellen Build entstehen. Im unabhängigen Lauf waren fünf der sechs Vorher-/Nachher-Paare byteidentisch. Die bestehende Matrix ist daher kein reproduzierbarer Nachweis gegen `e243dca`.
+
+1. Erweitere `captureAuftrag042GateScreenshots.mjs` nach dem erprobten Muster von `captureAuftrag039ReleaseMatrix.mjs`: Für Stage `vorher` muss Commit `e243dca` in einem temporären, isolierten Git-Worktree ausgecheckt, gebaut und über dessen eigenes `node_modules/vite/bin/vite.js` ausgeliefert werden. Stage `nachher` baut ausschließlich den aktuellen Arbeitsbranch. Die PNG-Ausgabe bleibt eindeutig unter `docs/screenshots/auftrag-042/` im aktuellen Arbeitsbranch.
+2. Der Harness gibt vor jeder Stage den tatsächlich gebauten Git-Commit aus und prüft hart: `vorher === e243dca`, `nachher === HEAD`. Fehlender Worktree, abweichender Commit, gleicher Build-Pfad oder ein nicht existierendes Stage-Arbeitsverzeichnis führen zu Exit 1.
+3. Erweitere `verifyLivePerformanceSurface.ts` um statische Assertions für Baseline-Commit, isolierten Worktree, stage-spezifisches Build-/Preview-`cwd` und getrennte Cleanup-Logik. Der aktuelle Harness ohne Worktree muss den Verifier fehlschlagen lassen.
+4. Führe anschließend wirklich `--stage=all` und den Matrix-Generator aus. Die sechs Paar-Hashes dürfen im Builder-Bericht erst dann als Nachweis genannt werden. Erst nach grünem vollständigem Durchlauf wird der Auftragsstatus wieder auf `BEREIT ZUR UNABHÄNGIGEN PRÜFUNG` gesetzt.
