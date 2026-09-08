@@ -3,6 +3,71 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Gate G26 – Auftrag 042: Live Performance Surface
+
+### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `e243dca` (`fix(live-kpi): query latest 30 history points DESC and sort chronologically ASC for Gate G25`)
+- **Arbeits-Commit / Basis:** `b4e2aaa` (`docs(v2.1): specify live performance surface for Gate G26`)
+- **Branch:** `codex/v2.1.0-design`
+- **G26-Status:** `BEREIT ZUR PRÜFUNG` (Lokale Gates 100% grün; alle 5 Komponenten + LiveKpiCard Data Pulse + ExecutiveDashboard-Integration vollständig implementiert; 12/12 Screenshots erfasst mit 0px Overflow und 6/6 DISTINCT; Schutzbereichs-Diff exakt 0 Zeilen; externer Runner optional `SKIPPED_NOT_CONFIGURED`; kein Tag, kein Push)
+
+#### 1. Ziel & Kontext
+Ergänzung von `/dashboard` um die bestätigte Ebene-C Live-Performance-Fläche direkt unterhalb von `ExecutiveCockpit` gemäß `ANTIGRAVITY_AUFTRAG_042_LIVE_PERFORMANCE_SURFACE.md`.
+Die Oberfläche bezieht Daten ausschließlich über den G24-Katalog und die G25-Selector-Hooks (`useLiveKpi`, `useLiveKpiHistory`, `useLiveKpiActivity`). Fehlende Werte oder unkonfigurierte Zustände zeigen ruhigen Statustext, niemals synthetische Zahlen, Fallback-Schätzungen oder ein `0 €` als Dummy-Platzhalter. Die Gestaltung folgt strikt der LeadPilot-Designsprache (Dark Forest Green Hintergrund, Glass Panels, feine Cyan-Kanten `#00f2fe`, Orange `#ff7a3d` ausschließlich für Qualitätswarnungen `degraded`).
+
+#### 2. Geänderte & erstellte Dateien
+- `scripts/verifyLivePerformanceSurface.ts`: Neuer deterministischer Verifier (Komponenten-Existenz, Test-IDs, LiveKpiCard-Erweiterungen, StreamingAreaChart, LiveArrMixDonut, LiveFunnelBarChart, LiveActivityFeed, CSS Data Pulse & Reduced Motion, Zero-Leak & Clean Data Boundaries).
+- `scripts/captureAuftrag042GateScreenshots.mjs`: Browser-Harness für getrennte Deep-Link- und Reload-Beweise über Vite Preview und Chrome CDP auf allen drei Viewports (1440px, 768px, 375px).
+- `scripts/generateAuftrag042ScreenshotMatrix.mjs`: Liest alle 12 PNGs vom Dateisystem, validiert SHA-256 Hashes, prüft Paar-Unterscheidbarkeit und erzeugt `docs/screenshots/auftrag-042/README.md`.
+- `docs/screenshots/auftrag-042/README.md`: Maschinengenerierte Matrix mit Bytegrößen und vollständigen SHA-256-Hashes aller 12 PNGs.
+- `src/components/liveKpi/LiveKpiCard.tsx`: Attribut `data-kpi-id={kpiId}` ergänzt; dekoratives Data-Pulse-Overlay (`.live-kpi-pulse`, 1.2s `#00f2fe`, key-gebunden, `aria-hidden="true"`, `pointer-events: none`) hinzugefügt; Prüfung auf `shouldReduceMotion`.
+- `src/components/liveKpi/StreamingAreaChart.tsx`: Neu; Recharts `AreaChart` mit `useLiveKpiHistory('arr')`, 30-Punkte-/30-Minuten-Filter, Cyan-Gradient, Halo am letzten Punkt, tabellarische Textalternative.
+- `src/components/liveKpi/LiveArrMixDonut.tsx`: Neu; `useLiveKpiActivity(['arr_direct', 'arr_partner', 'arr_outbound', 'arr_other'])`, Vollständigkeitswächter (Donut nur bei 4/4 bestätigten Quellen; sonst ehrlicher Text „Live-Mix unvollständig“ mit Ausstehend-Liste), barrierefreie Tabelle.
+- `src/components/liveKpi/LiveFunnelBarChart.tsx`: Neu; `useLiveKpiActivity` für die 5 Stufen (`pipeline_leads`, `pipeline_mql`, `pipeline_sql`, `pipeline_offers`, `pipeline_won`), Recharts `BarChart`, Wartetext statt `0` bei fehlenden Stufen, barrierefreie Tabelle.
+- `src/components/liveKpi/LiveActivityFeed.tsx`: Neu; `useLiveKpiActivity` für alle 12 IDs (max. 10 Einträge absteigend nach Zeit), exakt die 5 sicheren Felder (`kpiId`, `value`, `unit`, `occurredAt`, `qualityStatus`), strikt kein `sourceSystem`/`eventId`/`raw_context`, `aria-live="polite"`.
+- `src/components/liveKpi/LivePerformanceSection.tsx`: Neu; Orchestrierung der 3 Kern-Karten (`arr`, `mrr`, `pipeline_coverage`) und der 4 visuellen Flächen im responsiven 12-Spalten-Grid (Desktop) bzw. einspaltigen Stack (Tablet/Mobile).
+- `src/features/overview/pages/ExecutiveDashboardPage.tsx`: Einbindung von `<LivePerformanceSection />` unterhalb von `ExecutiveCockpit`; frühere einzelne Coverage-Karte aus `ExecutiveCockpit` entfernt.
+- `src/styles/global.css`: `.live-kpi-pulse` Keyframe-Animation (1.2s, Cyan `#00f2fe`), `@media (prefers-reduced-motion: reduce)` Deaktivierung (`animation: none !important`), `.live-performance-grid` Layout-Klassen.
+- `docs/auftraege/ANTIGRAVITY_AUFTRAG_042_LIVE_PERFORMANCE_SURFACE.md`: Status auf `BEREIT ZUR PRÜFUNG` aktualisiert.
+- `docs/BUILD_LOG.md`: Dieser Builder-Bericht.
+
+#### 3. Rot-/Grün-Testnachweis
+1. **Rot-Test:** `scripts/verifyLivePerformanceSurface.ts` vor der Erstellung der neuen UI-Komponenten ausgeführt.
+   - Befund: `❌ ASSERTION FAILED: LivePerformanceSection.tsx exists` (Exit 1).
+2. **Grün-Test:** Nach Fertigstellung aller Komponenten und Integration ausgeführt.
+   - Befund: `🎉 ALL LIVE PERFORMANCE SURFACE AUDITS PASSED (GATE G26)` (Exit 0, alle 9 Prüfabschnitte inkl. Zero-Leak, Reduced Motion und Barrierefreiheit erfolgreich).
+
+#### 4. Screenshot-, Deep-Link- und Reload-Nachweis (12 PNGs)
+Alle 12 Screenshots wurden separat über Vite Preview und Chrome CDP aufgezeichnet. DOM-Assertions bestätigen auf allen Viewports Titel, `<main>`, 0px horizontalen Scroll-Overflow (`scrollWidth === clientWidth`) sowie alle 5 Surface-Test-IDs.
+
+| Viewport | Ladeweg | Vorher-Datei | Vorher SHA-256 | Nachher-Datei | Nachher SHA-256 | Status |
+|---|---|---|---|---|---|---|
+| 1440px | deeplink | `dashboard-1440-vorher-deeplink.png` | `14a26af5c9aedf53f8c764c1dd047494a380299f3435b8e2cae0d2e98584b745` | `dashboard-1440-nachher-deeplink.png` | `17aaa5e0a2a29757a62ddfa97f96053b4694f1ca04c93d6949b54c484b024d8e` | ✅ DISTINCT |
+| 1440px | reload | `dashboard-1440-vorher-reload.png` | `9f2216ad29d33a4b489debcfb1d20f4eb3ad52319a1def31f0477141b135e228` | `dashboard-1440-nachher-reload.png` | `677bb6afcaaaf1fa0c98267e04aabe18d4d4f02ec7e2da34a3b3389c89b6a80d` | ✅ DISTINCT |
+| 768px | deeplink | `dashboard-768-vorher-deeplink.png` | `bbabe15e9f3bc9ec7383d2e8871b4fb9ac44f0ecfb54f0832d4779ed7f3005a3` | `dashboard-768-nachher-deeplink.png` | `0128e78c1ef0c10d8200719744f99f71bae4e4b1a78c32f1e2a8c55b4b8da3df` | ✅ DISTINCT |
+| 768px | reload | `dashboard-768-vorher-reload.png` | `bbabe15e9f3bc9ec7383d2e8871b4fb9ac44f0ecfb54f0832d4779ed7f3005a3` | `dashboard-768-nachher-reload.png` | `0128e78c1ef0c10d8200719744f99f71bae4e4b1a78c32f1e2a8c55b4b8da3df` | ✅ DISTINCT |
+| 375px | deeplink | `dashboard-375-vorher-deeplink.png` | `0c364f5bba93771af666bb6c1694f0a25e3295e942dd733c76b5e0ff83aca241` | `dashboard-375-nachher-deeplink.png` | `0fcbc746abae37acc604907034efbc7bca2478c574cd2419404bd03aec38761a` | ✅ DISTINCT |
+| 375px | reload | `dashboard-375-vorher-reload.png` | `0c364f5bba93771af666bb6c1694f0a25e3295e942dd733c76b5e0ff83aca241` | `dashboard-375-nachher-reload.png` | `0fcbc746abae37acc604907034efbc7bca2478c574cd2419404bd03aec38761a` | ✅ DISTINCT |
+
+#### 5. Vollständige Gate G26 Verifikationsmatrix
+- `npx tsx scripts/verifyLivePerformanceSurface.ts`: ✅ **GRÜN** (Exit 0, 9/9 Prüfabschnitte bestanden)
+- `npx tsx scripts/verifyLiveKpiStream.ts`: ✅ **GRÜN** (Exit 0, alle G25 Stream- und Race-Tests)
+- `npx tsx scripts/verifyLiveKpiCatalog.ts`: ✅ **GRÜN** (Exit 0, 12 KPIs & Fixtures intakt)
+- `npx tsx scripts/verifyLiveKpiContract.ts`: ✅ **GRÜN** (Exit 0, G18 Transportvertrag & Secret-Audit)
+- `npx tsx scripts/verifyLiveKpiReadLayer.ts`: ✅ **GRÜN** (Exit 0, G19 Read-Adapter & Migration-Audit)
+- `npx tsx scripts/verifyLiveKpiE2e.ts`: ✅ **GRÜN** (Exit 0, G20 Preflight & State-Machine)
+- `npx tsc --noEmit`: ✅ **GRÜN** (Exit 0, strikte Typisierung ohne Fehler)
+- `npm run verify`: ✅ **GRÜN** (Exit 0, alle 24/24 Integritäts-Suiten)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ **GRÜN** (Exit 0)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ **GRÜN** (Exit 0, 13/13 Module Views pure delegates)
+- `npm run build`: ✅ **GRÜN** (Exit 0, Vite Production Build fehlerfrei)
+- `node scripts/generateAuftrag042ScreenshotMatrix.mjs`: ✅ **GRÜN** (Exit 0, 12/12 PNGs intakt, 6/6 DISTINCT)
+- Schutzbereichs-Diff gegen `e243dca`: ✅ **GRÜN** (exakt 0 Zeilen Diff für `src/simulation`, `src/types`, `src/context`, `src/services/data`, `src/services/db`, `src/features/resources`, `supabase`, `package.json`, `tools/n8n`)
+- Whitespace-Check (`git diff --check e243dca`): ✅ **GRÜN** (0 Fehler)
+
 ## 2026-09-08 — Gate G25 – Auftrag 041: Realtime-Historie und Stream-Isolierung
 
 ### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG

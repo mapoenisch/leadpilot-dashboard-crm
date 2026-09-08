@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { useLiveKpi } from '@/hooks/useLiveKpi';
@@ -74,6 +75,13 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
     prevValueRef.current = null;
   }
 
+  const framerReducedMotion = useReducedMotion();
+  const shouldReduceMotion =
+    Boolean(framerReducedMotion) ||
+    (typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
   const currentValue = snapshot?.value;
   const shouldAnimate = Boolean(
     status === 'live' &&
@@ -119,6 +127,7 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
   return (
     <Card
       data-testid="live-kpi-card"
+      data-kpi-id={kpiId}
       variant="glass"
       className={className}
       style={{
@@ -131,6 +140,15 @@ export const LiveKpiCard = React.memo(function LiveKpiCard({
         overflow: 'hidden',
       }}
     >
+      {/* Rein dekoratives Data-Pulse-Overlay (1.2s, Cyan #00f2fe, key-gebunden) */}
+      {shouldAnimate && !shouldReduceMotion && snapshot && (
+        <div
+          key={snapshot.id || snapshot.occurredAt}
+          className="live-kpi-pulse"
+          aria-hidden="true"
+          style={{ pointerEvents: 'none' }}
+        />
+      )}
       {/* Header-Zeile: Titel, Ebene-C-Kennzeichnung und Verbindungs-Badge */}
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
