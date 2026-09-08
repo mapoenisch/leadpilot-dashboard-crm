@@ -236,14 +236,14 @@ Der detaillierte Auftrag liegt in [ANTIGRAVITY_AUFTRAG_027_UI_INFRASTRUKTUR_ROUT
 
 ### Auftrag 039 / Gate G23: V2-Regression, Accessibility und Release
 
-- [ ] Vollständige Routenmatrix auf Desktop, Tablet und Mobile prüfen: direkter Aufruf, Reload, Zurück/Vorwärts, 404, Sidebar/Drawer und Kontextwechsel.
-- [ ] End-to-End-Prüfung für statische Daten, Simulation, Live-KPIs und Fehlerzustände durchführen.
-- [ ] Keyboard-Durchlauf für Navigation, Dialoge, Dropdowns, Tabs, Filter und Tabellen durchführen; sichtbaren Fokus und zugängliche Namen prüfen.
-- [ ] Lighthouse-/Performance-Messung oder gleichwertige dokumentierte Browser-Messung gegen die in Auftrag 038 festgelegten Budgets ausführen.
-- [ ] Alle Screenshots, Hash-Matrizen, Schutzbereichs-Diffs und Gate-Berichte vervollständigen.
-- [ ] Versionsabweichung aus Phase 0 bereinigen, `package.json` auf `2.0.0` setzen, Changelog/Release-Dokument schreiben, Tag `v2.0.0` erst nach allen grünen Gates erstellen.
+- [x] Vollständige Routenmatrix auf Desktop, Tablet und Mobile prüfen: direkter Aufruf, Reload, Zurück/Vorwärts, 404, Sidebar/Drawer und Kontextwechsel.
+- [x] End-to-End-Prüfung für statische Daten, Simulation, Live-KPIs und Fehlerzustände durchführen; der externe Betreiber-Runner bleibt optional.
+- [x] Keyboard-Durchlauf für Navigation, Dialoge, Dropdowns, Tabs, Filter und Tabellen durchführen; sichtbaren Fokus und zugängliche Namen prüfen.
+- [x] Lighthouse-/Performance-Messung oder gleichwertige dokumentierte Browser-Messung gegen die in Auftrag 038 festgelegten Budgets ausführen.
+- [x] Alle Screenshots, Hash-Matrizen, Schutzbereichs-Diffs und Gate-Berichte vervollständigen.
+- [x] Versionsabweichung aus Phase 0 bereinigen, `package.json` auf `2.0.0` setzen, Changelog/Release-Dokument schreiben; Tag und Push sind autorisiert.
 
-**Status Phase 6:** `BLOCKED_LIVE_E2E` — Lokale Verifikation, A11y, Budgets und 41-Routen-Matrix sind bestanden; Phase 6 bleibt gemäß Spezifikation bis zur Bereitstellung der externen Testumgebung und erfolgreichem Live-E2E-Lauf offen. Kein Git-Tag, kein Push.
+**Status Phase 6:** `FREIGEGEBEN — TAG/PUSH AUTORISIERT` — Alle lokalen V2-Gates sind bestanden. Der externe Live-E2E-Runner bleibt ein optionaler Betreiber-Test; für V2.0.0 werden keine externen Testzugänge bereitgestellt.
 
 **Abnahme:** Keine offenen Blocker, alle V2-Gates grün, Release-Notizen vollständig und die Versionsquelle ist in Tag, Paket und Dokumentation konsistent.
 

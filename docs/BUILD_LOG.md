@@ -190,6 +190,11 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - **Ergebnis:** Alle lokalen G23-Gates sind grün; kein Produktcode-Diff, kein Git-Tag.
 - **Freigabestatus:** **LOKAL FREIGEGEBEN, RELEASE WEITERHIN `BLOCKED_LIVE_E2E`**. Der externe Runner liefert `SKIPPED_NOT_CONFIGURED`; ohne dessen echten PASS bleiben Phase 6, Tag und Veröffentlichung gesperrt.
 
+### 13. Betreiberentscheidung — externe Live-E2E-Prüfung nicht als Release-Gate
+
+- **Entscheidung:** Für V2.0.0 werden keine externen n8n-/Supabase-Testzugänge bereitgestellt. Der externe Runner bleibt als optionaler Betreiber-Test erhalten; `SKIPPED_NOT_CONFIGURED` ist kein Release-Blocker.
+- **Konsequenz:** Die vollständigen lokalen G23-Gates sind die Freigabegrundlage. Phase 6 ist `FREIGEGEBEN — TAG/PUSH AUTORISIERT`; Merge nach `main`, annotierter Tag `v2.0.0` und Push sind ausdrücklich autorisiert.
+
 ## 2026-09-07 — AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G22)

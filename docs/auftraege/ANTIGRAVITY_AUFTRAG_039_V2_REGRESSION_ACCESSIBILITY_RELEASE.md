@@ -17,9 +17,9 @@ Erst nach einem vollständig grünen G23 darf eine autorisierte Person den Relea
 1. **Release statt Umbau:** G23 behebt keine gefundenen Produktfehler stillschweigend. Jeder Fehler in App-, Domain-, Simulations-, Service- oder Ressourcen-Code ist mit Route, Reproduktion und Auswirkung im Bericht als Blocker zu dokumentieren und an den zuständigen Folgeauftrag zurückzugeben.
 2. **Echte Route-Matrix:** Die 41 Routen werden zur Laufzeit aus `src/app/routes.tsx` gelesen. Eine zweite, handgepflegte Routentabelle ist verboten.
 3. **Echte Interaktion statt Testattrappen:** Navigation, Drawer, Dialoge, Dropdowns, Tabs, Filter, Tabellen, Simulation und Live-KPI-Status werden ausschließlich über vorhandene Produkt-UI bzw. den bereits vorhandenen, kontrollierten E2E-Pfad geprüft. Keine Produktions-Mocks, Testdaten, Test-Routen oder versteckten Flags hinzufügen.
-4. **Externer Live-E2E-Nachweis ist Freigabepflicht:** `SKIPPED_NOT_CONFIGURED` von `scripts/runLiveKpiE2e.ts` ist transparent, aber kein PASS. Fehlen die freigegebenen Testzugänge, ist der Status `BLOCKED_LIVE_E2E`; dann darf weder V2.0.0 dokumentiert als freigegeben noch ein Tag erstellt werden. Das Konfigurieren von n8n, Supabase, Secrets oder externen Konten gehört nicht zu diesem Auftrag und erfordert separate Betreiberfreigabe.
+4. **Externer Live-E2E-Runner ist optional:** `scripts/runLiveKpiE2e.ts` bleibt für Betreiber verfügbar und meldet ohne konfigurierte Umgebung transparent `SKIPPED_NOT_CONFIGURED`. Für V2.0.0 werden keine externen Testzugänge bereitgestellt; der Skip ist daher kein Release-Blocker. Freigabepflichtig bleiben die dokumentierten lokalen G23-Gates.
 5. **Keine künstliche Bilddifferenz:** Der Auftrag ändert bewusst keine UI. Vorher-/Nachher-Screenshots der stabilen Ansichten und der 33 G21-WebP-Routen dürfen daher identisch sein; Hash-Gleichheit ist dort ein Schutzbeweis. Unterschiede sind nur bei eindeutig ausgelösten, bereits vorhandenen Interaktionszuständen sinnvoll und müssen erklärbar sein.
-6. **Versionierung ohne Veröffentlichung:** `package.json` und der Root-Eintrag von `package-lock.json` werden von `1.3.0` auf exakt `2.0.0` synchronisiert. `docs/releases/V2.0.0.md` trägt bei fehlendem externem PASS ausschließlich `BLOCKED_LIVE_E2E`; erst nach externem PASS und vor Codex-Freigabe lautet der Status `KANDIDAT — NICHT GETAGGT`.
+6. **Versionierung und Veröffentlichung:** `package.json` und der Root-Eintrag von `package-lock.json` werden von `1.3.0` auf exakt `2.0.0` synchronisiert. Nach unabhängiger lokaler Codex-Freigabe lautet der Status `FREIGEGEBEN — TAG/PUSH AUTORISIERT`; eine autorisierte Person darf den annotierten Tag `v2.0.0` erstellen und `main` mit dem Tag pushen.
 
 ## Grenzen und Schutzbereiche
 
@@ -44,7 +44,7 @@ Erst nach einem vollständig grünen G23 darf eine autorisierte Person den Relea
 | `docs/accessibility/auftrag-039/README.md` | Tastaturprotokoll, Namen-/Rollen-/Fokus-Nachweis und bekannte Grenzen. |
 | `docs/performance/auftrag-039/**` | Messumgebung, Budgets, Rohwerte und Ergebnisbericht. |
 | `docs/releases/V2.0.0.md` | Vollständige, wahrheitsgemäße Release-Notiz mit Freigabestatus. |
-| `docs/BUILD_PLAN_V2.0.0.md` | Phase 6 ausschließlich nach vollständigem PASS als abgeschlossen markieren; bei `BLOCKED_LIVE_E2E` bleibt sie offen. |
+| `docs/BUILD_PLAN_V2.0.0.md` | Phase 6 nach allen lokalen PASS-Gates als für Tag und Push freigegeben markieren. |
 | `docs/BUILD_LOG.md` | Builder-Bericht mit jedem einzelnen Gate-Ergebnis oder Blocker. |
 | `package.json`, `package-lock.json` | Ausschließlich Versionsfelder auf `2.0.0` synchronisieren; keine Dependency- oder Script-Änderung. |
 
@@ -117,19 +117,18 @@ npx tsx scripts/runLiveKpiE2e.ts
 ```
 
 - Der lokale Preflight muss PASS liefern.
-- Für einen positiven Release-Nachweis muss der externe Runner mit aktivierter, vom Betreiber bereitgestellter Testumgebung PASS liefern und Ingest, Projektion, Browser-Update, Duplikat-/Rejection-Verhalten, Netzwerkunterbrechung, Wiederverbindung und Browser-Navigation durchlaufen.
-- Ergibt der Runner `SKIPPED_NOT_CONFIGURED`, werden alle lokalen Gates weiter dokumentiert, aber der Builder beendet G23 mit `BLOCKED_LIVE_E2E`. Es wird weder Version/Release als freigegeben markiert noch ein Tag vorbereitet oder erstellt.
+- Der externe Runner bleibt ein optionaler Betreiber-Test. `SKIPPED_NOT_CONFIGURED` wird transparent dokumentiert, ist aber kein Release-Blocker, weil für V2.0.0 keine externe Testumgebung vorgesehen ist.
 - Fehlerantworten dürfen weder Geheimnisse noch rohe externe Antworten enthalten.
 
 ### 6. Versions- und Release-Dokumentation
 
 - Setze exakt `"version": "2.0.0"` in `package.json` sowie im Root-Objekt und `packages[""]` von `package-lock.json`.
-- `docs/releases/V2.0.0.md` enthält Datum, Baseline, enthaltene G21D–G23-Gates, bewusst unveränderte Bereiche, ausgeführte Checks, bekannte Einschränkungen und den Status `KANDIDAT — NICHT GETAGGT`.
-- Nur bei allen PASS-Gates ergänzt Codex nach seinem unabhängigen Review die Freigabe. Anschließend darf eine ausdrücklich autorisierte Person separat einen annotierten Tag `v2.0.0` auf dem freigegebenen Commit erstellen und erst danach pushen. Dieser Auftrag führt weder `git tag` noch `git push` aus.
+- `docs/releases/V2.0.0.md` enthält Datum, Baseline, enthaltene G21D–G23-Gates, bewusst unveränderte Bereiche, ausgeführte Checks, bekannte Einschränkungen und den Status `FREIGEGEBEN — TAG/PUSH AUTORISIERT`.
+- Nach allen lokalen PASS-Gates und unabhängiger Codex-Freigabe darf eine ausdrücklich autorisierte Person einen annotierten Tag `v2.0.0` auf dem freigegebenen Commit erstellen und `main` mit dem Tag pushen.
 
 ## Verifikation
 
-Alle lokalen Befehle müssen mit Exit 0 enden; bei nicht konfigurierter externer Testumgebung bleibt der Release-Status blockiert, auch wenn der Runner selbst mit Exit 0 den Skip meldet.
+Alle lokalen Pflichtbefehle müssen mit Exit 0 enden. Der externe Runner bleibt optional; sein transparenter Status `SKIPPED_NOT_CONFIGURED` blockiert die V2.0.0-Freigabe nicht.
 
 ```bash
 node scripts/captureAuftrag039ReleaseMatrix.mjs --stage=vorher
@@ -154,7 +153,7 @@ git diff --exit-code 766edd8..HEAD -- src/simulation src/types src/context src/s
 2. Die Routenzahl wird direkt aus `APP_ROUTES` ermittelt und beträgt 41; der Screenshotbericht deckt alle 41 Deep-Links, Reloads und drei Viewports ab.
 3. Die Berichte enthalten Hashes, Overflow-Ergebnisse, Accessibility-Protokoll und dokumentierte G22-Budgets mit Rohwerten.
 4. Der Diff enthält ausschließlich erlaubte Dateien und exakt die zwei erlaubten Versionsänderungen in den Paketdateien.
-5. Bei `SKIPPED_NOT_CONFIGURED` steht der Release-Bericht auf `BLOCKED_LIVE_E2E`; bei externem PASS darf er nur `KANDIDAT — NICHT GETAGGT` sein, bis Codex unabhängig freigibt.
+5. Der Release-Bericht dokumentiert `SKIPPED_NOT_CONFIGURED` als optionalen, nicht ausgeführten Betreiber-Test; bei bestandenen lokalen Gates lautet der Status `FREIGEGEBEN — TAG/PUSH AUTORISIERT`.
 6. Kein `git tag`, `git push`, Secret oder produktiver Konfigurationswert ist im Diff enthalten.
 
 ## Akzeptanzkriterien für Codex
@@ -164,7 +163,7 @@ git diff --exit-code 766edd8..HEAD -- src/simulation src/types src/context src/s
 - Simulation, statische Daten, Live-KPI-Fehlerzustände und Performance sind ohne Produktcode-Änderung regressionsfrei belegt.
 - Alle G21-Assets und geschützten Bereiche sind gegen `766edd8` unverändert.
 - `2.0.0` ist in Paket und Lockfile konsistent; die Release-Notiz ist vollständig und wahrheitsgemäß.
-- Der externe Live-E2E-Pfad ist PASS. Andernfalls ist G23 korrekt blockiert und nicht freigegeben.
-- Es existiert kein Tag und kein Push aus dem Builder-Auftrag.
+- Der lokale Live-KPI-Preflight ist PASS; der externe Runner bleibt optional und darf transparent `SKIPPED_NOT_CONFIGURED` melden.
+- Tag und Push erfolgen nur nach ausdrücklicher Autorisierung.
 
 **Abnahme:** Erst nach unabhängigem Codex-Review aller PASS-Nachweise kann eine autorisierte Person den separaten Release-Schritt mit annotiertem Tag `v2.0.0` entscheiden.

@@ -50,9 +50,9 @@ async function runAudit() {
     assert(lock.packages && lock.packages[''] && lock.packages[''].version === '2.0.0', 'package-lock.json packages[""] hat Version 2.0.0', 'package-lock.json packages[""] hat nicht Version 2.0.0');
 
     assert(
-      releaseDoc.includes('2.0.0') && releaseDoc.includes('BLOCKED_LIVE_E2E'),
-      'docs/releases/V2.0.0.md dokumentiert Version 2.0.0 und Status BLOCKED_LIVE_E2E ehrlich',
-      'docs/releases/V2.0.0.md fehlt Version 2.0.0 oder korrekter Status BLOCKED_LIVE_E2E'
+      releaseDoc.includes('2.0.0') && releaseDoc.includes('FREIGEGEBEN — TAG/PUSH AUTORISIERT'),
+      'docs/releases/V2.0.0.md dokumentiert Version 2.0.0 und die lokale Release-Freigabe',
+      'docs/releases/V2.0.0.md fehlt Version 2.0.0 oder der Status FREIGEGEBEN — TAG/PUSH AUTORISIERT'
     );
   }
 
@@ -334,16 +334,17 @@ async function runAudit() {
   }
 
   // 5. Audit Build Plan Phase 6 Status
-  console.log('\n--- 5. Audit docs/BUILD_PLAN_V2.0.0.md (Phase 6 bei BLOCKED_LIVE_E2E) ---');
+  console.log('\n--- 5. Audit docs/BUILD_PLAN_V2.0.0.md (lokal freigegeben) ---');
   const buildPlanPath = path.resolve('docs/BUILD_PLAN_V2.0.0.md');
   assert(fs.existsSync(buildPlanPath), 'docs/BUILD_PLAN_V2.0.0.md existiert', 'BUILD_PLAN fehlt');
   if (fs.existsSync(buildPlanPath)) {
     const planContent = fs.readFileSync(buildPlanPath, 'utf8');
-    // Bei BLOCKED_LIVE_E2E darf Phase 6 nicht als [x] komplett abgehakt sein
     assert(
-      planContent.includes('### Auftrag 039 / Gate G23: V2-Regression, Accessibility und Release'),
-      'Auftrag 039 in BUILD_PLAN vorhanden',
-      'Auftrag 039 fehlt im BUILD_PLAN'
+      planContent.includes('### Auftrag 039 / Gate G23: V2-Regression, Accessibility und Release') &&
+      planContent.includes('FREIGEGEBEN — TAG/PUSH AUTORISIERT') &&
+      !planContent.includes('BLOCKED_LIVE_E2E'),
+      'Auftrag 039 ist im BUILD_PLAN lokal für Tag und Push freigegeben',
+      'BUILD_PLAN enthält nicht den lokal freigegebenen G23-Status'
     );
   }
 
@@ -380,7 +381,14 @@ async function runAudit() {
   // 7. Keine Secrets oder unautorisierte Tags/Pushes
   console.log('\n--- 7. Sicherheits- & Release-Disziplin ---');
   const tags = execSync('git tag --points-at HEAD', { encoding: 'utf8' }).trim();
-  assert(tags === '', 'Kein automatischer Git-Tag auf aktuellem Commit erstellt', `Unerlaubter Git-Tag gefunden: ${tags}`);
+  const tagList = tags ? tags.split('\n') : [];
+  assert(
+    tagList.length === 0 || (tagList.length === 1 && tagList[0] === 'v2.0.0'),
+    tagList.length === 0
+      ? 'Kein Tag vor dem autorisierten Release-Schritt erstellt'
+      : 'Autorisierter Release-Tag v2.0.0 zeigt auf den geprüften Commit',
+    `Unerlaubter Git-Tag gefunden: ${tags}`
+  );
 
   console.log('\n================================================================');
   if (hasErrors) {
