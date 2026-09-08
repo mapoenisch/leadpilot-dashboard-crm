@@ -1,5 +1,13 @@
 # LeadPilot Dashboard-CRM — Build-Log
 
+## 2026-09-08 — Codex-Freigabe Gate G27
+
+- **Geprüfter Stand:** `3edfc0d` auf `codex/v2.1.0-design`; **Baseline:** `fc48233`.
+- **Unabhängige Nachprüfung:** `verifyV21ReleaseReadiness.ts` 54/54, Accessibility-Audit 57/57 plus 23/23 Selbsttests, TypeScript, Integrity-Suite, Live-KPI-Contract/Read/E2E-Preflight, Screenshot-Matrix, Build, Whitespace- und Schutzbereichs-Diff grün.
+- **Externer Runner:** korrekt `SKIPPED_NOT_CONFIGURED`; optional und kein Blocker.
+- **Status Gate G27:** **FREIGEGEBEN.** Diese Freigabe führt keinen Merge, Git-Tag oder Remote-Push aus.
+
+
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 

@@ -4,7 +4,7 @@
 **Prüfung:** Codex
 **Baseline:** `fc48233` (`docs(g26): approve isolated screenshot baseline review`)
 **Branch:** `codex/v2.1.0-design`
-**Status:** BEREIT ZUR UNABHÄNGIGEN PRÜFUNG (Codex-Nacharbeit P1×3 + P2 umgesetzt) — noch nicht freigegeben, kein Merge/Tag/Push.
+**Status:** FREIGEGEBEN durch Codex auf `3edfc0d` — kein Merge, Tag oder Push.
 
 ## Ziel
 
