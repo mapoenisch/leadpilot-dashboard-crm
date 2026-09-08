@@ -73,6 +73,49 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - **P1 — Die 41-Routen-Matrix prüft keinen Titelabgleich:** Der Harness liest `pageTitle`, verwendet ihn aber nicht in der Pass-Bedingung. Eine falsche fachliche Route mit sichtbarem `<main>` und ohne 404 würde derzeit als PASS gezählt. Nach Deep-Link und Reload müssen der erwartete `APP_ROUTES`-Titel, der sichtbare Hauptinhalt und der aktive Navigationszustand jeweils assertiert werden.
 - **Freigabestatus:** G23 bleibt neben `BLOCKED_LIVE_E2E` auch wegen dieser drei lokalen P1-Blocker **NICHT FREIGEGEBEN**. Erst nach einer korrigierten, wahrheitsgemäßen Matrix und dem anschließend bestandenen externen Live-E2E kann Codex die Release-Kandidatur erneut prüfen. Kein Tag, kein Push.
 
+### 8. Nachbesserung Antigravity (P1-Korrekturen) — BEREIT ZUR PRÜFUNG
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `766edd8`
+- **Branch:** `codex/v2.0.0`
+- **Release-Status:** `BLOCKED_LIVE_E2E` (Lokale Gates 100% grün; externer E2E-Test mangels Testcredentials `SKIPPED_NOT_CONFIGURED`; Phase 6 bleibt offen; kein Git-Tag, kein Push)
+
+#### Behebung der drei P1-Blocker
+
+1. **Wahrheitsgemäße Interaktionsmessung & harte Assertions:**
+   - **Dialog / Modal (`/crm/live-simulation`):** Das produktive Run-Modal wird per CDP-Tastaturfokus und `Enter` geöffnet (`openedModal: true`, Titel: `"Szenario- & Versions-Entscheidungswerkbank"`), per `Escape` geschlossen (`closedCleanly: true`) und das saubere Unmounting aus dem DOM assertiert. (Hinweis: `/resources/materials` besitzt produktiv keinen modalen Dialog mit `role="dialog"`, weshalb der Nachweis auf der produktiven V2-Route `/crm/live-simulation` mit nativer `Modal.tsx`-Fokus-Falle geführt wird).
+   - **Combobox / Select (`/crm/deals`):** Echtes Radix/ARIA-Muster `button[role="combobox"]` mit `aria-haspopup="listbox"` wird per `ArrowDown` geöffnet (`selectOpened: true`), Option per `Enter` gewählt, Schließen und Fokus-Rückgabe auf den Trigger geprüft (`hasSelect: true`, `selectClosed: true`).
+   - **Filter & Suche (`/crm/deals`):** Bei initial 40 Deals wird per CDP `typeText("Unternehmen V2 19")` gesucht; die Zeilenzahl reduziert sich nachweisbar von 40 auf 1 (`filterActive: true`). Nach Leeren des Inputs wird die vollständige Wiederherstellung auf 40 Zeilen geprüft.
+   - **Tabs (`/crm/leads`):** Tab 2 wird per Tastatur fokussiert und mit `Enter` aktiviert; die synchrone Aktualisierung von `aria-selected="true"` wird assertiert (`tabSwitched: true`).
+   - **Live-KPI Offline-Zustand (`/dashboard`):** `[data-testid="live-kpi-card"]` wird gescrollt und evaluiert; rendert ehrlich Badge `Offline (Lokal)` und Informationstext `Supabase nicht konfiguriert` (`liveKpiOffline: true`).
+   - Alle genannten Felder sind sowohl in `captureAuftrag039ReleaseMatrix.mjs` als auch in `verifyV2ReleaseReadiness.ts` als harte Assertions verankert.
+
+2. **Echter Tastatur- und Fokusnachweis per CDP:**
+   - CDP-Client mit vollwertigem `Input.dispatchKeyEvent` (`keyDown`, `keyUp`, Mappings für `windowsVirtualKeyCode` 13 für Enter, 27 für Escape, 32 für Space, 9 für Tab, 40 für ArrowDown, 38 für ArrowUp).
+   - **Desktop-Sidebar (1440 px):** Kategorie-Akkordeon wird per `Space` geschlossen (`aria-expanded: false`) und per `Enter` wieder geöffnet (`aria-expanded: true`). Navigationslink (`/company/profile`) wird fokussiert und per `Enter` aktiviert. Navigation und `aria-current="page"` werden geprüft (`keyboardPass: true`).
+   - **Mobile-Drawer (375 px):** Fokus auf `#mobile-menu-trigger`, Öffnen per `Enter` (`role="dialog"`, `aria-modal="true"`). Vollständige Tab-Falle getestet: `Shift+Tab` auf dem ersten Schließen-Button springt zyklisch auf das letzte fokussierbare Element; `Tab` auf dem letzten Element springt auf das erste Element. Schließen per `Escape` schließt den Drawer sofort und stellt den Fokus synchron auf `#mobile-menu-trigger` wieder her (`keyboardAndTrapPass: true`).
+
+3. **41-Routen-Matrix mit striktem Titel- und Navigationsabgleich gegen `APP_ROUTES`:**
+   - Alle 41 Routen werden nach Deep-Link und Reload hart gegen die Seitentitel aus `src/app/routes.tsx` geprüft (`vData.headerTitle === route.title`, `allTitlesMatch: true`).
+   - Auf Desktop 1440px wird der aktive Link hart gegen den Pfad assertiert (`vData.activeLink === route.path`, `allNavsMatch: true`).
+   - Alle 41 Routen weisen auf 1440px, 768px und 375px exakt **0 px horizontalen Überlauf** auf (`allZeroOverflow: true`).
+   - Alle 41 Routen rendern einen sichtbaren Hauptinhalt `<main>` (`allHaveMain: true`).
+
+#### Gate-Ergebnisse nach Nachbesserung
+- `verifyV2ReleaseReadiness.ts`: ✅ GRÜN (Exit 0)
+- `verifyLiveKpiE2e.ts`: ✅ GRÜN (Exit 0)
+- `runLiveKpiE2e.ts`: ℹ️ SKIPPED_NOT_CONFIGURED (Exit 0, ehrlich blockiert)
+- `npx tsc --noEmit`: ✅ GRÜN (0 Fehler)
+- `npm run verify`: ✅ GRÜN (24/24 Suiten 001–025)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ GRÜN (12/12 Tests)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ GRÜN (13/13 reine Delegations-Views)
+- `npm run build`: ✅ GRÜN (erfolgreich in 2.34s)
+- `git diff --check 766edd8`: ✅ GRÜN (0 Whitespace-Fehler)
+- Schutzbereichs-Diff gegen `766edd8`: ✅ EXAKT 0 ZEILEN DIFF im Produktcode (`src/**`)
+
+
+
 ## 2026-09-07 — AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G22)

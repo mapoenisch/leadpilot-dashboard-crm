@@ -118,6 +118,47 @@ async function runAudit() {
   assert(fs.existsSync(perfVorherJson), 'docs/performance/auftrag-039/perf-vorher.json existiert', 'perf-vorher.json fehlt');
   assert(fs.existsSync(perfNachherJson), 'docs/performance/auftrag-039/perf-nachher.json existiert', 'perf-nachher.json fehlt');
 
+  const matrixNachherJson = path.resolve('docs/screenshots/auftrag-039/matrix-nachher.json');
+  assert(fs.existsSync(matrixNachherJson), 'matrix-nachher.json existiert', 'matrix-nachher.json fehlt');
+
+  if (fs.existsSync(matrixNachherJson)) {
+    const matrixData = JSON.parse(fs.readFileSync(matrixNachherJson, 'utf8'));
+
+    assert(matrixData.routeCount === 41, 'Matrix deckt exakt 41 Routen ab', `Matrix deckt ${matrixData.routeCount} statt 41 Routen ab`);
+    assert(matrixData.historyPass === true, 'History-Navigation (Zurück/Vorwärts) synchron belegt', 'History-Navigation fehlgeschlagen');
+    assert(matrixData.rootPass === true, 'Root-Redirect (/) nach /dashboard erfolgreich', 'Root-Redirect fehlgeschlagen');
+    assert(matrixData.returnPass === true, '404-Seite und barrierefreier Rücksprung nach /dashboard belegt', '404-Prüfung fehlgeschlagen');
+
+    // Accessibility- & Tastaturnachweise
+    assert(matrixData.desktopA11y?.keyboardPass === true, 'Desktop Sidebar Tastatur-Akkordeon und Navigation per Enter belegt', 'Desktop Sidebar Tastaturnachweis fehlt');
+    assert(matrixData.mobileA11y?.keyboardAndTrapPass === true, 'Mobile Drawer Fokus-Trap (Shift+Tab/Tab), Escape und Fokus-Restore belegt', 'Mobile Drawer Fokus-Trap fehlt');
+    assert(matrixData.dialogTest?.pass === true && matrixData.dialogTest?.openedModal === true && matrixData.dialogTest?.closedCleanly === true, 'Dialog/Modal (RunActionModal auf /crm/live-simulation) öffnet per Enter und schließt per Escape', 'Dialog/Modal Prüfung fehlgeschlagen');
+    assert(matrixData.crmInteractions?.hasSelect === true && matrixData.crmInteractions?.selectOpened === true && matrixData.crmInteractions?.selectClosed === true, 'Combobox/Select auf /crm/deals per ArrowDown/Enter bedienbar', 'Combobox/Select Prüfung fehlgeschlagen');
+    assert(matrixData.crmInteractions?.filterActive === true && matrixData.crmInteractions?.filteredRows < matrixData.crmInteractions?.initialRows, `Filter auf /crm/deals reduziert Deal-Zeilen (${matrixData.crmInteractions?.initialRows} → ${matrixData.crmInteractions?.filteredRows})`, 'Filter reduzierte Zeilen nicht');
+    assert(matrixData.tabsTest?.pass === true && matrixData.tabsTest?.tabSwitched === true, 'Tabs auf /crm/leads per Tastatur umschaltbar (aria-selected aktualisiert)', 'Tabs Prüfung fehlgeschlagen');
+    assert(matrixData.simKpiCheck?.pass === true && matrixData.simKpiCheck?.liveKpiOffline === true, 'Live-KPI Card auf /dashboard zeigt ehrlich Offline (Lokal) und unkonfigurierten Status', 'Live-KPI Offline Nachweis fehlt');
+
+    // 41-Routen Detailprüfung (Titel, Navigation, Overflow, Main)
+    let allTitlesMatch = true;
+    let allNavsMatch = true;
+    let allZeroOverflow = true;
+    let allHaveMain = true;
+
+    for (const r of matrixData.matrixResults || []) {
+      for (const [vpName, vpData] of Object.entries(r.viewports as Record<string, any>)) {
+        if (!vpData.titleMatches) allTitlesMatch = false;
+        if (vpData.overflow > 0) allZeroOverflow = false;
+        if (!vpData.hasMain) allHaveMain = false;
+        if (vpName === '1440' && !vpData.navMatches) allNavsMatch = false;
+      }
+    }
+
+    assert(allTitlesMatch, 'Alle 41 Routen stimmen exakt mit APP_ROUTES Seitentiteln überein', 'Mindestens ein Routentitel stimmt nicht mit APP_ROUTES überein');
+    assert(allNavsMatch, 'Desktop 1440px Navigationslinks matchen exakt die aktiven Pfade', 'Navigationszustand matcht Route nicht');
+    assert(allZeroOverflow, 'Alle 41 Routen haben 0 px horizontalen Overflow auf allen Viewports', 'Horizontaler Overflow auf mindestens einer Route gefunden');
+    assert(allHaveMain, 'Alle 41 Routen rendern einen sichtbaren Hauptinhalt (<main>)', 'Mindestens eine Route hat keinen Hauptinhalt');
+  }
+
   if (fs.existsSync(perfNachherJson)) {
     const perfData = JSON.parse(fs.readFileSync(perfNachherJson, 'utf8'));
     assert(perfData.scenario1?.pass === true, `Scenario 1 (Load <= 3000 ms): ${perfData.scenario1?.measuredMs} ms`, 'Scenario 1 verfehlt Budget');
