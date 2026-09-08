@@ -181,6 +181,15 @@ Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 - `npm run build`: ✅ GRÜN (erfolgreich in 2.17s)
 - `git diff --check 766edd8`: ✅ GRÜN (0 Whitespace-Fehler)
 - Schutzbereichs-Diff gegen `766edd8`: ✅ EXAKT 0 ZEILEN DIFF im Produktcode (`src/**`)
+
+### 12. Unabhängige Codex-Prüfung der G23-Nachbesserungen — LOKALE GATES FREIGEGEBEN
+
+- **Geprüfter Builder-Commit:** `b749045` gegen Baseline `766edd8`.
+- **Prüfbefund:** Die Matrix wird jetzt gegen die dynamisch geladenen `APP_ROUTES` auf exakt 41 eindeutige Pfade, IDs, Titel und die drei erforderlichen Viewports abgeglichen. Deep-Link und Reload verlangen je Ladeweg strikt `pass === true`, `overflow === 0`, `hasMain === true`, `isNotFound === false`, `titleMatches === true` und auf 1440 px `navMatches === true`.
+- **Unabhängig erneut ausgeführt:** `npx tsx scripts/verifyV2ReleaseReadiness.ts`, `npx tsc --noEmit`, `npm run verify` (24/24 Suiten), `npx tsx scripts/testButtonLoading.ts` (12/12), `npx tsx scripts/verifyNoModuleViewCascades.ts` (13/13), `npm run build`, `git diff --check 766edd8..HEAD` sowie der Schutzbereichs-Diff gegen `766edd8`.
+- **Ergebnis:** Alle lokalen G23-Gates sind grün; kein Produktcode-Diff, kein Git-Tag.
+- **Freigabestatus:** **LOKAL FREIGEGEBEN, RELEASE WEITERHIN `BLOCKED_LIVE_E2E`**. Der externe Runner liefert `SKIPPED_NOT_CONFIGURED`; ohne dessen echten PASS bleiben Phase 6, Tag und Veröffentlichung gesperrt.
+
 ## 2026-09-07 — AUFTRAG 038 / Gate G22 — Reduzierte Motion, Live-Zahlenübergänge und Performance
 
 ### Status: BEREIT ZUR PRÜFUNG (Gate G22)
