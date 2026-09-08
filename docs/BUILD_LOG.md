@@ -3,6 +3,41 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Gate G27 – Auftrag 043: Nacharbeit-Nachtrag (P1 „bestätigter Snapshot")
+
+**Rolle:** Prüfer-Nacharbeit auf `codex/v2.1.0-design`, Baseline `fc48233`. Nur `scripts/auditV21LiveAccessibility.mjs`
+und Doku (`docs/BUILD_LOG.md`, `docs/releases/V2.1.0.md`, `docs/accessibility/auftrag-043/README.md` (generiert),
+`docs/auftraege/…_043_…md`) geändert. **Keine Produktkomponente.** Kein Merge, Tag oder Push.
+
+### Befund — [P1] `hasConfirmedSnapshot` darf nicht aus `.live-kpi-pulse` abgeleitet werden
+
+- **Rot (vorher):** `hasConfirmedSnapshot = !!document.querySelector('.live-kpi-pulse')`. Der Pulse wird in
+  `LiveKpiCard.tsx` nur bei `shouldAnimate` (Wertwechsel) gerendert und verschwindet wieder — also weder bei
+  jedem vorhandenen Snapshot noch dauerhaft. Ein bestätigter Snapshot ohne Pulse hätte den Null-Euro-Check
+  fälschlich ausgesetzt bzw. bei aktivem Pulse ohne Empty-State war die Ableitung irreführend.
+- **Grün (nachher):** Stabile, sichtbare Definition aus bestehenden Karten:
+  `isConfirmedSnapshotText(cardText)` = Status **„Live Realtime"** (persistenter Badge bei `status === 'live'`)
+  **und** **„Aktualisiert:"** (echte Frischeangabe im Karten-Footer). Reine Funktion `evaluateFakeEuroZero`
+  kombiniert das: Null-Euro-Check greift **nur**, wenn (a) ein Empty-State vorliegt **und**
+  (b) kein bestätigter Snapshot nach dieser Definition existiert.
+- **Neuer lokaler Negativtest:** „bestätigter Snapshot OHNE Pulse + `0 €` → NICHT als Fake-Nullwert gewertet".
+- Selbsttests: **16 → 23**, alle grün. Live-Lauf: `isEmptyState=true`, `hasConfirmedSnapshot=false`,
+  `zeroCheckApplies=true`, `cardCount=4` — Verhalten auf der echten unkonfigurierten Seite unverändert korrekt.
+
+### Verifikation (Nachtrag)
+
+| Befehl | Exit | Ergebnis |
+|---|---|---|
+| `node scripts/auditV21LiveAccessibility.mjs` | 0 | ✅ 57/57 Checks; Logik-Selbsttests 23 von 23 |
+| `npx tsx scripts/verifyV21ReleaseReadiness.ts` | 0 | ✅ 54/54 |
+| `npx tsc --noEmit` | 0 | ✅ 0 Fehler |
+| `npm run verify` | 0 | ✅ alle Integritätssuiten |
+| `npm run build` | 0 | ✅ Produktions-Build |
+| `git diff --check fc48233..HEAD` | 0 | ✅ kein Whitespace-Fehler |
+| `git diff --exit-code fc48233..HEAD -- src supabase tools/n8n public` | 0 | ✅ leer (Schutzbereich unberührt) |
+
+---
+
 ## 2026-09-08 — Gate G27 – Auftrag 043: Nacharbeit aus Codex-Review (P1×3 + P2)
 
 **Rolle:** Prüfer-Nacharbeit auf `codex/v2.1.0-design`. Baseline `fc48233`. Keine Produktdateien geändert.
@@ -31,22 +66,31 @@ Nur erlaubte Dateien aus Auftrag 043 angefasst: `scripts/verifyV21ReleaseReadine
   - leeres / reines Whitespace-`aria-labelledby` → **kein Name**.
   - nicht bzw. nur teilweise auflösbares `aria-labelledby` → **kein Name**.
   - aufgelöstes, aber textloses Ziel → **kein Name**.
-- **Grün:** 16/16 Selbsttests bestanden; die vier Live-Regionen bestehen weiterhin über ihr
+- **Grün:** 23/23 Selbsttests bestanden; die vier Live-Regionen bestehen weiterhin über ihr
   nichtleeres `aria-label` (+ benannter Parent „Live Performance Bereich (Ebene C)").
 
 ### Befund 3 — [P1] Null-Euro-Empty-State korrekt geprüft
 
 - **Vorher:** Nullwert-Prüfung war auf `N/A`-Kombinationen und Dummy-Labels reduziert; die
-  `\b`-Regex war nur inline und ohne eigenen Testfall.
+  `\b`-Regex war nur inline und ohne eigenen Testfall. Der bestätigte Zustand wurde aus
+  `.live-kpi-pulse` abgeleitet — das Overlay ist aber transient (nur bei `shouldAnimate`) und
+  kein verlässlicher Snapshot-Nachweis.
 - **Nachher:** reine Funktion `containsFakeEuroZero(text)` = `/(?<![\d.,])0(?:[.,]00)?\s*€/` —
-  **enger** als zuvor, nicht breiter. Anwendung nur im unkonfigurierten, bestätigungslosen
-  Empty-State (`isUnconfigured && !hasConfirmedSnapshot`), nie bei bestätigtem Snapshot.
+  **enger** als zuvor, nicht breiter. Die Gating-Entscheidung liegt in der reinen Funktion
+  `evaluateFakeEuroZero({ sectionText, cardTexts })`: greift nur, wenn ein Empty-State vorliegt
+  **und** kein bestätigter Snapshot nach **stabiler** Definition existiert —
+  `isConfirmedSnapshotText` = sichtbarer Status „Live Realtime" **und** „Aktualisiert:" in einer
+  `live-kpi-card`. Nicht vom `.live-kpi-pulse`-Overlay abgeleitet. Keine Produktkomponente geändert.
 - **Lokale Testfälle (`runSelfTests`):**
-  - positiv: `0 €`, `0,00 €`, `0.00 €`.
-  - negativ: `Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.` sowie echte Beträge
-    `1.240.000,00 €`, `10 €`, `120,00 €`.
-- **Grün:** alle Testfälle bestanden; Live-Lauf meldet `zeroCheckApplies=true`, `hasConfirmedSnapshot=false`,
-  kein sichtbarer Null-Euro-Ersatzwert.
+  - Null-Euro positiv: `0 €`, `0,00 €`, `0.00 €`.
+  - Null-Euro negativ: `Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.` sowie echte
+    Beträge `1.240.000,00 €`, `10 €`, `120,00 €`.
+  - Snapshot-Definition: „Live Realtime" + „Aktualisiert:" → bestätigt; „Live Realtime" ohne
+    Frischeangabe bzw. Wartezustand → nicht bestätigt.
+  - Gating: Empty-State ohne bestätigten Snapshot + `0 €` → **geflaggt**;
+    **bestätigter Snapshot ohne Pulse + `0 €` → NICHT geflaggt**; kein Empty-State + `0 €` → nicht geflaggt.
+- **Grün:** alle Testfälle bestanden; Live-Lauf meldet `zeroCheckApplies=true`, `isEmptyState=true`,
+  `hasConfirmedSnapshot=false`, `cardCount=4`, kein sichtbarer Null-Euro-Ersatzwert.
 
 ### Befund 4 — [P2] Release-Verifier und Dokumentation konsistent
 
@@ -65,7 +109,7 @@ Nur erlaubte Dateien aus Auftrag 043 angefasst: `scripts/verifyV21ReleaseReadine
 | Befehl | Exit | Ergebnis |
 |---|---|---|
 | `npx tsx scripts/verifyV21ReleaseReadiness.ts` | 0 | ✅ 54/54 |
-| `node scripts/auditV21LiveAccessibility.mjs` | 0 | ✅ 57/57 Checks; Logik-Selbsttests 16 von 16 |
+| `node scripts/auditV21LiveAccessibility.mjs` | 0 | ✅ 57/57 Checks; Logik-Selbsttests 23 von 23 |
 | `npx tsc --noEmit` | 0 | ✅ 0 Fehler |
 | `npm run verify` | 0 | ✅ alle Integritätssuiten |
 | `npm run build` | 0 | ✅ Produktions-Build |
@@ -153,7 +197,7 @@ Diff-Prüfung per `git diff fc48233..HEAD -- package.json`: nur das Versionsfeld
 #### 4. Accessibility-Protokoll
 
 Audit-Tool: `scripts/auditV21LiveAccessibility.mjs` (CDP / Headless Chrome)
-**Ergebnis: 57/57 Checks bestanden, Exit 0** (zusätzlich 16/16 lokale Logik-Selbsttests vor dem Build).
+**Ergebnis: 57/57 Checks bestanden, Exit 0** (zusätzlich 23/23 lokale Logik-Selbsttests vor dem Build).
 
 Viewports: 1440×900 (Desktop), 375×812 (Mobile). Ladetypen: Deep-Link, Reload.
 

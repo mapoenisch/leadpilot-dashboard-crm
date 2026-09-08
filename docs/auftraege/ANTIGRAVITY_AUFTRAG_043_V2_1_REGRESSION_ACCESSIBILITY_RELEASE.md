@@ -186,12 +186,12 @@ Nacharbeit auf `codex/v2.1.0-design`, Baseline `fc48233`. Nur erlaubte Dateien g
 ### P1 — Accessible-Name-Audit belastbar
 - Zentrale reine Funktion `computeAccessibleName(info)` (einzige Quelle, in die Seite injiziert **und** lokal getestet). Ein Name entsteht nur aus nichtleerem `aria-label`, **vollständig** auflösbarem `aria-labelledby` (jede ID im DOM + nichtleerer Text) oder **echtem** benannten Parent (`el.parentElement.closest('[aria-label],[aria-labelledby]')`). `role="region"` allein ist kein PASS.
 - Lokale Negativtests (`runSelfTests`, kein Browser, Exit 1 bei Kippen): nur `role="region"`; leeres/whitespace `aria-labelledby`; nicht bzw. nur teilweise auflösbares `aria-labelledby`; aufgelöstes, aber textloses Ziel.
-- **Grün:** 16/16 Selbsttests; vier Live-Regionen weiterhin PASS über nichtleeres `aria-label`.
+- **Grün:** 23/23 Selbsttests; vier Live-Regionen weiterhin PASS über nichtleeres `aria-label`.
 
 ### P1 — Null-Euro-Empty-State
 - Reine Funktion `containsFakeEuroZero` = `/(?<![\d.,])0(?:[.,]00)?\s*€/` — **enger** als die frühere `\b`-Variante.
-- Anwendung nur bei `isUnconfigured && !hasConfirmedSnapshot`; bei sichtbarem Null-Euro-Ersatzwert bricht der Audit mit Exit 1 ab.
-- Lokale Testfälle: positiv `0 €`, `0,00 €`, `0.00 €`; negativ `Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.` sowie echte Beträge `1.240.000,00 €`, `10 €`, `120,00 €`. **Grün:** alle bestanden.
+- Gating in reiner Funktion `evaluateFakeEuroZero({ sectionText, cardTexts })`: greift nur, wenn ein Empty-State vorliegt **und** kein bestätigter Snapshot nach **stabiler** Definition existiert — `isConfirmedSnapshotText` = sichtbarer Status „Live Realtime" **und** „Aktualisiert:" in einer `live-kpi-card`. **Nicht** vom transienten `.live-kpi-pulse`-Overlay abgeleitet. Bei sichtbarem Null-Euro-Ersatzwert in diesem Zustand bricht der Audit mit Exit 1 ab.
+- Lokale Testfälle: positiv `0 €`, `0,00 €`, `0.00 €`; negativ `Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.` sowie echte Beträge `1.240.000,00 €`, `10 €`, `120,00 €`; Snapshot-Definition positiv/negativ; **bestätigter Snapshot ohne Pulse + `0 €` → NICHT geflaggt**. **Grün:** alle bestanden.
 
 ### P2 — Release-Verifier und Dokumentation
 - `verifyV21ReleaseReadiness.ts` erzwingt die tatsächlichen Zählwerte `54/54` (Release-Audit) und `57/57` (Accessibility-Audit) in BUILD_LOG, Release-Notiz und Accessibility-Protokoll; lehnt offene Platzhalter (Release-Notiz / BUILD_PLAN / A11y-Protokoll) und widersprüchliche `NN/NN`-Zählwerte in aktuellen Ergebniszeilen ab; Selbst-Zählwert-Kontrakt `passed === 54`.
@@ -199,6 +199,11 @@ Nacharbeit auf `codex/v2.1.0-design`, Baseline `fc48233`. Nur erlaubte Dateien g
 - `docs/BUILD_PLAN_V2.1.0.md`: `95de1c9` **nicht** mehr als G27-Freigabe-Commit; Freigabe-Commit _offen_; wahrheitsgemäßer Status ohne Freigabe/Veröffentlichungsanspruch. Vorherige Doku-Regression `58/58` / `65/65` auf `54/54` / `57/57` korrigiert.
 
 ### Verifikation (Exit 0, sofern nicht anders vermerkt)
-`npx tsx scripts/verifyV21ReleaseReadiness.ts` → 54/54 · `node scripts/auditV21LiveAccessibility.mjs` → 57/57 (+ 16/16 Selbsttests) · `npx tsc --noEmit` · `npm run verify` · `npm run build` · `git diff --check fc48233..HEAD` · `git diff --exit-code fc48233..HEAD -- src supabase tools/n8n public` · `npx tsx scripts/runLiveKpiE2e.ts` → `SKIPPED_NOT_CONFIGURED` (optional).
+`npx tsx scripts/verifyV21ReleaseReadiness.ts` → 54/54 · `node scripts/auditV21LiveAccessibility.mjs` → 57/57 (+ 23/23 Selbsttests) · `npx tsc --noEmit` · `npm run verify` · `npm run build` · `git diff --check fc48233..HEAD` · `git diff --exit-code fc48233..HEAD -- src supabase tools/n8n public` · `npx tsx scripts/runLiveKpiE2e.ts` → `SKIPPED_NOT_CONFIGURED` (optional).
 
-Vollständiges Protokoll: `docs/BUILD_LOG.md` (oberster Abschnitt). **Kein Merge, Tag oder Push.**
+### Nachtrag (2026-09-08) — P1: `hasConfirmedSnapshot` nicht aus `.live-kpi-pulse`
+- **Rot:** bestätigter Zustand wurde aus `.live-kpi-pulse` abgeleitet; der Pulse rendert nur transient bei `shouldAnimate` (Wertwechsel), nicht bei jedem Snapshot und nicht dauerhaft.
+- **Grün:** stabile, sichtbare Definition aus bestehenden Karten (`isConfirmedSnapshotText`: „Live Realtime" **und** „Aktualisiert:"), kombiniert in der reinen Funktion `evaluateFakeEuroZero`. Keine Produktkomponente geändert.
+- Neuer lokaler Negativtest: bestätigter Snapshot ohne Pulse + `0 €` darf **nicht** als Fake-Nullwert gelten. Selbsttests **16 → 23**, alle grün; Audit 57/57, Release-Verifier 54/54, `tsc`, `npm run verify`, `npm run build`, Whitespace- und Schutzbereichs-Diff erneut grün.
+
+Vollständiges Protokoll: `docs/BUILD_LOG.md` (oberste zwei Abschnitte). **Kein Merge, Tag oder Push.**

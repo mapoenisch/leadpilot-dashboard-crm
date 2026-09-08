@@ -22,7 +22,7 @@
 
 ## Lokale Selbsttests der Audit-Logik (kein Browser, nicht in der Audit-Zählung)
 
-Vor dem Build laufen 16 Selbsttests der reinen Logik; ein Kippen bricht mit Exit 1 ab.
+Vor dem Build laufen 23 Selbsttests der reinen Logik; ein Kippen bricht mit Exit 1 ab.
 
 - **Zugänglicher Name:** `role="region"` allein → kein Name; leeres/whitespace `aria-labelledby` → kein Name;
   nicht (vollständig) auflösbares `aria-labelledby` → kein Name; aufgelöstes, aber textloses Ziel → kein Name;
@@ -31,7 +31,11 @@ Vor dem Build laufen 16 Selbsttests der reinen Logik; ein Kippen bricht mit Exit
 - **Null-Euro-Erkennung:** `0 €`, `0,00 €`, `0.00 €` → positiv; ehrlicher Statussatz
   (`Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.`) sowie echte Beträge
   (`1.240.000,00 €`, `10 €`, `120,00 €`) → negativ. Regex bewusst enger als die frühere `\b`-Variante.
-- Ergebnis dieses Laufs: 16/16 bestanden.
+- **Bestätigter Snapshot (stabil, ohne Pulse):** Kartentext mit „Live Realtime" + „Aktualisiert:" zählt;
+  „Live Realtime" ohne Frischeangabe oder ein Wartezustand zählt nicht.
+- **Fake-Zero-Gating:** Empty-State ohne bestätigten Snapshot + `0 €` → geflaggt;
+  bestätigter Snapshot **ohne** Pulse + `0 €` → NICHT geflaggt; kein Empty-State + `0 €` → NICHT geflaggt.
+- Ergebnis dieses Laufs: 23 von 23 bestanden.
 
 ## Ergebnisse
 
@@ -60,7 +64,7 @@ Vor dem Build laufen 16 Selbsttests der reinen Logik; ein Kippen bricht mit Exit
 | ✅ PASS | [1440×900 deep-link] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section |
 | ✅ PASS | [1440×900 deep-link] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section |
 | ✅ PASS | [1440×900 deep-link] Kein sichtbarer Null-Euro-Ersatzwert (0 € / 0,00 € / 0.00 €) im unkonfigurierten Live-Zustand |
-| ℹ️ NOTE | [1440×900 deep-link] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=true; isUnconfigured=true; hasConfirmedSnapshot=false; sectionFound=true) |
+| ℹ️ NOTE | [1440×900 deep-link] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=true; isEmptyState=true; hasConfirmedSnapshot=false; cardCount=4; sectionFound=true) |
 | ✅ PASS | [1440×900 reload] Kein horizontaler Overflow nach Reload (0px) |
 | ✅ PASS | [1440×900 reload] Kein internes Feld "eventId" nach Reload |
 | ✅ PASS | [1440×900 reload] Kein internes Feld "correlationId" nach Reload |
@@ -89,7 +93,7 @@ Vor dem Build laufen 16 Selbsttests der reinen Logik; ein Kippen bricht mit Exit
 | ✅ PASS | [375×812 deep-link] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section |
 | ✅ PASS | [375×812 deep-link] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section |
 | ✅ PASS | [375×812 deep-link] Kein sichtbarer Null-Euro-Ersatzwert (0 € / 0,00 € / 0.00 €) im unkonfigurierten Live-Zustand |
-| ℹ️ NOTE | [375×812 deep-link] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=true; isUnconfigured=true; hasConfirmedSnapshot=false; sectionFound=true) |
+| ℹ️ NOTE | [375×812 deep-link] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=true; isEmptyState=true; hasConfirmedSnapshot=false; cardCount=4; sectionFound=true) |
 | ✅ PASS | [375×812 reload] Kein horizontaler Overflow nach Reload (0px) |
 | ✅ PASS | [375×812 reload] Kein internes Feld "eventId" nach Reload |
 | ✅ PASS | [375×812 reload] Kein internes Feld "correlationId" nach Reload |
@@ -103,9 +107,11 @@ Vor dem Build laufen 16 Selbsttests der reinen Logik; ein Kippen bricht mit Exit
 ## Bekannte Einschränkungen
 
 - Der lokale Produktions-Build hat keinen Zugang zu Supabase/n8n; daher werden keine echten Live-KPI-Daten gerendert.
-- Die Null-Euro-Erkennung greift nur im unkonfigurierten, bestätigungslosen Empty-State
-  (`isUnconfigured && !hasConfirmedSnapshot`); ein bestätigter Live-Snapshot mit legitimem `0 €` würde nicht als Verstoß gewertet.
-- Der Pulse-Effekt (`.live-kpi-pulse`) erscheint nur, wenn ein Live-Snapshot empfangen wurde.
+- Die Null-Euro-Erkennung greift nur, wenn ein Empty-State vorliegt UND kein bestätigter Snapshot nach der
+  stabilen Definition (sichtbarer Status „Live Realtime" + „Aktualisiert:" in einer `live-kpi-card`) existiert.
+  Ein bestätigter Live-Snapshot mit legitimem `0 €` wird nicht als Verstoß gewertet. Der bestätigte Zustand
+  wird NICHT vom transienten `.live-kpi-pulse`-Overlay abgeleitet (das erscheint nur bei einem Wertwechsel).
+- Der Pulse-Effekt (`.live-kpi-pulse`) erscheint nur transient bei `shouldAnimate` (Wertwechsel), nicht dauerhaft.
   Im unkonfigurierten lokalen Zustand dient `verifyLivePerformanceSurface.ts` (Check 10) als Reduced-Motion-Nachweis.
 - Der Parent-Name wird eine Ebene über dem Element gesucht (`el.parentElement.closest([aria-label],[aria-labelledby])`); tiefer verschachtelte Benennungen werden nicht ausgewertet.
 - Keyboard-Navigation und Fokus-Traversal wurden nicht per Tastatur getestet (kein Tastatur-Event-Injection via CDP).

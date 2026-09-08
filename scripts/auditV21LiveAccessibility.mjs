@@ -74,6 +74,35 @@ function containsFakeEuroZero(text) {
   return /(?<![\d.,])0(?:[.,]00)?\s*€/.test(text);
 }
 
+/** Stabiler, sichtbarer Nachweis eines bestätigten Live-Snapshots aus einer
+ *  bestehenden `live-kpi-card`: der persistente Status „Live Realtime" zusammen
+ *  mit einer echten Frischeangabe („Aktualisiert:"). Bewusst NICHT vom rein
+ *  dekorativen, transienten `.live-kpi-pulse`-Overlay abgeleitet (das erscheint
+ *  nur bei `shouldAnimate`, also einem Wertwechsel, und verschwindet wieder). */
+function isConfirmedSnapshotText(cardText) {
+  if (typeof cardText !== 'string') return false;
+  return /\bLive Realtime\b/.test(cardText) && /Aktualisiert:\s*\S/.test(cardText);
+}
+
+/** Entscheidet rein (lokal testbar), ob ein sichtbarer Null-Euro-Ersatzwert als
+ *  verbotener Fake-Wert zu werten ist. Nur wenn ein Empty-State vorliegt UND
+ *  KEIN bestätigter Snapshot nach der stabilen Definition oben existiert.
+ *  input: { sectionText: string, cardTexts: string[] } */
+function evaluateFakeEuroZero(input) {
+  input = input || {};
+  const sectionText = typeof input.sectionText === 'string' ? input.sectionText : '';
+  const cardTexts = Array.isArray(input.cardTexts) ? input.cardTexts : [];
+  const isEmptyState = /Supabase nicht konfiguriert|Warte auf Live-Feed|Noch keine/.test(sectionText);
+  const hasConfirmedSnapshot = cardTexts.some(isConfirmedSnapshotText);
+  const applies = isEmptyState && !hasConfirmedSnapshot;
+  return {
+    isEmptyState,
+    hasConfirmedSnapshot,
+    applies,
+    hasFakeZero: applies && containsFakeEuroZero(sectionText),
+  };
+}
+
 // DOM-Glue, der die reine Logik in der Seite aufruft (nur als String injiziert).
 const DESCRIBE_REGION_SRC = `
 function describeRegion(testId) {
@@ -115,9 +144,12 @@ function describeRegion(testId) {
 `;
 
 const PAGE_HELPERS_SRC =
-  [nonEmpty, resolveLabelledby, computeAccessibleName, containsFakeEuroZero].map((fn) => fn.toString()).join('\n') +
+  [nonEmpty, resolveLabelledby, computeAccessibleName, containsFakeEuroZero, isConfirmedSnapshotText, evaluateFakeEuroZero]
+    .map((fn) => fn.toString()).join('\n') +
   '\n' + DESCRIBE_REGION_SRC +
-  '\nwindow.__a11y = { nonEmpty: nonEmpty, resolveLabelledby: resolveLabelledby, computeAccessibleName: computeAccessibleName, containsFakeEuroZero: containsFakeEuroZero, describeRegion: describeRegion };\n';
+  '\nwindow.__a11y = { nonEmpty: nonEmpty, resolveLabelledby: resolveLabelledby, computeAccessibleName: computeAccessibleName, ' +
+  'containsFakeEuroZero: containsFakeEuroZero, isConfirmedSnapshotText: isConfirmedSnapshotText, ' +
+  'evaluateFakeEuroZero: evaluateFakeEuroZero, describeRegion: describeRegion };\n';
 
 /** Lokale Selbsttests der reinen Logik. Kein Browser, NICHT Teil der
  *  Audit-Zählung. Bricht vor dem Build mit Exit 1 ab, wenn ein Fall kippt. */
@@ -139,6 +171,17 @@ function runSelfTests() {
     ['echter Betrag "1.240.000,00 €" bleibt negativ', () => containsFakeEuroZero('Aktueller ARR: 1.240.000,00 €') === false],
     ['echter Betrag "10 €" bleibt negativ', () => containsFakeEuroZero('10 €') === false],
     ['echter Betrag "120,00 €" bleibt negativ', () => containsFakeEuroZero('120,00 €') === false],
+    ['bestätigter Snapshot: "Live Realtime" + "Aktualisiert:" zählt', () => isConfirmedSnapshotText('ARR live · Live Realtime · Quelle: n8n · Aktualisiert: vor 3s') === true],
+    ['kein bestätigter Snapshot ohne Frischeangabe', () => isConfirmedSnapshotText('ARR live · Live Realtime · Stand: Ausstehend') === false],
+    ['kein bestätigter Snapshot im Wartezustand', () => isConfirmedSnapshotText('Warte auf Feed · Warte auf Live-Events (Ebene C)...') === false],
+    ['Fake-Zero: Empty-State ohne bestätigten Snapshot + "0 €" → wird geflaggt', () =>
+      evaluateFakeEuroZero({ sectionText: 'Supabase nicht konfiguriert. Aktueller ARR: 0 €', cardTexts: ['Warte auf Feed · Stand: Ausstehend'] }).hasFakeZero === true],
+    ['Fake-Zero: bestätigter Snapshot OHNE Pulse + "0 €" → NICHT geflaggt', () =>
+      evaluateFakeEuroZero({ sectionText: 'Noch keine ARR-Ereignisse. Aktueller ARR: 0 €', cardTexts: ['ARR · Live Realtime · Aktualisiert: vor 12s · 0 €'] }).hasFakeZero === false],
+    ['Fake-Zero: kein Empty-State + "0 €" → NICHT geflaggt', () =>
+      evaluateFakeEuroZero({ sectionText: 'Aktueller ARR: 0 €', cardTexts: [] }).hasFakeZero === false],
+    ['Fake-Zero: Empty-State + ehrlicher Statussatz → NICHT geflaggt', () =>
+      evaluateFakeEuroZero({ sectionText: 'Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.', cardTexts: [] }).hasFakeZero === false],
   ];
   let failed = 0;
   console.log('\n[Selbsttests] Reine Audit-Logik (zugänglicher Name + Null-Euro-Erkennung)');
@@ -480,28 +523,36 @@ async function auditPage(cdp, url, viewport, label) {
   }
 
   // Prüfe ehrlichen Empty-State. Die Null-Euro-Erkennung nutzt window.__a11y
-  // (identische Logik wie die lokalen Selbsttests) und greift NUR im
-  // unkonfigurierten, bestätigungslosen Zustand — nicht bei bestätigtem Snapshot.
+  // (identische Logik wie die lokalen Selbsttests) und greift NUR, wenn ein
+  // Empty-State vorliegt UND kein bestätigter Snapshot nach der stabilen
+  // Definition (sichtbarer Status „Live Realtime" + „Aktualisiert:") existiert —
+  // NICHT vom transienten `.live-kpi-pulse`-Overlay abgeleitet.
   const emptyStateResult = await cdp.send('Runtime.evaluate', {
     expression: `(function() {
       const section = document.querySelector('[data-testid="live-performance-section"]');
       const text = section ? section.innerText : '';
+      const cardTexts = Array.prototype.map.call(
+        document.querySelectorAll('[data-testid="live-kpi-card"]'),
+        function (c) { return c.innerText || c.textContent || ''; }
+      );
 
       // Ausdrückliche Dummy-Kennzeichnung als sichtbares Label
       const hasExplicitDummyLabel = /DEMO-DATEN|TESTDATEN|DEMO DATA|\\[FIXTURE\\]|\\[FAKE\\]/i.test(text);
       // N/A als Ersatzwert kombiniert mit Währungssymbol
       const hasFakePlaceholder = /N\\/A.*€|€.*N\\/A/.test(text);
 
-      // Unkonfigurierter / bestätigungsloser Empty-State?
-      const isUnconfigured = /Supabase nicht konfiguriert|Warte auf Live-Feed|Noch keine/.test(text);
-      // Bestätigter Live-Snapshot? Das Pulse-Overlay erscheint nur nach echtem Snapshot.
-      const hasConfirmedSnapshot = !!document.querySelector('.live-kpi-pulse');
+      // Zentrale, lokal getestete Logik: Empty-State UND kein bestätigter Snapshot.
+      const ev = window.__a11y.evaluateFakeEuroZero({ sectionText: text, cardTexts: cardTexts });
 
-      // Null-Euro-Ersatzwert NUR im unkonfigurierten, bestätigungslosen Zustand verbieten.
-      const zeroCheckApplies = isUnconfigured && !hasConfirmedSnapshot;
-      const hasFakeZero = zeroCheckApplies && window.__a11y.containsFakeEuroZero(text);
-
-      return { hasExplicitDummyLabel, hasFakePlaceholder, hasFakeZero, isUnconfigured, hasConfirmedSnapshot, zeroCheckApplies, sectionFound: !!section };
+      return {
+        hasExplicitDummyLabel, hasFakePlaceholder,
+        hasFakeZero: ev.hasFakeZero,
+        isEmptyState: ev.isEmptyState,
+        hasConfirmedSnapshot: ev.hasConfirmedSnapshot,
+        zeroCheckApplies: ev.applies,
+        cardCount: cardTexts.length,
+        sectionFound: !!section,
+      };
     })()`,
     returnByValue: true,
   });
@@ -509,7 +560,7 @@ async function auditPage(cdp, url, viewport, label) {
   auditAssert(!emptyState.hasExplicitDummyLabel, `[${label}] Keine explizite Dummy-/Test-Kennzeichnung in der Live-Performance-Section`);
   auditAssert(!emptyState.hasFakePlaceholder, `[${label}] Kein expliziter N/A-Platzhalter-Ersatzwert in der Live-Section`);
   auditAssert(!emptyState.hasFakeZero, `[${label}] Kein sichtbarer Null-Euro-Ersatzwert (0 € / 0,00 € / 0.00 €) im unkonfigurierten Live-Zustand`);
-  auditNote(`[${label}] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=${emptyState.zeroCheckApplies}; isUnconfigured=${emptyState.isUnconfigured}; hasConfirmedSnapshot=${emptyState.hasConfirmedSnapshot}; sectionFound=${emptyState.sectionFound})`);
+  auditNote(`[${label}] Ehrlicher Empty-State geprüft (Live-Section; zeroCheckApplies=${emptyState.zeroCheckApplies}; isEmptyState=${emptyState.isEmptyState}; hasConfirmedSnapshot=${emptyState.hasConfirmedSnapshot}; cardCount=${emptyState.cardCount}; sectionFound=${emptyState.sectionFound})`);
 }
 
 async function main() {
@@ -684,7 +735,11 @@ async function main() {
     '- **Null-Euro-Erkennung:** `0 €`, `0,00 €`, `0.00 €` → positiv; ehrlicher Statussatz',
     '  (`Supabase nicht konfiguriert – keine Live-ARR-Historie verfügbar.`) sowie echte Beträge',
     '  (`1.240.000,00 €`, `10 €`, `120,00 €`) → negativ. Regex bewusst enger als die frühere `\\b`-Variante.',
-    `- Ergebnis dieses Laufs: ${selfTestSummary.total - selfTestSummary.failed}/${selfTestSummary.total} bestanden.`,
+    '- **Bestätigter Snapshot (stabil, ohne Pulse):** Kartentext mit „Live Realtime" + „Aktualisiert:" zählt;',
+    '  „Live Realtime" ohne Frischeangabe oder ein Wartezustand zählt nicht.',
+    '- **Fake-Zero-Gating:** Empty-State ohne bestätigten Snapshot + `0 €` → geflaggt;',
+    '  bestätigter Snapshot **ohne** Pulse + `0 €` → NICHT geflaggt; kein Empty-State + `0 €` → NICHT geflaggt.',
+    `- Ergebnis dieses Laufs: ${selfTestSummary.total - selfTestSummary.failed} von ${selfTestSummary.total} bestanden.`,
     '',
     '## Ergebnisse',
     '',
@@ -697,9 +752,11 @@ async function main() {
     '## Bekannte Einschränkungen',
     '',
     '- Der lokale Produktions-Build hat keinen Zugang zu Supabase/n8n; daher werden keine echten Live-KPI-Daten gerendert.',
-    '- Die Null-Euro-Erkennung greift nur im unkonfigurierten, bestätigungslosen Empty-State',
-    '  (`isUnconfigured && !hasConfirmedSnapshot`); ein bestätigter Live-Snapshot mit legitimem `0 €` würde nicht als Verstoß gewertet.',
-    '- Der Pulse-Effekt (`.live-kpi-pulse`) erscheint nur, wenn ein Live-Snapshot empfangen wurde.',
+    '- Die Null-Euro-Erkennung greift nur, wenn ein Empty-State vorliegt UND kein bestätigter Snapshot nach der',
+    '  stabilen Definition (sichtbarer Status „Live Realtime" + „Aktualisiert:" in einer `live-kpi-card`) existiert.',
+    '  Ein bestätigter Live-Snapshot mit legitimem `0 €` wird nicht als Verstoß gewertet. Der bestätigte Zustand',
+    '  wird NICHT vom transienten `.live-kpi-pulse`-Overlay abgeleitet (das erscheint nur bei einem Wertwechsel).',
+    '- Der Pulse-Effekt (`.live-kpi-pulse`) erscheint nur transient bei `shouldAnimate` (Wertwechsel), nicht dauerhaft.',
     '  Im unkonfigurierten lokalen Zustand dient `verifyLivePerformanceSurface.ts` (Check 10) als Reduced-Motion-Nachweis.',
     '- Der Parent-Name wird eine Ebene über dem Element gesucht (`el.parentElement.closest([aria-label],[aria-labelledby])`); tiefer verschachtelte Benennungen werden nicht ausgewertet.',
     '- Keyboard-Navigation und Fokus-Traversal wurden nicht per Tastatur getestet (kein Tastatur-Event-Injection via CDP).',
