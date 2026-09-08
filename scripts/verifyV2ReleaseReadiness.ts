@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { execSync } from 'child_process';
 import esbuild from 'esbuild';
 
@@ -118,11 +119,20 @@ async function runAudit() {
   assert(fs.existsSync(perfVorherJson), 'docs/performance/auftrag-039/perf-vorher.json existiert', 'perf-vorher.json fehlt');
   assert(fs.existsSync(perfNachherJson), 'docs/performance/auftrag-039/perf-nachher.json existiert', 'perf-nachher.json fehlt');
 
+  const matrixVorherJson = path.resolve('docs/screenshots/auftrag-039/matrix-vorher.json');
   const matrixNachherJson = path.resolve('docs/screenshots/auftrag-039/matrix-nachher.json');
+  assert(fs.existsSync(matrixVorherJson), 'matrix-vorher.json existiert', 'matrix-vorher.json fehlt');
   assert(fs.existsSync(matrixNachherJson), 'matrix-nachher.json existiert', 'matrix-nachher.json fehlt');
 
+  let matrixData: any = null;
+  let vorherMatrix: any = null;
+
+  if (fs.existsSync(matrixVorherJson)) {
+    vorherMatrix = JSON.parse(fs.readFileSync(matrixVorherJson, 'utf8'));
+  }
+
   if (fs.existsSync(matrixNachherJson)) {
-    const matrixData = JSON.parse(fs.readFileSync(matrixNachherJson, 'utf8'));
+    matrixData = JSON.parse(fs.readFileSync(matrixNachherJson, 'utf8'));
 
     assert(matrixData.routeCount === 41, 'Matrix deckt exakt 41 Routen ab', `Matrix deckt ${matrixData.routeCount} statt 41 Routen ab`);
     assert(matrixData.historyPass === true, 'History-Navigation (Zurück/Vorwärts) synchron belegt', 'History-Navigation fehlgeschlagen');
@@ -138,7 +148,9 @@ async function runAudit() {
     assert(matrixData.tabsTest?.pass === true && matrixData.tabsTest?.tabSwitched === true, 'Tabs auf /crm/leads per Tastatur umschaltbar (aria-selected aktualisiert)', 'Tabs Prüfung fehlgeschlagen');
     assert(matrixData.simKpiCheck?.pass === true && matrixData.simKpiCheck?.liveKpiOffline === true, 'Live-KPI Card auf /dashboard zeigt ehrlich Offline (Lokal) und unkonfigurierten Status', 'Live-KPI Offline Nachweis fehlt');
 
-    // 41-Routen Detailprüfung (Titel, Navigation, Overflow, Main)
+    // 41-Routen Detailprüfung: Deep-Link und Reload separat
+    let allDeepLinkPass = true;
+    let allReloadPass = true;
     let allTitlesMatch = true;
     let allNavsMatch = true;
     let allZeroOverflow = true;
@@ -146,18 +158,78 @@ async function runAudit() {
 
     for (const r of matrixData.matrixResults || []) {
       for (const [vpName, vpData] of Object.entries(r.viewports as Record<string, any>)) {
-        if (!vpData.titleMatches) allTitlesMatch = false;
-        if (vpData.overflow > 0) allZeroOverflow = false;
-        if (!vpData.hasMain) allHaveMain = false;
-        if (vpName === '1440' && !vpData.navMatches) allNavsMatch = false;
+        if (!vpData.deepLink?.pass) allDeepLinkPass = false;
+        if (!vpData.reload?.pass) allReloadPass = false;
+        if (!vpData.deepLink?.titleMatches || !vpData.reload?.titleMatches) allTitlesMatch = false;
+        if (vpData.deepLink?.overflow > 0 || vpData.reload?.overflow > 0) allZeroOverflow = false;
+        if (!vpData.deepLink?.hasMain || !vpData.reload?.hasMain) allHaveMain = false;
+        if (vpName === '1440') {
+          if (!vpData.deepLink?.navMatches || !vpData.reload?.navMatches) allNavsMatch = false;
+        }
       }
     }
 
-    assert(allTitlesMatch, 'Alle 41 Routen stimmen exakt mit APP_ROUTES Seitentiteln überein', 'Mindestens ein Routentitel stimmt nicht mit APP_ROUTES überein');
-    assert(allNavsMatch, 'Desktop 1440px Navigationslinks matchen exakt die aktiven Pfade', 'Navigationszustand matcht Route nicht');
-    assert(allZeroOverflow, 'Alle 41 Routen haben 0 px horizontalen Overflow auf allen Viewports', 'Horizontaler Overflow auf mindestens einer Route gefunden');
-    assert(allHaveMain, 'Alle 41 Routen rendern einen sichtbaren Hauptinhalt (<main>)', 'Mindestens eine Route hat keinen Hauptinhalt');
+    assert(allDeepLinkPass, 'Alle 41 Routen bestehen Deep-Link Prüfung auf allen Viewports', 'Deep-Link Prüfung auf mindestens einer Route fehlgeschlagen');
+    assert(allReloadPass, 'Alle 41 Routen bestehen Reload Prüfung auf allen Viewports', 'Reload Prüfung auf mindestens einer Route fehlgeschlagen');
+    assert(allTitlesMatch, 'Alle 41 Routen stimmen exakt mit APP_ROUTES Seitentiteln überein (Deep-Link & Reload)', 'Mindestens ein Routentitel weicht ab');
+    assert(allNavsMatch, 'Desktop 1440px Navigationslinks matchen exakt die aktiven Pfade (Deep-Link & Reload)', 'Navigationszustand matcht Route nicht');
+    assert(allZeroOverflow, 'Alle 41 Routen haben 0 px horizontalen Overflow auf allen Viewports (Deep-Link & Reload)', 'Horizontaler Overflow gefunden');
+    assert(allHaveMain, 'Alle 41 Routen rendern einen sichtbaren Hauptinhalt (<main>) (Deep-Link & Reload)', 'Hauptinhalt fehlt');
   }
+
+  // 4b. Audit aller 36 Screenshot-Dateien & SHA-256 Hashes
+  console.log('\n--- 4b. Audit aller 36 Screenshot-Dateien & SHA-256 Hashes ---');
+  const representativeShots = [
+    { id: 'dashboard', name: 'Executive Dashboard' },
+    { id: 'company-profile', name: 'Unternehmenssteckbrief (WebP)' },
+    { id: 'resources-materials', name: 'Internal Resources' },
+    { id: 'crm-deals', name: 'Deal Pipeline' },
+    { id: 'mobile-drawer', name: 'Navigation (Sidebar/Drawer)' },
+    { id: 'not-found-404', name: '404-Fehlerseite' },
+  ];
+  const viewports = ['1440', '768', '375'];
+  const shotReadmeContent = fs.existsSync(shotReadmePath) ? fs.readFileSync(shotReadmePath, 'utf8') : '';
+
+  let allShotsExist = true;
+  let allHashesMatchMatrix = true;
+  let allHashesMatchReadme = true;
+
+  for (const shot of representativeShots) {
+    for (const vp of viewports) {
+      for (const stg of ['vorher', 'nachher']) {
+        const fileName = `${shot.id}-${vp}-${stg}.png`;
+        const filePath = path.resolve(`docs/screenshots/auftrag-039/${fileName}`);
+
+        if (!fs.existsSync(filePath) || fs.statSync(filePath).size === 0) {
+          allShotsExist = false;
+          logFail(`Screenshot-Datei fehlt oder ist leer: ${fileName}`);
+          continue;
+        }
+
+        const fileBuf = fs.readFileSync(filePath);
+        const realSha256 = crypto.createHash('sha256').update(fileBuf).digest('hex');
+        const shortSha = realSha256.substring(0, 12);
+
+        // Check against matrix json
+        const targetMatrix = stg === 'vorher' ? vorherMatrix : matrixData;
+        const entry = targetMatrix?.screenshotData?.find((s: any) => s.id === shot.id && s.viewport === vp && s.stage === stg);
+        if (!entry || entry.hash !== realSha256) {
+          allHashesMatchMatrix = false;
+          logFail(`Hash-Diskrepanz in matrix-${stg}.json für ${fileName}: Datei=${realSha256}, Matrix=${entry?.hash}`);
+        }
+
+        // Check against README.md
+        if (!shotReadmeContent.includes(shortSha)) {
+          allHashesMatchReadme = false;
+          logFail(`README.md enthält den tatsächlichen Hash (${shortSha}) für ${fileName} nicht`);
+        }
+      }
+    }
+  }
+
+  assert(allShotsExist, 'Sämtliche 36 Screenshot-Dateien (6 Ansichten × 3 Breiten × 2 Stages) existieren und sind nicht leer', 'Fehlende Screenshot-Dateien festgestellt');
+  assert(allHashesMatchMatrix, 'Alle 36 Datei-Hashes stimmen exakt mit matrix-vorher.json und matrix-nachher.json überein', 'Hash-Diskrepanz zwischen Dateien und Matrix-JSON');
+  assert(allHashesMatchReadme, 'Alle 36 Datei-Hashes sind im docs/screenshots/auftrag-039/README.md exakt dokumentiert', 'README.md enthält inkonsistente Screenshot-Hashes');
 
   if (fs.existsSync(perfNachherJson)) {
     const perfData = JSON.parse(fs.readFileSync(perfNachherJson, 'utf8'));

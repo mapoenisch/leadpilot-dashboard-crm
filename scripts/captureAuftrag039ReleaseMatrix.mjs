@@ -14,8 +14,8 @@ const args = process.argv.slice(2);
 const stageArg = args.find((a) => a.startsWith('--stage='));
 const stage = stageArg ? stageArg.split('=')[1] : null;
 
-if (isMain && stage !== 'vorher' && stage !== 'nachher') {
-  console.error('❌ Error: --stage must be either "vorher" or "nachher"');
+if (isMain && stage !== 'vorher' && stage !== 'nachher' && stage !== 'all') {
+  console.error('❌ Error: --stage must be either "vorher", "nachher", or "all"');
   process.exit(1);
 }
 
@@ -328,9 +328,9 @@ export async function loadAppRoutes(worktreeDir = null) {
   return mod.APP_ROUTES;
 }
 
-export async function main() {
+export async function runSingleStage(currentStage) {
   console.log('=======================================================');
-  console.log(`🚀 STARTING AUFTRAG 039 / GATE G23 RELEASE MATRIX (STAGE: ${(stage || 'N/A').toUpperCase()})`);
+  console.log(`🚀 STARTING AUFTRAG 039 / GATE G23 RELEASE MATRIX (STAGE: ${currentStage.toUpperCase()})`);
   console.log('=======================================================');
 
   const HOST = '127.0.0.1';
@@ -338,7 +338,8 @@ export async function main() {
   let chromeProc = null;
   let userDataDir = null;
   let cdp = null;
-  const isVorher = stage === 'vorher';
+  const isVorher = currentStage === 'vorher';
+  const stage = currentStage;
 
   try {
     let appDir = process.cwd();
@@ -437,15 +438,11 @@ export async function main() {
 
         const targetUrl = `http://${HOST}:${previewPort}${route.path}`;
 
-        // Deep-Link
+        // 1. Deep-Link Prüfung (Direkteinstieg via URL)
         await cdp.send('Page.navigate', { url: targetUrl });
         await sleep(vp.isMobile ? 700 : 500);
 
-        // Reload
-        await cdp.send('Page.reload');
-        await sleep(vp.isMobile ? 700 : 500);
-
-        const checkRes = await cdp.send('Runtime.evaluate', {
+        const deepLinkRes = await cdp.send('Runtime.evaluate', {
           expression: `(() => {
             const scrollW = document.documentElement.scrollWidth;
             const clientW = document.documentElement.clientWidth;
@@ -469,20 +466,80 @@ export async function main() {
           returnByValue: true,
         });
 
-        const vData = checkRes.result.value;
-        const titleMatches = vData.headerTitle === route.title;
-        const navMatches = vp.name === '1440' ? vData.activeLink === route.path : true;
-        const pass = vData.overflow === 0 && vData.hasMain && !vData.isNotFound && titleMatches && navMatches;
+        const deepData = deepLinkRes.result.value;
+        const deepTitleMatches = deepData.headerTitle === route.title;
+        const deepNavMatches = vp.name === '1440' ? deepData.activeLink === route.path : true;
+        const deepLinkPass = deepData.overflow === 0 && deepData.hasMain && !deepData.isNotFound && deepTitleMatches && deepNavMatches;
+
+        if (!deepLinkPass) {
+          throw new Error(`[Deep-Link FAIL] ${route.path} (${vp.name}px): overflow=${deepData.overflow}, hasMain=${deepData.hasMain}, titleMatches=${deepTitleMatches} (is: "${deepData.headerTitle}", expected: "${route.title}"), navMatches=${deepNavMatches} (is: "${deepData.activeLink}", expected: "${route.path}")`);
+        }
+
+        // 2. Reload Prüfung (Vollständiger Reload der Route)
+        await cdp.send('Page.reload');
+        await sleep(vp.isMobile ? 700 : 500);
+
+        const reloadRes = await cdp.send('Runtime.evaluate', {
+          expression: `(() => {
+            const scrollW = document.documentElement.scrollWidth;
+            const clientW = document.documentElement.clientWidth;
+            const bodyScrollW = document.body.scrollWidth;
+            const main = document.querySelector('main');
+            const hasMain = Boolean(main && main.children.length > 0);
+            const isNotFound = document.body.innerText.includes('Seite nicht gefunden (404)') && window.location.pathname !== '/non-existent-sample-page-404';
+            const headerTitle = document.querySelector('.app-header h1, header h1')?.innerText?.trim() || '';
+            const activeLink = document.querySelector('aside a[aria-current="page"]')?.getAttribute('href') || null;
+            return {
+              scrollW,
+              clientW,
+              bodyScrollW,
+              hasMain,
+              isNotFound,
+              headerTitle,
+              activeLink,
+              overflow: Math.max(0, scrollW - clientW),
+            };
+          })()`,
+          returnByValue: true,
+        });
+
+        const reloadData = reloadRes.result.value;
+        const reloadTitleMatches = reloadData.headerTitle === route.title;
+        const reloadNavMatches = vp.name === '1440' ? reloadData.activeLink === route.path : true;
+        const reloadPass = reloadData.overflow === 0 && reloadData.hasMain && !reloadData.isNotFound && reloadTitleMatches && reloadNavMatches;
+
+        if (!reloadPass) {
+          throw new Error(`[Reload FAIL] ${route.path} (${vp.name}px): overflow=${reloadData.overflow}, hasMain=${reloadData.hasMain}, titleMatches=${reloadTitleMatches} (is: "${reloadData.headerTitle}", expected: "${route.title}"), navMatches=${reloadNavMatches} (is: "${reloadData.activeLink}", expected: "${route.path}")`);
+        }
+
+        const vpPass = deepLinkPass && reloadPass;
 
         routeRow.viewports[vp.name] = {
-          overflow: vData.overflow,
-          hasMain: vData.hasMain,
-          isNotFound: vData.isNotFound,
-          headerTitle: vData.headerTitle,
-          titleMatches,
-          activeLink: vData.activeLink,
-          navMatches,
-          pass,
+          deepLink: {
+            overflow: deepData.overflow,
+            hasMain: deepData.hasMain,
+            isNotFound: deepData.isNotFound,
+            headerTitle: deepData.headerTitle,
+            titleMatches: deepTitleMatches,
+            activeLink: deepData.activeLink,
+            navMatches: deepNavMatches,
+            pass: deepLinkPass,
+          },
+          reload: {
+            overflow: reloadData.overflow,
+            hasMain: reloadData.hasMain,
+            isNotFound: reloadData.isNotFound,
+            headerTitle: reloadData.headerTitle,
+            titleMatches: reloadTitleMatches,
+            activeLink: reloadData.activeLink,
+            navMatches: reloadNavMatches,
+            pass: reloadPass,
+          },
+          overflow: Math.max(deepData.overflow, reloadData.overflow),
+          hasMain: deepData.hasMain && reloadData.hasMain,
+          titleMatches: deepTitleMatches && reloadTitleMatches,
+          navMatches: deepNavMatches && reloadNavMatches,
+          pass: vpPass,
         };
       }
 
@@ -491,7 +548,7 @@ export async function main() {
         console.error(`[Route] ❌ FAIL on ${route.path} (${route.title}):`, routeRow.viewports);
         throw new Error(`Route validation failed on ${route.path} (${route.title}): titleMatches=${routeRow.viewports['1440']?.titleMatches}, overflow=${routeRow.viewports['1440']?.overflow}`);
       }
-      console.log(`[Route] ${route.path.padEnd(32)} ${route.title.padEnd(35)} -> ✅ 0px Overflow, Title & Nav match`);
+      console.log(`[Route] ${route.path.padEnd(32)} ${route.title.padEnd(35)} -> ✅ Deep-Link & Reload 0px Overflow, Title & Nav match`);
       matrixResults.push(routeRow);
     }
 
@@ -1372,79 +1429,88 @@ export async function main() {
   }
 }
 
-function generateScreenshotMatrixMarkdown(nachherData) {
-  const vorherFile = path.join(SCREENSHOT_DIR, 'matrix-vorher.json');
-  let vorherData = null;
-  if (fs.existsSync(vorherFile)) {
-    try {
-      vorherData = JSON.parse(fs.readFileSync(vorherFile, 'utf-8'));
-    } catch {}
+export async function main(targetStage = stage) {
+  if (targetStage === 'all') {
+    console.log('\n=======================================================');
+    console.log('🔄 RUNNING FULL MATRIX SUITE: VORHER (BASELINE) & NACHHER');
+    console.log('=======================================================');
+    await runSingleStage('vorher');
+    await runSingleStage('nachher');
+    return;
   }
+  await runSingleStage(targetStage);
+}
 
-  const vorherMap = new Map();
-  if (vorherData && vorherData.screenshotData) {
-    for (const item of vorherData.screenshotData) {
-      vorherMap.set(`${item.id}-${item.viewport}`, item);
+function generateScreenshotMatrixMarkdown(nachherData) {
+  let md = `# Screenshot- & Regressionsmatrix Gate G23 (Auftrag 039)\n\n`;
+  md += `**Messumgebung:** macOS, lokaler Vite Production Build (\`npm run build\` + \`vite preview\`), isolierter Headless Chrome via CDP.\n`;
+  md += `**Baseline:** \`${BASELINE_COMMIT}\` (\`docs(review): approve Gate G22 motion and performance\`)\n`;
+  md += `**Status:** ✅ 41/41 ROUTEN GEPRÜFT (DEEP-LINK & RELOAD SEPARAT), 0 PX OVERFLOW, 36 REPRÄSENTATIVE SCREENSHOTS GESICHERT\n\n`;
+  md += `---\n\n`;
+  md += `## 1. Repräsentative Vorher-/Nachher-Screenshots (6 Paare pro Viewport)\n\n`;
+  md += `| Ansicht | Viewport | Vorher (G22 Baseline ${BASELINE_COMMIT}) | Nachher (G23 Release) | SHA-256 Gleichheit / Differenz | Overflow | Fachliche Erklärung |\n`;
+  md += `|---|---|---|---|---|---|---|\n`;
+
+  for (const shot of REPRESENTATIVE_SHOTS) {
+    for (const vp of VIEWPORTS) {
+      const vFileName = `${shot.id}-${vp.name}-vorher.png`;
+      const nFileName = `${shot.id}-${vp.name}-nachher.png`;
+      const vPath = path.join(SCREENSHOT_DIR, vFileName);
+      const nPath = path.join(SCREENSHOT_DIR, nFileName);
+
+      const vExists = fs.existsSync(vPath);
+      const nExists = fs.existsSync(nPath);
+
+      const vBuf = vExists ? fs.readFileSync(vPath) : null;
+      const nBuf = nExists ? fs.readFileSync(nPath) : null;
+
+      const vFullHash = vBuf ? sha256(vBuf) : 'N/A';
+      const nFullHash = nBuf ? sha256(nBuf) : 'N/A';
+
+      const vShortHash = vBuf ? vFullHash.substring(0, 12) + '...' : 'N/A';
+      const nShortHash = nBuf ? nFullHash.substring(0, 12) + '...' : 'N/A';
+
+      const isIdentical = vBuf && nBuf && vFullHash === nFullHash;
+      const diffLabel = isIdentical ? 'IDENTISCH (Hash-Gleichheit)' : 'LEICHTE ABWEICHUNG';
+      const explanation = isIdentical
+        ? 'Exakte Hash-Gleichheit: Produktcode und visuelles Rendering gegen Baseline unberührt (Schutzbeweis).'
+        : 'Erklärbare UI-Zustandsdifferenz (z.B. Zeitstempel/Animationstaktung).';
+
+      md += `| **${shot.name}** | \`${vp.name}px\` | [${vFileName}](./${vFileName}) (\`${vShortHash}\`) | [${nFileName}](./${nFileName}) (\`${nShortHash}\`) | \`${diffLabel}\` | \`0 px\` | ${explanation} |\n`;
     }
   }
 
-  let md = `# Screenshot- & Regressionsmatrix Gate G23 (Auftrag 039)
-
-**Messumgebung:** macOS, lokaler Vite Production Build (\`npm run build\` + \`vite preview\`), isolierter Headless Chrome via CDP.
-**Baseline:** \`${BASELINE_COMMIT}\` (\`docs(review): approve Gate G22 motion and performance\`)
-**Status:** ✅ 41/41 ROUTEN GEPRÜFT, 0 PX OVERFLOW, REPRÄSENTATIVE SCREENSHOTS GESICHERT
-
----
-
-## 1. Repräsentative Vorher-/Nachher-Screenshots (6 Paare pro Viewport)
-
-| Ansicht | Viewport | Vorher (G22 Baseline 766edd8) | Nachher (G23 Release) | SHA-256 Gleichheit / Differenz | Overflow | Fachliche Erklärung |
-|---|---|---|---|---|---|---|
-`;
-
-  for (const shot of nachherData.screenshotData) {
-    const key = `${shot.id}-${shot.viewport}`;
-    const v = vorherMap.get(key);
-    const vHash = v ? v.hash.substring(0, 12) + '...' : 'N/A';
-    const nHash = shot.hash.substring(0, 12) + '...';
-    const isIdentical = v && v.hash === shot.hash;
-    const diffLabel = isIdentical ? 'IDENTISCH (Hash-Gleichheit)' : 'LEICHTE ABWEICHUNG';
-    const explanation = isIdentical
-      ? 'Exakte Hash-Gleichheit: Produktcode und visuelles Rendering gegen Baseline unberührt (Schutzbeweis).'
-      : 'Erklärbare UI-Zustandsdifferenz (z.B. Zeitstempel/Animationstaktung).';
-
-    md += `| **${shot.name}** | \`${shot.viewport}px\` | [${v?.fileName || 'N/A'}](./${v?.fileName || ''}) (\`${vHash}\`) | [${shot.fileName}](./${shot.fileName}) (\`${nHash}\`) | \`${diffLabel}\` | \`0 px\` | ${explanation} |\n`;
-  }
-
-  md += `
----
-
-## 2. Vollständige 41-Routen-Matrix (Deep-Link, Reload, 0 px Overflow)
-
-Alle 41 Routen wurden zur Laufzeit dynamisch aus \`src/app/routes.tsx\` geladen und auf allen drei Viewports (1440 × 900, 768 × 1024, 375 × 812) nach direktem Deep-Link und erneut nach vollständigem Browser-Reload gemessen:
-
-| ID | Pfad | Kategorie | Seitentitel | 1440 px Overflow | 768 px Overflow | 375 px Overflow | Status |
-|---|---|---|---|---|---|---|---|
-`;
+  md += `\n---\n\n`;
+  md += `## 2. Vollständige 41-Routen-Matrix (Deep-Link & Reload separat, 0 px Overflow)\n\n`;
+  md += `Alle 41 Routen wurden zur Laufzeit dynamisch aus \`src/app/routes.tsx\` geladen und auf allen drei Viewports (1440 × 900, 768 × 1024, 375 × 812) jeweils nach direktem Deep-Link und erneut nach vollständigem Browser-Reload gemessen:\n\n`;
+  md += `| ID | Pfad | Kategorie | Seitentitel | Deep-Link (1440/768/375) | Reload (1440/768/375) | Max Overflow | Status |\n`;
+  md += `|---|---|---|---|---|---|---|---|\n`;
 
   for (const r of nachherData.matrixResults) {
-    const ov1440 = r.viewports['1440']?.overflow ?? 0;
-    const ov768 = r.viewports['768']?.overflow ?? 0;
-    const ov375 = r.viewports['375']?.overflow ?? 0;
+    const d1440 = r.viewports['1440']?.deepLink?.pass ? '✅' : '❌';
+    const d768 = r.viewports['768']?.deepLink?.pass ? '✅' : '❌';
+    const d375 = r.viewports['375']?.deepLink?.pass ? '✅' : '❌';
+
+    const r1440 = r.viewports['1440']?.reload?.pass ? '✅' : '❌';
+    const r768 = r.viewports['768']?.reload?.pass ? '✅' : '❌';
+    const r375 = r.viewports['375']?.reload?.pass ? '✅' : '❌';
+
+    const maxOv = Math.max(
+      r.viewports['1440']?.overflow ?? 0,
+      r.viewports['768']?.overflow ?? 0,
+      r.viewports['375']?.overflow ?? 0
+    );
+
     const allPass = r.viewports['1440']?.pass && r.viewports['768']?.pass && r.viewports['375']?.pass;
 
-    md += `| \`${r.id}\` | \`${r.path}\` | ${r.category} | ${r.title} | \`${ov1440} px\` | \`${ov768} px\` | \`${ov375} px\` | ${allPass ? '✅ PASS' : '❌ FAIL'} |\n`;
+    md += `| \`${r.id}\` | \`${r.path}\` | ${r.category} | ${r.title} | ${d1440} ${d768} ${d375} | ${r1440} ${r768} ${r375} | \`${maxOv} px\` | ${allPass ? '✅ PASS' : '❌ FAIL'} |\n`;
   }
 
-  md += `
----
-
-## 3. History- & Fallback-Prüfung
-
-- **Root-Redirect (\`/\` → \`/dashboard\`):** ${nachherData.rootPass ? '✅ PASS (Sofortige deklarative Weiterleitung)' : '❌ FAIL'}
-- **Explizite 404-Seite (\`/non-existent-sample-page-404\`):** ${nachherData.returnPass ? '✅ PASS (404-Titel sichtbar, barrierefreier Rücksprung nach /dashboard per Link funktioniert)' : '❌ FAIL'}
-- **History-Kette (\`/dashboard\` → \`/company/profile\` → \`/crm/deals\`):** ${nachherData.historyPass ? '✅ PASS (Browser-Zurück und Vorwärts stellen URL, Hauptinhalt und aktiven Navigationsstatus synchron wieder her)' : '❌ FAIL'}
-`;
+  md += `\n---\n\n`;
+  md += `## 3. History- & Fallback-Prüfung\n\n`;
+  md += `- **Root-Redirect (\`/\` → \`/dashboard\`):** ${nachherData.rootPass ? '✅ PASS (Sofortige deklarative Weiterleitung)' : '❌ FAIL'}\n`;
+  md += `- **Explizite 404-Seite (\`/non-existent-sample-page-404\`):** ${nachherData.returnPass ? '✅ PASS (404-Titel sichtbar, barrierefreier Rücksprung nach /dashboard per Link funktioniert)' : '❌ FAIL'}\n`;
+  md += `- **History-Kette (\`/dashboard\` → \`/company/profile\` → \`/crm/deals\`):** ${nachherData.historyPass ? '✅ PASS (Browser-Zurück und Vorwärts stellen URL, Hauptinhalt und aktiven Navigationsstatus synchron wieder her)' : '❌ FAIL'}\n`;
 
   const readmePath = path.join(SCREENSHOT_DIR, 'README.md');
   fs.writeFileSync(readmePath, md, 'utf-8');

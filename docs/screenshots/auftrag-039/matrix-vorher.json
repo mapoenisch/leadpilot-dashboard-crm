@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-09-08T04:33:30.000Z",
+  "timestamp": "2026-09-08T04:53:30.985Z",
   "stage": "vorher",
   "baselineCommit": "766edd8",
   "routeCount": 41,
@@ -84,32 +84,83 @@
       "category": "Übersicht",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Executive Dashboard",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Executive Dashboard",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Executive Dashboard",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Executive Dashboard",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Executive Dashboard",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Executive Dashboard",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Executive Dashboard",
+            "titleMatches": true,
+            "activeLink": "/dashboard",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Executive Dashboard",
+            "titleMatches": true,
+            "activeLink": "/dashboard",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Executive Dashboard",
           "titleMatches": true,
-          "activeLink": "/dashboard",
           "navMatches": true,
           "pass": true
         }
@@ -122,32 +173,83 @@
       "category": "Übersicht",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmenssteckbrief",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmenssteckbrief",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unternehmenssteckbrief",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmenssteckbrief",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmenssteckbrief",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unternehmenssteckbrief",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmenssteckbrief",
+            "titleMatches": true,
+            "activeLink": "/company/profile",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmenssteckbrief",
+            "titleMatches": true,
+            "activeLink": "/company/profile",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unternehmenssteckbrief",
           "titleMatches": true,
-          "activeLink": "/company/profile",
           "navMatches": true,
           "pass": true
         }
@@ -160,32 +262,83 @@
       "category": "Übersicht",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Jahres-Highlights 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Jahres-Highlights 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Jahres-Highlights 2025",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Jahres-Highlights 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Jahres-Highlights 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Jahres-Highlights 2025",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Jahres-Highlights 2025",
+            "titleMatches": true,
+            "activeLink": "/company/highlights",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Jahres-Highlights 2025",
+            "titleMatches": true,
+            "activeLink": "/company/highlights",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Jahres-Highlights 2025",
           "titleMatches": true,
-          "activeLink": "/company/highlights",
           "navMatches": true,
           "pass": true
         }
@@ -198,32 +351,83 @@
       "category": "Übersicht",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Datenbasis & Konsistenz",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Datenbasis & Konsistenz",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Datenbasis & Konsistenz",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Datenbasis & Konsistenz",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Datenbasis & Konsistenz",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Datenbasis & Konsistenz",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Datenbasis & Konsistenz",
+            "titleMatches": true,
+            "activeLink": "/company/data-basis",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Datenbasis & Konsistenz",
+            "titleMatches": true,
+            "activeLink": "/company/data-basis",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Datenbasis & Konsistenz",
           "titleMatches": true,
-          "activeLink": "/company/data-basis",
           "navMatches": true,
           "pass": true
         }
@@ -236,32 +440,83 @@
       "category": "CRM & Pipeline",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "⚡ Live-Simulation (Ebene B)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "⚡ Live-Simulation (Ebene B)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "⚡ Live-Simulation (Ebene B)",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "⚡ Live-Simulation (Ebene B)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "⚡ Live-Simulation (Ebene B)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "⚡ Live-Simulation (Ebene B)",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "⚡ Live-Simulation (Ebene B)",
+            "titleMatches": true,
+            "activeLink": "/crm/live-simulation",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "⚡ Live-Simulation (Ebene B)",
+            "titleMatches": true,
+            "activeLink": "/crm/live-simulation",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "⚡ Live-Simulation (Ebene B)",
           "titleMatches": true,
-          "activeLink": "/crm/live-simulation",
           "navMatches": true,
           "pass": true
         }
@@ -274,32 +529,83 @@
       "category": "CRM & Pipeline",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Leads & Kontakte",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Leads & Kontakte",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Leads & Kontakte",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Leads & Kontakte",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Leads & Kontakte",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Leads & Kontakte",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Leads & Kontakte",
+            "titleMatches": true,
+            "activeLink": "/crm/leads",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Leads & Kontakte",
+            "titleMatches": true,
+            "activeLink": "/crm/leads",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Leads & Kontakte",
           "titleMatches": true,
-          "activeLink": "/crm/leads",
           "navMatches": true,
           "pass": true
         }
@@ -312,32 +618,83 @@
       "category": "CRM & Pipeline",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmen (Accounts)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmen (Accounts)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unternehmen (Accounts)",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmen (Accounts)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmen (Accounts)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unternehmen (Accounts)",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmen (Accounts)",
+            "titleMatches": true,
+            "activeLink": "/crm/companies",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unternehmen (Accounts)",
+            "titleMatches": true,
+            "activeLink": "/crm/companies",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unternehmen (Accounts)",
           "titleMatches": true,
-          "activeLink": "/crm/companies",
           "navMatches": true,
           "pass": true
         }
@@ -350,32 +707,83 @@
       "category": "CRM & Pipeline",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Deal Pipeline",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Deal Pipeline",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Deal Pipeline",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Deal Pipeline",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Deal Pipeline",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Deal Pipeline",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Deal Pipeline",
+            "titleMatches": true,
+            "activeLink": "/crm/deals",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Deal Pipeline",
+            "titleMatches": true,
+            "activeLink": "/crm/deals",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Deal Pipeline",
           "titleMatches": true,
-          "activeLink": "/crm/deals",
           "navMatches": true,
           "pass": true
         }
@@ -388,32 +796,83 @@
       "category": "CRM & Pipeline",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Aktivitäten-Historie",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Aktivitäten-Historie",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Aktivitäten-Historie",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Aktivitäten-Historie",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Aktivitäten-Historie",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Aktivitäten-Historie",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Aktivitäten-Historie",
+            "titleMatches": true,
+            "activeLink": "/crm/activities",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Aktivitäten-Historie",
+            "titleMatches": true,
+            "activeLink": "/crm/activities",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Aktivitäten-Historie",
           "titleMatches": true,
-          "activeLink": "/crm/activities",
           "navMatches": true,
           "pass": true
         }
@@ -426,32 +885,83 @@
       "category": "Unternehmen",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Geschäftsidee",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Geschäftsidee",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Geschäftsidee",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Geschäftsidee",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Geschäftsidee",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Geschäftsidee",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Geschäftsidee",
+            "titleMatches": true,
+            "activeLink": "/company/idea",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Geschäftsidee",
+            "titleMatches": true,
+            "activeLink": "/company/idea",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Geschäftsidee",
           "titleMatches": true,
-          "activeLink": "/company/idea",
           "navMatches": true,
           "pass": true
         }
@@ -464,32 +974,83 @@
       "category": "Unternehmen",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Value Proposition",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Value Proposition",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Value Proposition",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Value Proposition",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Value Proposition",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Value Proposition",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Value Proposition",
+            "titleMatches": true,
+            "activeLink": "/company/value-proposition",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Value Proposition",
+            "titleMatches": true,
+            "activeLink": "/company/value-proposition",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Value Proposition",
           "titleMatches": true,
-          "activeLink": "/company/value-proposition",
           "navMatches": true,
           "pass": true
         }
@@ -502,32 +1063,83 @@
       "category": "Unternehmen",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gründung & Entwicklung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gründung & Entwicklung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gründung & Entwicklung",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gründung & Entwicklung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gründung & Entwicklung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gründung & Entwicklung",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gründung & Entwicklung",
+            "titleMatches": true,
+            "activeLink": "/company/history",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gründung & Entwicklung",
+            "titleMatches": true,
+            "activeLink": "/company/history",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gründung & Entwicklung",
           "titleMatches": true,
-          "activeLink": "/company/history",
           "navMatches": true,
           "pass": true
         }
@@ -540,32 +1152,83 @@
       "category": "Unternehmen",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sitz & Räumlichkeiten",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sitz & Räumlichkeiten",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Sitz & Räumlichkeiten",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sitz & Räumlichkeiten",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sitz & Räumlichkeiten",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Sitz & Räumlichkeiten",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sitz & Räumlichkeiten",
+            "titleMatches": true,
+            "activeLink": "/company/location",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sitz & Räumlichkeiten",
+            "titleMatches": true,
+            "activeLink": "/company/location",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Sitz & Räumlichkeiten",
           "titleMatches": true,
-          "activeLink": "/company/location",
           "navMatches": true,
           "pass": true
         }
@@ -578,32 +1241,83 @@
       "category": "Produkt",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt & Funktionsweise",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt & Funktionsweise",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Produkt & Funktionsweise",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt & Funktionsweise",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt & Funktionsweise",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Produkt & Funktionsweise",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt & Funktionsweise",
+            "titleMatches": true,
+            "activeLink": "/product/features",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt & Funktionsweise",
+            "titleMatches": true,
+            "activeLink": "/product/features",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Produkt & Funktionsweise",
           "titleMatches": true,
-          "activeLink": "/product/features",
           "navMatches": true,
           "pass": true
         }
@@ -616,32 +1330,83 @@
       "category": "Produkt",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Pakete & Preismodell",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Pakete & Preismodell",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Pakete & Preismodell",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Pakete & Preismodell",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Pakete & Preismodell",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Pakete & Preismodell",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Pakete & Preismodell",
+            "titleMatches": true,
+            "activeLink": "/product/pricing",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Pakete & Preismodell",
+            "titleMatches": true,
+            "activeLink": "/product/pricing",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Pakete & Preismodell",
           "titleMatches": true,
-          "activeLink": "/product/pricing",
           "navMatches": true,
           "pass": true
         }
@@ -654,32 +1419,83 @@
       "category": "Produkt",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt-Performance 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt-Performance 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Produkt-Performance 2025",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt-Performance 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt-Performance 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Produkt-Performance 2025",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt-Performance 2025",
+            "titleMatches": true,
+            "activeLink": "/product/performance",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Produkt-Performance 2025",
+            "titleMatches": true,
+            "activeLink": "/product/performance",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Produkt-Performance 2025",
           "titleMatches": true,
-          "activeLink": "/product/performance",
           "navMatches": true,
           "pass": true
         }
@@ -692,32 +1508,83 @@
       "category": "Produkt",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Releases & Roadmap",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Releases & Roadmap",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Releases & Roadmap",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Releases & Roadmap",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Releases & Roadmap",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Releases & Roadmap",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Releases & Roadmap",
+            "titleMatches": true,
+            "activeLink": "/product/roadmap",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Releases & Roadmap",
+            "titleMatches": true,
+            "activeLink": "/product/roadmap",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Releases & Roadmap",
           "titleMatches": true,
-          "activeLink": "/product/roadmap",
           "navMatches": true,
           "pass": true
         }
@@ -730,32 +1597,83 @@
       "category": "Markt & Wettbewerb",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marktlage DACH",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marktlage DACH",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Marktlage DACH",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marktlage DACH",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marktlage DACH",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Marktlage DACH",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marktlage DACH",
+            "titleMatches": true,
+            "activeLink": "/market/overview",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marktlage DACH",
+            "titleMatches": true,
+            "activeLink": "/market/overview",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Marktlage DACH",
           "titleMatches": true,
-          "activeLink": "/market/overview",
           "navMatches": true,
           "pass": true
         }
@@ -768,32 +1686,83 @@
       "category": "Markt & Wettbewerb",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wettbewerbslandschaft",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wettbewerbslandschaft",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Wettbewerbslandschaft",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wettbewerbslandschaft",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wettbewerbslandschaft",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Wettbewerbslandschaft",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wettbewerbslandschaft",
+            "titleMatches": true,
+            "activeLink": "/market/competition",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wettbewerbslandschaft",
+            "titleMatches": true,
+            "activeLink": "/market/competition",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Wettbewerbslandschaft",
           "titleMatches": true,
-          "activeLink": "/market/competition",
           "navMatches": true,
           "pass": true
         }
@@ -806,32 +1775,83 @@
       "category": "Markt & Wettbewerb",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SWOT-Analyse",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SWOT-Analyse",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "SWOT-Analyse",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SWOT-Analyse",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SWOT-Analyse",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "SWOT-Analyse",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SWOT-Analyse",
+            "titleMatches": true,
+            "activeLink": "/market/swot",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SWOT-Analyse",
+            "titleMatches": true,
+            "activeLink": "/market/swot",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "SWOT-Analyse",
           "titleMatches": true,
-          "activeLink": "/market/swot",
           "navMatches": true,
           "pass": true
         }
@@ -844,32 +1864,83 @@
       "category": "Kunden & ICP",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ideal Customer Profile (ICP)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ideal Customer Profile (ICP)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Ideal Customer Profile (ICP)",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ideal Customer Profile (ICP)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ideal Customer Profile (ICP)",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Ideal Customer Profile (ICP)",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ideal Customer Profile (ICP)",
+            "titleMatches": true,
+            "activeLink": "/customers/icp",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ideal Customer Profile (ICP)",
+            "titleMatches": true,
+            "activeLink": "/customers/icp",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Ideal Customer Profile (ICP)",
           "titleMatches": true,
-          "activeLink": "/customers/icp",
           "navMatches": true,
           "pass": true
         }
@@ -882,32 +1953,83 @@
       "category": "Kunden & ICP",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Buyer Persona „Volker\"",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Buyer Persona „Volker\"",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Buyer Persona „Volker\"",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Buyer Persona „Volker\"",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Buyer Persona „Volker\"",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Buyer Persona „Volker\"",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Buyer Persona „Volker\"",
+            "titleMatches": true,
+            "activeLink": "/customers/persona",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Buyer Persona „Volker\"",
+            "titleMatches": true,
+            "activeLink": "/customers/persona",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Buyer Persona „Volker\"",
           "titleMatches": true,
-          "activeLink": "/customers/persona",
           "navMatches": true,
           "pass": true
         }
@@ -920,32 +2042,83 @@
       "category": "Kunden & ICP",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kundensegmente",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kundensegmente",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Kundensegmente",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kundensegmente",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kundensegmente",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Kundensegmente",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kundensegmente",
+            "titleMatches": true,
+            "activeLink": "/customers/segments",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kundensegmente",
+            "titleMatches": true,
+            "activeLink": "/customers/segments",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Kundensegmente",
           "titleMatches": true,
-          "activeLink": "/customers/segments",
           "navMatches": true,
           "pass": true
         }
@@ -958,32 +2131,83 @@
       "category": "Kunden & ICP",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Top-10-Kunden",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Top-10-Kunden",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Top-10-Kunden",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Top-10-Kunden",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Top-10-Kunden",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Top-10-Kunden",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Top-10-Kunden",
+            "titleMatches": true,
+            "activeLink": "/customers/top-customers",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Top-10-Kunden",
+            "titleMatches": true,
+            "activeLink": "/customers/top-customers",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Top-10-Kunden",
           "titleMatches": true,
-          "activeLink": "/customers/top-customers",
           "navMatches": true,
           "pass": true
         }
@@ -996,32 +2220,83 @@
       "category": "Vertrieb & Marketing",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sales Funnel 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sales Funnel 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Sales Funnel 2025",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sales Funnel 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sales Funnel 2025",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Sales Funnel 2025",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sales Funnel 2025",
+            "titleMatches": true,
+            "activeLink": "/sales/funnel",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Sales Funnel 2025",
+            "titleMatches": true,
+            "activeLink": "/sales/funnel",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Sales Funnel 2025",
           "titleMatches": true,
-          "activeLink": "/sales/funnel",
           "navMatches": true,
           "pass": true
         }
@@ -1034,32 +2309,83 @@
       "category": "Vertrieb & Marketing",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SLA Marketing & Sales",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SLA Marketing & Sales",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "SLA Marketing & Sales",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SLA Marketing & Sales",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SLA Marketing & Sales",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "SLA Marketing & Sales",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SLA Marketing & Sales",
+            "titleMatches": true,
+            "activeLink": "/sales/sla",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "SLA Marketing & Sales",
+            "titleMatches": true,
+            "activeLink": "/sales/sla",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "SLA Marketing & Sales",
           "titleMatches": true,
-          "activeLink": "/sales/sla",
           "navMatches": true,
           "pass": true
         }
@@ -1072,32 +2398,83 @@
       "category": "Vertrieb & Marketing",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kanalperformance & CAC",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kanalperformance & CAC",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Kanalperformance & CAC",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kanalperformance & CAC",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kanalperformance & CAC",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Kanalperformance & CAC",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kanalperformance & CAC",
+            "titleMatches": true,
+            "activeLink": "/sales/channels",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Kanalperformance & CAC",
+            "titleMatches": true,
+            "activeLink": "/sales/channels",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Kanalperformance & CAC",
           "titleMatches": true,
-          "activeLink": "/sales/channels",
           "navMatches": true,
           "pass": true
         }
@@ -1110,32 +2487,83 @@
       "category": "Vertrieb & Marketing",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marketingplanung H2 2026",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marketingplanung H2 2026",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Marketingplanung H2 2026",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marketingplanung H2 2026",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marketingplanung H2 2026",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Marketingplanung H2 2026",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marketingplanung H2 2026",
+            "titleMatches": true,
+            "activeLink": "/sales/planning",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Marketingplanung H2 2026",
+            "titleMatches": true,
+            "activeLink": "/sales/planning",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Marketingplanung H2 2026",
           "titleMatches": true,
-          "activeLink": "/sales/planning",
           "navMatches": true,
           "pass": true
         }
@@ -1148,32 +2576,83 @@
       "category": "Finanzen",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gewinn- und Verlustrechnung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gewinn- und Verlustrechnung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gewinn- und Verlustrechnung",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gewinn- und Verlustrechnung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gewinn- und Verlustrechnung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gewinn- und Verlustrechnung",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gewinn- und Verlustrechnung",
+            "titleMatches": true,
+            "activeLink": "/finance/p-and-l",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gewinn- und Verlustrechnung",
+            "titleMatches": true,
+            "activeLink": "/finance/p-and-l",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gewinn- und Verlustrechnung",
           "titleMatches": true,
-          "activeLink": "/finance/p-and-l",
           "navMatches": true,
           "pass": true
         }
@@ -1186,32 +2665,83 @@
       "category": "Finanzen",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Bilanz & SaaS KPIs",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Bilanz & SaaS KPIs",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Bilanz & SaaS KPIs",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Bilanz & SaaS KPIs",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Bilanz & SaaS KPIs",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Bilanz & SaaS KPIs",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Bilanz & SaaS KPIs",
+            "titleMatches": true,
+            "activeLink": "/finance/balance-sheet",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Bilanz & SaaS KPIs",
+            "titleMatches": true,
+            "activeLink": "/finance/balance-sheet",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Bilanz & SaaS KPIs",
           "titleMatches": true,
-          "activeLink": "/finance/balance-sheet",
           "navMatches": true,
           "pass": true
         }
@@ -1224,32 +2754,83 @@
       "category": "Finanzen",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unit Economics 2026",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unit Economics 2026",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unit Economics 2026",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unit Economics 2026",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unit Economics 2026",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unit Economics 2026",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unit Economics 2026",
+            "titleMatches": true,
+            "activeLink": "/finance/unit-economics",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Unit Economics 2026",
+            "titleMatches": true,
+            "activeLink": "/finance/unit-economics",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Unit Economics 2026",
           "titleMatches": true,
-          "activeLink": "/finance/unit-economics",
           "navMatches": true,
           "pass": true
         }
@@ -1262,32 +2843,83 @@
       "category": "Organisation & Team",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Headcount-Entwicklung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Headcount-Entwicklung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Headcount-Entwicklung",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Headcount-Entwicklung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Headcount-Entwicklung",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Headcount-Entwicklung",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Headcount-Entwicklung",
+            "titleMatches": true,
+            "activeLink": "/organisation/headcount",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Headcount-Entwicklung",
+            "titleMatches": true,
+            "activeLink": "/organisation/headcount",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Headcount-Entwicklung",
           "titleMatches": true,
-          "activeLink": "/organisation/headcount",
           "navMatches": true,
           "pass": true
         }
@@ -1300,32 +2932,83 @@
       "category": "Organisation & Team",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "HR-Kennzahlen",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "HR-Kennzahlen",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "HR-Kennzahlen",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "HR-Kennzahlen",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "HR-Kennzahlen",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "HR-Kennzahlen",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "HR-Kennzahlen",
+            "titleMatches": true,
+            "activeLink": "/organisation/hr",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "HR-Kennzahlen",
+            "titleMatches": true,
+            "activeLink": "/organisation/hr",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "HR-Kennzahlen",
           "titleMatches": true,
-          "activeLink": "/organisation/hr",
           "navMatches": true,
           "pass": true
         }
@@ -1338,32 +3021,83 @@
       "category": "Organisation & Team",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Teamstruktur & Engpässe",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Teamstruktur & Engpässe",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Teamstruktur & Engpässe",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Teamstruktur & Engpässe",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Teamstruktur & Engpässe",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Teamstruktur & Engpässe",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Teamstruktur & Engpässe",
+            "titleMatches": true,
+            "activeLink": "/organisation/team",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Teamstruktur & Engpässe",
+            "titleMatches": true,
+            "activeLink": "/organisation/team",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Teamstruktur & Engpässe",
           "titleMatches": true,
-          "activeLink": "/organisation/team",
           "navMatches": true,
           "pass": true
         }
@@ -1376,32 +3110,83 @@
       "category": "Strategie 2026+",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ziele & OKRs",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ziele & OKRs",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Ziele & OKRs",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ziele & OKRs",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ziele & OKRs",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Ziele & OKRs",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ziele & OKRs",
+            "titleMatches": true,
+            "activeLink": "/strategy/okrs",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Ziele & OKRs",
+            "titleMatches": true,
+            "activeLink": "/strategy/okrs",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Ziele & OKRs",
           "titleMatches": true,
-          "activeLink": "/strategy/okrs",
           "navMatches": true,
           "pass": true
         }
@@ -1414,32 +3199,83 @@
       "category": "Strategie 2026+",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Balanced Scorecard",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Balanced Scorecard",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Balanced Scorecard",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Balanced Scorecard",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Balanced Scorecard",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Balanced Scorecard",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Balanced Scorecard",
+            "titleMatches": true,
+            "activeLink": "/strategy/balanced-scorecard",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Balanced Scorecard",
+            "titleMatches": true,
+            "activeLink": "/strategy/balanced-scorecard",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Balanced Scorecard",
           "titleMatches": true,
-          "activeLink": "/strategy/balanced-scorecard",
           "navMatches": true,
           "pass": true
         }
@@ -1452,32 +3288,83 @@
       "category": "Strategie 2026+",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wachstumstreiber",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wachstumstreiber",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Wachstumstreiber",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wachstumstreiber",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wachstumstreiber",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Wachstumstreiber",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wachstumstreiber",
+            "titleMatches": true,
+            "activeLink": "/strategy/growth-drivers",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Wachstumstreiber",
+            "titleMatches": true,
+            "activeLink": "/strategy/growth-drivers",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Wachstumstreiber",
           "titleMatches": true,
-          "activeLink": "/strategy/growth-drivers",
           "navMatches": true,
           "pass": true
         }
@@ -1490,32 +3377,83 @@
       "category": "Internal Resources",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "📁 Originalmaterialien & Decks",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "📁 Originalmaterialien & Decks",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "📁 Originalmaterialien & Decks",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "📁 Originalmaterialien & Decks",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "📁 Originalmaterialien & Decks",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "📁 Originalmaterialien & Decks",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "📁 Originalmaterialien & Decks",
+            "titleMatches": true,
+            "activeLink": "/resources/materials",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "📁 Originalmaterialien & Decks",
+            "titleMatches": true,
+            "activeLink": "/resources/materials",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "📁 Originalmaterialien & Decks",
           "titleMatches": true,
-          "activeLink": "/resources/materials",
           "navMatches": true,
           "pass": true
         }
@@ -1528,32 +3466,83 @@
       "category": "Recht & Gründung",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Satzung LeadPilot GmbH",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Satzung LeadPilot GmbH",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Satzung LeadPilot GmbH",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Satzung LeadPilot GmbH",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Satzung LeadPilot GmbH",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Satzung LeadPilot GmbH",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Satzung LeadPilot GmbH",
+            "titleMatches": true,
+            "activeLink": "/legal/articles",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Satzung LeadPilot GmbH",
+            "titleMatches": true,
+            "activeLink": "/legal/articles",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Satzung LeadPilot GmbH",
           "titleMatches": true,
-          "activeLink": "/legal/articles",
           "navMatches": true,
           "pass": true
         }
@@ -1566,32 +3555,83 @@
       "category": "Recht & Gründung",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gesellschafterliste",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gesellschafterliste",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gesellschafterliste",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gesellschafterliste",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gesellschafterliste",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gesellschafterliste",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gesellschafterliste",
+            "titleMatches": true,
+            "activeLink": "/legal/shareholders",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Gesellschafterliste",
+            "titleMatches": true,
+            "activeLink": "/legal/shareholders",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Gesellschafterliste",
           "titleMatches": true,
-          "activeLink": "/legal/shareholders",
           "navMatches": true,
           "pass": true
         }
@@ -1604,32 +3644,83 @@
       "category": "Recht & Gründung",
       "viewports": {
         "375": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Handelsregister",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Handelsregister",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Handelsregister",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "768": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Handelsregister",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Handelsregister",
+            "titleMatches": true,
+            "activeLink": null,
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Handelsregister",
           "titleMatches": true,
-          "activeLink": null,
           "navMatches": true,
           "pass": true
         },
         "1440": {
+          "deepLink": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Handelsregister",
+            "titleMatches": true,
+            "activeLink": "/legal/commercial-register",
+            "navMatches": true,
+            "pass": true
+          },
+          "reload": {
+            "overflow": 0,
+            "hasMain": true,
+            "isNotFound": false,
+            "headerTitle": "Handelsregister",
+            "titleMatches": true,
+            "activeLink": "/legal/commercial-register",
+            "navMatches": true,
+            "pass": true
+          },
           "overflow": 0,
           "hasMain": true,
-          "isNotFound": false,
-          "headerTitle": "Handelsregister",
           "titleMatches": true,
-          "activeLink": "/legal/commercial-register",
           "navMatches": true,
           "pass": true
         }
@@ -1711,8 +3802,8 @@
       "height": 900,
       "stage": "vorher",
       "fileName": "resources-materials-1440-vorher.png",
-      "hash": "0fa6277a5130149dfc795f6697d90e483f6d85aa49114ad3fe03b6a62865c96e",
-      "size": 459159
+      "hash": "02388003cf517e3879e57bf744ea4b701c45c593d216cf1dacf301099cf4945d",
+      "size": 457033
     },
     {
       "id": "resources-materials",
