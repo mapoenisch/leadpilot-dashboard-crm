@@ -5,7 +5,7 @@
 **Version:** V2.1.0
 **Phase:** Live Performance – Oberfläche
 **Gate:** G26
-**Status:** BEREIT ZUR PRÜFUNG
+**Status:** NACHARBEIT ERFORDERLICH
 **Baseline:** `e243dca` (`fix(live-kpi): query latest 30 history points DESC and sort chronologically ASC for Gate G25`)
 **Architekturquelle:** `docs/superpowers/specs/2026-09-08-v2-1-live-performance-design.md`
 **Vorgänger:** G24 und G25 sind freigegeben.
@@ -243,3 +243,14 @@ git commit -m "feat(live-kpi): build live performance surface for Gate G26"
 ```
 
 Weder `main`, Release-Tag noch Remote verändern.
+
+## 10. Verbindliche Nacharbeit nach Codex-Review
+
+Die Erstimplementierung auf `fd306cf` erfüllt die aktualisierte Referenzvorgabe für technische Diagrammtiefe noch nicht: `LiveFunnelBarChart.tsx` verwendet dort einen flachen Recharts-`Bar` ohne eigene SVG-`shape`, Ober-/Seitenfläche, Leuchtkante oder Schatten. Gate G26 ist deshalb nicht freigegeben und wird mit dieser Nacharbeit erneut vollständig bearbeitet.
+
+1. Ersetze den flachen Balken durch eine lokale, typisierte Recharts-`shape`-Funktion. Sie erhält die von Recharts gelieferten Geometriewerte (`x`, `y`, `width`, `height`, `fill`) und zeichnet innerhalb des vorhandenen SVG-Viewports eine Vorderfläche als `rect`, eine schmale Oberseite als `polygon` und eine schmale rechte Seitenfläche als `polygon`.
+2. Die Tiefe ist aus der vorhandenen Balkenbreite abzuleiten und auf höchstens 8 px zu begrenzen. Bei sehr kleinen Balken reduziert sie sich, darf nie negative Maße erzeugen und darf nicht über die Plot-Grenze hinausragen.
+3. Verwende ausschließlich die vorhandenen Cyan-/Mint-/Orange-Werte und bestehende Chart-Theme-Werte. Ergänze eine feine Cyan-Leuchtkante und einen weichen SVG-Filter-Schatten; keine Partikel, keine Endlosanimation, keine neue Abhängigkeit und keine neuen globalen Design-Tokens.
+4. Für `degraded` bleibt die bestehende Orange-/Qualitätssemantik erhalten. Die Pseudo-3D-Flächen dürfen diese Kennzeichnung nicht überdecken; die Tabellenalternative bleibt unverändert vollständig.
+5. Erweitere `verifyLivePerformanceSurface.ts` so, dass er die eigene `shape`, Vorder-/Ober-/Seitenflächen, begrenzte Tiefe, SVG-Glow-/Shadow-Definition und die Abwesenheit dekorativer Endlosanimationen strikt prüft. Der alte flache `Bar` ohne `shape` muss den Verifier fehlschlagen lassen.
+6. Wiederhole die vollständige G26-Command-Matrix aus Abschnitt 8 inklusive des 12-Dateien-Screenshot-/Deep-Link-/Reload-Nachweises. Ergänze `docs/BUILD_LOG.md` um Rot-/Grün-Nachweis für diese Nacharbeit und setze den Auftragsstatus erst dann auf `BEREIT ZUR UNABHÄNGIGEN PRÜFUNG`.
