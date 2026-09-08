@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, execSync } from 'node:child_process';
 import http from 'node:http';
 import net from 'node:net';
 import fs from 'node:fs';
@@ -14,6 +14,62 @@ const stageParam = stageArg ? stageArg.split('=')[1] : null;
 
 const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots/auftrag-042');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+
+export const BASELINE_COMMIT = 'e243dca';
+export const BASELINE_WORKTREE_DIR = path.resolve(process.cwd(), '.baseline-build-e243dca');
+
+function getGitCommit(targetDir) {
+  try {
+    return execSync('git rev-parse --short HEAD', { cwd: targetDir, encoding: 'utf8' }).trim();
+  } catch (err) {
+    throw new Error(`Failed to get git commit in ${targetDir}: ${err.message}`);
+  }
+}
+
+export function prepareBaselineWorktree() {
+  if (!fs.existsSync(BASELINE_WORKTREE_DIR)) {
+    console.log(`[Baseline] Erstelle temporären Git-Worktree für Commit ${BASELINE_COMMIT}...`);
+    execSync(`git worktree add --detach "${BASELINE_WORKTREE_DIR}" ${BASELINE_COMMIT}`, { stdio: 'inherit' });
+    const nmSource = path.resolve(process.cwd(), 'node_modules');
+    const nmTarget = path.join(BASELINE_WORKTREE_DIR, 'node_modules');
+    if (!fs.existsSync(nmTarget)) {
+      try {
+        fs.symlinkSync(nmSource, nmTarget, 'junction');
+      } catch (e) {
+        console.warn('[Baseline] Symlink node_modules Warnung:', e.message);
+      }
+    }
+  }
+
+  const actualCommit = getGitCommit(BASELINE_WORKTREE_DIR);
+  if (!actualCommit.startsWith(BASELINE_COMMIT)) {
+    throw new Error(`[Baseline] Worktree commit mismatch: expected ${BASELINE_COMMIT}, got ${actualCommit}`);
+  }
+
+  console.log(`[Baseline] Baue echte Baseline ${BASELINE_COMMIT} in ${BASELINE_WORKTREE_DIR}...`);
+  const tscBin = path.resolve(process.cwd(), 'node_modules/typescript/bin/tsc');
+  const viteBin = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
+  execSync(`"${process.execPath}" "${tscBin}" && "${process.execPath}" "${viteBin}" build`, {
+    cwd: BASELINE_WORKTREE_DIR,
+    stdio: 'inherit',
+  });
+  return BASELINE_WORKTREE_DIR;
+}
+
+export function cleanupBaselineWorktree() {
+  if (fs.existsSync(BASELINE_WORKTREE_DIR)) {
+    console.log('[Baseline] Entferne temporären Worktree...');
+    try {
+      const nmTarget = path.join(BASELINE_WORKTREE_DIR, 'node_modules');
+      if (fs.existsSync(nmTarget)) {
+        try { fs.unlinkSync(nmTarget); } catch {}
+      }
+      execSync(`git worktree remove --force "${BASELINE_WORKTREE_DIR}"`, { stdio: 'inherit' });
+    } catch (e) {
+      console.warn('[Baseline] Fehler beim Entfernen des Worktrees:', e.message);
+    }
+  }
+}
 
 export const VIEWPORTS = [
   { name: '1440', width: 1440, height: 900, isMobile: false },
@@ -186,19 +242,51 @@ async function runStageCapture(stage) {
   let userDataDir = null;
   let cdp = null;
 
-  try {
-    console.log(`[Build] Building production app for ${stage}...`);
-    const buildProc = spawn('npm', ['run', 'build'], { stdio: 'inherit' });
-    await new Promise((resolve, reject) => {
-      buildProc.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Build failed with code ${code}`))));
-    });
+  let stageDir = null;
+  let stageCommit = null;
 
+  if (stage === 'vorher') {
+    stageDir = prepareBaselineWorktree();
+    if (!fs.existsSync(stageDir)) {
+      throw new Error(`[Stage vorher] Worktree does not exist: ${stageDir}`);
+    }
+    if (stageDir === process.cwd()) {
+      throw new Error('[Stage vorher] Stage directory cannot be process.cwd()');
+    }
+    stageCommit = getGitCommit(stageDir);
+    console.log(`[Stage vorher] Gebauter Git-Commit: ${stageCommit} (Worktree: ${stageDir})`);
+    if (!stageCommit.startsWith(BASELINE_COMMIT)) {
+      throw new Error(`[Stage vorher] Commit mismatch: expected ${BASELINE_COMMIT}, got ${stageCommit}`);
+    }
+  } else if (stage === 'nachher') {
+    stageDir = process.cwd();
+    if (!fs.existsSync(stageDir)) {
+      throw new Error(`[Stage nachher] Directory does not exist: ${stageDir}`);
+    }
+    stageCommit = getGitCommit(stageDir);
+    const headCommit = execSync('git rev-parse --short HEAD', { cwd: stageDir, encoding: 'utf8' }).trim();
+    console.log(`[Stage nachher] Gebauter Git-Commit: ${stageCommit} (Dir: ${stageDir})`);
+    if (stageCommit !== headCommit) {
+      throw new Error(`[Stage nachher] Commit mismatch: expected HEAD (${headCommit}), got ${stageCommit}`);
+    }
+    console.log(`[Build] Building production app for ${stage} in ${stageDir}...`);
+    const tscBin = path.resolve(process.cwd(), 'node_modules/typescript/bin/tsc');
+    const viteBin = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
+    execSync(`"${process.execPath}" "${tscBin}" && "${process.execPath}" "${viteBin}" build`, {
+      cwd: stageDir,
+      stdio: 'inherit',
+    });
+  } else {
+    throw new Error(`Unknown stage: ${stage}`);
+  }
+
+  try {
     const previewPort = await findAvailablePort(4195, HOST);
-    console.log(`[Preview] Starting vite preview on port ${previewPort}...`);
+    console.log(`[Preview] Starting vite preview on port ${previewPort} (cwd: ${stageDir})...`);
 
     const viteBin = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
     previewProc = spawn(process.execPath, [viteBin, 'preview', '--host', HOST, '--port', String(previewPort), '--strictPort'], {
-      cwd: process.cwd(),
+      cwd: stageDir,
       stdio: 'pipe',
     });
 
@@ -390,24 +478,38 @@ async function assertAndCapture(cdp, stage, vp, mode) {
 }
 
 async function main() {
-  if (stageParam === 'vorher' || stageParam === 'nachher') {
-    await runStageCapture(stageParam);
-  } else if (stageParam === 'all') {
-    // If all, check if vorher exists; if not run vorher then nachher
-    console.log('Running capture for all stages...');
-    // Vorher first
-    await runStageCapture('vorher');
-    // Nachher second
-    await runStageCapture('nachher');
-  } else {
-    console.error('❌ Error: --stage must be "vorher", "nachher", or "all"');
-    process.exit(1);
+  try {
+    if (stageParam === 'vorher' || stageParam === 'nachher') {
+      await runStageCapture(stageParam);
+    } else if (stageParam === 'all') {
+      console.log('Running capture for all stages (vorher [e243dca], then nachher [HEAD])...');
+      await runStageCapture('vorher');
+      await runStageCapture('nachher');
+    } else {
+      console.error('❌ Error: --stage must be "vorher", "nachher", or "all"');
+      process.exit(1);
+    }
+  } finally {
+    if (stageParam === 'vorher' || stageParam === 'all') {
+      cleanupBaselineWorktree();
+    }
   }
 }
+
+process.on('SIGINT', () => {
+  cleanupBaselineWorktree();
+  process.exit(130);
+});
+
+process.on('SIGTERM', () => {
+  cleanupBaselineWorktree();
+  process.exit(143);
+});
 
 if (isMain) {
   main().catch((err) => {
     console.error('❌ Harness failed:', err);
+    cleanupBaselineWorktree();
     process.exit(1);
   });
 }

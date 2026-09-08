@@ -3,6 +3,58 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Gate G26 – Auftrag 042: Nacharbeit P1 Screenshot-Baseline behoben
+
+### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `e243dca`
+- **Basis-Commit:** `f2a8851` (`docs(g26): record invalid screenshot baseline review finding`)
+- **Branch:** `codex/v2.1.0-design`
+- **G26-Status:** `BEREIT ZUR UNABHÄNGIGEN PRÜFUNG`
+
+#### 1. Behobener Befund (Abschnitt 13)
+
+1. **[P1] Reproduzierbare Vorher-Baseline im Screenshot-Harness:**
+   - `scripts/captureAuftrag042GateScreenshots.mjs` wurde nach dem erprobten Muster von `captureAuftrag039ReleaseMatrix.mjs` erweitert:
+     - Für Stage `vorher` wird ein isolierter, temporärer Git-Worktree (`.baseline-build-e243dca`) für Commit `e243dca` angelegt, die Baseline dort via `tsc && vite build` gebaut und über Vite Preview mit `cwd: stageDir` ausgeliefert.
+     - Für Stage `nachher` wird das aktuelle Arbeitsverzeichnis gebaut und ausgeliefert.
+     - Harte Commit- und Pfad-Prüfungen vor jeder Stage: `vorher` muss `e243dca` sein und darf nicht `process.cwd()` sein; `nachher` muss exakt `HEAD` sein.
+     - Getrennte Cleanup-Logik in `finally` sowie Signal-Handlern (`SIGINT`, `SIGTERM`), die den temporären Worktree restlos per `git worktree remove --force` entfernen.
+   - `scripts/verifyLivePerformanceSurface.ts` wurde um Check 11 erweitert: statische Assertions für Baseline-Commit `e243dca`, isolierten Worktree, `cleanupBaselineWorktree`, stage-spezifisches `cwd` und Git-Commit-Verifikation.
+
+#### 2. Rot-/Grün-Nachweis der Nacharbeit
+
+- **Rot-Beweis [Abschnitt 13.3]:** Vor Anpassung von `captureAuftrag042GateScreenshots.mjs` schlug Check 11 in `verifyLivePerformanceSurface.ts` reproduzierbar fehl:
+  `❌ ASSERTION FAILED: Screenshot harness references baseline commit e243dca`
+- **Grün-Lauf:** Nach Implementierung der Worktree- und Stage-Isolation bestanden alle 48/48 Surface-Audits.
+
+#### 3. Frisch erfasste 12-Dateien-Matrix via `--stage=all`
+
+Vollständiger Lauf von `node scripts/captureAuftrag042GateScreenshots.mjs --stage=all` mit echtem Baseline-Worktree und anschließender Hashermittlung via `generateAuftrag042ScreenshotMatrix.mjs`:
+- **1440px deeplink**: Vorher `412833443e89dead27e9f4be4749984b9e7c1da5c430b53dba91f81f03ef93b0` vs Nachher `7b955f86f9be423982429fe038bb70d57b9b350c1e1f9582b24cc25e1c1f729e` (DISTINCT)
+- **1440px reload**: Vorher `9f2216ad29d33a4b489debcfb1d20f4eb3ad52319a1def31f0477141b135e228` vs Nachher `10822d8b856d0a393740a5157073ab9bfca62089b4d19284852ebfa67dd53569` (DISTINCT)
+- **768px deeplink**: Vorher `bbabe15e9f3bc9ec7383d2e8871b4fb9ac44f0ecfb54f0832d4779ed7f3005a3` vs Nachher `d9ecac523d3e3b76110449d4c989398471b40026ab166d0f84ae1636f626d6dc` (DISTINCT)
+- **768px reload**: Vorher `bbabe15e9f3bc9ec7383d2e8871b4fb9ac44f0ecfb54f0832d4779ed7f3005a3` vs Nachher `d9ecac523d3e3b76110449d4c989398471b40026ab166d0f84ae1636f626d6dc` (DISTINCT)
+- **375px deeplink**: Vorher `0c364f5bba93771af666bb6c1694f0a25e3295e942dd733c76b5e0ff83aca241` vs Nachher `b350bace2672e15fd55ee18bb05566f300a94258f586a4ba035ee1506ffcd6dc` (DISTINCT)
+- **375px reload**: Vorher `0c364f5bba93771af666bb6c1694f0a25e3295e942dd733c76b5e0ff83aca241` vs Nachher `b350bace2672e15fd55ee18bb05566f300a94258f586a4ba035ee1506ffcd6dc` (DISTINCT)
+- 6/6 Paare DISTINCT, 0px horizontaler Overflow auf allen Viewports.
+
+#### 4. Gate-Ergebnisse der Nacharbeit
+
+- `scripts/verifyLivePerformanceSurface.ts`: 48/48 Checks bestanden (Exit 0)
+- `scripts/verifyLiveKpiStream.ts`: Bestanden (Exit 0)
+- `scripts/verifyLiveKpiCatalog.ts`: Bestanden (Exit 0)
+- `scripts/verifyLiveKpiContract.ts`: Bestanden (Exit 0)
+- `scripts/verifyLiveKpiReadLayer.ts`: Bestanden (Exit 0)
+- `scripts/verifyLiveKpiE2e.ts`: Bestanden (Exit 0)
+- `npx tsc --noEmit`: 0 Typfehler
+- `npm run verify` (001 bis 025): 24/24 Suiten bestanden
+- `npm run build`: Erfolgreich (0 Fehler)
+- Whitespace-Diff (`git diff --check e243dca`): 0 Fehler
+- Schutzbereichs-Diff: exakt 0 Zeilen gegen Baseline `e243dca`
+
 ## 2026-09-08 — Codex-Review Gate G26: P1 Screenshot-Baseline ungültig
 
 - **Geprüfter Commit:** `a8985ff` auf `codex/v2.1.0-design`; **Baseline:** `e243dca`.
