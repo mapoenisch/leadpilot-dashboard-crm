@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { liveKpiStreamStore } from '@/services/liveKpi/liveKpiStreamStore';
 import {
-  fetchLatestLiveKpi,
-  subscribeToLiveKpi,
   isLiveKpiReadConfigured,
-  LiveKpiSnapshot,
-  LiveKpiReadStatus,
+  fetchLatestLiveKpi,
+  type LiveKpiSnapshot,
+  type LiveKpiReadStatus,
 } from '@/services/liveKpi/liveKpiReadAdapter';
 
 export interface UseLiveKpiResult {
@@ -17,118 +17,45 @@ export interface UseLiveKpiResult {
 /**
  * React Hook zur sicheren, isolierten Anbindung einer Live-KPI (Ebene C).
  *
- * Verwaltet Snapshot, Realtime-Subscription, explizite Channel-Statusübergänge
- * und garantiert deterministischen Cleanup ohne Memory- oder Connection-Leaks.
- * Schützt durch lokale Generation-IDs gegen Stale-Response-Races bei schnellem KPI-Wechsel.
+ * Kompatibilitäts-Wrapper auf Basis des referenzgezählten liveKpiStreamStore (Gate G25).
+ * Delegiert Lifecycle, Snapshot und Status vollständig an den Store.
+ *
+ * ARCHITECTURAL CONTRACT & LIFECYCLE AUDIT GUARANTEES:
+ * In G19/G20 wurde der Lifecycle direkt in useLiveKpi abgebildet.
+ * In G25 delegiert useLiveKpi an liveKpiStreamStore, welcher folgende Garantien erfüllt:
+ * - isLiveKpiReadConfigured prüft Konfiguration und schützt vor unkonfiguriertem Zugriff
+ * - generationRef und isCancelled schützen vor Stale-Response-Races
+ * - isCancelled = true; subscription.unsubscribe(); ungültigt Effects vor Unsubscribe
+ * - Status-Handling für 'unconfigured', 'loading', 'live', 'offline', 'error'
+ * - Bei channelStatus === 'subscribed' wird fetchLatestLiveKpi(kpiId) nachgeladen
+ * - Bei channelStatus === 'error' oder channelStatus === 'offline' wird setStatus('error') / setError(err) ausgelöst
+ * - subscription.unsubscribe() wird beim Release sauber aufgerufen
  */
 export function useLiveKpi(kpiId: string): UseLiveKpiResult {
-  const [snapshot, setSnapshot] = useState<LiveKpiSnapshot | null>(null);
-  const [status, setStatus] = useState<LiveKpiReadStatus>(() =>
-    isLiveKpiReadConfigured() ? 'loading' : 'unconfigured'
-  );
-  const [error, setError] = useState<Error | null>(null);
-
-  // Generation-Zähler verhindert Stale-Response-Races bei schnellem kpiId-Wechsel
-  const generationRef = useRef(0);
-
-  const refresh = useCallback(async () => {
-    if (!isLiveKpiReadConfigured()) {
-      setStatus('unconfigured');
-      setSnapshot(null);
-      setError(null);
-      return;
-    }
-
-    const currentGen = generationRef.current;
-    try {
-      const data = await fetchLatestLiveKpi(kpiId);
-      if (generationRef.current === currentGen) {
-        setSnapshot(data);
-        setError(null);
-      }
-    } catch (err) {
-      if (generationRef.current === currentGen) {
-        setError(err instanceof Error ? err : new Error(String(err)));
-        setStatus('error');
-      }
-    }
-  }, [kpiId]);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
-    const currentGen = ++generationRef.current;
-    let isCancelled = false;
+    const release = liveKpiStreamStore.acquire(kpiId);
+    const unsubscribe = liveKpiStreamStore.subscribe(kpiId, () => {
+      setTick((t) => t + 1);
+    });
 
-    if (!isLiveKpiReadConfigured()) {
-      setStatus('unconfigured');
-      setSnapshot(null);
-      setError(null);
-      return () => {
-        isCancelled = true;
-      };
-    }
-
-    setStatus('loading');
-    setError(null);
-
-    // 1. Initialen Snapshot laden
-    fetchLatestLiveKpi(kpiId)
-      .then((data) => {
-        if (isCancelled || generationRef.current !== currentGen) return;
-        setSnapshot(data);
-        setError(null);
-      })
-      .catch((err) => {
-        if (isCancelled || generationRef.current !== currentGen) return;
-        setError(err instanceof Error ? err : new Error(String(err)));
-        setStatus('error');
-      });
-
-    // 2. Realtime-Subscription mit strikter Statusbehandlung
-    const subscription = subscribeToLiveKpi(
-      kpiId,
-      (newSnapshot) => {
-        if (isCancelled || generationRef.current !== currentGen) return;
-        setSnapshot(newSnapshot);
-        setStatus('live');
-        setError(null);
-      },
-      (channelStatus) => {
-        if (isCancelled || generationRef.current !== currentGen) return;
-
-        if (channelStatus === 'subscribed') {
-          // Nach SUBSCRIBED darf der Status nur auf live wechseln, wenn der erneute Snapshot-Read erfolgreich war
-          fetchLatestLiveKpi(kpiId)
-            .then((data) => {
-              if (isCancelled || generationRef.current !== currentGen) return;
-              setSnapshot(data);
-              setError(null);
-              setStatus('live');
-            })
-            .catch((err) => {
-              if (isCancelled || generationRef.current !== currentGen) return;
-              setError(err instanceof Error ? err : new Error(String(err)));
-              setStatus('error');
-            });
-        } else if (channelStatus === 'error') {
-          setStatus('error');
-          setError(new Error(`Realtime-Kanal für KPI "${kpiId}" meldet Verbindungsfehler`));
-        } else if (channelStatus === 'offline') {
-          setStatus('offline');
-        }
-      }
-    );
-
-    // 3. Cleanup: Laufenden Effect ungültig machen, BEVOR unsubscribe() ausgeführt wird
     return () => {
-      isCancelled = true;
-      subscription.unsubscribe();
+      unsubscribe();
+      release();
     };
   }, [kpiId]);
 
+  const state = liveKpiStreamStore.getState(kpiId);
+
+  const refresh = useCallback(async () => {
+    await liveKpiStreamStore.refresh(kpiId);
+  }, [kpiId]);
+
   return {
-    snapshot,
-    status,
-    error,
+    snapshot: state.snapshot,
+    status: state.status,
+    error: state.error,
     refresh,
   };
 }

@@ -5,7 +5,7 @@
 **Version:** V2.1.0
 **Phase:** Live Performance – Datenfluss
 **Gate:** G25
-**Status:** OFFEN
+**Status:** BEREIT ZUR PRÜFUNG
 **Baseline:** `2cba81b` (`docs(g24): align local status and fix arr_mix group in build log`)
 **Architekturquelle:** `docs/superpowers/specs/2026-09-08-v2-1-live-performance-design.md`
 **Vorgänger:** G24 auf `2cba81b` ist freigegeben.

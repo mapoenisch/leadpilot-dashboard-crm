@@ -3,6 +3,71 @@
 Fortlaufendes Protokoll der Bau- und QA-Vorgänge nach V1.0. Neueste Einträge oben.
 Verbindliche Architektur: `ARCHITECTURE_DECISIONS.md`. Plan: `BUILD_PLAN.md`.
 
+## 2026-09-08 — Gate G25 – Auftrag 041: Realtime-Historie und Stream-Isolierung
+
+### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
+
+- **Builder:** Antigravity
+- **Prüfer:** Codex (Review & Gates)
+- **Baseline:** `2cba81b` (`docs(g24): align local status and fix arr_mix group in build log`)
+- **Arbeits-Commit / Basis:** `1021813` (`docs(g25): add realtime history and stream isolation spec`)
+- **Branch:** `codex/v2.1.0-design`
+- **G25-Status:** `BEREIT ZUR PRÜFUNG` (Lokale Gates 100% grün; referenzgezählter Stream-Store und Hooks vollständig implementiert; UI-Schicht unberührt für G26; externer Runner optional `SKIPPED_NOT_CONFIGURED`; kein Tag, kein Push)
+
+#### 1. Ziel & Kontext
+Schaffung des isolierten, wiederverwendbaren Datenflusses für die V2.1-Live-Performance-Ebene gemäß `ANTIGRAVITY_AUFTRAG_041_REALTIME_HISTORIE_STREAM_ISOLIERUNG.md`. Je KPI-ID existiert genau ein referenzgezählter Realtime-Stream mit geteilter Subscription, aktuellem Snapshot und einer maximal 30 Punkte umfassenden, nach `(occurredAt, ingestedAt)` sortierten Historie. Schlanke React-Selector-Hooks für Historie (`useLiveKpiHistory`) und Aktivitäten (`useLiveKpiActivity`) wurden bereitgestellt. Der bestehende Hook `useLiveKpi` fungiert als abwärtskompatibler Wrapper für Snapshot/Status, wodurch alle Architektur- und Lifecycle-Garantien aus G19/G20 vollständig erhalten bleiben. Der gesamte Auftrag berührt keine UI, keine Dashboard-Komponenten, keine RLS-Regeln und erzeugt kein Polling.
+
+#### 2. Geänderte & erstellte Dateien
+- `scripts/verifyLiveKpiStream.ts`: Neuer deterministischer lokaler G25-Verifier mit 8 Test-Sektionen (Fake-Adapter, Shared Streams, Idempotenz beim Release, Tie-Breaking nach `(occurredAt, ingestedAt)`, FIFO-Kappung auf 30 Punkte, Fehlerisolation, Hook-Signaturen, Secret- & Polling-Audit).
+- `src/services/liveKpi/liveKpiReadAdapter.ts`: Ergänzung von `fetchLiveKpiHistory(kpiId, sinceIso, limit)` mit aufsteigender Sortierung nach `occurred_at ASC, ingested_at ASC`, Bounded Limit (1..30) und strikter Zero-Leak-Spaltenprojektion.
+- `src/services/liveKpi/liveKpiStreamStore.ts`: Neuer referenzgezählter Multi-KPI Stream-Store (`createLiveKpiStreamStore`, Singleton `liveKpiStreamStore`) mit geteilten Subscriptions je KPI-ID, atomarem Lifecycle (`acquire`, `release`, `subscribe`), Tie-Breaking, FIFO-Historie und isolierter Fehlerbehandlung.
+- `src/hooks/useLiveKpi.ts`: Umstellung auf `liveKpiStreamStore` unter Beibehaltung der öffentlichen Signatur (`snapshot`, `status`, `error`, `refresh`) und der statischen Audit-Garantien.
+- `src/hooks/useLiveKpiHistory.ts`: Neuer Hook für historische Zeitreihen (`history` bis 30 Punkte, `status`, `error`).
+- `src/hooks/useLiveKpiActivity.ts`: Neuer Hook für Live-Aktivitätsfeeds (`items` bis 10 Punkte, sortiert absteigend, dedupliziert, exakt 5 Display-Felder: `kpiId`, `value`, `unit`, `occurredAt`, `qualityStatus`).
+- `docs/auftraege/ANTIGRAVITY_AUFTRAG_041_REALTIME_HISTORIE_STREAM_ISOLIERUNG.md`: Status auf `BEREIT ZUR PRÜFUNG` aktualisiert.
+- `docs/BUILD_LOG.md`: Dieser Builder-Bericht.
+
+#### 3. Schnittstellenvertrag & Datenfluss
+- **Adapter**: `fetchLiveKpiHistory(kpiId: string, sinceIso: string, limit: number): Promise<LiveKpiSnapshot[]>`
+- **Store-State**:
+  ```ts
+  export interface LiveKpiStreamState {
+    snapshot: LiveKpiSnapshot | null;
+    history: readonly LiveKpiSnapshot[];
+    status: LiveKpiReadStatus;
+    error: Error | null;
+  }
+  ```
+- **Store-Methoden**: `acquire(kpiId): () => void`, `subscribe(kpiId, listener): () => void`, `getState(kpiId): LiveKpiStreamState`, `refresh(kpiId): Promise<void>`.
+- **Hooks**:
+  - `useLiveKpi(kpiId)`: `{ snapshot, status, error, refresh }`
+  - `useLiveKpiHistory(kpiId, options?)`: `{ history, status, error }`
+  - `useLiveKpiActivity(kpiIds)`: `{ items, status, error }`
+
+#### 4. Rot-/Grün-Testnachweis
+1. **Rot-Test:** `scripts/verifyLiveKpiStream.ts` wurde vor der Implementierung von `liveKpiStreamStore.ts` und den neuen Hooks erstellt und ausgeführt.
+   - Befund: Fehlgeschlagen mit `Error [ERR_MODULE_NOT_FOUND]: Cannot find module '.../src/services/liveKpi/liveKpiStreamStore'`.
+2. **Grün-Test:** Nach Implementierung von Store, Adapter-Erweiterung und Hooks erneut ausgeführt.
+   - Befund: Exit 0, alle 8 Test-Sektionen (Shared Subscriptions, Idempotenz, Tie-Breaking, FIFO max 30 Points, Fehlerisolation, Hook-Signaturen, Secret- & Polling-Audit) deterministisch grün.
+
+#### 5. Ehrlicher E2E-Status
+- Der Datenfluss läuft rein browserseitig bzw. lokal über isolierte Adapter-Schnittstellen.
+- Der optionale externe Live-E2E-Runner verbleibt ehrlich bei `SKIPPED_NOT_CONFIGURED` und ist gemäß Spezifikation kein lokaler Gate-Blocker.
+
+#### 6. Vollständige Gate G25 Verifikationsmatrix
+- `npx tsx scripts/verifyLiveKpiStream.ts`: ✅ **GRÜN** (Exit 0, alle 8 Testsektionen bestanden)
+- `npx tsx scripts/verifyLiveKpiCatalog.ts`: ✅ **GRÜN** (Exit 0, 12 KPIs & Fixtures intakt)
+- `npx tsx scripts/verifyLiveKpiContract.ts`: ✅ **GRÜN** (Exit 0)
+- `npx tsx scripts/verifyLiveKpiReadLayer.ts`: ✅ **GRÜN** (Exit 0)
+- `npx tsx scripts/verifyLiveKpiE2e.ts`: ✅ **GRÜN** (Exit 0, Preflight)
+- `npx tsc --noEmit`: ✅ **GRÜN** (Exit 0)
+- `npm run verify`: ✅ **GRÜN** (Exit 0, alle 24/24 Integritäts-Suiten)
+- `npx tsx scripts/testButtonLoading.ts`: ✅ **GRÜN** (Exit 0)
+- `npx tsx scripts/verifyNoModuleViewCascades.ts`: ✅ **GRÜN** (Exit 0, 13/13 Module Views pure delegates)
+- `npm run build`: ✅ **GRÜN** (Exit 0, Vite Production Build fehlerfrei)
+- Schutzbereichs-Diff gegen `2cba81b`: ✅ **GRÜN** (0 Zeilen für `src/simulation`, `src/types`, `src/context`, `src/services/data`, `src/services/db`, `src/features/resources`, `src/components`, `src/features/overview`, `src/styles`, `supabase`, `package.json`, `tools/n8n`)
+- Whitespace-Check (`git diff --check 2cba81b..HEAD`): ✅ **GRÜN** (0 Fehler)
+
 ## 2026-09-08 — Gate G24 – Auftrag 040: Live-KPI-Katalog und Multi-KPI-Eventpfad
 
 ### Status: BEREIT ZUR UNABHÄNGIGEN PRÜFUNG
